@@ -82,7 +82,7 @@
       "date": "2026-12-04",
       "place": "prague",
       "title": "Soft serve, a 600-year-old clock and three Christmas markets",
-      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom). Then the line at Taiyaki Bar for soft serve in a toasted-marshmallow cup, and on to Old Town Square, where the big tree stands in front of the Týn Church and the market sign reads Vánoční trhy Praha. We waited in the crowd for the Astronomical Clock to strike the hour: the apostles parade past the little windows while Death rings his bell. Then Wenceslas Square for its own tree and market (and some shopping for warm hats), and after dark the Náměstí Míru market under the twin spires of St. Ludmila's, strung with thousands of lights. Our mulled wine came in a reusable cup printed with Josef Lada's 1951 painting Zimní radovánky (Winter Fun). Drag the cup below to turn it around.",
+      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom): a duck and pumpkin waffle with a fried egg, and a pulled pork waffle with red cabbage. Then the line at Taiyaki Bar for soft serve in a toasted-marshmallow cup, and on to Old Town Square, where the big tree stands in front of the Týn Church. We waited in the crowd for the Astronomical Clock to strike the hour: the apostles parade past the little windows while Death rings his bell. Then Wenceslas Square for its own tree and market (and some shopping for warm hats). Dinner was at the Náměstí Míru market under the twin spires of St. Ludmila's: mulled wine, a \"Christmas hot dog\" and a traditional Czech pancake with sauerkraut, under thousands of lights. The mulled wine came in a reusable cup printed with Josef Lada's 1951 painting Zimní radovánky (Winter Fun). Drag the cup below to turn it around.",
       "stops": [
         {
           "name": "Coffee & Waffles",
@@ -140,14 +140,14 @@
         {
           "src": "photos/2026-12-04-waffle-pulled-beef.jpg",
           "thumb": "photos/thumbs/2026-12-04-waffle-pulled-beef.jpg",
-          "caption": "Pulled beef and red cabbage on a waffle",
+          "caption": "Pulled pork and red cabbage on a waffle",
           "lat": 50.0886,
           "lng": 14.4177
         },
         {
           "src": "photos/2026-12-04-waffle-duck-egg.jpg",
           "thumb": "photos/thumbs/2026-12-04-waffle-duck-egg.jpg",
-          "caption": "Duck, pumpkin and a fried egg on a waffle",
+          "caption": "Duck and pumpkin waffle with a fried egg",
           "lat": 50.0886,
           "lng": 14.4177
         },
@@ -239,7 +239,7 @@
         {
           "src": "photos/2026-12-04-namesti-miru-lights.jpg",
           "thumb": "photos/thumbs/2026-12-04-namesti-miru-lights.jpg",
-          "caption": "Náměstí Míru under a canopy of lights",
+          "caption": "Dinner at the Náměstí Míru market, under a canopy of lights",
           "lat": 50.0755,
           "lng": 14.4372
         },
