@@ -1,0 +1,61 @@
+{
+  "title": "The Christmasiest Trip",
+  "who": "Satia & Anthony",
+  "places": [
+    { "id": "santorini", "name": "Santorini", "country": "Greece", "flag": "🇬🇷", "lat": 36.393, "lng": 25.461 },
+    { "id": "istanbul", "name": "Istanbul", "country": "Türkiye", "flag": "🇹🇷", "lat": 41.015, "lng": 28.979 },
+    { "id": "prague", "name": "Prague", "country": "Czechia", "flag": "🇨🇿", "lat": 50.087, "lng": 14.421 }
+  ],
+  "days": [
+    {
+      "date": "2026-11-14",
+      "place": "istanbul",
+      "title": "Santorini to Istanbul",
+      "text": "The trip starts with a hop from Santorini through Athens, landing in Istanbul at night. First stop: Maçka, on the European side, between Nişantaşı and the Bosphorus.",
+      "stops": [],
+      "photos": []
+    },
+    {
+      "date": "2026-11-24",
+      "place": "istanbul",
+      "title": "Across to Asia",
+      "text": "We crossed the Bosphorus to the Asian side for two nights on the Kalamış marina, with the Sea of Marmara out the window.",
+      "stops": [
+        { "name": "Kalamış Marina", "lat": 40.976, "lng": 29.040 }
+      ],
+      "photos": []
+    },
+    {
+      "date": "2026-11-26",
+      "place": "istanbul",
+      "title": "A week in Kadıköy",
+      "text": "Our last Istanbul week was in Kadıköy, the busy, food-loving heart of the Asian side, with ferries to Europe ten minutes away.",
+      "stops": [
+        { "name": "Kadıköy", "lat": 40.990, "lng": 29.027 }
+      ],
+      "photos": []
+    },
+    {
+      "date": "2026-12-03",
+      "place": "prague",
+      "title": "Istanbul to Prague",
+      "text": "A midday flight from Sabiha Gökçen to Prague, and then the longest passport line either of us can remember. Hello, Prague.",
+      "stops": [],
+      "photos": []
+    },
+    {
+      "date": "2026-12-04",
+      "place": "prague",
+      "title": "Waffles, a clock and an upside-down tree",
+      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom). Then fish-shaped waffles at Taiyaki Bar, the apostles parading on the 600-year-old Astronomical Clock, and some shopping for warm hats. The evening's mulled wine came in a cup printed with a 1951 winter scene by Josef Lada, Czechia's favorite Christmas illustrator.",
+      "stops": [
+        { "name": "Coffee & Waffles", "lat": 50.0886, "lng": 14.4177 },
+        { "name": "Taiyaki Bar", "lat": 50.0884, "lng": 14.4191 },
+        { "name": "Astronomical Clock", "lat": 50.0870, "lng": 14.4207 }
+      ],
+      "photos": [
+        { "src": "photos/2026-12-04-lada-cup.jpg", "caption": "Mulled wine in a Josef Lada cup from the Czech Christmas markets" }
+      ]
+    }
+  ]
+}
