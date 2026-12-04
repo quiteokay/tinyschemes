@@ -80,6 +80,8 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .spin .stage:active { cursor: grabbing; }
 .spin img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; opacity: 0; transition: opacity .18s; pointer-events: none; }
 .spin img.on { opacity: 1; }
+.cup3d { display: block; width: min(260px, 70%); aspect-ratio: 260 / 520; margin: 0 auto; cursor: grab; touch-action: pan-y; }
+.cup3d:active { cursor: grabbing; }
 .spin .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .spin .dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
 .spin .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
@@ -235,7 +237,8 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.stops.length ? '<div class="stops">' + x.stops.map(function (s) { return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + " " + p.name) + '" target="_blank" rel="noopener">📍 ' + esc(s.name) + "</a>"; }).join("") + "</div>" : "") +
         (x.quote ? '<blockquote class="q">“' + esc(x.quote.text) + '”<cite>— ' + esc(x.quote.by) + "</cite></blockquote>" : "") +
         (photos ? '<div class="photos">' + photos + "</div>" : "") +
-        (x.spin ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
+        (x.spin && x.spin.pano ? '<div class="spin"><canvas class="cup3d" data-pano="' + esc(x.spin.pano) + '" aria-label="' + esc(x.spin.caption) + '" role="img"></canvas><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") +
+        (x.spin && !x.spin.pano ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");
       entry.addEventListener("click", function (e) {
         if (e.target.closest("a,button")) return;
@@ -246,6 +249,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       });
       tl.appendChild(el);
       var sp = el.querySelector(".spin .stage"); if (sp) spinner(sp, el.querySelectorAll(".spin .dots i"));
+      var cv = el.querySelector("canvas.cup3d"); if (cv) cup3d(cv);
     });
     function clearOn() { [].forEach.call(document.querySelectorAll(".entry.on"), function (e) { e.classList.remove("on"); }); }
 
@@ -287,6 +291,55 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     stage.addEventListener("pointermove", function (e) { if (startX == null) return; var dx = e.clientX - startX; if (Math.abs(dx) > 40) { set(i + (dx < 0 ? 1 : -1)); startX = e.clientX; acc++; } });
     stage.addEventListener("pointerup", function () { if (startX != null && acc === 0) set(i + 1); startX = null; });
     stage.addEventListener("pointercancel", function () { startX = null; });
+  }
+
+  // A paper-craft 3D cup: the label panorama wrapped onto a cylinder, drawn column by column.
+  function cup3d(cv) {
+    var img = new Image(), ctx = cv.getContext("2d"), rot = 0, vel = 0, auto = 18, dragging = false, lastX = 0, lastT = 0, visible = true, raf = 0;
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function size() { var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * devicePixelRatio); cv.height = Math.round(r.height * devicePixelRatio); }
+    img.onload = function () { size(); draw(); loop(); };
+    img.src = cv.dataset.pano;
+    addEventListener("resize", function () { size(); draw(); });
+    function draw() {
+      var W = cv.width, Hc = cv.height, pw = img.naturalWidth, ph = img.naturalHeight;
+      if (!pw) return;
+      var cupW = W * 0.92, x0 = (W - cupW) / 2, ry = cupW * 0.09, top = ry + 2, cupH = Math.min(Hc - top - ry * 2.6, cupW * (ph / pw) * Math.PI);
+      ctx.clearRect(0, 0, W, Hc);
+      // shadow
+      ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(W / 2, top + cupH + ry * 0.6, cupW * 0.55, ry * 1.1, 0, 0, 7); ctx.fill();
+      // back rim (inside of the cup)
+      ctx.fillStyle = "rgba(225,232,240,.9)"; ctx.beginPath(); ctx.ellipse(W / 2, top, cupW / 2, ry, 0, Math.PI, 2 * Math.PI); ctx.fill();
+      var cols = Math.round(cupW);
+      for (var i = 0; i < cols; i++) {
+        var t = (i + 0.5) / cols * 2 - 1, th = Math.asin(t);
+        var a = ((rot + th * 180 / Math.PI) % 360 + 360) % 360;
+        var sx = a / 360 * pw, bow = Math.sqrt(1 - t * t) * ry;
+        ctx.drawImage(img, Math.min(pw - 1, Math.floor(sx)), 0, 1, ph, x0 + i, top + bow, 1.2, cupH);
+      }
+      // shading: darker at the sides, a soft highlight left of center
+      var g = ctx.createLinearGradient(x0, 0, x0 + cupW, 0);
+      g.addColorStop(0, "rgba(0,0,0,.32)"); g.addColorStop(.18, "rgba(0,0,0,.06)"); g.addColorStop(.32, "rgba(255,255,255,.22)"); g.addColorStop(.4, "rgba(255,255,255,0)");
+      g.addColorStop(.75, "rgba(0,0,0,.05)"); g.addColorStop(1, "rgba(0,0,0,.36)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, top); ctx.ellipse(W / 2, top, cupW / 2, ry, 0, Math.PI, 0, true); ctx.lineTo(x0 + cupW, top + cupH); ctx.ellipse(W / 2, top + cupH, cupW / 2, ry, 0, 0, Math.PI); ctx.closePath(); ctx.fill();
+      // front rim
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = Math.max(2, W * 0.012);
+      ctx.beginPath(); ctx.ellipse(W / 2, top, cupW / 2, ry, 0, 0, 2 * Math.PI); ctx.stroke();
+    }
+    function loop(ts) {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function step(now) {
+        var dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now;
+        if (!dragging) { if (Math.abs(vel) > 1) { rot += vel * dt; vel *= Math.pow(0.12, dt); } else if (!reduce) rot += auto * dt; }
+        if (visible) draw();
+        raf = requestAnimationFrame(step);
+      });
+    }
+    cv.addEventListener("pointerdown", function (e) { dragging = true; lastX = e.clientX; vel = 0; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", function (e) { if (!dragging) return; var dx = e.clientX - lastX; lastX = e.clientX; var d = -dx * 360 / (cv.clientWidth * 3.1); rot += d; vel = d * 60; draw(); });
+    function up() { dragging = false; }
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(cv);
   }
 
   // Gentle snow in the header
