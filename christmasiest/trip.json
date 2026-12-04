@@ -2,9 +2,30 @@
   "title": "The Christmasiest Trip",
   "who": "Satia & Anthony",
   "places": [
-    { "id": "santorini", "name": "Santorini", "country": "Greece", "flag": "🇬🇷", "lat": 36.393, "lng": 25.461 },
-    { "id": "istanbul", "name": "Istanbul", "country": "Türkiye", "flag": "🇹🇷", "lat": 41.015, "lng": 28.979 },
-    { "id": "prague", "name": "Prague", "country": "Czechia", "flag": "🇨🇿", "lat": 50.087, "lng": 14.421 }
+    {
+      "id": "santorini",
+      "name": "Santorini",
+      "country": "Greece",
+      "flag": "🇬🇷",
+      "lat": 36.393,
+      "lng": 25.461
+    },
+    {
+      "id": "istanbul",
+      "name": "Istanbul",
+      "country": "Türkiye",
+      "flag": "🇹🇷",
+      "lat": 41.015,
+      "lng": 28.979
+    },
+    {
+      "id": "prague",
+      "name": "Prague",
+      "country": "Czechia",
+      "flag": "🇨🇿",
+      "lat": 50.087,
+      "lng": 14.421
+    }
   ],
   "days": [
     {
@@ -21,7 +42,11 @@
       "title": "Across to Asia",
       "text": "We crossed the Bosphorus to the Asian side for two nights on the Kalamış marina, with the Sea of Marmara out the window.",
       "stops": [
-        { "name": "Kalamış Marina", "lat": 40.976, "lng": 29.040 }
+        {
+          "name": "Kalamış Marina",
+          "lat": 40.976,
+          "lng": 29.04
+        }
       ],
       "photos": []
     },
@@ -31,7 +56,11 @@
       "title": "A week in Kadıköy",
       "text": "Our last Istanbul week was in Kadıköy, the busy, food-loving heart of the Asian side, with ferries to Europe ten minutes away.",
       "stops": [
-        { "name": "Kadıköy", "lat": 40.990, "lng": 29.027 }
+        {
+          "name": "Kadıköy",
+          "lat": 40.99,
+          "lng": 29.027
+        }
       ],
       "photos": []
     },
@@ -41,21 +70,203 @@
       "title": "Istanbul to Prague",
       "text": "A midday flight from Sabiha Gökçen to Prague, and then the longest passport line either of us can remember. Hello, Prague.",
       "stops": [],
-      "photos": []
+      "photos": [
+        {
+          "src": "photos/2026-12-03-pegasus-wing.jpg",
+          "thumb": "photos/thumbs/2026-12-03-pegasus-wing.jpg",
+          "caption": "Pegasus's winged horse on the wingtip, somewhere over the Balkans"
+        }
+      ]
     },
     {
       "date": "2026-12-04",
       "place": "prague",
-      "title": "Waffles, a clock and an upside-down tree",
-      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom). Then fish-shaped waffles at Taiyaki Bar, the apostles parading on the 600-year-old Astronomical Clock, and some shopping for warm hats. The evening's mulled wine came in a cup printed with a 1951 winter scene by Josef Lada, Czechia's favorite Christmas illustrator.",
+      "title": "Soft serve, a 600-year-old clock and three Christmas markets",
+      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom). Then the line at Taiyaki Bar for soft serve in a toasted-marshmallow cup, and on to Old Town Square, where the big tree stands in front of the Týn Church and the market sign reads Vánoční trhy Praha. We waited in the crowd for the Astronomical Clock to strike the hour: the apostles parade past the little windows while Death rings his bell. Then Wenceslas Square for its own tree and market (and some shopping for warm hats), and after dark the Náměstí Míru market under the twin spires of St. Ludmila's, strung with thousands of lights. Our mulled wine came in a reusable cup printed with Josef Lada's 1951 painting Zimní radovánky (Winter Fun). Drag the cup below to turn it around.",
       "stops": [
-        { "name": "Coffee & Waffles", "lat": 50.0886, "lng": 14.4177 },
-        { "name": "Taiyaki Bar", "lat": 50.0884, "lng": 14.4191 },
-        { "name": "Astronomical Clock", "lat": 50.0870, "lng": 14.4207 }
+        {
+          "name": "Coffee & Waffles",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "name": "Taiyaki Bar",
+          "lat": 50.0884,
+          "lng": 14.4191
+        },
+        {
+          "name": "Old Town Square",
+          "lat": 50.0875,
+          "lng": 14.4213
+        },
+        {
+          "name": "Astronomical Clock",
+          "lat": 50.087,
+          "lng": 14.4207
+        },
+        {
+          "name": "Wenceslas Square",
+          "lat": 50.0834,
+          "lng": 14.4256
+        },
+        {
+          "name": "Náměstí Míru market",
+          "lat": 50.0755,
+          "lng": 14.4378
+        }
       ],
       "photos": [
-        { "src": "photos/2026-12-04-lada-cup.jpg", "caption": "Mulled wine in a Josef Lada cup from the Czech Christmas markets" }
-      ]
+        {
+          "src": "photos/2026-12-04-coffee-waffles.jpg",
+          "thumb": "photos/thumbs/2026-12-04-coffee-waffles.jpg",
+          "caption": "Coffee & Waffles, dressed for Christmas",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-coffee-waffles-selfie.jpg",
+          "thumb": "photos/thumbs/2026-12-04-coffee-waffles-selfie.jpg",
+          "caption": "Us, bundled up outside Coffee & Waffles",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-upside-down-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-04-upside-down-tree.jpg",
+          "caption": "The upside-down Christmas tree inside",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-waffle-pulled-beef.jpg",
+          "thumb": "photos/thumbs/2026-12-04-waffle-pulled-beef.jpg",
+          "caption": "Pulled beef and red cabbage on a waffle",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-waffle-duck-egg.jpg",
+          "thumb": "photos/thumbs/2026-12-04-waffle-duck-egg.jpg",
+          "caption": "Duck, pumpkin and a fried egg on a waffle",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-taiyaki-bar.jpg",
+          "thumb": "photos/thumbs/2026-12-04-taiyaki-bar.jpg",
+          "caption": "The line outside Taiyaki Bar",
+          "lat": 50.0884,
+          "lng": 14.4191
+        },
+        {
+          "src": "photos/2026-12-04-taiyaki-softserve.jpg",
+          "thumb": "photos/thumbs/2026-12-04-taiyaki-softserve.jpg",
+          "caption": "Soft serve in a toasted-marshmallow cup",
+          "lat": 50.0884,
+          "lng": 14.4191
+        },
+        {
+          "src": "photos/2026-12-04-old-town-tree-tyn.jpg",
+          "thumb": "photos/thumbs/2026-12-04-old-town-tree-tyn.jpg",
+          "caption": "Old Town Square's tree in front of the Týn Church",
+          "lat": 50.0874,
+          "lng": 14.4216
+        },
+        {
+          "src": "photos/2026-12-04-old-town-market.jpg",
+          "thumb": "photos/thumbs/2026-12-04-old-town-market.jpg",
+          "caption": "The Old Town Square market",
+          "lat": 50.0874,
+          "lng": 14.4216
+        },
+        {
+          "src": "photos/2026-12-04-vanocni-trhy-praha.jpg",
+          "thumb": "photos/thumbs/2026-12-04-vanocni-trhy-praha.jpg",
+          "caption": "Vánoční trhy Praha: Prague Christmas Markets",
+          "lat": 50.0874,
+          "lng": 14.4216
+        },
+        {
+          "src": "photos/2026-12-04-clock-selfie.jpg",
+          "thumb": "photos/thumbs/2026-12-04-clock-selfie.jpg",
+          "caption": "Bundled up at the Astronomical Clock",
+          "lat": 50.0869,
+          "lng": 14.4207
+        },
+        {
+          "src": "photos/2026-12-04-clock-selfie-crowd.jpg",
+          "thumb": "photos/thumbs/2026-12-04-clock-selfie-crowd.jpg",
+          "caption": "Waiting for the clock to strike the hour",
+          "lat": 50.0869,
+          "lng": 14.4207
+        },
+        {
+          "src": "photos/2026-12-04-astronomical-clock.jpg",
+          "thumb": "photos/thumbs/2026-12-04-astronomical-clock.jpg",
+          "caption": "The Astronomical Clock, installed in 1410",
+          "lat": 50.0869,
+          "lng": 14.4207
+        },
+        {
+          "src": "photos/2026-12-04-clock-show.mp4",
+          "thumb": "photos/thumbs/2026-12-04-clock-show.jpg",
+          "caption": "The clock striking the hour",
+          "type": "video",
+          "lat": 50.0869,
+          "lng": 14.4207
+        },
+        {
+          "src": "photos/2026-12-04-wenceslas-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-04-wenceslas-tree.jpg",
+          "caption": "Wenceslas Square's tree and market",
+          "lat": 50.0836,
+          "lng": 14.4256
+        },
+        {
+          "src": "photos/2026-12-04-wenceslas-tree-ambassador.jpg",
+          "thumb": "photos/thumbs/2026-12-04-wenceslas-tree-ambassador.jpg",
+          "caption": "The Wenceslas Square tree by the Hotel Ambassador",
+          "lat": 50.0836,
+          "lng": 14.4256
+        },
+        {
+          "src": "photos/2026-12-04-namesti-miru-gift-arch.jpg",
+          "thumb": "photos/thumbs/2026-12-04-namesti-miru-gift-arch.jpg",
+          "caption": "A giant lit-up gift at the Náměstí Míru market",
+          "lat": 50.0755,
+          "lng": 14.4372
+        },
+        {
+          "src": "photos/2026-12-04-namesti-miru-lights.jpg",
+          "thumb": "photos/thumbs/2026-12-04-namesti-miru-lights.jpg",
+          "caption": "Náměstí Míru under a canopy of lights",
+          "lat": 50.0755,
+          "lng": 14.4372
+        },
+        {
+          "src": "photos/2026-12-04-namesti-miru-lights-wide.jpg",
+          "thumb": "photos/thumbs/2026-12-04-namesti-miru-lights-wide.jpg",
+          "caption": "The Náměstí Míru market after dark",
+          "lat": 50.0755,
+          "lng": 14.4372
+        },
+        {
+          "src": "photos/2026-12-04-st-ludmila.jpg",
+          "thumb": "photos/thumbs/2026-12-04-st-ludmila.jpg",
+          "caption": "St. Ludmila's Church above the Náměstí Míru market",
+          "lat": 50.0755,
+          "lng": 14.4372
+        }
+      ],
+      "spin": {
+        "caption": "Josef Lada, Zimní radovánky (Winter Fun), 1951, on our mulled-wine cup. Drag to turn it.",
+        "frames": [
+          "photos/2026-12-04-lada-cup-front.jpg",
+          "photos/2026-12-04-lada-cup-sledding.jpg",
+          "photos/2026-12-04-lada-cup-tree.jpg",
+          "photos/2026-12-04-lada-cup-seam.jpg"
+        ]
+      }
     }
   ]
 }
