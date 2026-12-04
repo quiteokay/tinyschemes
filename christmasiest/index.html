@@ -87,6 +87,8 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .ppin { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.35); background: #ccc; cursor: pointer; }
 .ppin img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb video { max-width: 100%; max-height: 78vh; border-radius: 10px; background: #000; }
+.q { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--berry); font-family: var(--serif); font-size: 20px; line-height: 1.35; }
+.q cite { display: block; font: 13px var(--sans); color: var(--muted); margin-top: 4px; font-style: normal; }
 .soon { color: var(--muted); font-style: italic; font-size: 14px; margin-top: 8px; }
 .tbc { text-align: center; color: var(--muted); margin: 40px 0 0; font-family: var(--serif); font-size: 20px; }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 16px 48px; }
@@ -114,9 +116,9 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 <header class="hero">
   <canvas id="snow"></canvas>
   <div class="wrap">
-    <p class="kicker" id="who">Satia &amp; Anthony</p>
+    <p class="kicker" id="who">Sats &amp; Anthony</p>
     <h1>The Christmasiest Trip</h1>
-    <p class="sub">Six weeks from Istanbul through the Christmas markets of Central Europe. Here's where we've been so far, updated as we go.</p>
+    <p class="sub">A December of Christmas markets across Central Europe. Here's where we've been so far, updated as we go.</p>
     <div class="now" id="now"><span class="dot"></span><span>Now in …</span></div>
     <div class="stats" id="stats"></div>
   </div>
@@ -163,27 +165,29 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     var start = new Date(T.days[0].date), end = new Date(last.date);
     var nDays = Math.round((end - start) / 864e5) + 1;
     var nPhotos = T.days.reduce(function (a, x) { return a + x.photos.length + (x.spin ? 1 : 0); }, 0);
-    var countries = {}; visited.forEach(function (id) { countries[byId[id].country] = 1; });
+    var nMarkets = T.days.reduce(function (a, x) { return a + (x.markets || 0); }, 0);
     document.getElementById("stats").innerHTML =
-      "<div><b>" + nDays + "</b>days on the road</div><div><b>" + visited.length + "</b>cities</div><div><b>" + Object.keys(countries).length + "</b>countries</div>" +
+      "<div><b>" + nDays + "</b>" + (nDays === 1 ? "day" : "days") + "</div><div><b>" + visited.length + "</b>" + (visited.length === 1 ? "city" : "cities") + "</div>" +
+      (nMarkets ? "<div><b>" + nMarkets + "</b>Christmas markets</div>" : "") +
       (nPhotos ? "<div><b>" + nPhotos + "</b>" + (nPhotos === 1 ? "photo" : "photos & videos") + "</div>" : "");
 
     // Map
     var map = L.map("map", { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
-    var route = [byId.santorini].concat(visited.map(function (id) { return byId[id]; }));
+    var route = visited.map(function (id) { return byId[id]; });
     var pts = route.map(function (p) { return [p.lat, p.lng]; });
     L.polyline(pts, { color: "#a8322d", weight: 3, dashArray: "6 8", opacity: .9 }).addTo(map);
     var cityMarkers = {};
     route.forEach(function (p, i) {
       var isNow = p === cur;
       var m = L.circleMarker([p.lat, p.lng], { radius: isNow ? 10 : 7, color: "#fff", weight: 2, fillColor: isNow ? "#a8322d" : "#1f3a2e", fillOpacity: 1 }).addTo(map);
-      m.bindTooltip(p.flag + " " + p.name + (i === 0 ? " (start)" : ""), { direction: "top", offset: [0, -8] });
+      m.bindTooltip(p.flag + " " + p.name, { direction: "top", offset: [0, -8] });
       m.on("click", function () { focusCity(p.id); });
       cityMarkers[p.id] = m;
     });
     var stopLayer = L.layerGroup().addTo(map);
     var allBounds = L.latLngBounds(pts).pad(0.15);
+    if (pts.length === 1) { var c0 = L.latLng(pts[0]); allBounds = L.latLngBounds([c0.lat - 0.02, c0.lng - 0.04], [c0.lat + 0.02, c0.lng + 0.04]); }
     map.fitBounds(allBounds);
 
     // Legend chips
@@ -229,6 +233,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       }).join("");
       el.innerHTML = '<div class="date"><b>' + dd.day + "</b><span>" + dd.mon + '</span></div><div class="entry" tabindex="0"><h4>' + esc(x.title) + "</h4><p>" + esc(x.text) + "</p>" +
         (x.stops.length ? '<div class="stops">' + x.stops.map(function (s) { return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + " " + p.name) + '" target="_blank" rel="noopener">📍 ' + esc(s.name) + "</a>"; }).join("") + "</div>" : "") +
+        (x.quote ? '<blockquote class="q">“' + esc(x.quote.text) + '”<cite>— ' + esc(x.quote.by) + "</cite></blockquote>" : "") +
         (photos ? '<div class="photos">' + photos + "</div>" : "") +
         (x.spin ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");
