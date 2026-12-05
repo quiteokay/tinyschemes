@@ -230,14 +230,14 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   function gmaps(s) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name) + "&query_place_id=&center=" + s.lat + "," + s.lng; }
 
   fetch("trip.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(render);
-  var PAGE_VER = "0.48";
+  var PAGE_VER = "0.49";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
       var tried = null; try { tried = sessionStorage.getItem("triedVer"); } catch (e) {}
       if (T.version !== loadedVer && tried !== T.version) { try { sessionStorage.setItem("triedVer", T.version); } catch (e) {} location.replace(location.pathname + "?v=" + T.version + location.hash); }
       else if (T.version !== loadedVer && force) { resetBtn(); toast("Update on its way. Try again in a minute"); }
-      else if (force) { resetBtn(); toast("No new updates · you’re on v" + T.version); }
+      else if (force) { resetBtn(); toast("No new updates"); }
     }).catch(function () { if (force) { resetBtn(); toast("Couldn’t check. Are you online?"); } });
   }
   function resetBtn() { document.getElementById("reload").textContent = "↻ Check for updates"; }
