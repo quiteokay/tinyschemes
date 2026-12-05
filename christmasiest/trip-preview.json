@@ -425,7 +425,20 @@
           "caption": "Spotted in a souvenir shop: Purrague, Czech Me-owt!"
         }
       ],
-      "markets": 2
+      "markets": 2,
+      "price": {
+        "q": "How much did Satia's market klobása cost?",
+        "photo": "photos/thumbs/2026-12-05-klobasa.jpg",
+        "options": [
+          120,
+          180,
+          250
+        ],
+        "answer": 180,
+        "rate": 22.48,
+        "rateDate": "Dec 3, 2026",
+        "note": "A big grilled Czech sausage in a sesame roll, with ketchup and mustard."
+      }
     }
   ],
   "version": "0.50",
