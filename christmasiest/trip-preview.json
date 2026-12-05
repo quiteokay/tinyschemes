@@ -281,51 +281,61 @@
       "date": "2026-12-05",
       "place": "prague",
       "title": "An upside-down horse, St. Nicholas and devils by the river",
-      "text": "Our walk started in the Lucerna passage, where David Černý's statue of St. Wenceslas sits on his horse, which hangs upside down from the ceiling. Then a Costa coffee next to a giant gingerbread man, and a KFC that loves Prague as much as we do (we didn't eat there, we just loved the sign).\n\nDown Wenceslas Square and Na Příkopě, St. Nicholas was out with an angel and a devil handing out treats: it's Mikuláš Eve, the night before St. Nicholas Day. A market klobása (a big grilled sausage in a sesame roll) tided us over, and we passed rolling pins carved with patterns for gingerbread on the way to the Powder Tower.\n\nDinner at San Carlo was a Diavola pizza (spicy salami) and a lasagna. We'll let you guess who ordered which, and who ordered better. Then across the river at night, with the castle and Charles Bridge lit up across the water.\n\nOn Kampa Island the market had a tree over a carved nativity and a band playing below Charles Bridge. By Čertovka (literally \"Devil's Stream\") real devils were dancing with fire for Mikuláš Eve. We wandered around Malá Strana, then crossed back over Charles Bridge under its Old Town tower.",
+      "text": "We started at the Náměstí Míru market with a klobása, a big grilled sausage in a sesame roll, to tide us over until dinner. Then a Costa coffee next to a giant gingerbread man.\n\nIn the Lucerna passage, David Černý's statue of St. Wenceslas sits on his horse, which hangs upside down from the ceiling. Right by it, a KFC that loves Prague as much as we do (we didn't eat there, we just loved the sign).\n\nOn Wenceslas Square, St. Nicholas was out with an angel and a devil handing out treats: it's Mikuláš Eve, the night before St. Nicholas Day. The market there had rolling pins carved with patterns for gingerbread, and we walked on to the Powder Tower.\n\nDinner at San Carlo was a Diavola pizza (spicy salami) and a lasagna. We'll let you guess who ordered which, and who ordered better. Then across the Legion Bridge at night, with the castle and Charles Bridge lit up across the water.\n\nOn Kampa Island the market had a tree over a carved nativity and a band playing below Charles Bridge. By Čertovka (literally \"Devil's Stream\") real devils were dancing with fire for Mikuláš Eve. We crossed back over Charles Bridge under its Old Town tower, and a vintage tram rattled past the National Museum on our way home.",
       "stops": [
         {
-          "name": "Lucerna passage",
-          "lat": 50.0816,
-          "lng": 14.4253
+          "name": "Náměstí Míru market",
+          "lat": 50.0755,
+          "lng": 14.4372
         },
         {
-          "name": "Na Příkopě",
-          "lat": 50.0857,
-          "lng": 14.4253
+          "name": "Lucerna passage",
+          "lat": 50.0811,
+          "lng": 14.426
+        },
+        {
+          "name": "Wenceslas Square",
+          "lat": 50.083,
+          "lng": 14.4255
         },
         {
           "name": "Powder Tower",
-          "lat": 50.087,
-          "lng": 14.4277
+          "lat": 50.0872,
+          "lng": 14.4273
         },
         {
           "name": "San Carlo",
-          "lat": 50.0767,
-          "lng": 14.4152
+          "lat": 50.0762,
+          "lng": 14.4154
         },
         {
           "name": "Legion Bridge",
-          "lat": 50.0812,
+          "lat": 50.0815,
           "lng": 14.4127
         },
         {
           "name": "Kampa Island",
-          "lat": 50.0857,
-          "lng": 14.4078
+          "lat": 50.0867,
+          "lng": 14.4086
         },
         {
           "name": "Charles Bridge",
           "lat": 50.0865,
           "lng": 14.4114
+        },
+        {
+          "name": "National Museum",
+          "lat": 50.079,
+          "lng": 14.431
         }
       ],
       "photos": [
         {
-          "src": "photos/2026-12-05-lucerna-horse.jpg",
-          "thumb": "photos/thumbs/2026-12-05-lucerna-horse.jpg",
-          "caption": "David Černý's St. Wenceslas on his upside-down horse, Lucerna passage",
-          "lat": 50.0816,
-          "lng": 14.4253
+          "src": "photos/2026-12-05-klobasa.jpg",
+          "thumb": "photos/thumbs/2026-12-05-klobasa.jpg",
+          "caption": "A klobása at the Náměstí Míru market to tide us over until dinner",
+          "lat": 50.0753,
+          "lng": 14.4361
         },
         {
           "src": "photos/2026-12-05-costa-gingerbread.jpg",
@@ -335,59 +345,65 @@
         {
           "src": "photos/2026-12-05-kfc-i-love-prague.jpg",
           "thumb": "photos/thumbs/2026-12-05-kfc-i-love-prague.jpg",
-          "caption": "The Colonel loves Prague too. We didn't eat there, we just loved the sign"
+          "caption": "The Colonel loves Prague too. We didn't eat there, we just loved the sign",
+          "lat": 50.0813,
+          "lng": 14.4266
+        },
+        {
+          "src": "photos/2026-12-05-lucerna-horse.jpg",
+          "thumb": "photos/thumbs/2026-12-05-lucerna-horse.jpg",
+          "caption": "David Černý's St. Wenceslas on his upside-down horse, Lucerna passage",
+          "lat": 50.0811,
+          "lng": 14.426
         },
         {
           "src": "photos/2026-12-05-mikulas.jpg",
           "thumb": "photos/thumbs/2026-12-05-mikulas.jpg",
-          "caption": "St. Nicholas, his angel and his devil on Mikuláš Eve",
-          "lat": 50.0857,
-          "lng": 14.4253
-        },
-        {
-          "src": "photos/2026-12-05-klobasa.jpg",
-          "thumb": "photos/thumbs/2026-12-05-klobasa.jpg",
-          "caption": "A market klobása to tide us over until dinner"
+          "caption": "St. Nicholas, his angel and his devil on Wenceslas Square, Mikuláš Eve",
+          "lat": 50.0826,
+          "lng": 14.4259
         },
         {
           "src": "photos/2026-12-05-rolling-pins.jpg",
           "thumb": "photos/thumbs/2026-12-05-rolling-pins.jpg",
-          "caption": "Carved rolling pins for patterned gingerbread"
+          "caption": "Carved rolling pins for patterned gingerbread at the Wenceslas Square market",
+          "lat": 50.0843,
+          "lng": 14.4236
         },
         {
           "src": "photos/2026-12-05-powder-tower.jpg",
           "thumb": "photos/thumbs/2026-12-05-powder-tower.jpg",
           "caption": "The Powder Tower, a 15th-century city gate",
-          "lat": 50.087,
-          "lng": 14.4277
+          "lat": 50.0872,
+          "lng": 14.4273
         },
         {
           "src": "photos/2026-12-05-san-carlo-pizza.jpg",
           "thumb": "photos/thumbs/2026-12-05-san-carlo-pizza.jpg",
           "caption": "The Diavola at San Carlo",
-          "lat": 50.0767,
-          "lng": 14.4152
+          "lat": 50.0762,
+          "lng": 14.4154
         },
         {
           "src": "photos/2026-12-05-san-carlo-lasagna.jpg",
           "thumb": "photos/thumbs/2026-12-05-san-carlo-lasagna.jpg",
           "caption": "…and the lasagna. Who ordered better?",
-          "lat": 50.0767,
-          "lng": 14.4152
+          "lat": 50.0762,
+          "lng": 14.4154
         },
         {
           "src": "photos/2026-12-05-castle-bridge-night.jpg",
           "thumb": "photos/thumbs/2026-12-05-castle-bridge-night.jpg",
           "caption": "Prague Castle and Charles Bridge at night",
-          "lat": 50.0812,
+          "lat": 50.0815,
           "lng": 14.4127
         },
         {
           "src": "photos/2026-12-05-kampa-tree-nativity.jpg",
           "thumb": "photos/thumbs/2026-12-05-kampa-tree-nativity.jpg",
           "caption": "Kampa's tree over a carved nativity",
-          "lat": 50.0857,
-          "lng": 14.4078
+          "lat": 50.0867,
+          "lng": 14.4086
         },
         {
           "src": "photos/2026-12-05-kampa-devils.mp4",
@@ -401,22 +417,22 @@
           "src": "photos/2026-12-05-kampa-market-above.jpg",
           "thumb": "photos/thumbs/2026-12-05-kampa-market-above.jpg",
           "caption": "The Kampa market from the Charles Bridge steps",
-          "lat": 50.0857,
-          "lng": 14.4078
+          "lat": 50.0868,
+          "lng": 14.4086
         },
         {
           "src": "photos/2026-12-05-bridge-tower-night.jpg",
           "thumb": "photos/thumbs/2026-12-05-bridge-tower-night.jpg",
           "caption": "The Old Town Bridge Tower at the end of Charles Bridge",
-          "lat": 50.0864,
-          "lng": 14.4136
+          "lat": 50.0863,
+          "lng": 14.4129
         },
         {
           "src": "photos/2026-12-05-vintage-tram.jpg",
           "thumb": "photos/thumbs/2026-12-05-vintage-tram.jpg",
           "caption": "A vintage tram rattling past the National Museum",
-          "lat": 50.079,
-          "lng": 14.431
+          "lat": 50.0786,
+          "lng": 14.4321
         },
         {
           "src": "photos/2026-12-05-purrague-tshirt.jpg",
@@ -428,9 +444,9 @@
         "q": "How much did Satia's market klobása cost?",
         "photo": "photos/thumbs/2026-12-05-klobasa.jpg",
         "options": [
-          90,
+          14,
           140,
-          220
+          14000
         ],
         "answer": 140,
         "rate": 22.48,
@@ -456,8 +472,8 @@
     },
     {
       "name": "Wenceslas Square market",
-      "lat": 50.082,
-      "lng": 14.427,
+      "lat": 50.083,
+      "lng": 14.4255,
       "dates": [
         "2026-12-04",
         "2026-12-05"
@@ -468,21 +484,14 @@
       "lat": 50.0755,
       "lng": 14.4372,
       "dates": [
-        "2026-12-04"
-      ]
-    },
-    {
-      "name": "Kampa Island market",
-      "lat": 50.0857,
-      "lng": 14.4078,
-      "dates": [
+        "2026-12-04",
         "2026-12-05"
       ]
     },
     {
-      "name": "Malostranské náměstí market",
-      "lat": 50.088,
-      "lng": 14.4035,
+      "name": "Kampa Island market",
+      "lat": 50.0867,
+      "lng": 14.4086,
       "dates": [
         "2026-12-05"
       ]

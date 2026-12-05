@@ -46,6 +46,7 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(255,107,95,0); } 100% { box-shadow: 0 0 0 0 rgba(255,107,95,0); } }
 .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 26px; }
 .stats div { font-size: 13px; opacity: .85; }
+.pgame .qopts button { font-size: 17px; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
 .statbtn { all: unset; cursor: pointer; font-size: 13px; opacity: .85; border-bottom: 1px dashed currentColor; padding-bottom: 2px; }
 .statbtn span { opacity: .75; }
 .statbtn b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; }
@@ -357,7 +358,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.quote ? '<blockquote class="q">“' + esc(x.quote.text) + '”<cite>— ' + esc(x.quote.by) + "</cite></blockquote>" : "") +
         (photos ? '<div class="photos">' + photos + "</div>" : "") +
         (x.price ? '<div class="quiz pgame"><div class="qhead">' + (x.price.photo ? '<img src="' + esc(x.price.photo) + '" alt="">' : "") + '<div><b>Guess the cost</b><p>' + esc(x.price.q) + '</p></div></div><div class="qopts">' +
-          x.price.options.map(function (o) { return '<button type="button" data-v="' + o + '">' + o + " Kč</button>"; }).join("") + '</div><div class="qres" hidden></div></div>' : "") +
+          x.price.options.map(function (o) { return '<button type="button" data-v="' + o + '">' + o.toLocaleString("en-US") + " CZK</button>"; }).join("") + '</div><div class="qres" hidden></div></div>' : "") +
         (x.quiz ? '<div class="quiz"><div class="qhead">' + (x.quiz.photo ? '<img src="' + esc(x.quiz.photo) + '" alt="">' : "") + '<div><b>Guessing game</b><p>' + esc(x.quiz.q) + '</p></div></div><div class="qopts">' +
           x.quiz.options.map(function (o) { return '<button type="button" data-v="' + o + '">' + o + "</button>"; }).join("") + '</div><div class="qres" hidden></div></div>' : "") +
         (x.spin && x.spin.pano ? '<div class="spin playable"><button type="button" class="fsx" aria-label="Close">×</button><div class="sechead"><b>Souvenir cup</b><p>Our mulled-wine cup from Náměstí Míru</p></div><div class="cvwrap"><canvas class="cup3d" data-pano="' + esc(x.spin.pano) + '" aria-label="' + esc(x.spin.caption) + '" role="img"></canvas><span class="spinhint">👆 Drag to spin</span><button type="button" class="playbtn">⤢ Full screen</button></div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") +
@@ -465,9 +466,9 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         var v = +b.dataset.v, ok = v === Q.answer;
         [].forEach.call(bs, function (o) { o.disabled = true; if (+o.dataset.v === Q.answer) o.className = "right"; });
         if (!ok) b.className = "wrong";
-        res.innerHTML = "<h5>" + (ok ? "🎉 You got it! " : (v > Q.answer ? "Too high! " : "Too low! ")) + Q.answer + " Kč, about " + usd(Q.answer) + "</h5><ul>" +
-          '<li><span>💱</span><span>Exchange rate (' + esc(Q.rateDate) + ')</span><b>$1 = ' + Q.rate.toFixed(2) + " Kč</b></li>" +
-          '<li><span>🌭</span><span>Klobása</span><b>' + Q.answer + " Kč</b></li>" +
+        res.innerHTML = "<h5>" + (ok ? "🎉 You got it! " : (v > Q.answer ? "Too high! " : "Too low! ")) + Q.answer + " CZK, about " + usd(Q.answer) + "</h5><ul>" +
+          '<li><span>💱</span><span>Exchange rate (' + esc(Q.rateDate) + ')</span><b>$1 = ' + Q.rate.toFixed(2) + " CZK</b></li>" +
+          '<li><span>🌭</span><span>Klobása</span><b>' + Q.answer + " CZK</b></li>" +
           '<li class="tot"><span></span><span>In US dollars</span><b>' + usd(Q.answer) + "</b></li></ul>" +
           (Q.note ? '<p class="note">' + esc(Q.note) + "</p>" : "") + '<button type="button">Play again</button>';
         res.hidden = false; res.querySelector("button").onclick = reset;
