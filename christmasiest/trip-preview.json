@@ -1,0 +1,433 @@
+{
+  "title": "The Christmasiest Trip",
+  "who": "Satia & Anthony",
+  "places": [
+    {
+      "id": "prague",
+      "name": "Prague",
+      "country": "Czechia",
+      "flag": "🇨🇿",
+      "lat": 50.087,
+      "lng": 14.421
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-03",
+      "place": "prague",
+      "title": "Hello, Prague",
+      "text": "We landed in Prague around lunchtime, and then spent three hours in the passport line at the airport, the longest either of us can remember.",
+      "stops": [],
+      "photos": [
+        {
+          "src": "photos/2026-12-03-pegasus-wing-vivid.jpg",
+          "thumb": "photos/thumbs/2026-12-03-pegasus-wing-vivid.jpg",
+          "caption": "Pegasus's winged horse on the wingtip, somewhere over the Balkans"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "place": "prague",
+      "title": "Waffles, a 600-year-old clock and three Christmas markets",
+      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom): a duck and pumpkin waffle with a fried egg, and a pulled pork waffle with red cabbage. Then Taiyaki Bar for a very chocolatey hot chocolate. They squeeze a marshmallow straight onto the lip of the cup and torch it brown right in front of you.\n\nOn to Old Town Square, where the big tree stands in front of the Týn Church. We got to the Astronomical Clock by accident five minutes before 3 PM: perfect timing, though Satia says five minutes in the cold was plenty. On the hour, the apostles parade past the little windows while Death rings his bell.\n\nThen Wenceslas Square for its own tree and market, and Primark for warm hats and layers.\n\nDinner was at the Náměstí Míru market under the twin spires of St. Ludmila's: mulled wine, a bramborák (a Czech potato pancake) with sauerkraut, and a \"Christmas hot dog\" with cranberry sauce and a mystery local sauce. The mulled wine came in a reusable cup printed with Josef Lada's 1951 painting Zimní radovánky (Winter Fun). Spin the cup below to see the whole painting.",
+      "stops": [
+        {
+          "name": "Coffee & Waffles",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "name": "Taiyaki Bar",
+          "lat": 50.0884,
+          "lng": 14.4191
+        },
+        {
+          "name": "Old Town Square",
+          "lat": 50.0875,
+          "lng": 14.4213
+        },
+        {
+          "name": "Astronomical Clock",
+          "lat": 50.087,
+          "lng": 14.4207
+        },
+        {
+          "name": "Wenceslas Square",
+          "lat": 50.0834,
+          "lng": 14.4256
+        },
+        {
+          "name": "Náměstí Míru market",
+          "lat": 50.0755,
+          "lng": 14.4378
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-04-coffee-waffles.jpg",
+          "thumb": "photos/thumbs/2026-12-04-coffee-waffles.jpg",
+          "caption": "Coffee & Waffles, dressed for Christmas",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-coffee-waffles-selfie.jpg",
+          "thumb": "photos/thumbs/2026-12-04-coffee-waffles-selfie.jpg",
+          "caption": "Satia and Anthony, bundled up outside Coffee & Waffles",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-upside-down-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-04-upside-down-tree.jpg",
+          "caption": "Yes, the tree at Coffee & Waffles hangs upside down",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-waffle-pulled-beef.jpg",
+          "thumb": "photos/thumbs/2026-12-04-waffle-pulled-beef.jpg",
+          "caption": "Pulled pork and red cabbage on a waffle",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-waffle-duck-pumpkin.jpg",
+          "thumb": "photos/thumbs/2026-12-04-waffle-duck-pumpkin.jpg",
+          "caption": "Duck and pumpkin waffle with a fried egg",
+          "lat": 50.0886,
+          "lng": 14.4177
+        },
+        {
+          "src": "photos/2026-12-04-taiyaki-bar.jpg",
+          "thumb": "photos/thumbs/2026-12-04-taiyaki-bar.jpg",
+          "caption": "The line outside Taiyaki Bar",
+          "lat": 50.0884,
+          "lng": 14.4191
+        },
+        {
+          "src": "photos/2026-12-04-taiyaki-softserve.jpg",
+          "thumb": "photos/thumbs/2026-12-04-taiyaki-softserve.jpg",
+          "caption": "Hot chocolate with a torched marshmallow rim at Taiyaki Bar",
+          "lat": 50.0884,
+          "lng": 14.4191
+        },
+        {
+          "src": "photos/2026-12-04-old-town-tree-tyn.jpg",
+          "thumb": "photos/thumbs/2026-12-04-old-town-tree-tyn.jpg",
+          "caption": "Old Town Square's tree in front of the Týn Church",
+          "lat": 50.0874,
+          "lng": 14.4216
+        },
+        {
+          "src": "photos/2026-12-04-old-town-market.jpg",
+          "thumb": "photos/thumbs/2026-12-04-old-town-market.jpg",
+          "caption": "The Old Town Square market",
+          "lat": 50.0874,
+          "lng": 14.4216
+        },
+        {
+          "src": "photos/2026-12-04-vanocni-trhy-praha.jpg",
+          "thumb": "photos/thumbs/2026-12-04-vanocni-trhy-praha.jpg",
+          "caption": "Vánoční trhy Praha: Prague Christmas Markets",
+          "lat": 50.0874,
+          "lng": 14.4216
+        },
+        {
+          "src": "photos/2026-12-04-clock-selfie.jpg",
+          "thumb": "photos/thumbs/2026-12-04-clock-selfie.jpg",
+          "caption": "Five minutes to 3 PM at the Astronomical Clock",
+          "lat": 50.0869,
+          "lng": 14.4207
+        },
+        {
+          "src": "photos/2026-12-04-astronomical-clock.jpg",
+          "thumb": "photos/thumbs/2026-12-04-astronomical-clock.jpg",
+          "caption": "The Astronomical Clock, installed in 1410",
+          "lat": 50.0869,
+          "lng": 14.4207
+        },
+        {
+          "src": "photos/2026-12-04-clock-show.mp4",
+          "thumb": "photos/thumbs/2026-12-04-clock-show.jpg",
+          "caption": "The clock striking 3 PM",
+          "type": "video",
+          "lat": 50.0869,
+          "lng": 14.4207
+        },
+        {
+          "src": "photos/2026-12-04-wenceslas-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-04-wenceslas-tree.jpg",
+          "caption": "Wenceslas Square's tree and market",
+          "lat": 50.0836,
+          "lng": 14.4256
+        },
+        {
+          "src": "photos/2026-12-04-wenceslas-tree-ambassador.jpg",
+          "thumb": "photos/thumbs/2026-12-04-wenceslas-tree-ambassador.jpg",
+          "caption": "The Wenceslas Square tree by the Hotel Ambassador",
+          "lat": 50.0836,
+          "lng": 14.4256
+        },
+        {
+          "src": "photos/2026-12-04-namesti-miru-gift-arch.jpg",
+          "thumb": "photos/thumbs/2026-12-04-namesti-miru-gift-arch.jpg",
+          "caption": "The giant lit-up gift that's the entrance to the Náměstí Míru market",
+          "lat": 50.0755,
+          "lng": 14.4372
+        },
+        {
+          "src": "photos/2026-12-04-namesti-miru-lights.jpg",
+          "thumb": "photos/thumbs/2026-12-04-namesti-miru-lights.jpg",
+          "caption": "Dinner at the Náměstí Míru market, under a canopy of lights",
+          "lat": 50.0755,
+          "lng": 14.4372
+        },
+        {
+          "src": "photos/2026-12-04-namesti-miru-lights-wide.jpg",
+          "thumb": "photos/thumbs/2026-12-04-namesti-miru-lights-wide.jpg",
+          "caption": "The Náměstí Míru market after dark",
+          "lat": 50.0755,
+          "lng": 14.4372
+        },
+        {
+          "src": "photos/2026-12-04-st-ludmila.jpg",
+          "thumb": "photos/thumbs/2026-12-04-st-ludmila.jpg",
+          "caption": "St. Ludmila's Church above the Náměstí Míru market",
+          "lat": 50.0755,
+          "lng": 14.4372
+        }
+      ],
+      "spin": {
+        "caption": "Josef Lada, Zimní radovánky (Winter Fun), 1951, wrapped around our mulled-wine cup.",
+        "frames": [
+          "photos/2026-12-04-lada-cup-front.jpg",
+          "photos/2026-12-04-lada-cup-sledding.jpg",
+          "photos/2026-12-04-lada-cup-tree.jpg",
+          "photos/2026-12-04-lada-cup-seam.jpg"
+        ],
+        "pano": "photos/2026-12-04-lada-cup-pano.jpg"
+      },
+      "markets": 3,
+      "quote": {
+        "text": "This will be our Christmasiest December ever.",
+        "by": "Satia, after seeing all the markets"
+      },
+      "quiz": {
+        "q": "Prague was cold. How many articles of clothing was Satia wearing?",
+        "photo": "photos/thumbs/2026-12-04-coffee-waffles-selfie.jpg",
+        "options": [
+          10,
+          15,
+          20
+        ],
+        "answer": 20,
+        "items": [
+          [
+            "hat",
+            "Warm hat",
+            1
+          ],
+          [
+            "gloves",
+            "Gloves (2 pairs)",
+            4
+          ],
+          [
+            "tights",
+            "Tights",
+            3
+          ],
+          [
+            "scarf",
+            "Scarf",
+            1
+          ],
+          [
+            "socks",
+            "Socks (2 pairs)",
+            4
+          ],
+          [
+            "undershirt",
+            "Undershirts",
+            2
+          ],
+          [
+            "hoodie",
+            "Hoodie",
+            1
+          ],
+          [
+            "fleece",
+            "Fleece",
+            1
+          ],
+          [
+            "jacket",
+            "Jacket",
+            1
+          ],
+          [
+            "shoes",
+            "Shoes",
+            2
+          ]
+        ]
+      },
+      "game": "hotcoco"
+    },
+    {
+      "date": "2026-12-05",
+      "place": "prague",
+      "title": "An upside-down horse, St. Nicholas and devils by the river",
+      "text": "Breakfast was a market klobása: a big grilled sausage in a sesame baguette with ketchup and mustard. Then a Costa coffee next to a giant gingerbread man, and a KFC that loves Prague as much as we do.\n\nOur walk started in the Lucerna passage, where David Černý's statue of St. Wenceslas sits on his horse, which hangs upside down from the ceiling. Then down Wenceslas Square and Na Příkopě, where St. Nicholas was out with an angel and a devil handing out treats (it's Mikuláš Eve, the night before St. Nicholas Day), and past rolling pins carved with patterns for gingerbread to the Powder Tower.\n\nDinner was Neapolitan pizza and lasagna at San Carlo. Then across the river at night, with the castle and Charles Bridge lit up across the water.\n\nOn Kampa Island the market had a tree over a carved nativity and a band playing below Charles Bridge. By Čertovka (literally \"Devil's Stream\") real devils were dancing with fire for Mikuláš Eve. We crossed back over Charles Bridge under its Old Town tower.",
+      "stops": [
+        {
+          "name": "Lucerna passage",
+          "lat": 50.0816,
+          "lng": 14.4253
+        },
+        {
+          "name": "Na Příkopě",
+          "lat": 50.0857,
+          "lng": 14.4253
+        },
+        {
+          "name": "Powder Tower",
+          "lat": 50.087,
+          "lng": 14.4277
+        },
+        {
+          "name": "San Carlo",
+          "lat": 50.0767,
+          "lng": 14.4152
+        },
+        {
+          "name": "Legion Bridge",
+          "lat": 50.0812,
+          "lng": 14.4127
+        },
+        {
+          "name": "Kampa Island",
+          "lat": 50.0857,
+          "lng": 14.4078
+        },
+        {
+          "name": "Charles Bridge",
+          "lat": 50.0865,
+          "lng": 14.4114
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-05-klobasa.jpg",
+          "thumb": "photos/thumbs/2026-12-05-klobasa.jpg",
+          "caption": "Breakfast: a klobása in a sesame baguette"
+        },
+        {
+          "src": "photos/2026-12-05-costa-gingerbread.jpg",
+          "thumb": "photos/thumbs/2026-12-05-costa-gingerbread.jpg",
+          "caption": "Satia and a very large gingerbread man"
+        },
+        {
+          "src": "photos/2026-12-05-kfc-i-love-prague.jpg",
+          "thumb": "photos/thumbs/2026-12-05-kfc-i-love-prague.jpg",
+          "caption": "The Colonel loves Prague too"
+        },
+        {
+          "src": "photos/2026-12-05-lucerna-horse.jpg",
+          "thumb": "photos/thumbs/2026-12-05-lucerna-horse.jpg",
+          "caption": "David Černý's St. Wenceslas on his upside-down horse, Lucerna passage",
+          "lat": 50.0816,
+          "lng": 14.4253
+        },
+        {
+          "src": "photos/2026-12-05-mikulas.jpg",
+          "thumb": "photos/thumbs/2026-12-05-mikulas.jpg",
+          "caption": "St. Nicholas, his angel and his devil on Mikuláš Eve",
+          "lat": 50.0857,
+          "lng": 14.4253
+        },
+        {
+          "src": "photos/2026-12-05-rolling-pins.jpg",
+          "thumb": "photos/thumbs/2026-12-05-rolling-pins.jpg",
+          "caption": "Carved rolling pins for patterned gingerbread"
+        },
+        {
+          "src": "photos/2026-12-05-powder-tower.jpg",
+          "thumb": "photos/thumbs/2026-12-05-powder-tower.jpg",
+          "caption": "The Powder Tower, a 15th-century city gate",
+          "lat": 50.087,
+          "lng": 14.4277
+        },
+        {
+          "src": "photos/2026-12-05-san-carlo-pizza.jpg",
+          "thumb": "photos/thumbs/2026-12-05-san-carlo-pizza.jpg",
+          "caption": "Neapolitan pizza at San Carlo",
+          "lat": 50.0767,
+          "lng": 14.4152
+        },
+        {
+          "src": "photos/2026-12-05-san-carlo-lasagna.jpg",
+          "thumb": "photos/thumbs/2026-12-05-san-carlo-lasagna.jpg",
+          "caption": "And a lasagna",
+          "lat": 50.0767,
+          "lng": 14.4152
+        },
+        {
+          "src": "photos/2026-12-05-castle-bridge-night.jpg",
+          "thumb": "photos/thumbs/2026-12-05-castle-bridge-night.jpg",
+          "caption": "Prague Castle and Charles Bridge at night",
+          "lat": 50.0812,
+          "lng": 14.4127
+        },
+        {
+          "src": "photos/2026-12-05-kampa-tree-nativity.jpg",
+          "thumb": "photos/thumbs/2026-12-05-kampa-tree-nativity.jpg",
+          "caption": "Kampa's tree over a carved nativity",
+          "lat": 50.0857,
+          "lng": 14.4078
+        },
+        {
+          "src": "photos/2026-12-05-kampa-devils.mp4",
+          "thumb": "photos/thumbs/2026-12-05-kampa-devils.jpg",
+          "caption": "Devils with fire by Čertovka, the \"Devil's Stream\"",
+          "lat": 50.0871,
+          "lng": 14.4083,
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-05-kampa-market-above.jpg",
+          "thumb": "photos/thumbs/2026-12-05-kampa-market-above.jpg",
+          "caption": "The Kampa market from the Charles Bridge steps",
+          "lat": 50.0857,
+          "lng": 14.4078
+        },
+        {
+          "src": "photos/2026-12-05-bridge-tower-night.jpg",
+          "thumb": "photos/thumbs/2026-12-05-bridge-tower-night.jpg",
+          "caption": "The Old Town Bridge Tower at the end of Charles Bridge",
+          "lat": 50.0864,
+          "lng": 14.4136
+        },
+        {
+          "src": "photos/2026-12-05-vintage-tram.jpg",
+          "thumb": "photos/thumbs/2026-12-05-vintage-tram.jpg",
+          "caption": "A vintage tram by the National Museum",
+          "lat": 50.079,
+          "lng": 14.431
+        },
+        {
+          "src": "photos/2026-12-05-purrague-tshirt.jpg",
+          "thumb": "photos/thumbs/2026-12-05-purrague-tshirt.jpg",
+          "caption": "Spotted in a souvenir shop: Purrague, Czech Me-owt!"
+        }
+      ],
+      "markets": 2
+    }
+  ],
+  "version": "0.50",
+  "updated": "Dec 5, 5:40 PM"
+}
