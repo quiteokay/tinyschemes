@@ -81,7 +81,7 @@
         {
           "src": "photos/2026-12-04-upside-down-tree.jpg",
           "thumb": "photos/thumbs/2026-12-04-upside-down-tree.jpg",
-          "caption": "The upside-down Christmas tree inside",
+          "caption": "Yes, the tree at Coffee & Waffles hangs upside down",
           "lat": 50.0886,
           "lng": 14.4177
         },
@@ -142,13 +142,6 @@
           "lng": 14.4207
         },
         {
-          "src": "photos/2026-12-04-clock-selfie-crowd.jpg",
-          "thumb": "photos/thumbs/2026-12-04-clock-selfie-crowd.jpg",
-          "caption": "Waiting for the clock to strike the hour",
-          "lat": 50.0869,
-          "lng": 14.4207
-        },
-        {
           "src": "photos/2026-12-04-astronomical-clock.jpg",
           "thumb": "photos/thumbs/2026-12-04-astronomical-clock.jpg",
           "caption": "The Astronomical Clock, installed in 1410",
@@ -180,7 +173,7 @@
         {
           "src": "photos/2026-12-04-namesti-miru-gift-arch.jpg",
           "thumb": "photos/thumbs/2026-12-04-namesti-miru-gift-arch.jpg",
-          "caption": "A giant lit-up gift at the Náměstí Míru market",
+          "caption": "The giant lit-up gift that's the entrance to the Náměstí Míru market",
           "lat": 50.0755,
           "lng": 14.4372
         },
@@ -286,6 +279,6 @@
       "game": "hotcoco"
     }
   ],
-  "version": "0.14",
-  "updated": "Dec 5, 2:20 AM"
+  "version": "0.15",
+  "updated": "Dec 5, 2:21 AM"
 }

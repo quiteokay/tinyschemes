@@ -278,7 +278,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.spin && !x.spin.pano ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");
       entry.addEventListener("click", function (e) {
-        if (e.target.closest("a,button")) return;
+        if (e.target.closest("a,button,canvas,.spin,.hc,.quiz,.photos")) return;
         clearOn(); entry.classList.add("on"); press(x.place); stopLayer.clearLayers();
         if (x.stops.length) { addStops(x.stops); map.flyToBounds(L.latLngBounds(x.stops.map(function (q) { return [q.lat, q.lng]; })).pad(0.6), { duration: .8, maxZoom: 16 }); }
         else map.flyTo([p.lat, p.lng], 11, { duration: .8 });
