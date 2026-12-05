@@ -52,7 +52,7 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 /* Layout */
 main { max-width: 880px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
 .mapcard { margin-top: -18px; position: relative; z-index: 2; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.08); }
-#map { height: 360px; background: #dfe7e2; }
+#map { height: 360px; background: #f2efe9; }
 #map { position: relative; }
 .mapcard { position: relative; }
 #mapfs { position: absolute; top: 10px; right: 10px; z-index: 500; width: 40px; height: 40px; border-radius: 10px; border: 0; background: #fff; color: #1d2420; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
@@ -246,7 +246,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 
     // Map
     var map = L.map("map", { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 20, subdomains: "abcd", attribution: "© OpenStreetMap contributors © CARTO" }).addTo(map);
     var route = visited.map(function (id) { return byId[id]; });
     var pts = route.map(function (p) { return [p.lat, p.lng]; });
     L.polyline(pts, { color: "#a8322d", weight: 3, dashArray: "6 8", opacity: .9 }).addTo(map);
