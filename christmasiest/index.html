@@ -163,7 +163,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   <p class="tbc">To be continued… 🎄</p>
 </main>
 
-<footer>Made with love (and mulled wine). Please don't share this link publicly.</footer>
+<footer>Made with love (and mulled wine) <span id="ver"></span><br>Please don't share this link publicly.</footer>
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <button class="x" id="lbx" aria-label="Close">×</button>
@@ -188,6 +188,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     var visited = []; T.days.forEach(function (x) { if (visited.indexOf(x.place) < 0) visited.push(x.place); });
     var last = T.days[T.days.length - 1], cur = byId[last.place];
     document.getElementById("who").textContent = T.who;
+    if (T.version) document.getElementById("ver").textContent = "· v" + T.version + (T.updated ? " · " + T.updated : "");
     document.getElementById("now").lastElementChild.textContent = "Now in " + cur.name + " " + cur.flag;
 
     var start = new Date(T.days[0].date), end = new Date(last.date);
