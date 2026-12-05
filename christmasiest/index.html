@@ -229,8 +229,10 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   function d(iso) { var p = iso.split("-"); return { day: +p[2], mon: MON[+p[1] - 1] }; }
   function gmaps(s) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name) + "&query_place_id=&center=" + s.lat + "," + s.lng; }
 
-  fetch("trip.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(render);
-  var PAGE_VER = "0.50";
+  fetch("trip.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(render).then(jumpToDay);
+  function jumpToDay() { var h = location.hash.slice(1), t = h && document.getElementById(h); if (t) setTimeout(function () { t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300); }
+  addEventListener("hashchange", jumpToDay);
+  var PAGE_VER = "0.51";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -328,7 +330,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         h.innerHTML = "<h3>" + p.flag + " " + esc(p.name) + "</h3><span>" + span + "" + "</span>";
         tl.appendChild(h); lastPlace = x.place;
       }
-      var dd = d(x.date), el = document.createElement("article"); el.className = "day";
+      var dd = d(x.date), el = document.createElement("article"); el.className = "day"; el.id = "dec" + Number(x.date.slice(8));
       var photos = x.photos.map(function (ph) {
         var n = photoList.push(ph) - 1;
         return '<button type="button" data-n="' + n + '" aria-label="' + esc(ph.caption) + '"><img loading="lazy" src="' + esc(ph.thumb || ph.src) + '" alt="' + esc(ph.caption) + '">' + (ph.type === "video" ? '<span class="play"><span>▶</span></span>' : "") + "</button>";
