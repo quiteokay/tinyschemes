@@ -53,6 +53,13 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 main { max-width: 880px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
 .mapcard { margin-top: -18px; position: relative; z-index: 2; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.08); }
 #map { height: 360px; background: #dfe7e2; }
+#map { position: relative; }
+.mapcard { position: relative; }
+#mapfs { position: absolute; top: 10px; right: 10px; z-index: 500; width: 40px; height: 40px; border-radius: 10px; border: 0; background: #fff; color: #1d2420; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
+.mapcard.fs { position: fixed; inset: 0; z-index: 3000; margin: 0; border-radius: 0; border: 0; display: flex; flex-direction: column; }
+.mapcard.fs #map { flex: 1; height: auto; }
+.mapcard.fs #mapfs { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); }
+.mapcard.fs .legend { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-top: 1px solid var(--line); }
 .chip { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 600 14px var(--sans); cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: var(--bg); }
@@ -179,7 +186,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 
 <main>
   <section class="mapcard" aria-label="Map of the trip so far">
-    <div id="map"></div>
+    <div id="map"></div><button type="button" id="mapfs" aria-label="Full-screen map">⤢</button>
     <div class="legend" id="legend"></div>
   </section>
 
@@ -251,6 +258,11 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       cityMarkers[p.id] = m;
     });
     var stopLayer = L.layerGroup().addTo(map);
+    var mc = document.querySelector(".mapcard"), mb = document.getElementById("mapfs");
+    function mapFs(on) { mc.classList.toggle("fs", on); document.documentElement.classList.toggle("fsopen", on); mb.textContent = on ? "×" : "⤢"; mb.setAttribute("aria-label", on ? "Close full-screen map" : "Full-screen map");
+      map.scrollWheelZoom[on ? "enable" : "disable"](); setTimeout(function () { map.invalidateSize(); }, 50); }
+    mb.onclick = function () { mapFs(!mc.classList.contains("fs")); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mc.classList.contains("fs")) mapFs(false); });
     var allBounds = L.latLngBounds(pts).pad(0.15);
     if (pts.length === 1) { var c0 = L.latLng(pts[0]); allBounds = L.latLngBounds([c0.lat - 0.02, c0.lng - 0.04], [c0.lat + 0.02, c0.lng + 0.04]); }
     map.fitBounds(allBounds);
