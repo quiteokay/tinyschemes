@@ -59,6 +59,7 @@ main { max-width: 880px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inse
 .mapcard.fs { position: fixed; inset: 0; z-index: 3000; margin: 0; border-radius: 0; border: 0; display: flex; flex-direction: column; }
 .mapcard.fs #map { flex: 1; height: auto; }
 .mapcard.fs #mapfs { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); }
+.mapcard.fs .leaflet-top { top: env(safe-area-inset-top, 0px); }
 .mapcard.fs .legend { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-top: 1px solid var(--line); }
 .chip { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 600 14px var(--sans); cursor: pointer; }
