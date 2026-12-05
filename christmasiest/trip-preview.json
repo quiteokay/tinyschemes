@@ -282,7 +282,7 @@
       "date": "2026-12-05",
       "place": "prague",
       "title": "An upside-down horse, St. Nicholas and devils by the river",
-      "text": "Breakfast was a market klobása: a big grilled sausage in a sesame baguette with ketchup and mustard. Then a Costa coffee next to a giant gingerbread man, and a KFC that loves Prague as much as we do.\n\nOur walk started in the Lucerna passage, where David Černý's statue of St. Wenceslas sits on his horse, which hangs upside down from the ceiling. Then down Wenceslas Square and Na Příkopě, where St. Nicholas was out with an angel and a devil handing out treats (it's Mikuláš Eve, the night before St. Nicholas Day), and past rolling pins carved with patterns for gingerbread to the Powder Tower.\n\nDinner was Neapolitan pizza and lasagna at San Carlo. Then across the river at night, with the castle and Charles Bridge lit up across the water.\n\nOn Kampa Island the market had a tree over a carved nativity and a band playing below Charles Bridge. By Čertovka (literally \"Devil's Stream\") real devils were dancing with fire for Mikuláš Eve. We crossed back over Charles Bridge under its Old Town tower.",
+      "text": "Breakfast was a market klobása: a big grilled sausage in a sesame baguette with ketchup and mustard. Then a Costa coffee next to a giant gingerbread man, and a KFC that loves Prague as much as we do.\n\nOur walk started in the Lucerna passage, where David Černý's statue of St. Wenceslas sits on his horse, which hangs upside down from the ceiling. Then down Wenceslas Square and Na Příkopě, where St. Nicholas was out with an angel and a devil handing out treats (it's Mikuláš Eve, the night before St. Nicholas Day), and past rolling pins carved with patterns for gingerbread to the Powder Tower.\n\nDinner at San Carlo was a Diavola pizza (spicy salami) and a lasagna. We'll let you guess who ordered which, and who ordered better. Then across the river at night, with the castle and Charles Bridge lit up across the water.\n\nOn Kampa Island the market had a tree over a carved nativity and a band playing below Charles Bridge. By Čertovka (literally \"Devil's Stream\") real devils were dancing with fire for Mikuláš Eve. We crossed back over Charles Bridge under its Old Town tower.",
       "stops": [
         {
           "name": "Lucerna passage",
@@ -365,14 +365,14 @@
         {
           "src": "photos/2026-12-05-san-carlo-pizza.jpg",
           "thumb": "photos/thumbs/2026-12-05-san-carlo-pizza.jpg",
-          "caption": "Neapolitan pizza at San Carlo",
+          "caption": "The Diavola at San Carlo",
           "lat": 50.0767,
           "lng": 14.4152
         },
         {
           "src": "photos/2026-12-05-san-carlo-lasagna.jpg",
           "thumb": "photos/thumbs/2026-12-05-san-carlo-lasagna.jpg",
-          "caption": "And a lasagna",
+          "caption": "…and the lasagna. Who ordered better?",
           "lat": 50.0767,
           "lng": 14.4152
         },
