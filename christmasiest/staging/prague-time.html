@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f3a2e">
+<title>What time is it in Prague? (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f2ea; --card: #fffdf8; --ink: #1d2420; --muted: #66706a; --line: #e4ddd0;
+  --pine: #1f3a2e; --berry: #a8322d; --gold: #c08a2b; --good: #2f7d4f;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111714; --card: #18201c; --ink: #eef0ea; --muted: #9aa49d; --line: #2a342f; --berry: #e2766f; --gold: #e0b25c; --good: #6cc492; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+
+header { position: relative; overflow: hidden; background: #1f3a2e; color: #fff;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px)); }
+header .wrap { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; white-space: nowrap; }
+.tag { display: inline-block; font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 clamp(28px, 7vw, 40px)/1.05 var(--serif); margin: 12px 0 0; text-wrap: balance; }
+.prog { display: flex; gap: 5px; margin-top: 12px; }
+.prog i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); }
+.prog i.done { background: #8fc4a6; } .prog i.miss { background: #ff8a80; } .prog i.cur { background: #fff; }
+
+main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.lead { font-size: 17px; margin: 0 0 14px; }
+.big { font: 700 clamp(30px, 8vw, 44px)/1.1 var(--serif); color: var(--berry); margin: 6px 0; }
+.muted { color: var(--muted); font-size: 14px; }
+select { width: 100%; font: 600 16px var(--sans); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin-top: 6px; }
+.btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; font: 700 17px var(--sans); padding: 15px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--pine); color: #fff; margin-top: 16px; }
+@media (prefers-color-scheme: dark) { .btn { background: #8fc4a6; color: #111714; } }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.rounds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.rounds span { font-size: 13px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); }
+
+.kicker { font: 700 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--berry); margin: 0 0 2px; }
+.rname { font: 700 24px/1.15 var(--serif); margin: 0; }
+.tip { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+.yours { margin-top: 14px; display: grid; grid-template-columns: 1fr; justify-items: center; }
+.yours .lbl { justify-self: start; font-weight: 600; font-size: 14px; }
+.yours .lbl b { color: var(--berry); }
+.yours svg { width: 100%; max-width: 260px; height: auto; max-height: 210px; margin-top: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; margin: 16px 0 10px; padding: 7px 12px; border-radius: 999px; background: #ffe7b0; color: #7a5200; font-weight: 700; font-size: 14px; }
+.q { font: 700 18px var(--serif); margin: 0 0 8px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt { position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 8px 6px 6px; cursor: pointer; transition: transform .12s, border-color .15s; }
+.opt:active { transform: scale(.97); }
+@media (hover: hover) { .opt:hover:not(:disabled) { border-color: var(--gold); } }
+.opt svg { width: 100%; height: 150px; display: block; }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+.opt.wrong { border-color: var(--berry); opacity: .75; }
+.opt .badge { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; font-size: 15px; }
+.opt.right .badge { background: var(--good); } .opt.wrong .badge { background: var(--berry); }
+.opt .letter { position: absolute; top: 6px; left: 8px; font: 700 12px var(--sans); color: var(--muted); }
+.fb { margin-top: 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.fb b { font-family: var(--serif); font-size: 19px; }
+.fb p { margin: 4px 0 0; }
+.end-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.end-list li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.hidden { display: none !important; }
+
+/* little animations */
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 1.4s ease-in-out infinite; }
+@keyframes flick { 0%,100% { transform: scale(1, 1) rotate(-2deg); } 50% { transform: scale(.92, 1.08) rotate(2deg); } }
+.bird, .cuckoo-txt { transform-box: fill-box; transform-origin: 0% 50%; transform: scale(0); }
+.pop .bird { animation: cuckoo 1.6s ease-out forwards; }
+.pop .cuckoo-txt { transform-origin: 50% 100%; animation: cuckoo 1.6s .2s ease-out forwards; }
+@keyframes cuckoo { 0% { transform: scale(0); } 20% { transform: scale(1.25) translateX(6px); } 35% { transform: scale(1); } 100% { transform: scale(1); } }
+.pend { transform-box: view-box; transform-origin: 100px 210px; animation: swing 1.2s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) { #snow, .flame, .pend { animation: none; } #snow { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <canvas id="snow"></canvas>
+  <div class="wrap">
+    <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+    <h1 id="title">What time is it in Prague?</h1>
+    <div class="prog" id="prog"></div>
+  </div>
+</header>
+
+<main>
+  <!-- Start -->
+  <section id="start">
+    <div class="card">
+      <p class="muted" id="where"></p>
+      <div class="big" id="ahead"></div>
+      <p class="lead" id="aheadSub"></p>
+      <label class="muted" for="city">Not where you are? Pretend you're in…</label>
+      <select id="city"></select>
+      <p class="muted" style="margin:14px 0 0">9 rounds, 9 different clocks (each one's a surprise). Each round shows the time where you are, and you pick the matching time in Prague.</p>
+      <button class="btn" id="go">Start the clock 🕰️</button>
+    </div>
+  </section>
+
+  <!-- Round -->
+  <section id="round" class="hidden">
+    <p class="kicker" id="rk"></p>
+    <h2 class="rname" id="rn"></h2>
+    <p class="tip" id="rt"></p>
+    <div class="card yours">
+      <div class="lbl">Where you are · <b id="yc"></b></div>
+      <div id="yclock"></div>
+    </div>
+    <div class="chip" id="rule"></div>
+    <p class="q">Which one shows Prague?</p>
+    <div class="opts" id="opts"></div>
+    <div class="fb hidden" id="fb"></div>
+    <button class="btn hidden" id="next">Next clock →</button>
+  </section>
+
+  <!-- End -->
+  <section id="end" class="hidden">
+    <div class="card">
+      <p class="kicker">Final score</p>
+      <div class="big" id="score"></div>
+      <p class="lead" id="rank"></p>
+      <ul class="end-list" id="recap"></ul>
+      <button class="btn" id="share">Share my score</button>
+      <button class="btn ghost" id="again">Play again (new times)</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var PRAGUE = "Europe/Prague";
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- time helpers ----------
+  function tzOffset(tz, d) { // minutes east of UTC
+    var o = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      .formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+    var u = Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour % 24, +o.minute, +o.second);
+    return Math.round((u - Math.floor(d.getTime() / 1000) * 1000) / 60000);
+  }
+  function minutesNow(tz) {
+    var d = new Date(), utc = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return mod(utc + tzOffset(tz, d), 1440);
+  }
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  var use12 = (function () {
+    try { var hc = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hourCycle; if (hc) return hc === "h12" || hc === "h11"; } catch (e) {}
+    return /AM|PM/i.test(new Date(2020, 0, 1, 15).toLocaleTimeString());
+  })();
+  function fmt(min, force24) {
+    var h = Math.floor(min / 60) % 24, m = min % 60;
+    if (use12 && !force24) return (h % 12 || 12) + ":" + pad(m) + " " + (h < 12 ? "AM" : "PM");
+    return pad(h) + ":" + pad(m);
+  }
+  function dur(a) {
+    a = Math.abs(a); var h = Math.floor(a / 60), m = a % 60, s = "";
+    if (h) s = h + (h === 1 ? " hour" : " hours");
+    if (m) s += (s ? " " : "") + m + " min";
+    return s || "0 hours";
+  }
+  function cityOf(tz) { return tz.split("/").pop().replace(/_/g, " "); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+
+  // ---------- SVG helpers ----------
+  function pt(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; }
+  function line(cx, cy, r0, r1, deg, color, w) {
+    var a = pt(cx, cy, r0, deg), b = pt(cx, cy, r1, deg);
+    return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + color + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  }
+  function hands(cx, cy, min, hl, ml, color, hw, mw) {
+    var h = (min / 60) % 12, m = min % 60;
+    return line(cx, cy, -hl * .18, hl, h * 30, color, hw) + line(cx, cy, -ml * .15, ml, m * 6, color, mw);
+  }
+  function txt(x, y, s, size, fill, extra) {
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size + '" fill="' + fill + '" text-anchor="middle" dominant-baseline="central" ' + (extra || 'font-family="Fraunces, Georgia, serif" font-weight="700"') + '>' + s + '</text>';
+  }
+  var ROMAN = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  var ROMAN_SUN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  function svg(vb, body) { return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + body + '</svg>'; }
+
+  // ---------- clocks ----------
+  var SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
+  function digit(x, y, d, on, off) {
+    var w = 34, h = 62, t = 7, lit = d === null ? "" : SEG[d], s = "";
+    var r = { a: [x + 4, y, w - 8, t], g: [x + 4, y + h / 2 - t / 2, w - 8, t], d: [x + 4, y + h - t, w - 8, t],
+      f: [x, y + 4, t, h / 2 - 6], b: [x + w - t, y + 4, t, h / 2 - 6], e: [x, y + h / 2 + 2, t, h / 2 - 6], c: [x + w - t, y + h / 2 + 2, t, h / 2 - 6] };
+    for (var k in r) s += '<rect x="' + r[k][0] + '" y="' + r[k][1] + '" width="' + r[k][2] + '" height="' + r[k][3] + '" rx="3" fill="' + (lit.indexOf(k) >= 0 ? on : off) + '"/>';
+    return s;
+  }
+  var CLOCKS = {
+    digital: function (min) {
+      var h = Math.floor(min / 60), m = min % 60, on = "#ff4a3d", off = "#3a1714", hh = use12 ? (h % 12 || 12) : h;
+      var s = '<rect x="4" y="10" width="232" height="92" rx="18" fill="#2a2a2a"/><rect x="12" y="18" width="216" height="76" rx="12" fill="#120c0b"/>';
+      s += digit(18, 25, hh >= 10 ? Math.floor(hh / 10) : (use12 ? null : 0), on, off) + digit(58, 25, hh % 10, on, off);
+      s += '<circle cx="102" cy="45" r="4.5" fill="' + on + '"/><circle cx="102" cy="68" r="4.5" fill="' + on + '"/>';
+      s += digit(114, 25, Math.floor(m / 10), on, off) + digit(154, 25, m % 10, on, off);
+      if (use12) {
+        s += txt(210, 40, "AM", 12, h < 12 ? on : off, 'font-family="Inter, sans-serif" font-weight="700"') + txt(210, 72, "PM", 12, h >= 12 ? on : off, 'font-family="Inter, sans-serif" font-weight="700"');
+      }
+      s += '<rect x="40" y="102" width="20" height="6" rx="2" fill="#2a2a2a"/><rect x="180" y="102" width="20" height="6" rx="2" fill="#2a2a2a"/>';
+      return svg("0 0 240 112", s);
+    },
+    analog: function (min) {
+      var cx = 100, cy = 106, s = '<circle cx="100" cy="108" r="92" fill="#000" opacity=".12"/><circle cx="' + cx + '" cy="' + cy + '" r="92" fill="#a8322d"/><circle cx="' + cx + '" cy="' + cy + '" r="82" fill="#fffdf8"/>';
+      for (var i = 0; i < 60; i++) s += line(cx, cy, i % 5 ? 76 : 71, 79, i * 6, "#1d2420", i % 5 ? 1 : 2.5);
+      for (var n = 1; n <= 12; n++) { var p = pt(cx, cy, 61, n * 30); s += txt(p[0], p[1], n, 17, "#1d2420"); }
+      // holly
+      s += '<ellipse cx="88" cy="16" rx="13" ry="6" fill="#2f6b45" transform="rotate(-25 88 16)"/><ellipse cx="112" cy="16" rx="13" ry="6" fill="#2f6b45" transform="rotate(25 112 16)"/>';
+      s += '<circle cx="96" cy="20" r="4.5" fill="#d6332b"/><circle cx="104" cy="20" r="4.5" fill="#d6332b"/><circle cx="100" cy="14" r="4.5" fill="#d6332b"/>';
+      s += hands(cx, cy, min, 42, 64, "#1d2420", 6, 4) + '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#c08a2b"/>';
+      return svg("0 0 200 204", s);
+    },
+    watch: function (min) {
+      var cx = 100, cy = 125, s = '<rect x="68" y="0" width="64" height="250" rx="10" fill="#6b4a2f"/>';
+      s += '<line x1="74" y1="4" x2="74" y2="246" stroke="#c9a27a" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="126" y1="4" x2="126" y2="246" stroke="#c9a27a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+      s += '<ellipse cx="100" cy="214" rx="3.5" ry="2.5" fill="#3b2818"/><ellipse cx="100" cy="230" rx="3.5" ry="2.5" fill="#3b2818"/>';
+      s += '<rect x="168" y="116" width="11" height="18" rx="3" fill="#a87521"/>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="72" fill="#c08a2b"/><circle cx="' + cx + '" cy="' + cy + '" r="67" fill="#e7c36b"/><circle cx="' + cx + '" cy="' + cy + '" r="61" fill="#1f2a44"/>';
+      for (var i = 0; i < 12; i++) s += line(cx, cy, i % 3 ? 50 : 44, 56, i * 30, i === 0 ? "#e7c36b" : "#fff", i % 3 ? 2.5 : 5);
+      s += txt(cx, 96, "PRAHA", 8, "#e7c36b", 'font-family="Inter, sans-serif" font-weight="700" letter-spacing="2"');
+      s += hands(cx, cy, min, 30, 46, "#f4f1e6", 6, 4) + '<circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="#e7c36b"/>';
+      return svg("0 0 200 250", s);
+    },
+    tram: function (min) {
+      var s = '<defs><pattern id="dm" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="none"/><path d="M0 3.5H4M3.5 0V4" stroke="#0d0d0d" stroke-width="1"/></pattern></defs>';
+      s += '<rect x="2" y="6" width="236" height="132" rx="12" fill="#3a3d40"/><rect x="10" y="14" width="220" height="116" rx="6" fill="#0d0d0d"/>';
+      s += '<text x="20" y="36" font-size="13" fill="#ffb000" font-family="ui-monospace, Menlo, monospace" font-weight="700">STAROMĚSTSKÁ</text>';
+      s += '<rect x="20" y="46" width="30" height="20" rx="3" fill="#ffb000"/><text x="35" y="60" text-anchor="middle" font-size="13" fill="#0d0d0d" font-family="ui-monospace, Menlo, monospace" font-weight="700">22</text>';
+      s += '<text x="58" y="61" font-size="13" fill="#ffb000" font-family="ui-monospace, Menlo, monospace" font-weight="700">Bílá Hora</text>';
+      s += '<text x="20" y="82" font-size="10" fill="#b07a00" font-family="ui-monospace, Menlo, monospace" font-weight="700">ČAS</text>';
+      s += '<text x="120" y="112" text-anchor="middle" font-size="40" fill="#ffb000" font-family="ui-monospace, Menlo, monospace" font-weight="700" letter-spacing="3">' + fmt(min, true) + '</text>';
+      s += '<rect x="10" y="14" width="220" height="116" rx="6" fill="url(#dm)" opacity=".7"/>';
+      return svg("0 0 240 144", s);
+    },
+    tower: function (min) {
+      var cx = 100, cy = 150, s = '';
+      s += '<polygon points="100,6 103,14 112,14 105,19 108,28 100,22 92,28 95,19 88,14 97,14" fill="#e0b25c"/>';
+      s += '<polygon points="100,26 56,104 144,104" fill="#2d4a3e"/><polyline points="62,94 100,30 138,94" fill="none" stroke="#fff" stroke-width="3" opacity=".55" stroke-linejoin="round"/>';
+      s += '<rect x="50" y="98" width="100" height="10" rx="5" fill="#fff"/>';
+      s += '<rect x="58" y="106" width="84" height="154" fill="#eadfc9"/><rect x="58" y="106" width="84" height="154" fill="none" stroke="#cbbd9f" stroke-width="2"/>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="37" fill="#fffdf8" stroke="#c08a2b" stroke-width="4"/>';
+      for (var i = 0; i < 12; i++) { var p = pt(cx, cy, 27, i * 30); s += txt(p[0], p[1], ROMAN[i], 8.5, "#1d2420", 'font-family="Georgia, serif" font-weight="700"'); }
+      s += hands(cx, cy, min, 17, 27, "#1d2420", 4, 2.6) + '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#c08a2b"/>';
+      s += '<rect x="54" y="190" width="92" height="7" rx="3.5" fill="#fff"/>';
+      s += '<path d="M88 252 V222 a12 12 0 0 1 24 0 V252 Z" fill="#ffd27a" stroke="#8a6a3f" stroke-width="3"/><line x1="100" y1="210" x2="100" y2="252" stroke="#8a6a3f" stroke-width="2"/>';
+      return svg("46 0 108 262", s);
+    },
+    cuckoo: function (min) {
+      var cx = 100, cy = 146, s = '';
+      // pendulum + weights
+      s += '<g class="pend"><line x1="100" y1="200" x2="100" y2="252" stroke="#3b2818" stroke-width="2"/><circle cx="100" cy="254" r="9" fill="#c08a2b"/></g>';
+      s += '<line x1="76" y1="200" x2="76" y2="236" stroke="#555" stroke-width="1.5" stroke-dasharray="2 2"/><line x1="124" y1="200" x2="124" y2="226" stroke="#555" stroke-width="1.5" stroke-dasharray="2 2"/>';
+      s += '<ellipse cx="76" cy="246" rx="7" ry="12" fill="#6b3f1f"/><ellipse cx="124" cy="236" rx="7" ry="12" fill="#6b3f1f"/>';
+      s += '<path d="M70 242h12M70 248h12M118 232h12M118 238h12" stroke="#3b2210" stroke-width="1.5"/>';
+      // house
+      s += '<rect x="46" y="92" width="108" height="112" rx="4" fill="#8a5a34"/>';
+      s += '<polygon points="100,26 28,100 172,100" fill="#5b3a20"/><polyline points="30,98 100,28 170,98" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>';
+      s += '<ellipse cx="86" cy="26" rx="12" ry="5" fill="#2f6b45" transform="rotate(-30 86 26)"/><ellipse cx="114" cy="26" rx="12" ry="5" fill="#2f6b45" transform="rotate(30 114 26)"/><circle cx="100" cy="24" r="5" fill="#d6332b"/>';
+      s += '<ellipse cx="52" cy="198" rx="10" ry="4" fill="#2f6b45" transform="rotate(-30 52 198)"/><ellipse cx="148" cy="198" rx="10" ry="4" fill="#2f6b45" transform="rotate(30 148 198)"/>';
+      // door + bird
+      s += '<rect x="88" y="58" width="24" height="24" rx="3" fill="#2a180c"/>';
+      s += '<g class="bird"><ellipse cx="104" cy="71" rx="12" ry="7" fill="#f0c24b"/><circle cx="114" cy="65" r="6" fill="#f0c24b"/><polygon points="119,64 128,66 119,68" fill="#e0782b"/><circle cx="115.5" cy="63.5" r="1.4" fill="#1d2420"/><path d="M94 71 l-6 -4 l1 7z" fill="#d9a72d"/></g>';
+      s += '<g class="cuckoo-txt"><rect x="118" y="36" width="64" height="20" rx="10" fill="#fff" stroke="#5b3a20" stroke-width="1.5"/>' + txt(150, 46.5, "Cuckoo!", 11, "#5b3a20", 'font-family="Inter, sans-serif" font-weight="700"') + '</g>';
+      // face
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="40" fill="#f6ecd6" stroke="#5b3a20" stroke-width="4"/>';
+      for (var i = 0; i < 12; i++) {
+        if (i % 3 === 0) { var p = pt(cx, cy, 29, i * 30); s += txt(p[0], p[1], i === 0 ? 12 : i, 13, "#3b2210"); }
+        else { var q = pt(cx, cy, 31, i * 30); s += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.2" fill="#3b2210"/>'; }
+      }
+      s += hands(cx, cy, min, 19, 30, "#2a180c", 4.5, 3) + '<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="#c08a2b"/>';
+      return svg("22 18 156 250", s);
+    },
+    candle: function (min) {
+      var h = Math.floor(min / 60) % 12 || 12, Y = function (k) { return 44 + (k - 1) * 15.5; }, top = Y(h) - 9, s = '';
+      s += '<circle cx="80" cy="' + (top - 22) + '" r="26" fill="#ffd56a" opacity=".22"/>';
+      s += '<rect x="55" y="' + top + '" width="50" height="' + (232 - top) + '" rx="4" fill="#b8322d"/><rect x="61" y="' + top + '" width="7" height="' + (232 - top) + '" fill="#fff" opacity=".14"/>';
+      s += '<ellipse cx="80" cy="' + top + '" rx="25" ry="5" fill="#d0473f"/><path d="M60 ' + top + ' q2 14 6 0" fill="#d0473f"/>';
+      for (var k = h; k <= 12; k++) { s += '<line x1="57" y1="' + (Y(k) + 7.5) + '" x2="103" y2="' + (Y(k) + 7.5) + '" stroke="#fff" stroke-width="1" opacity=".35"/>' + txt(80, Y(k), k, 11, "#fff", 'font-family="Inter, sans-serif" font-weight="700"'); }
+      s += '<line x1="80" y1="' + (top - 10) + '" x2="80" y2="' + top + '" stroke="#2a2a2a" stroke-width="2"/>';
+      s += '<g class="flame"><path d="M80 ' + (top - 38) + ' C92 ' + (top - 24) + ' 90 ' + (top - 11) + ' 80 ' + (top - 9) + ' C70 ' + (top - 11) + ' 68 ' + (top - 24) + ' 80 ' + (top - 38) + 'Z" fill="#ffb627"/><path d="M80 ' + (top - 28) + ' C86 ' + (top - 20) + ' 85 ' + (top - 13) + ' 80 ' + (top - 12) + ' C75 ' + (top - 13) + ' 74 ' + (top - 20) + ' 80 ' + (top - 28) + 'Z" fill="#fff3b0"/></g>';
+      s += '<ellipse cx="80" cy="236" rx="56" ry="10" fill="#c08a2b"/><ellipse cx="80" cy="233" rx="44" ry="6" fill="#e0b25c"/>';
+      s += '<ellipse cx="34" cy="234" rx="14" ry="6" fill="#2f6b45" transform="rotate(-15 34 234)"/><ellipse cx="126" cy="234" rx="14" ry="6" fill="#2f6b45" transform="rotate(15 126 234)"/>';
+      s += '<circle cx="44" cy="238" r="4" fill="#d6332b"/><circle cx="116" cy="238" r="4" fill="#d6332b"/>';
+      return svg("0 0 160 250", s);
+    },
+    sundial: function (min) {
+      var cx = 120, fy = 150, h = Math.floor(min / 60) % 24, s = '';
+      var P = function (R, th) { var a = th * Math.PI / 180; return [cx + R * 95 * Math.sin(a), fy - R * 110 * Math.cos(a)]; };
+      var th = (h - 12) * 15;
+      s += '<ellipse cx="120" cy="112" rx="114" ry="80" fill="#8f877b"/><ellipse cx="120" cy="100" rx="114" ry="80" fill="#ddd6c9" stroke="#a39c90" stroke-width="2"/>';
+      for (var k = 6; k <= 18; k++) {
+        var t = (k - 12) * 15, a = P(.3, t), b = P(.62, t), c = P(.82, t);
+        s += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="#8f877b" stroke-width="1.5"/>';
+        s += txt(c[0], c[1], ROMAN_SUN[k % 12], 13, "#4a443b", 'font-family="Georgia, serif" font-weight="700"');
+      }
+      var e = P(.7, th), perp = th * Math.PI / 180, ox = Math.cos(perp) * 7, oy = Math.sin(perp) * 7;
+      s += '<polygon points="' + (cx + ox).toFixed(1) + ',' + (fy + oy).toFixed(1) + ' ' + (cx - ox).toFixed(1) + ',' + (fy - oy).toFixed(1) + ' ' + e[0].toFixed(1) + ',' + e[1].toFixed(1) + '" fill="#2b2620" opacity=".85"/>';
+      s += '<circle cx="' + cx + '" cy="' + fy + '" r="7" fill="#7a6a4a"/>';
+      return svg("0 16 240 180", s);
+    },
+    orloj: function (min) {
+      var cx = 110, cy = 110, h = Math.floor(min / 60) % 24, s = '';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="104" fill="#c9a54a"/><circle cx="' + cx + '" cy="' + cy + '" r="98" fill="#8b6b22"/><circle cx="' + cx + '" cy="' + cy + '" r="94" fill="#16182b"/>';
+      s += '<path d="M' + (cx - 70) + ' ' + cy + ' A70 70 0 0 1 ' + (cx + 70) + ' ' + cy + 'Z" fill="#4f8fc0"/><path d="M' + (cx - 70) + ' ' + cy + ' A70 70 0 0 0 ' + (cx + 70) + ' ' + cy + 'Z" fill="#2b1d14"/>';
+      s += '<path d="M' + (cx - 70) + ' ' + cy + ' A70 70 0 0 1 ' + (cx - 54) + ' ' + (cy - 44) + ' L' + cx + ' ' + cy + 'Z" fill="#d77a3a" opacity=".7"/><path d="M' + (cx + 70) + ' ' + cy + ' A70 70 0 0 0 ' + (cx + 54) + ' ' + (cy - 44) + ' L' + cx + ' ' + cy + 'Z" fill="#d77a3a" opacity=".7"/>';
+      [[92, 140], [126, 150], [84, 160], [140, 132], [108, 168]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.3" fill="#fff" opacity=".8"/>'; });
+      s += '<line x1="' + (cx - 70) + '" y1="' + cy + '" x2="' + (cx + 70) + '" y2="' + cy + '" stroke="#e0b25c" stroke-width="2"/>';
+      s += '<circle cx="' + cx + '" cy="' + (cy - 12) + '" r="44" fill="none" stroke="#e0b25c" stroke-width="2.5"/>';
+      for (var i = 0; i < 12; i++) s += line(cx, cy - 12, 38, 44, i * 30, "#e0b25c", 1.5);
+      for (var j = 0; j < 24; j++) {
+        var a = j * 15, p = pt(cx, cy, 82, a);
+        s += '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" font-size="10.5" fill="#e8c766" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" font-weight="700" transform="rotate(' + a + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')">' + ROMAN_SUN[(12 + j) % 12] + '</text>';
+      }
+      var ang = (h - 12) * 15, tip = pt(cx, cy, 70, ang), sun = pt(cx, cy, 52, ang);
+      s += line(cx, cy, -12, 70, ang, "#f2cf5b", 3.5);
+      s += '<circle cx="' + tip[0].toFixed(1) + '" cy="' + tip[1].toFixed(1) + '" r="5" fill="#f2cf5b"/>';
+      s += '<g transform="translate(' + sun[0].toFixed(1) + ' ' + sun[1].toFixed(1) + ')">';
+      for (var k = 0; k < 8; k++) s += line(0, 0, 8, 12, k * 45, "#f2cf5b", 2);
+      s += '<circle r="7.5" fill="#f2cf5b" stroke="#a87b1d" stroke-width="1.5"/></g>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#f2cf5b"/>';
+      return svg("0 0 220 220", s);
+    },
+    sign: function (min) {
+      var s = '<line x1="60" y1="0" x2="60" y2="24" stroke="#8a6a3f" stroke-width="3"/><line x1="160" y1="0" x2="160" y2="24" stroke="#8a6a3f" stroke-width="3"/>';
+      s += '<rect x="20" y="22" width="180" height="88" rx="12" fill="#8a5a34" stroke="#5b3a20" stroke-width="4"/>';
+      s += '<rect x="24" y="18" width="172" height="10" rx="5" fill="#fff"/>';
+      s += txt(110, 48, "IT'S", 11, "#f3d9b0", 'font-family="Inter, sans-serif" font-weight="700" letter-spacing="3"') + txt(110, 80, fmt(min), 32, "#fff3d6");
+      return svg("0 0 220 116", s);
+    }
+  };
+
+  // ---------- rounds ----------
+  var ROUNDS = [
+    { id: "digital", name: "Bedside alarm clock", gran: 1, tip: "Easy warm-up: this is the real time right now." },
+    { id: "analog", name: "Kitchen wall clock", gran: 5, tip: "Short hand for hours, long hand for minutes." },
+    { id: "watch", name: "Wristwatch", gran: 5, tip: "No numbers. The gold mark is 12." },
+    { id: "tram", name: "Prague tram stop", gran: 1, tip: "Czech displays use the 24-hour clock." },
+    { id: "tower", name: "Church tower", gran: 15, tip: "Roman numerals. Clockmakers write 4 as IIII." },
+    { id: "cuckoo", name: "Cuckoo clock", gran: 5, tip: "Pick right and someone comes out to celebrate." },
+    { id: "candle", name: "Advent candle", gran: 60, tip: "It burns down one number per hour. Read the top number." },
+    { id: "sundial", name: "Sundial", gran: 60, tip: "The shadow points to the hour. Daylight only, naturally." },
+    { id: "orloj", name: "Prague Astronomical Clock", gran: 60, tip: "Grand finale! The golden hand points to the hour. XII at the top is noon, XII at the bottom is midnight." }
+  ];
+  var KEY24 = { digital: 1, tram: 1, sundial: 1, orloj: 1 };
+  function key(id, m) { return KEY24[id] ? m : m % 720; }
+  function valid(id, m, gran) { return m % gran === 0 && (id !== "sundial" || (m >= 360 && m <= 1080)); }
+
+  // ---------- state ----------
+  var deviceTZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } })();
+  var CITIES = [["America/New_York", "New York"], ["America/Chicago", "Chicago"], ["America/Denver", "Denver"], ["America/Los_Angeles", "Los Angeles"], ["Pacific/Honolulu", "Honolulu"],
+    ["America/Sao_Paulo", "São Paulo"], ["Europe/London", "London"], ["Europe/Lisbon", "Lisbon"], ["Asia/Dubai", "Dubai"], ["Asia/Kolkata", "Mumbai"], ["Asia/Bangkok", "Bangkok"],
+    ["Asia/Shanghai", "Beijing"], ["Asia/Tokyo", "Tokyo"], ["Australia/Sydney", "Sydney"], ["Pacific/Auckland", "Auckland"]];
+  var tz = deviceTZ, city = cityOf(deviceTZ), off = 0, idx = 0, results = [], cur = null;
+  try { var saved = localStorage.getItem("pragueTimeCity"); if (saved) { var f = CITIES.filter(function (c) { return c[0] === saved; })[0]; if (f) { tz = f[0]; city = f[1]; } } } catch (e) {}
+
+  function computeOff() { var d = new Date(); off = tzOffset(PRAGUE, d) - tzOffset(tz, d); }
+  function ruleText() { return off === 0 ? "Prague = your time" : "Prague = your time " + (off > 0 ? "+ " : "− ") + dur(off); }
+
+  function fillCities() {
+    var sel = $("city"), h = '<option value="">📍 My time zone (' + cityOf(deviceTZ) + ')</option>';
+    CITIES.forEach(function (c) { h += '<option value="' + c[0] + '"' + (c[0] === tz && tz !== deviceTZ ? " selected" : "") + '>' + c[1] + '</option>'; });
+    sel.innerHTML = h;
+    sel.onchange = function () {
+      if (sel.value) { tz = sel.value; city = sel.options[sel.selectedIndex].text; } else { tz = deviceTZ; city = cityOf(deviceTZ); }
+      try { if (sel.value) localStorage.setItem("pragueTimeCity", sel.value); else localStorage.removeItem("pragueTimeCity"); } catch (e) {}
+      renderStart();
+    };
+  }
+  function renderStart() {
+    computeOff();
+    $("where").textContent = "You're in " + city + " · it's " + fmt(minutesNow(tz)) + " there";
+    if (off === 0) { $("ahead").textContent = "Same time as Prague!"; $("aheadSub").textContent = "That's too easy. Pick a city below to play from somewhere else."; }
+    else { $("ahead").textContent = "Prague is " + dur(off) + " " + (off > 0 ? "ahead" : "behind"); $("aheadSub").textContent = "So whatever time it is for you, " + (off > 0 ? "add" : "subtract") + " " + dur(off) + ". Easy, right? Let's see."; }
+    drawProg();
+  }
+  function drawProg() {
+    $("prog").innerHTML = ROUNDS.map(function (r, i) { var c = i < results.length ? (results[i] ? "done" : "miss") : (i === idx && !$("round").classList.contains("hidden") ? "cur" : ""); return '<i class="' + c + '"></i>'; }).join("");
+  }
+  function show(id) { ["start", "round", "end"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); scrollTo(0, 0); }
+
+  function makeRound(i) {
+    var r = ROUNDS[i], L, P;
+    if (i === 0) { L = minutesNow(tz); P = mod(L + off, 1440); }
+    else {
+      for (var tries = 0; tries < 200; tries++) {
+        if (r.id === "sundial") P = (7 + rnd(11)) * 60;
+        else P = rnd(1440 / r.gran) * r.gran;
+        L = mod(P - off, 1440);
+        if (r.gran >= 60 || L % 5 === 0 || r.gran === 1) break; // keep "your time" tidy
+      }
+    }
+    var cands = [L, mod(L - off, 1440)];
+    if (KEY24[r.id] && r.id !== "sundial") cands.push(mod(P + 720, 1440));
+    cands = cands.concat(shuffle([mod(P + 60, 1440), mod(P - 60, 1440)]), shuffle([mod(P + 120, 1440), mod(P - 120, 1440), mod(P + 180, 1440), mod(P - 180, 1440)]));
+    if (r.gran <= 30) cands.splice(4, 0, mod(P + 30, 1440));
+    var seen = {}, opts = [P]; seen[key(r.id, P)] = 1;
+    for (var c = 0; c < cands.length && opts.length < 4; c++) { var v = cands[c]; if (valid(r.id, v, r.gran) && !seen[key(r.id, v)]) { seen[key(r.id, v)] = 1; opts.push(v); } }
+    for (var g = 0; opts.length < 4 && g < 500; g++) { var w = r.id === "sundial" ? (6 + rnd(13)) * 60 : rnd(1440 / r.gran) * r.gran; if (valid(r.id, w, r.gran) && !seen[key(r.id, w)]) { seen[key(r.id, w)] = 1; opts.push(w); } }
+    return { r: r, L: L, P: P, opts: shuffle(opts) };
+  }
+
+  function renderRound() {
+    cur = makeRound(idx);
+    var r = cur.r;
+    $("rk").textContent = "Round " + (idx + 1) + " of " + ROUNDS.length;
+    $("rn").textContent = r.name;
+    $("rt").textContent = r.tip;
+    $("yc").textContent = city;
+    var yStyle = valid(r.id, cur.L, r.gran) ? r.id : "sign";
+    $("yclock").innerHTML = CLOCKS[yStyle](cur.L);
+    $("rule").textContent = "🕰️ " + ruleText();
+    $("opts").innerHTML = cur.opts.map(function (m, i) { return '<button class="opt" data-i="' + i + '" aria-label="Option ' + "ABCD"[i] + '"><span class="letter">' + "ABCD"[i] + '</span>' + CLOCKS[r.id](m) + '</button>'; }).join("");
+    Array.prototype.forEach.call($("opts").children, function (b) { b.onclick = function () { answer(+b.dataset.i); }; });
+    $("fb").classList.add("hidden"); $("next").classList.add("hidden");
+    show("round"); drawProg();
+  }
+
+  var CHEERS = ["Nailed it!", "Right on time!", "Ding ding ding!", "Spot on!", "Prague-ready!", "Correct!"];
+  var OOPS = ["Not quite.", "Close, but no trdelník.", "Jet lag got you.", "Oops!"];
+  function answer(i) {
+    var chosen = cur.opts[i], ok = key(cur.r.id, chosen) === key(cur.r.id, cur.P);
+    results.push(ok);
+    Array.prototype.forEach.call($("opts").children, function (b, j) {
+      b.disabled = true;
+      var isP = key(cur.r.id, cur.opts[j]) === key(cur.r.id, cur.P);
+      if (isP) { b.classList.add("right"); b.insertAdjacentHTML("beforeend", '<span class="badge">✓</span>'); if (ok) b.classList.add("pop"); }
+      else if (j === i) { b.classList.add("wrong"); b.insertAdjacentHTML("beforeend", '<span class="badge">✗</span>'); }
+    });
+    var raw = cur.L + off, day = raw >= 1440 ? " (tomorrow in Prague)" : raw < 0 ? " (yesterday in Prague)" : "";
+    var expl = fmt(cur.L) + " " + (off >= 0 ? "+" : "−") + " " + dur(off) + " = <b style='font-size:inherit;font-family:inherit'>" + fmt(cur.P) + "</b>" + day;
+    var miss = "";
+    if (!ok) {
+      if (chosen === cur.L) miss = " You picked your own time. Don't forget to " + (off > 0 ? "add" : "subtract") + "!";
+      else if (chosen === mod(cur.L - off, 1440)) miss = " You went the wrong way. Prague is " + (off > 0 ? "ahead" : "behind") + ".";
+      else if (key(cur.r.id, chosen) === key(cur.r.id, mod(cur.P + 720, 1440))) miss = " Right hour, wrong half of the day.";
+    }
+    $("fb").innerHTML = "<b>" + (ok ? CHEERS[rnd(CHEERS.length)] : OOPS[rnd(OOPS.length)]) + "</b><p>" + expl + "." + miss + "</p>";
+    $("fb").classList.remove("hidden");
+    $("next").textContent = idx === ROUNDS.length - 1 ? "See my score →" : "Next clock →";
+    $("next").classList.remove("hidden");
+    if (ok) flurry();
+    drawProg();
+    setTimeout(function () { $("fb").scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 150);
+  }
+
+  function renderEnd() {
+    var n = results.filter(Boolean).length, T = ROUNDS.length;
+    $("score").textContent = n + " / " + T;
+    $("rank").textContent = n === T ? "🏆 Keeper of the Orloj. You could run the Astronomical Clock yourself." :
+      n >= 7 ? "🎄 Prague Time Lord. Barely any jet lag." :
+      n >= 5 ? "☕ Getting there. One more svařák and you'll have it." :
+      n >= 3 ? "🕰️ Running a few hours behind." : "😴 Still on home time. Have a nap and try again.";
+    $("recap").innerHTML = ROUNDS.map(function (r, i) { return "<li><span>" + r.name + "</span><span>" + (results[i] ? "✅" : "❌") + "</span></li>"; }).join("");
+    $("title").textContent = "Time's up!";
+    show("end"); drawProg();
+    if (n >= 7) flurry();
+  }
+
+  $("go").onclick = function () { computeOff(); idx = 0; results = []; $("title").textContent = "What time is it in Prague?"; renderRound(); };
+  $("next").onclick = function () { idx++; if (idx >= ROUNDS.length) renderEnd(); else renderRound(); };
+  $("again").onclick = function () { $("title").textContent = "What time is it in Prague?"; results = []; idx = 0; show("start"); renderStart(); };
+  $("share").onclick = function () {
+    var n = results.filter(Boolean).length, text = "I got " + n + "/" + ROUNDS.length + " on “What time is it in Prague?” 🕰️🎄";
+    if (navigator.share) navigator.share({ title: "What time is it in Prague?", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+
+  fillCities(); renderStart();
+
+  // ---------- snow ----------
+  var c = $("snow"), ctx = c.getContext("2d"), flakes = [];
+  function size() { c.width = c.offsetWidth * devicePixelRatio; c.height = c.offsetHeight * devicePixelRatio; }
+  size(); addEventListener("resize", size);
+  for (var i = 0; i < 50; i++) flakes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + 1, s: Math.random() * .4 + .2, w: Math.random() * 6.28 });
+  function flurry() { flakes.forEach(function (f) { f.boost = 7; }); }
+  (function tick() {
+    if (c.width !== c.offsetWidth * devicePixelRatio) size();
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = "rgba(255,255,255,.75)";
+    flakes.forEach(function (f) {
+      var bo = f.boost || 1; f.y += f.s / 250 * bo; f.w += .01 * bo; if (f.boost > 1) f.boost = Math.max(1, f.boost * .985);
+      if (f.y > 1.05) { f.y = -.05; f.x = Math.random(); }
+      ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * .01) * c.width, f.y * c.height, f.r * devicePixelRatio, 0, 7); ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>
