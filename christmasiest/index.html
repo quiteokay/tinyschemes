@@ -191,7 +191,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   <div class="wrap">
     <p class="kicker" id="who">Satia &amp; Anthony</p>
     <h1>The Christmasiest Trip</h1>
-    <p class="sub">A December of Christmas markets across Central Europe. Here's where we've been so far, updated as we go.</p>
+    <p class="sub">A December of Christmas markets across Central Europe. Here's what we've been up to so far…</p>
     <div class="now" id="now"><span class="dot"></span><span>Now in …</span></div><a class="scrollcue" href="#sofar">See our days <span>↓</span></a>
     <div class="stats" id="stats"></div>
   </div>
@@ -230,7 +230,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   function gmaps(s) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name) + "&query_place_id=&center=" + s.lat + "," + s.lng; }
 
   fetch("trip.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(render);
-  var PAGE_VER = "0.49";
+  var PAGE_VER = "0.50";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
