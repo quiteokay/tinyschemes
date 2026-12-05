@@ -174,7 +174,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   <p class="tbc">To be continued… 🎄</p>
 </main>
 
-<footer>Made with love (and mulled wine) <span id="ver"></span></footer>
+<footer>Made with love (and mulled wine) <span id="ver"></span><br><button type="button" id="reload" style="margin-top:8px;font:600 13px var(--sans);background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 14px;cursor:pointer">↻ Check for updates</button></footer>
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <button class="x" id="lbx" aria-label="Close">×</button>
@@ -184,6 +184,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   <button class="next" id="lbn" aria-label="Next photo">›</button>
 </div>
 
+<script>if(location.search.indexOf("v=")>0)history.replaceState(null,"",location.pathname+location.hash);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function () {
@@ -193,6 +194,16 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   function gmaps(s) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name) + "&query_place_id=&center=" + s.lat + "," + s.lng; }
 
   fetch("trip.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(render);
+  var loadedVer = null;
+  function checkUpdate(force) {
+    fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
+      if (force || (loadedVer && T.version !== loadedVer)) location.replace(location.pathname + "?v=" + T.version + location.hash);
+      else if (!loadedVer) loadedVer = T.version;
+    }).catch(function () {});
+  }
+  checkUpdate(false);
+  document.getElementById("reload").onclick = function () { this.textContent = "Checking…"; checkUpdate(true); };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkUpdate(false); });
 
   function render(T) {
     var byId = {}; T.places.forEach(function (p) { byId[p.id] = p; });
