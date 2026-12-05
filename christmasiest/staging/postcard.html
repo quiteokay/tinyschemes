@@ -28,6 +28,7 @@ canvas { width: 100%; height: auto; display: block; border-radius: 6px; box-shad
 .btn.primary { background: var(--pine); color: #fff; }
 .btn.primary svg { width: 18px; height: 18px; }
 .btn:disabled { opacity: .5; cursor: default; }
+.btn[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -45,9 +46,10 @@ canvas { width: 100%; height: auto; display: block; border-radius: 6px; box-shad
   <h2>3. Your postcard</h2>
   <canvas id="card" width="1500" height="1000" aria-label="Your postcard"></canvas>
   <div class="actions">
-    <button class="btn primary" id="share" disabled>
+    <button class="btn primary" id="make" disabled>✍️ Make my postcard</button>
+    <button class="btn primary" id="share" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
-      Send my postcard
+      Share postcard
     </button>
   </div>
 </main>
@@ -66,72 +68,99 @@ canvas { width: 100%; height: auto; display: block; border-radius: 6px; box-shad
     { id: "ludmila", name: "St. Ludmila's Church", img: P + "st-ludmila.jpg",
       msg: "St. Ludmila's twin spires rise right over the Christmas market near our apartment. Every night we walk home past them and think how lucky we are. Sending a little of that magic your way." }
   ];
-  var cv = document.getElementById("card"), ctx = cv.getContext("2d"), nameIn = document.getElementById("name"), shareBtn = document.getElementById("share");
-  var cur = SPOTS[0], imgs = {};
+  var cv = document.getElementById("card"), ctx = cv.getContext("2d"), nameIn = document.getElementById("name"), makeBtn = document.getElementById("make"), shareBtn = document.getElementById("share");
+  var cur = SPOTS[0], imgs = {}, anim = null;
   var picks = document.getElementById("picks");
   SPOTS.forEach(function (s, i) {
     var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", i ? "false" : "true");
     b.innerHTML = '<img src="' + s.img + '" alt=""><span>' + s.name + "</span>";
-    b.onclick = function () { cur = s; [].forEach.call(picks.children, function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); draw(); };
+    b.onclick = function () { cur = s; [].forEach.call(picks.children, function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); idle(); };
     picks.appendChild(b);
-    var im = new Image(); im.onload = function () { if (s === cur) draw(); }; im.src = s.img; imgs[s.id] = im;
+    var im = new Image(); im.onload = function () { if (s === cur && !anim) idle(); }; im.src = s.img; imgs[s.id] = im;
   });
-  nameIn.addEventListener("input", draw);
-
-  function wrapText(text, x, y, maxW, lh) {
-    var words = text.split(" "), line = "";
-    words.forEach(function (w) { var t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = w; } else line = t; });
-    if (line) ctx.fillText(line, x, y); return y + lh;
+  nameIn.addEventListener("input", idle);
+  var CUR = "'Dancing Script', 'Snell Roundhand', 'Apple Chancery', cursive";
+  function getName() { return nameIn.value.trim().replace(/\s+/g, " ").slice(0, 20); }
+  function wrap(text, maxW, font) { ctx.font = font; var out = [], line = ""; text.split(" ").forEach(function (w) { var t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); if (line) out.push(line); return out; }
+  // Build the list of things to draw, each with a start time and duration (seconds)
+  function plan(name) {
+    var mx = 650, mw = 420, items = [], t = .9, CH = .016; // seconds per character of handwriting
+    function hand(text, x, y, font, lh, maxW) { wrap(text, maxW || mw, font).forEach(function (ln) { var d = Math.max(.25, ln.length * CH); items.push({ k: "text", s: ln, x: x, y: y, font: font, t0: t, d: d }); t += d + .05; y += lh; }); return y; }
+    var y = 150; hand("Ahoj " + name + "!", mx, y, "700 60px " + CUR, 70); y = 215;
+    y = hand(cur.msg, mx, y, "600 36px " + CUR, 46);
+    y = hand("Veselé Vánoce!", mx, y + 16, "700 42px " + CUR, 50);
+    y = hand("Love,", mx, y + 18, "600 38px " + CUR, 46); t += .15;
+    hand("Anthony & Satia", mx + 30, y, "600 38px " + CUR, 46);
+    t += .3; hand(name, 1160, 525, "700 52px " + CUR, 0, 300); hand("somewhere cozy,", 1160, 618, "600 30px " + CUR, 0, 300); hand("with a warm drink", 1160, 708, "600 30px " + CUR, 0, 300);
+    items.push({ k: "stamp", t0: t + .25, d: .45 }); items.push({ k: "mark", t0: t + 1.0, d: .35 });
+    return { items: items, end: t + 1.6 };
   }
-  function draw() {
-    var name = nameIn.value.trim().replace(/\s+/g, " ").slice(0, 20);
-    shareBtn.disabled = !name;
-    var W = 1500, H = 1000, CUR = "'Dancing Script', 'Snell Roundhand', 'Apple Chancery', cursive";
-    ctx.textAlign = "left";
-    // paper with a little grain
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+  function paper() {
+    var W = 1500, H = 1000; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.textAlign = "left";
     ctx.fillStyle = "#fbf6ea"; ctx.fillRect(0, 0, W, H);
     for (var i = 0; i < 1400; i++) { ctx.fillStyle = "rgba(120,90,50," + (((i * 37) % 10) / 250) + ")"; ctx.fillRect((i * 733) % W, (i * 409) % H, 2, 2); }
-    // photo on the left, white border
-    var im = imgs[cur.id], px = 50, py = 60, pw = 540, ph = 880;
+    ctx.strokeStyle = "rgba(80,60,40,.35)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(1110, 140); ctx.lineTo(1110, 900); ctx.stroke();
+    ctx.lineWidth = 2; [540, 630, 720].forEach(function (ly) { ctx.beginPath(); ctx.moveTo(1150, ly); ctx.lineTo(1450, ly); ctx.stroke(); });
+    ctx.font = "600 13px Inter, sans-serif"; ctx.fillStyle = "rgba(80,60,40,.55)"; ctx.fillText("POHLEDNICE · POSTCARD", 1150, 890);
+    ctx.strokeStyle = "rgba(80,60,40,.3)"; ctx.setLineDash([6, 6]); ctx.strokeRect(1290, 60, 150, 180); ctx.setLineDash([]);
+  }
+  function photo(a) {
+    var im = imgs[cur.id], px = 50, py = 60, pw = 540, ph = 880; ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 30);
     ctx.fillStyle = "#fff"; ctx.fillRect(px - 14, py - 14, pw + 28, ph + 28);
-    if (im && im.complete && im.naturalWidth) { var r = Math.max(pw / im.naturalWidth, ph / im.naturalHeight), sw = pw / r, sh = ph / r;
-      ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, px, py, pw, ph); }
+    if (im && im.complete && im.naturalWidth) { var r = Math.max(pw / im.naturalWidth, ph / im.naturalHeight), sw = pw / r, sh = ph / r; ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, px, py, pw, ph); }
     ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(px, py + ph - 78, pw, 78);
     ctx.fillStyle = "#fff"; ctx.font = "700 30px Fraunces, Georgia, serif"; ctx.fillText("Pozdrav z Prahy", px + 22, py + ph - 42);
-    ctx.font = "600 22px Inter, sans-serif"; ctx.fillText(cur.name, px + 22, py + ph - 14);
-    // message column
-    var mx = 650, mw = 420;
-    ctx.fillStyle = "#1b2a52"; ctx.font = "700 60px " + CUR; ctx.fillText("Ahoj " + (name || "…") + "!", mx, 150);
-    ctx.font = "600 36px " + CUR; var y = wrapText(cur.msg, mx, 215, mw, 46);
-    ctx.font = "700 42px " + CUR; y = wrapText("Veselé Vánoce!", mx, y + 16, mw, 50);
-    ctx.font = "600 38px " + CUR; y = wrapText("Love,", mx, y + 18, mw, 46); wrapText("Anthony & Satia", mx + 30, y, mw, 46);
-    // divider
-    ctx.strokeStyle = "rgba(80,60,40,.35)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(1110, 140); ctx.lineTo(1110, 900); ctx.stroke();
-    // stamp
-    var sx = 1290, sy = 60, sw2 = 150, sh2 = 180;
-    ctx.fillStyle = "#fff"; ctx.fillRect(sx, sy, sw2, sh2);
-    ctx.fillStyle = "#fbf6ea"; for (var k = 0; k <= 15; k++) { ctx.beginPath(); ctx.arc(sx + k * 10, sy, 4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(sx + k * 10, sy + sh2, 4, 0, 7); ctx.fill(); }
-    for (var k2 = 0; k2 <= 18; k2++) { ctx.beginPath(); ctx.arc(sx, sy + k2 * 10, 4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(sx + sw2, sy + k2 * 10, 4, 0, 7); ctx.fill(); }
-    if (im && im.naturalWidth) { var r2 = Math.max(120 / im.naturalWidth, 120 / im.naturalHeight); ctx.drawImage(im, (im.naturalWidth - 120 / r2) / 2, (im.naturalHeight - 120 / r2) / 2, 120 / r2, 120 / r2, sx + 15, sy + 15, 120, 120); }
-    ctx.fillStyle = "#a8322d"; ctx.textAlign = "center"; ctx.font = "700 20px Inter, sans-serif"; ctx.fillText("ČESKO", sx + sw2 / 2, sy + 158); ctx.font = "600 14px Inter, sans-serif"; ctx.fillText("2026 · 26 Kč", sx + sw2 / 2, sy + 174);
-    // postmark
-    ctx.save(); ctx.translate(1240, 210); ctx.rotate(-.18); ctx.strokeStyle = "rgba(40,40,70,.5)"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(0, 0, 66, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 50, 0, 7); ctx.stroke();
-    ctx.fillStyle = "rgba(40,40,70,.6)"; ctx.font = "700 20px Inter, sans-serif"; ctx.fillText("PRAHA", 0, -10); ctx.font = "600 15px Inter, sans-serif"; ctx.fillText(new Date().toLocaleDateString("cs-CZ"), 0, 14);
+    ctx.font = "600 22px Inter, sans-serif"; ctx.fillText(cur.name, px + 22, py + ph - 14); ctx.restore();
+  }
+  function stamp(p) {
+    if (p <= 0) return; var im = imgs[cur.id], sx = 1290, sy = 60, sw2 = 150, sh2 = 180, sc = 1 + (1 - ease(p)) * .6;
+    ctx.save(); ctx.globalAlpha = Math.min(1, p * 2); ctx.translate(sx + sw2 / 2, sy + sh2 / 2); ctx.rotate((1 - ease(p)) * -.4); ctx.scale(sc, sc); ctx.translate(-sw2 / 2, -sh2 / 2);
+    ctx.shadowColor = "rgba(0,0,0," + (.25 * (1 - ease(p)) + .08) + ")"; ctx.shadowBlur = 20 * (1 - ease(p)) + 4; ctx.shadowOffsetY = 6 * (1 - ease(p)) + 1;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, sw2, sh2); ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#fbf6ea"; for (var k = 0; k <= 15; k++) { ctx.beginPath(); ctx.arc(k * 10, 0, 4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(k * 10, sh2, 4, 0, 7); ctx.fill(); }
+    for (var k2 = 0; k2 <= 18; k2++) { ctx.beginPath(); ctx.arc(0, k2 * 10, 4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(sw2, k2 * 10, 4, 0, 7); ctx.fill(); }
+    if (im && im.naturalWidth) { var r2 = Math.max(120 / im.naturalWidth, 120 / im.naturalHeight); ctx.drawImage(im, (im.naturalWidth - 120 / r2) / 2, (im.naturalHeight - 120 / r2) / 2, 120 / r2, 120 / r2, 15, 15, 120, 120); }
+    ctx.fillStyle = "#a8322d"; ctx.textAlign = "center"; ctx.font = "700 20px Inter, sans-serif"; ctx.fillText("ČESKO", sw2 / 2, 158); ctx.font = "600 14px Inter, sans-serif"; ctx.fillText("2026 · 26 Kč", sw2 / 2, 174);
+    ctx.restore(); ctx.textAlign = "left";
+  }
+  function mark(p) {
+    if (p <= 0) return; var sc = 1 + (1 - ease(p)) * .35;
+    ctx.save(); ctx.translate(1240, 210); ctx.rotate(-.18); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, p * 1.6);
+    ctx.strokeStyle = "rgba(40,40,70,.55)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 66, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 50, 0, 7); ctx.stroke();
+    ctx.fillStyle = "rgba(40,40,70,.6)"; ctx.textAlign = "center"; ctx.font = "700 20px Inter, sans-serif"; ctx.fillText("PRAHA", 0, -10); ctx.font = "600 15px Inter, sans-serif"; ctx.fillText(new Date().toLocaleDateString("cs-CZ"), 0, 14);
     for (var w = 0; w < 4; w++) { ctx.beginPath(); for (var xx = 76; xx < 260; xx += 4) { var yy = -30 + w * 20 + Math.sin(xx / 14) * 6; xx === 76 ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy); } ctx.stroke(); }
     ctx.restore(); ctx.textAlign = "left";
-    // address
-    ctx.strokeStyle = "rgba(80,60,40,.35)"; ctx.lineWidth = 2;
-    [540, 630, 720].forEach(function (ly) { ctx.beginPath(); ctx.moveTo(1150, ly); ctx.lineTo(1450, ly); ctx.stroke(); });
-    ctx.fillStyle = "#1b2a52"; ctx.font = "700 52px " + CUR; ctx.fillText(name || "", 1160, 525);
-    ctx.font = "600 30px " + CUR; ctx.fillText("somewhere cozy,", 1160, 618); ctx.fillText("with a warm drink", 1160, 708);
-    ctx.font = "600 13px Inter, sans-serif"; ctx.fillStyle = "rgba(80,60,40,.55)"; ctx.fillText("POHLEDNICE · POSTCARD", 1150, 890);
   }
-  (document.fonts && document.fonts.load ? Promise.all([document.fonts.load("600 34px 'Dancing Script'"), document.fonts.load("700 34px Fraunces")]) : Promise.resolve()).then(draw, draw);
-  draw();
+  function frame(P, t) {
+    var shake = 0; P.items.forEach(function (it) { if (it.k === "mark" && t > it.t0 && t < it.t0 + .25) shake = (1 - (t - it.t0) / .25) * 6; });
+    ctx.save(); ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+    paper(); photo(ease(t / .8));
+    P.items.forEach(function (it) {
+      var p = (t - it.t0) / it.d; if (p <= 0) return;
+      if (it.k === "text") { ctx.font = it.font; var w = ctx.measureText(it.s).width; ctx.save(); ctx.beginPath(); ctx.rect(it.x - 10, it.y - 80, (w + 20) * Math.min(1, p), 110); ctx.clip();
+        ctx.fillStyle = "#1b2a52"; ctx.fillText(it.s, it.x, it.y); ctx.restore();
+        if (p < 1) { ctx.fillStyle = "#c08a2b"; ctx.beginPath(); ctx.arc(it.x + w * p, it.y - 8, 5, 0, 7); ctx.fill(); } }
+      else if (it.k === "stamp") stamp(Math.min(1, p)); else if (it.k === "mark") mark(Math.min(1, p));
+    });
+    ctx.restore();
+  }
+  function idle() {
+    if (anim) { cancelAnimationFrame(anim); anim = null; }
+    shareBtn.hidden = true; makeBtn.hidden = false; makeBtn.disabled = !getName();
+    paper(); photo(1);
+    ctx.fillStyle = "rgba(27,42,82,.35)"; ctx.font = "600 34px Inter, sans-serif"; ctx.fillText(getName() ? "Tap “Make my postcard”" : "Type your name above", 660, 470);
+  }
+  makeBtn.onclick = function () {
+    var name = getName(); if (!name) return; var P = plan(name), start = performance.now();
+    makeBtn.hidden = true; cv.scrollIntoView({ behavior: "smooth", block: "center" });
+    (function step(now) { var t = (now - start) / 1000; frame(P, t); if (t < P.end) anim = requestAnimationFrame(step); else { anim = null; frame(P, P.end + 1); shareBtn.hidden = false; } })(start);
+  };
+  (document.fonts && document.fonts.load ? Promise.all([document.fonts.load("600 34px 'Dancing Script'"), document.fonts.load("700 34px 'Dancing Script'"), document.fonts.load("700 34px Fraunces")]) : Promise.resolve()).then(idle, idle);
+  idle();
 
   shareBtn.onclick = function () {
-    var name = nameIn.value.trim(); if (!name) return;
+    var name = getName(); if (!name) return;
     cv.toBlob(function (blob) {
       var file = new File([blob], "postcard-from-prague.png", { type: "image/png" });
       var text = "A postcard from Prague for " + name + ". Pozdrav z Prahy! 💌";
