@@ -100,6 +100,9 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .lb video { max-width: 100%; max-height: 78vh; border-radius: 10px; background: #000; }
 .hc { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--bg); text-align: center; }
 .cvwrap { position: relative; }
+.cuplayer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.spin .cvwrap { width: 100%; max-width: 420px; margin: 0 auto; }
+.spin.fs .cvwrap { width: min(100%, calc((100dvh - 150px) / 1.05)); max-width: none; }
 .playable:not(.fs) canvas { pointer-events: none; }
 .playbtn { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font: 700 15px var(--sans); padding: 10px 18px; border-radius: 999px; border: 0; background: rgba(20,30,25,.82); color: #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); white-space: nowrap; }
 .fs .playbtn { display: none; }
@@ -110,7 +113,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .spin.fs { background: #141d2b; }
 .spin.fs .hint { color: #cfd6e0; }
 .fs .fsx { display: grid; place-items: center; position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 24px; cursor: pointer; z-index: 2; }
-.spin.fs .cup3d { width: min(100%, calc((100dvh - 150px) / 1.05)); max-width: none; }
+.spin.fs .cup3d { width: 100%; max-width: none; }
 .hc.fs canvas { width: min(100%, calc(100dvh - 300px)); max-width: none; }
 html.fsopen, html.fsopen body { overflow: hidden; }
 .hck { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); }
@@ -682,8 +685,103 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box.classList.contains("fs")) close(); });
   }
 
-  // A 3D market cup: the label panorama wrapped onto a tapered cup, full of steaming mulled wine, on a wooden table.
+  // GPU version of the spinning cup: the label is texture-mapped onto the tapered cup by WebGL,
+  // so each frame is one draw call instead of hundreds of canvas slices.
   function cup3d(cv) {
+    var wrap = cv.parentNode, gc = document.createElement("canvas"), oc = document.createElement("canvas");
+    [gc, oc].forEach(function (c) { c.className = "cuplayer"; c.setAttribute("aria-hidden", "true"); wrap.insertBefore(c, cv.nextSibling); });
+    var gl = gc.getContext("webgl", { premultipliedAlpha: true, antialias: true, alpha: true });
+    if (!gl) { gc.remove(); oc.remove(); return cup3dLegacy(cv); }
+    var bx = cv.getContext("2d"), ox = oc.getContext("2d"), img = new Image(), ready = false;
+    var rot = 0, vel = 0, auto = 18, dragging = false, lastX = 0, lastT = 0, visible = true, t0 = performance.now(), Wc = 0, Hc = 0, d = 1, Gm = {};
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var bokeh = []; for (var k = 0; k < 26; k++) bokeh.push([Math.random(), Math.random() * 0.62, 0.012 + Math.random() * 0.03, 0.25 + Math.random() * 0.5, Math.random() < 0.75 ? "255,196,110" : "255,120,90"]);
+    var vs = "attribute vec2 a; uniform vec2 res; uniform vec4 g1; uniform vec4 g2; varying vec2 vv;" +
+      "void main(){ float ph=a.x, v=a.y; float r=mix(g1.y,g1.z,v), ry=mix(g1.w,g2.x,v), y=mix(g2.y,g2.z,v)+cos(ph)*ry; float x=g1.x+sin(ph)*r;" +
+      "vv=a; gl_Position=vec4(x/res.x*2.0-1.0, 1.0-y/res.y*2.0, 0.0, 1.0); }";
+    var fs = "precision mediump float; varying vec2 vv; uniform sampler2D tex; uniform float rot; uniform vec2 band;" +
+      "void main(){ float ph=vv.x, v=vv.y; vec4 c=vec4(0.94,0.957,0.973,0.82);" +
+      "if(v>band.x && v<band.y){ float s=fract(rot/360.0 + ph/6.2831853); vec3 t=texture2D(tex, vec2(s,(v-band.x)/(band.y-band.x))).rgb; c=vec4(t,1.0); }" +
+      "float sh=0.6+0.4*cos(ph); float hl=exp(-pow((ph+0.55)/0.16,2.0))*0.28;" +
+      "vec3 col=c.rgb*sh+vec3(hl); gl_FragColor=vec4(col*c.a, c.a); }";
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    var SEG = 96, verts = [];
+    for (var i = 0; i <= SEG; i++) { var ph = -Math.PI / 2 + Math.PI * i / SEG; verts.push(ph, 0, ph, 1); }
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    var la = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ["res", "g1", "g2", "rot", "band", "tex"].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var tex = gl.createTexture();
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    img.onload = function () {
+      gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      ready = true; size(); loop();
+    };
+    img.src = cv.dataset.pano;
+    function size() {
+      var r = cv.getBoundingClientRect(); d = Math.min(3, devicePixelRatio || 1); Wc = Math.round(r.width * d); Hc = Math.round(r.height * d);
+      [cv, gc, oc].forEach(function (c) { c.width = Wc; c.height = Hc; });
+      var tableY = Hc * 0.76, cx = Wc / 2, rT = Wc * 0.2, rB = rT * 0.82, botY = tableY + (Hc - tableY) * 0.4, topY = botY - rT * 3.5;
+      Gm = { tableY: tableY, cx: cx, rT: rT, rB: rB, ryT: rT * .2, ryB: rB * .2, topY: topY, botY: botY };
+      drawBg(); gl.viewport(0, 0, Wc, Hc);
+    }
+    addEventListener("resize", function () { if (ready) size(); });
+    function drawBg() {
+      var W = Wc, H = Hc, c = bx, tableY = Gm.tableY;
+      var bg = c.createLinearGradient(0, 0, 0, tableY); bg.addColorStop(0, "#141d2b"); bg.addColorStop(1, "#3b2a26"); c.fillStyle = bg; c.fillRect(0, 0, W, tableY);
+      bokeh.forEach(function (b) { var g = c.createRadialGradient(b[0] * W, b[1] * H, 0, b[0] * W, b[1] * H, b[2] * W * 2); g.addColorStop(0, "rgba(" + b[4] + "," + b[3] + ")"); g.addColorStop(1, "rgba(" + b[4] + ",0)"); c.fillStyle = g; c.beginPath(); c.arc(b[0] * W, b[1] * H, b[2] * W * 2, 0, 7); c.fill(); });
+      var tg = c.createLinearGradient(0, tableY, 0, H); tg.addColorStop(0, "#8a5a33"); tg.addColorStop(1, "#5a3519"); c.fillStyle = tg; c.fillRect(0, tableY, W, H - tableY);
+      c.fillStyle = "rgba(255,220,170,.25)"; c.fillRect(0, tableY, W, Math.max(2, H * .006));
+      c.strokeStyle = "rgba(40,20,8,.35)"; c.lineWidth = Math.max(1, W * .004); [.36, .7].forEach(function (f) { var y = tableY + (H - tableY) * f; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); });
+      for (var gr = 0; gr < 9; gr++) { var gy = tableY + (H - tableY) * (.08 + gr * .1); c.strokeStyle = "rgba(50,25,10,.12)"; c.beginPath(); c.moveTo(0, gy); c.bezierCurveTo(W * .3, gy + 4, W * .6, gy - 5, W, gy + 2); c.stroke(); }
+      var m = Gm, s = c.createRadialGradient(m.cx + m.rB * .25, m.botY, 0, m.cx + m.rB * .25, m.botY, m.rB * 1.6); s.addColorStop(0, "rgba(0,0,0,.45)"); s.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = s; c.beginPath(); c.ellipse(m.cx + m.rB * .25, m.botY + m.ryB * .3, m.rB * 1.6, m.ryB * 1.7, 0, 0, 7); c.fill();
+      // the back of the cup, seen through the opening
+      c.fillStyle = "rgba(225,232,240,.9)"; c.beginPath(); c.ellipse(m.cx, m.topY, m.rT, m.ryT, 0, 0, 7); c.fill();
+    }
+    function drawCup() {
+      var m = Gm; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(U.res, Wc, Hc); gl.uniform4f(U.g1, m.cx, m.rT, m.rB, m.ryT); gl.uniform4f(U.g2, m.ryB, m.topY, m.botY, 0);
+      gl.uniform1f(U.rot, rot); gl.uniform2f(U.band, .07, .94); gl.uniform1i(U.tex, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2);
+    }
+    function drawTop(now) {
+      var c = ox, m = Gm, W = Wc; c.clearRect(0, 0, Wc, Hc);
+      var wy = m.topY + m.ryT * .35, wr = m.rT * .94;
+      var wg = c.createRadialGradient(m.cx - wr * .3, wy - m.ryT * .3, 0, m.cx, wy, wr); wg.addColorStop(0, "#9c2a35"); wg.addColorStop(.6, "#6b1420"); wg.addColorStop(1, "#3d0a12");
+      c.fillStyle = wg; c.beginPath(); c.ellipse(m.cx, wy, wr, m.ryT * .85, 0, 0, 7); c.fill();
+      c.fillStyle = "rgba(255,200,180,.25)"; c.beginPath(); c.ellipse(m.cx - wr * .35, wy - m.ryT * .25, wr * .28, m.ryT * .2, -.1, 0, 7); c.fill();
+      c.save(); c.translate(m.cx + wr * .38, wy + m.ryT * .05); c.scale(1, .32);
+      c.fillStyle = "#f0a23a"; c.beginPath(); c.arc(0, 0, wr * .2, 0, 7); c.fill(); c.fillStyle = "#ffd27a"; c.beginPath(); c.arc(0, 0, wr * .16, 0, 7); c.fill(); c.restore();
+      c.save(); c.translate(m.cx - wr * .2, wy + m.ryT * .25); c.scale(1, .35); c.fillStyle = "#5a3018";
+      for (var p = 0; p < 8; p++) { c.rotate(Math.PI / 4); c.beginPath(); c.ellipse(wr * .07, 0, wr * .07, wr * .025, 0, 0, 7); c.fill(); } c.restore();
+      c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = Math.max(2, W * .01); c.beginPath(); c.ellipse(m.cx, m.topY, m.rT, m.ryT, 0, 0, 7); c.stroke();
+      c.lineCap = "round";
+      for (var q = 0; q < 3; q++) { var x0 = m.cx + (q - 1) * m.rT * .45, ph = now * 1.2 + q * 2.1, len = m.rT * 1.5;
+        var sg = c.createLinearGradient(0, m.topY, 0, m.topY - len); sg.addColorStop(0, "rgba(255,255,255,.55)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+        c.strokeStyle = sg; c.lineWidth = W * .022; c.beginPath();
+        for (var j = 0; j <= 20; j++) { var f = j / 20, yy = m.topY - f * len, xx = x0 + Math.sin(f * 5 + ph) * m.rT * .12 * (.4 + f); j ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); }
+    }
+    function loop() {
+      requestAnimationFrame(function step(now) {
+        var dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now;
+        if (!dragging) { if (Math.abs(vel) > 1) { rot += vel * dt; vel *= Math.pow(0.12, dt); } else if (!reduce) rot += auto * dt; }
+        if (visible && Wc) { drawCup(); drawTop((now - t0) / 1000); }
+        requestAnimationFrame(step);
+      });
+    }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); dragging = true; lastX = e.clientX; vel = 0; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", function (e) { if (!dragging) return; var dx = e.clientX - lastX; lastX = e.clientX; var dd = -dx * 360 / (cv.clientWidth * 1.6); rot += dd; vel = dd * 60; });
+    function up() { dragging = false; }
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(cv);
+  }
+
+  // A 3D market cup: the label panorama wrapped onto a tapered cup, full of steaming mulled wine, on a wooden table.
+  function cup3dLegacy(cv) {
     var img = new Image(), ctx = cv.getContext("2d"), rot = 0, vel = 0, auto = 18, dragging = false, lastX = 0, lastT = 0, visible = true, raf = 0, t0 = performance.now();
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     var bokeh = []; for (var k = 0; k < 26; k++) bokeh.push([Math.random(), Math.random() * 0.62, 0.012 + Math.random() * 0.03, 0.25 + Math.random() * 0.5, Math.random() < 0.75 ? "255,196,110" : "255,120,90"]);
