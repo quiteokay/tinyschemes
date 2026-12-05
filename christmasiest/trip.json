@@ -93,8 +93,8 @@
           "lng": 14.4177
         },
         {
-          "src": "photos/2026-12-04-waffle-duck-egg.jpg",
-          "thumb": "photos/thumbs/2026-12-04-waffle-duck-egg.jpg",
+          "src": "photos/2026-12-04-waffle-duck-pumpkin.jpg",
+          "thumb": "photos/thumbs/2026-12-04-waffle-duck-pumpkin.jpg",
           "caption": "Duck and pumpkin waffle with a fried egg",
           "lat": 50.0886,
           "lng": 14.4177
@@ -279,6 +279,6 @@
       "game": "hotcoco"
     }
   ],
-  "version": "0.40",
-  "updated": "Dec 5, 4:09 AM"
+  "version": "0.41",
+  "updated": "Dec 5, 4:16 AM"
 }
