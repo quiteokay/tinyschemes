@@ -209,7 +209,6 @@
         ],
         "pano": "photos/2026-12-04-lada-cup-pano.jpg"
       },
-      "markets": 3,
       "quote": {
         "text": "This will be our Christmasiest December ever.",
         "by": "Satia, after seeing all the markets"
@@ -282,7 +281,7 @@
       "date": "2026-12-05",
       "place": "prague",
       "title": "An upside-down horse, St. Nicholas and devils by the river",
-      "text": "Breakfast was a market klobása: a big grilled sausage in a sesame baguette with ketchup and mustard. Then a Costa coffee next to a giant gingerbread man, and a KFC that loves Prague as much as we do.\n\nOur walk started in the Lucerna passage, where David Černý's statue of St. Wenceslas sits on his horse, which hangs upside down from the ceiling. Then down Wenceslas Square and Na Příkopě, where St. Nicholas was out with an angel and a devil handing out treats (it's Mikuláš Eve, the night before St. Nicholas Day), and past rolling pins carved with patterns for gingerbread to the Powder Tower.\n\nDinner at San Carlo was a Diavola pizza (spicy salami) and a lasagna. We'll let you guess who ordered which, and who ordered better. Then across the river at night, with the castle and Charles Bridge lit up across the water.\n\nOn Kampa Island the market had a tree over a carved nativity and a band playing below Charles Bridge. By Čertovka (literally \"Devil's Stream\") real devils were dancing with fire for Mikuláš Eve. We crossed back over Charles Bridge under its Old Town tower.",
+      "text": "Our walk started in the Lucerna passage, where David Černý's statue of St. Wenceslas sits on his horse, which hangs upside down from the ceiling. Then a Costa coffee next to a giant gingerbread man, and a KFC that loves Prague as much as we do (we didn't eat there, we just loved the sign).\n\nDown Wenceslas Square and Na Příkopě, St. Nicholas was out with an angel and a devil handing out treats: it's Mikuláš Eve, the night before St. Nicholas Day. A market klobása (a big grilled sausage in a sesame roll) tided us over, and we passed rolling pins carved with patterns for gingerbread on the way to the Powder Tower.\n\nDinner at San Carlo was a Diavola pizza (spicy salami) and a lasagna. We'll let you guess who ordered which, and who ordered better. Then across the river at night, with the castle and Charles Bridge lit up across the water.\n\nOn Kampa Island the market had a tree over a carved nativity and a band playing below Charles Bridge. By Čertovka (literally \"Devil's Stream\") real devils were dancing with fire for Mikuláš Eve. We wandered around Malá Strana, then crossed back over Charles Bridge under its Old Town tower.",
       "stops": [
         {
           "name": "Lucerna passage",
@@ -322,9 +321,11 @@
       ],
       "photos": [
         {
-          "src": "photos/2026-12-05-klobasa.jpg",
-          "thumb": "photos/thumbs/2026-12-05-klobasa.jpg",
-          "caption": "Breakfast: a klobása in a sesame baguette"
+          "src": "photos/2026-12-05-lucerna-horse.jpg",
+          "thumb": "photos/thumbs/2026-12-05-lucerna-horse.jpg",
+          "caption": "David Černý's St. Wenceslas on his upside-down horse, Lucerna passage",
+          "lat": 50.0816,
+          "lng": 14.4253
         },
         {
           "src": "photos/2026-12-05-costa-gingerbread.jpg",
@@ -334,14 +335,7 @@
         {
           "src": "photos/2026-12-05-kfc-i-love-prague.jpg",
           "thumb": "photos/thumbs/2026-12-05-kfc-i-love-prague.jpg",
-          "caption": "The Colonel loves Prague too"
-        },
-        {
-          "src": "photos/2026-12-05-lucerna-horse.jpg",
-          "thumb": "photos/thumbs/2026-12-05-lucerna-horse.jpg",
-          "caption": "David Černý's St. Wenceslas on his upside-down horse, Lucerna passage",
-          "lat": 50.0816,
-          "lng": 14.4253
+          "caption": "The Colonel loves Prague too. We didn't eat there, we just loved the sign"
         },
         {
           "src": "photos/2026-12-05-mikulas.jpg",
@@ -349,6 +343,11 @@
           "caption": "St. Nicholas, his angel and his devil on Mikuláš Eve",
           "lat": 50.0857,
           "lng": 14.4253
+        },
+        {
+          "src": "photos/2026-12-05-klobasa.jpg",
+          "thumb": "photos/thumbs/2026-12-05-klobasa.jpg",
+          "caption": "A market klobása to tide us over until dinner"
         },
         {
           "src": "photos/2026-12-05-rolling-pins.jpg",
@@ -415,17 +414,16 @@
         {
           "src": "photos/2026-12-05-vintage-tram.jpg",
           "thumb": "photos/thumbs/2026-12-05-vintage-tram.jpg",
-          "caption": "A vintage tram by the National Museum",
+          "caption": "A vintage tram rattling past the National Museum",
           "lat": 50.079,
           "lng": 14.431
         },
         {
           "src": "photos/2026-12-05-purrague-tshirt.jpg",
           "thumb": "photos/thumbs/2026-12-05-purrague-tshirt.jpg",
-          "caption": "Spotted in a souvenir shop: Purrague, Czech Me-owt!"
+          "caption": "Spotted in a souvenir shop (we just looked)"
         }
       ],
-      "markets": 2,
       "price": {
         "q": "How much did Satia's market klobása cost?",
         "photo": "photos/thumbs/2026-12-05-klobasa.jpg",
@@ -437,10 +435,57 @@
         "answer": 180,
         "rate": 22.48,
         "rateDate": "Dec 3, 2026",
-        "note": "A big grilled Czech sausage in a sesame roll, with ketchup and mustard."
+        "note": "A big grilled Czech sausage in a sesame roll, with ketchup and mustard: our snack to tide us over until dinner."
+      },
+      "quote": {
+        "text": "Purrague. Czech Me-owt!",
+        "by": "A T-shirt in a souvenir shop"
       }
     }
   ],
   "version": "0.50",
-  "updated": "Dec 5, 5:40 PM"
+  "updated": "Dec 5, 5:40 PM",
+  "markets": [
+    {
+      "name": "Old Town Square market",
+      "lat": 50.0874,
+      "lng": 14.4216,
+      "dates": [
+        "2026-12-04"
+      ]
+    },
+    {
+      "name": "Wenceslas Square market",
+      "lat": 50.082,
+      "lng": 14.427,
+      "dates": [
+        "2026-12-04",
+        "2026-12-05"
+      ]
+    },
+    {
+      "name": "Náměstí Míru market",
+      "lat": 50.0755,
+      "lng": 14.4372,
+      "dates": [
+        "2026-12-04"
+      ]
+    },
+    {
+      "name": "Kampa Island market",
+      "lat": 50.0857,
+      "lng": 14.4078,
+      "dates": [
+        "2026-12-05"
+      ]
+    },
+    {
+      "name": "Malostranské náměstí market",
+      "lat": 50.088,
+      "lng": 14.4035,
+      "dates": [
+        "2026-12-05"
+      ]
+    }
+  ]
 }

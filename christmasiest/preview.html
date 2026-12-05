@@ -46,6 +46,11 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(255,107,95,0); } 100% { box-shadow: 0 0 0 0 rgba(255,107,95,0); } }
 .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 26px; }
 .stats div { font-size: 13px; opacity: .85; }
+.statbtn { all: unset; cursor: pointer; font-size: 13px; opacity: .85; border-bottom: 1px dashed currentColor; padding-bottom: 2px; }
+.statbtn span { opacity: .75; }
+.statbtn b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; }
+.leaflet-tooltip-pane { z-index: 700; }
+.mktip { font-weight: 700; font-size: 12px; padding: 2px 7px; border-radius: 999px; }
 .stats b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; opacity: 1; }
 #snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
@@ -262,10 +267,10 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     var start = new Date(T.days[0].date), end = new Date(last.date);
     var nDays = Math.round((end - start) / 864e5) + 1;
     var nPhotos = T.days.reduce(function (a, x) { return a + x.photos.length + (x.spin ? 1 : 0); }, 0);
-    var nMarkets = T.days.reduce(function (a, x) { return a + (x.markets || 0); }, 0);
+    var MK = T.markets || [], nMarkets = MK.length || T.days.reduce(function (a, x) { return a + (x.markets || 0); }, 0);
     document.getElementById("stats").innerHTML =
       "<div><b>" + nDays + "</b>" + (nDays === 1 ? "day" : "days") + "</div><div><b>" + visited.length + "</b>" + (visited.length === 1 ? "city" : "cities") + "</div>" +
-      (nMarkets ? "<div><b>" + nMarkets + "</b>Christmas markets</div>" : "") +
+      (nMarkets ? '<button type="button" class="statbtn" id="mkbtn"><b>' + nMarkets + "</b>Christmas markets <span>· show on map</span></button>" : "") +
       (nPhotos ? "<div><b>" + nPhotos + "</b>" + (nPhotos === 1 ? "photo" : "photos & videos") + "</div>" : "");
 
     // Map
@@ -291,6 +296,20 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     var allBounds = L.latLngBounds(pts).pad(0.15);
     if (pts.length === 1) { var c0 = L.latLng(pts[0]); allBounds = L.latLngBounds([c0.lat - 0.02, c0.lng - 0.04], [c0.lat + 0.02, c0.lng + 0.04]); }
     map.fitBounds(allBounds);
+
+    // Christmas markets: tap the stat to see each one on the map, labelled
+    var mkLayer = L.layerGroup();
+    MK.forEach(function (m) {
+      L.circleMarker([m.lat, m.lng], { radius: 8, color: "#fff", weight: 2, fillColor: "#c08a2b", fillOpacity: 1 })
+        .bindTooltip("🎄 " + m.name, { permanent: true, direction: "auto", offset: [0, 0], className: "mktip" }).addTo(mkLayer);
+    });
+    var mkb = document.getElementById("mkbtn");
+    if (mkb && MK.length) mkb.onclick = function () {
+      document.querySelector(".mapcard").scrollIntoView({ behavior: "smooth", block: "center" });
+      if (!map.hasLayer(mkLayer)) mkLayer.addTo(map);
+      map.flyToBounds(L.latLngBounds(MK.map(function (m) { return [m.lat, m.lng]; })).pad(0.25), { duration: .8 });
+      mkb.setAttribute("aria-pressed", "true");
+    };
 
     // Legend chips
     var leg = document.getElementById("legend");
