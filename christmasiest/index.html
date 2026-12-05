@@ -96,6 +96,25 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .ppin { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.35); background: #ccc; cursor: pointer; }
 .ppin img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb video { max-width: 100%; max-height: 78vh; border-radius: 10px; background: #000; }
+.quiz { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--bg); }
+.qhead { display: flex; gap: 12px; align-items: center; }
+.qhead img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; }
+.qhead b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); }
+.qhead p { margin: 2px 0 0; font-weight: 600; font-size: 16px; line-height: 1.35; }
+.qopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.qopts button { font: 700 20px var(--serif); padding: 10px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.qopts button:disabled { cursor: default; opacity: .45; }
+.qopts button.right { opacity: 1; background: var(--pine); color: var(--bg); border-color: var(--pine); }
+.qopts button.wrong { opacity: 1; background: var(--berry); color: #fff; border-color: var(--berry); }
+.qres { margin-top: 12px; }
+.qres h5 { margin: 0 0 8px; font: 700 18px var(--serif); }
+.qres ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.qres li { display: flex; gap: 10px; align-items: baseline; font-size: 15px; }
+.qres li span:first-child { width: 22px; text-align: center; }
+.qres li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.qres li.tot { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 4px; font-weight: 700; }
+.qres .note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.qres button { margin-top: 10px; font: 600 13px var(--sans); background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 0; }
 .q { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--berry); font-family: var(--serif); font-size: 20px; line-height: 1.35; }
 .q cite { display: block; font: 13px var(--sans); color: var(--muted); margin-top: 4px; font-style: normal; }
 .soon { color: var(--muted); font-style: italic; font-size: 14px; margin-top: 8px; }
@@ -244,6 +263,8 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.stops.length ? '<div class="stops">' + x.stops.map(function (s) { return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + " " + p.name) + '" target="_blank" rel="noopener">📍 ' + esc(s.name) + "</a>"; }).join("") + "</div>" : "") +
         (x.quote ? '<blockquote class="q">“' + esc(x.quote.text) + '”<cite>— ' + esc(x.quote.by) + "</cite></blockquote>" : "") +
         (photos ? '<div class="photos">' + photos + "</div>" : "") +
+        (x.quiz ? '<div class="quiz"><div class="qhead">' + (x.quiz.photo ? '<img src="' + esc(x.quiz.photo) + '" alt="">' : "") + '<div><b>Guessing game</b><p>' + esc(x.quiz.q) + '</p></div></div><div class="qopts">' +
+          x.quiz.options.map(function (o) { return '<button type="button" data-v="' + o + '">' + o + "</button>"; }).join("") + '</div><div class="qres" hidden></div></div>' : "") +
         (x.spin && x.spin.pano ? '<div class="spin"><canvas class="cup3d" data-pano="' + esc(x.spin.pano) + '" aria-label="' + esc(x.spin.caption) + '" role="img"></canvas><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") +
         (x.spin && !x.spin.pano ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");
@@ -257,6 +278,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       tl.appendChild(el);
       var sp = el.querySelector(".spin .stage"); if (sp) spinner(sp, el.querySelectorAll(".spin .dots i"));
       var cv = el.querySelector("canvas.cup3d"); if (cv) cup3d(cv);
+      var qz = el.querySelector(".quiz"); if (qz) quiz(qz, x.quiz);
     });
     function clearOn() { [].forEach.call(document.querySelectorAll(".entry.on"), function (e) { e.classList.remove("on"); }); }
 
@@ -298,6 +320,23 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     stage.addEventListener("pointermove", function (e) { if (startX == null) return; var dx = e.clientX - startX; if (Math.abs(dx) > 40) { set(i + (dx < 0 ? 1 : -1)); startX = e.clientX; acc++; } });
     stage.addEventListener("pointerup", function () { if (startX != null && acc === 0) set(i + 1); startX = null; });
     stage.addEventListener("pointercancel", function () { startX = null; });
+  }
+
+  function quiz(box, Q) {
+    var res = box.querySelector(".qres"), bs = box.querySelectorAll(".qopts button");
+    function reset() { res.hidden = true; [].forEach.call(bs, function (b) { b.disabled = false; b.className = ""; }); }
+    [].forEach.call(bs, function (b) {
+      b.onclick = function () {
+        var v = +b.dataset.v, ok = v === Q.answer;
+        [].forEach.call(bs, function (o) { o.disabled = true; if (+o.dataset.v === Q.answer) o.className = "right"; });
+        if (!ok) b.className = "wrong";
+        var d = Math.abs(v - Q.answer);
+        res.innerHTML = "<h5>" + (ok ? "🎉 You got it! " + Q.answer + "." : (d <= 3 ? "So close! " : "Not quite! ") + "It was " + Q.answer + ".") + "</h5><ul>" +
+          Q.items.map(function (it) { return "<li><span>" + it[0] + "</span><span>" + esc(it[1]) + "</span><b>" + it[2] + "</b></li>"; }).join("") +
+          '<li class="tot"><span></span><span>Total</span><b>' + Q.answer + "</b></li></ul>" + (Q.note ? '<p class="note">' + esc(Q.note) + "</p>" : "") + '<button type="button">Play again</button>';
+        res.hidden = false; res.querySelector("button").onclick = reset;
+      };
+    });
   }
 
   // A paper-craft 3D cup: the label panorama wrapped onto a cylinder, drawn column by column.

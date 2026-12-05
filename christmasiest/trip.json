@@ -220,6 +220,72 @@
       "quote": {
         "text": "This will be our Christmasiest December ever.",
         "by": "Sats, after seeing all the markets"
+      },
+      "quiz": {
+        "q": "Prague was cold. How many articles of clothing was Sats wearing?",
+        "photo": "photos/thumbs/2026-12-04-coffee-waffles-selfie.jpg",
+        "options": [
+          6,
+          9,
+          12,
+          15,
+          18,
+          21
+        ],
+        "answer": 15,
+        "items": [
+          [
+            "🧢",
+            "Hat",
+            1
+          ],
+          [
+            "🧤",
+            "Gloves (2 pairs, layered)",
+            2
+          ],
+          [
+            "🧦",
+            "Tights (3 pairs, layered)",
+            3
+          ],
+          [
+            "🧣",
+            "Scarf",
+            1
+          ],
+          [
+            "🧦",
+            "Socks (2 pairs)",
+            2
+          ],
+          [
+            "👕",
+            "Undershirts",
+            2
+          ],
+          [
+            "🧥",
+            "Hoodie",
+            1
+          ],
+          [
+            "🧥",
+            "Fleece",
+            1
+          ],
+          [
+            "🧥",
+            "Jacket",
+            1
+          ],
+          [
+            "👟",
+            "Shoes (1 pair)",
+            1
+          ]
+        ],
+        "note": "Count every single glove, sock and shoe on its own and it's 20."
       }
     }
   ]
