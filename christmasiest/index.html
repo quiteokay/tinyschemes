@@ -29,7 +29,7 @@
   :root { --bg: #111714; --card: #18201c; --ink: #eef0ea; --muted: #9aa49d; --line: #2a342f; --pine: #8fc4a6; --berry: #e2766f; --gold: #e0b25c; }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
 a { color: inherit; }
 
@@ -115,6 +115,13 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .spin.fs .cvwrap { width: min(100%, calc((100dvh - 150px) / 1.05)); max-width: none; }
 .playable:not(.fs) canvas { pointer-events: none; }
 .spin.playable:not(.fs) canvas.cup3d { pointer-events: auto; touch-action: pan-y; }
+.spinhint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.9); color: #1d2420; font: 700 14px var(--sans); pointer-events: none; animation: nudge 1.6s ease-in-out infinite; transition: opacity .4s; white-space: nowrap; }
+.spinhint.gone { opacity: 0; }
+@keyframes nudge { 0%,100% { transform: translateX(-60%); } 50% { transform: translateX(-40%); } }
+.scrollcue { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; margin-left: 10px; padding: 8px 14px; border-radius: 999px; background: #fff; color: #1f3a2e; font: 700 15px var(--sans); text-decoration: none; }
+.scrollcue span { display: inline-block; animation: bob 1.4s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+.seeall { display: block; text-align: center; margin: 12px auto 0; font: 700 15px var(--sans); color: var(--pine); text-decoration: none; }
 .spin .playbtn { left: auto; right: 10px; bottom: 10px; transform: none; padding: 8px 12px; font-size: 14px; }
 .playbtn { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font: 700 15px var(--sans); padding: 10px 18px; border-radius: 999px; border: 0; background: rgba(20,30,25,.82); color: #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); white-space: nowrap; }
 .fs .playbtn { display: none; }
@@ -188,7 +195,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     <p class="kicker" id="who">Sats &amp; Anthony</p>
     <h1>The Christmasiest Trip</h1>
     <p class="sub">A December of Christmas markets across Central Europe. Here's where we've been so far, updated as we go.</p>
-    <div class="now" id="now"><span class="dot"></span><span>Now in …</span></div>
+    <div class="now" id="now"><span class="dot"></span><span>Now in …</span></div><a class="scrollcue" href="#sofar">See our days <span>↓</span></a>
     <div class="stats" id="stats"></div>
   </div>
 </header>
@@ -198,8 +205,9 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     <div id="map"></div><button type="button" id="mapfs" aria-label="Full-screen map">⤢</button>
     <div class="legend" id="legend"></div>
   </section>
+  <a class="seeall" href="#sofar">Photos, stories and games below ↓</a>
 
-  <h2>So far</h2>
+  <h2 id="sofar">So far</h2>
   <div id="timeline"></div>
   <p class="tbc">To be continued… 🎄</p>
 </main>
@@ -321,10 +329,10 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.stops.length ? '<div class="stops">' + x.stops.map(function (s) { return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + " " + p.name) + '" target="_blank" rel="noopener">📍 ' + esc(s.name) + "</a>"; }).join("") + "</div>" : "") +
         (x.quote ? '<blockquote class="q">“' + esc(x.quote.text) + '”<cite>— ' + esc(x.quote.by) + "</cite></blockquote>" : "") +
         (photos ? '<div class="photos">' + photos + "</div>" : "") +
-        (x.spin && x.spin.pano ? '<div class="spin playable"><button type="button" class="fsx" aria-label="Close">×</button><div class="cvwrap"><canvas class="cup3d" data-pano="' + esc(x.spin.pano) + '" aria-label="' + esc(x.spin.caption) + '" role="img"></canvas><button type="button" class="playbtn">⤢ Full screen</button></div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") +
-        (x.game === "hotcoco" ? '<div class="hc playable"><button type="button" class="fsx" aria-label="Close">×</button><b class="hck">Make your own Taiyaki Bar hot chocolate</b><span class="hcstep"></span><div class="cvwrap"><canvas aria-label="A glass of hot chocolate you build step by step"></canvas><button type="button" class="playbtn">▶ Play</button></div><p class="hcmsg"></p><p class="hctip"></p><button type="button" class="hcbtn" hidden></button><button type="button" class="hcshare" hidden>📤 Share my hot chocolate</button><button type="button" class="hcagain"></button></div>' : "") +
         (x.quiz ? '<div class="quiz"><div class="qhead">' + (x.quiz.photo ? '<img src="' + esc(x.quiz.photo) + '" alt="">' : "") + '<div><b>Guessing game</b><p>' + esc(x.quiz.q) + '</p></div></div><div class="qopts">' +
           x.quiz.options.map(function (o) { return '<button type="button" data-v="' + o + '">' + o + "</button>"; }).join("") + '</div><div class="qres" hidden></div></div>' : "") +
+        (x.spin && x.spin.pano ? '<div class="spin playable"><button type="button" class="fsx" aria-label="Close">×</button><div class="cvwrap"><canvas class="cup3d" data-pano="' + esc(x.spin.pano) + '" aria-label="' + esc(x.spin.caption) + '" role="img"></canvas><span class="spinhint">👆 Drag to spin</span><button type="button" class="playbtn">⤢ Full screen</button></div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") +
+        (x.game === "hotcoco" ? '<div class="hc playable"><button type="button" class="fsx" aria-label="Close">×</button><b class="hck">Make your own Taiyaki Bar hot chocolate</b><span class="hcstep"></span><div class="cvwrap"><canvas aria-label="A glass of hot chocolate you build step by step"></canvas><button type="button" class="playbtn">▶ Play</button></div><p class="hcmsg"></p><p class="hctip"></p><button type="button" class="hcbtn" hidden></button><button type="button" class="hcshare" hidden>📤 Share my hot chocolate</button><button type="button" class="hcagain"></button></div>' : "") +
         (x.spin && !x.spin.pano ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");
       entry.addEventListener("click", function (e) {
@@ -857,7 +865,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       });
     }
     cv.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); dragging = true; lastX = e.clientX; vel = 0; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener("pointermove", function (e) { if (!dragging) return; var dx = e.clientX - lastX; lastX = e.clientX; var dd = -dx * 360 / (cv.clientWidth * 1.6); rot += dd; vel = dd * 60; });
+    cv.addEventListener("pointermove", function (e) { if (!dragging) return; var dx = e.clientX - lastX; lastX = e.clientX; var dd = -dx * 360 / (cv.clientWidth * 1.6); rot += dd; vel = dd * 60; if (Math.abs(dx) > 2) { var h = wrap.querySelector(".spinhint"); if (h) h.classList.add("gone"); } });
     function up() { dragging = false; }
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(cv);
