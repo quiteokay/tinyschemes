@@ -136,6 +136,10 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .spin.fs .cup3d { width: 100%; max-width: none; }
 html.fsopen, html.fsopen body { overflow: hidden; }
 .quiz { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--bg); }
+.sechead { text-align: left; padding: 4px 4px 10px; }
+.sechead b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); }
+.sechead p { margin: 2px 0 0; font-weight: 600; font-size: 16px; line-height: 1.35; }
+.spin.fs .sechead { display: none; }
 .qhead { display: flex; gap: 12px; align-items: center; }
 .qhead img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; }
 .qhead b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); }
@@ -183,7 +187,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 <header class="hero">
   <canvas id="snow"></canvas>
   <div class="wrap">
-    <p class="kicker" id="who">Sats &amp; Anthony</p>
+    <p class="kicker" id="who">Satia &amp; Anthony</p>
     <h1>The Christmasiest Trip</h1>
     <p class="sub">A December of Christmas markets across Central Europe. Here's where we've been so far, updated as we go.</p>
     <div class="now" id="now"><span class="dot"></span><span>Now in …</span></div><a class="scrollcue" href="#sofar">See our days <span>↓</span></a>
@@ -323,7 +327,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (photos ? '<div class="photos">' + photos + "</div>" : "") +
         (x.quiz ? '<div class="quiz"><div class="qhead">' + (x.quiz.photo ? '<img src="' + esc(x.quiz.photo) + '" alt="">' : "") + '<div><b>Guessing game</b><p>' + esc(x.quiz.q) + '</p></div></div><div class="qopts">' +
           x.quiz.options.map(function (o) { return '<button type="button" data-v="' + o + '">' + o + "</button>"; }).join("") + '</div><div class="qres" hidden></div></div>' : "") +
-        (x.spin && x.spin.pano ? '<div class="spin playable"><button type="button" class="fsx" aria-label="Close">×</button><div class="cvwrap"><canvas class="cup3d" data-pano="' + esc(x.spin.pano) + '" aria-label="' + esc(x.spin.caption) + '" role="img"></canvas><span class="spinhint">👆 Drag to spin</span><button type="button" class="playbtn">⤢ Full screen</button></div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") +
+        (x.spin && x.spin.pano ? '<div class="spin playable"><button type="button" class="fsx" aria-label="Close">×</button><div class="sechead"><b>Souvenir cup</b><p>Our mulled-wine cup from Náměstí Míru</p></div><div class="cvwrap"><canvas class="cup3d" data-pano="' + esc(x.spin.pano) + '" aria-label="' + esc(x.spin.caption) + '" role="img"></canvas><span class="spinhint">👆 Drag to spin</span><button type="button" class="playbtn">⤢ Full screen</button></div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") +
         (x.game === "hotcoco" ? '<div class="hcgame"></div>' : "") +
         (x.spin && !x.spin.pano ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");

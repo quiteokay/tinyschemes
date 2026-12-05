@@ -1,6 +1,6 @@
 {
   "title": "The Christmasiest Trip",
-  "who": "Sats & Anthony",
+  "who": "Satia & Anthony",
   "places": [
     {
       "id": "prague",
@@ -30,7 +30,7 @@
       "date": "2026-12-04",
       "place": "prague",
       "title": "Waffles, a 600-year-old clock and three Christmas markets",
-      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom): a duck and pumpkin waffle with a fried egg, and a pulled pork waffle with red cabbage. Then Taiyaki Bar for a very chocolatey hot chocolate. They squeeze a marshmallow straight onto the lip of the cup and torch it brown right in front of you.\n\nOn to Old Town Square, where the big tree stands in front of the Týn Church. We got to the Astronomical Clock by accident five minutes before 3 PM: perfect timing, though Sats says five minutes in the cold was plenty. On the hour, the apostles parade past the little windows while Death rings his bell.\n\nThen Wenceslas Square for its own tree and market, and Primark for warm hats and layers.\n\nDinner was at the Náměstí Míru market under the twin spires of St. Ludmila's: mulled wine, a bramborák (a Czech potato pancake) with sauerkraut, and a \"Christmas hot dog\" with cranberry sauce and a mystery local sauce. The mulled wine came in a reusable cup printed with Josef Lada's 1951 painting Zimní radovánky (Winter Fun). Spin the cup below to see the whole painting.",
+      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom): a duck and pumpkin waffle with a fried egg, and a pulled pork waffle with red cabbage. Then Taiyaki Bar for a very chocolatey hot chocolate. They squeeze a marshmallow straight onto the lip of the cup and torch it brown right in front of you.\n\nOn to Old Town Square, where the big tree stands in front of the Týn Church. We got to the Astronomical Clock by accident five minutes before 3 PM: perfect timing, though Satia says five minutes in the cold was plenty. On the hour, the apostles parade past the little windows while Death rings his bell.\n\nThen Wenceslas Square for its own tree and market, and Primark for warm hats and layers.\n\nDinner was at the Náměstí Míru market under the twin spires of St. Ludmila's: mulled wine, a bramborák (a Czech potato pancake) with sauerkraut, and a \"Christmas hot dog\" with cranberry sauce and a mystery local sauce. The mulled wine came in a reusable cup printed with Josef Lada's 1951 painting Zimní radovánky (Winter Fun). Spin the cup below to see the whole painting.",
       "stops": [
         {
           "name": "Coffee & Waffles",
@@ -74,7 +74,7 @@
         {
           "src": "photos/2026-12-04-coffee-waffles-selfie.jpg",
           "thumb": "photos/thumbs/2026-12-04-coffee-waffles-selfie.jpg",
-          "caption": "Sats and Anthony, bundled up outside Coffee & Waffles",
+          "caption": "Satia and Anthony, bundled up outside Coffee & Waffles",
           "lat": 50.0886,
           "lng": 14.4177
         },
@@ -212,10 +212,10 @@
       "markets": 3,
       "quote": {
         "text": "This will be our Christmasiest December ever.",
-        "by": "Sats, after seeing all the markets"
+        "by": "Satia, after seeing all the markets"
       },
       "quiz": {
-        "q": "Prague was cold. How many articles of clothing was Sats wearing?",
+        "q": "Prague was cold. How many articles of clothing was Satia wearing?",
         "photo": "photos/thumbs/2026-12-04-coffee-waffles-selfie.jpg",
         "options": [
           10,
@@ -279,6 +279,6 @@
       "game": "hotcoco"
     }
   ],
-  "version": "0.46",
-  "updated": "Dec 5, 12:28 PM"
+  "version": "0.47",
+  "updated": "Dec 5, 1:08 PM"
 }
