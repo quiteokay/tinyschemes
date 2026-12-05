@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Postcard from Prague (staging)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f6f2ea; --card: #fffdf8; --ink: #1d2420; --muted: #66706a; --line: #e4ddd0; --pine: #1f3a2e; --berry: #a8322d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+.tag { display: inline-block; font: 700 11px Inter; letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 4px 8px; border-radius: 6px; }
+h1 { font: 700 32px/1.1 Fraunces, Georgia, serif; margin: 10px 0 6px; }
+p.lead { margin: 0 0 20px; color: var(--muted); }
+h2 { font: 700 13px Inter; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); margin: 22px 0 10px; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.picks button { padding: 0; border: 3px solid transparent; border-radius: 14px; overflow: hidden; background: var(--card); cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.picks button[aria-pressed="true"] { border-color: var(--pine); }
+.picks img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.picks span { display: block; padding: 6px 8px; font-size: 13px; font-weight: 600; line-height: 1.25; }
+input { width: 100%; font: 600 18px Inter; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+canvas { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.18); margin-top: 8px; background: #fff; }
+.actions { display: flex; gap: 10px; margin-top: 16px; }
+.btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 16px Inter; padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; }
+.btn.primary { background: var(--pine); color: #fff; }
+.btn.primary svg { width: 18px; height: 18px; }
+.btn:disabled { opacity: .5; cursor: default; }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Staging · not on the trip page yet</span>
+  <h1>Send yourself a postcard from Prague</h1>
+  <p class="lead">Pick your favorite spot, type your first name, and we'll write you a card.</p>
+
+  <h2>1. Your favorite spot</h2>
+  <div class="picks" id="picks"></div>
+
+  <h2>2. Your first name</h2>
+  <input id="name" type="text" maxlength="20" placeholder="First name" autocomplete="given-name">
+
+  <h2>3. Your postcard</h2>
+  <canvas id="card" width="1500" height="1000" aria-label="Your postcard"></canvas>
+  <div class="actions">
+    <button class="btn primary" id="share" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+      Send my postcard
+    </button>
+  </div>
+</main>
+<script>
+(function () {
+  var P = "../photos/2026-12-04-";
+  var SPOTS = [
+    { id: "clock", name: "Astronomical Clock", img: P + "astronomical-clock.jpg",
+      msg: "We stood in the cold at the Astronomical Clock waiting for the apostles to march past at 3 PM. It has been ticking since 1410, and somehow it made us think of you. We hope your December is full of warm drinks and twinkly lights." },
+    { id: "oldtown", name: "Old Town Square", img: P + "old-town-tree-tyn.jpg",
+      msg: "This is the big Christmas tree on Old Town Square, with the Týn Church's spires behind it. We wandered the market stalls with mulled wine in hand and wished you were here to share a trdelník with us." },
+    { id: "wenceslas", name: "Wenceslas Square", img: P + "wenceslas-tree.jpg",
+      msg: "Greetings from Wenceslas Square, where the tree glows all evening and the market smells of cinnamon and roasting sausages. We bought warm hats and still needed every layer. Thinking of you!" },
+    { id: "miru", name: "Náměstí Míru market", img: P + "namesti-miru-lights.jpg",
+      msg: "This little market by our place has a canopy of a thousand lights. We had dinner here: a potato pancake, a Christmas hot dog and mulled wine in a painted cup. It felt like the coziest corner of Prague." },
+    { id: "ludmila", name: "St. Ludmila's Church", img: P + "st-ludmila.jpg",
+      msg: "St. Ludmila's twin spires rise right over the Christmas market near our apartment. Every night we walk home past them and think how lucky we are. Sending a little of that magic your way." }
+  ];
+  var cv = document.getElementById("card"), ctx = cv.getContext("2d"), nameIn = document.getElementById("name"), shareBtn = document.getElementById("share");
+  var cur = SPOTS[0], imgs = {};
+  var picks = document.getElementById("picks");
+  SPOTS.forEach(function (s, i) {
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", i ? "false" : "true");
+    b.innerHTML = '<img src="' + s.img + '" alt=""><span>' + s.name + "</span>";
+    b.onclick = function () { cur = s; [].forEach.call(picks.children, function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); draw(); };
+    picks.appendChild(b);
+    var im = new Image(); im.onload = function () { if (s === cur) draw(); }; im.src = s.img; imgs[s.id] = im;
+  });
+  nameIn.addEventListener("input", draw);
+
+  function wrapText(text, x, y, maxW, lh) {
+    var words = text.split(" "), line = "";
+    words.forEach(function (w) { var t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = w; } else line = t; });
+    if (line) ctx.fillText(line, x, y); return y + lh;
+  }
+  function draw() {
+    var name = nameIn.value.trim().replace(/\s+/g, " ").slice(0, 20);
+    shareBtn.disabled = !name;
+    var W = 1500, H = 1000, CUR = "'Dancing Script', 'Snell Roundhand', 'Apple Chancery', cursive";
+    ctx.textAlign = "left";
+    // paper with a little grain
+    ctx.fillStyle = "#fbf6ea"; ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < 1400; i++) { ctx.fillStyle = "rgba(120,90,50," + (((i * 37) % 10) / 250) + ")"; ctx.fillRect((i * 733) % W, (i * 409) % H, 2, 2); }
+    // photo on the left, white border
+    var im = imgs[cur.id], px = 50, py = 60, pw = 540, ph = 880;
+    ctx.fillStyle = "#fff"; ctx.fillRect(px - 14, py - 14, pw + 28, ph + 28);
+    if (im && im.complete && im.naturalWidth) { var r = Math.max(pw / im.naturalWidth, ph / im.naturalHeight), sw = pw / r, sh = ph / r;
+      ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, px, py, pw, ph); }
+    ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(px, py + ph - 78, pw, 78);
+    ctx.fillStyle = "#fff"; ctx.font = "700 30px Fraunces, Georgia, serif"; ctx.fillText("Pozdrav z Prahy", px + 22, py + ph - 42);
+    ctx.font = "600 22px Inter, sans-serif"; ctx.fillText(cur.name, px + 22, py + ph - 14);
+    // message column
+    var mx = 650, mw = 420;
+    ctx.fillStyle = "#1b2a52"; ctx.font = "700 60px " + CUR; ctx.fillText("Ahoj " + (name || "…") + "!", mx, 150);
+    ctx.font = "600 36px " + CUR; var y = wrapText(cur.msg, mx, 215, mw, 46);
+    ctx.font = "700 42px " + CUR; y = wrapText("Veselé Vánoce!", mx, y + 16, mw, 50);
+    ctx.font = "600 38px " + CUR; y = wrapText("Love,", mx, y + 18, mw, 46); wrapText("Anthony & Satia", mx + 30, y, mw, 46);
+    // divider
+    ctx.strokeStyle = "rgba(80,60,40,.35)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(1110, 140); ctx.lineTo(1110, 900); ctx.stroke();
+    // stamp
+    var sx = 1290, sy = 60, sw2 = 150, sh2 = 180;
+    ctx.fillStyle = "#fff"; ctx.fillRect(sx, sy, sw2, sh2);
+    ctx.fillStyle = "#fbf6ea"; for (var k = 0; k <= 15; k++) { ctx.beginPath(); ctx.arc(sx + k * 10, sy, 4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(sx + k * 10, sy + sh2, 4, 0, 7); ctx.fill(); }
+    for (var k2 = 0; k2 <= 18; k2++) { ctx.beginPath(); ctx.arc(sx, sy + k2 * 10, 4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(sx + sw2, sy + k2 * 10, 4, 0, 7); ctx.fill(); }
+    if (im && im.naturalWidth) { var r2 = Math.max(120 / im.naturalWidth, 120 / im.naturalHeight); ctx.drawImage(im, (im.naturalWidth - 120 / r2) / 2, (im.naturalHeight - 120 / r2) / 2, 120 / r2, 120 / r2, sx + 15, sy + 15, 120, 120); }
+    ctx.fillStyle = "#a8322d"; ctx.textAlign = "center"; ctx.font = "700 20px Inter, sans-serif"; ctx.fillText("ČESKO", sx + sw2 / 2, sy + 158); ctx.font = "600 14px Inter, sans-serif"; ctx.fillText("2026 · 26 Kč", sx + sw2 / 2, sy + 174);
+    // postmark
+    ctx.save(); ctx.translate(1240, 210); ctx.rotate(-.18); ctx.strokeStyle = "rgba(40,40,70,.5)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, 66, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 50, 0, 7); ctx.stroke();
+    ctx.fillStyle = "rgba(40,40,70,.6)"; ctx.font = "700 20px Inter, sans-serif"; ctx.fillText("PRAHA", 0, -10); ctx.font = "600 15px Inter, sans-serif"; ctx.fillText(new Date().toLocaleDateString("cs-CZ"), 0, 14);
+    for (var w = 0; w < 4; w++) { ctx.beginPath(); for (var xx = 76; xx < 260; xx += 4) { var yy = -30 + w * 20 + Math.sin(xx / 14) * 6; xx === 76 ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy); } ctx.stroke(); }
+    ctx.restore(); ctx.textAlign = "left";
+    // address
+    ctx.strokeStyle = "rgba(80,60,40,.35)"; ctx.lineWidth = 2;
+    [540, 630, 720].forEach(function (ly) { ctx.beginPath(); ctx.moveTo(1150, ly); ctx.lineTo(1450, ly); ctx.stroke(); });
+    ctx.fillStyle = "#1b2a52"; ctx.font = "700 52px " + CUR; ctx.fillText(name || "", 1160, 525);
+    ctx.font = "600 30px " + CUR; ctx.fillText("somewhere cozy,", 1160, 618); ctx.fillText("with a warm drink", 1160, 708);
+    ctx.font = "600 13px Inter, sans-serif"; ctx.fillStyle = "rgba(80,60,40,.55)"; ctx.fillText("POHLEDNICE · POSTCARD", 1150, 890);
+  }
+  (document.fonts && document.fonts.load ? Promise.all([document.fonts.load("600 34px 'Dancing Script'"), document.fonts.load("700 34px Fraunces")]) : Promise.resolve()).then(draw, draw);
+  draw();
+
+  shareBtn.onclick = function () {
+    var name = nameIn.value.trim(); if (!name) return;
+    cv.toBlob(function (blob) {
+      var file = new File([blob], "postcard-from-prague.png", { type: "image/png" });
+      var text = "A postcard from Prague for " + name + ". Pozdrav z Prahy! 💌";
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: text }).catch(function () {});
+      else { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "postcard-from-prague.png"; a.click(); }
+    }, "image/png");
+  };
+})();
+</script>
+</body>
+</html>
