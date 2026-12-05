@@ -249,6 +249,7 @@ const ROPE_MAX = 420;
 // Targets
 const POUR_ZONE = [0.86, 0.95], FILL_LINE = 0.905;
 const CREAM_ZONE = [0.88, 1.1], CREAM_MAX = 1.45;
+const PIPE_W = TAU / 2.5; // ideal piping speed: one lap in 2.5 s
 const SAUCER = { x: 668, y: 884 };
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -1369,66 +1370,73 @@ const STEPS = [
 
   /* 2. PIPE -------------------------------------------------------------- */
   {
-    id: 'pipe', name: 'Pipe', title: 'Pipe the marshmallow', sub: 'Circle around the cup to pipe it onto the rim.',
-    enter(G) { G.bag = { th: -0.35, down: false, prev: null, sq: 0, rate: 0 }; },
-    down(G, p) { const b = G.bag; b.down = true; b.th = angleOnRim(p.x, p.y); b.prev = b.th; },
+    id: 'pipe', name: 'Pipe', title: 'Pipe the marshmallow', sub: 'Go once round the rim. A steady speed gives the perfect thickness.',
+    enter(G) { G.bag = { th: -0.35, down: false, prev: null, sq: 0, rate: 0, w: 0, seen: new Uint8Array(NSEG), done: false }; },
+    down(G, p) { const b = G.bag; if (b.done) return; b.down = true; b.fresh = true; b.th = angleOnRim(p.x, p.y); b.prev = b.th; },
     move(G, p, isDown) {
       const b = G.bag, th = angleOnRim(p.x, p.y);
-      if (isDown && b.down && b.prev != null) {
+      if (isDown && b.down && !b.done && b.prev != null) {
         let d = angDiff(b.prev, th);
         if (Math.abs(d) > 1.3) d = Math.sign(d) * 1.3;
-        const w = Math.abs(d) / Math.max(1e-3, G.dtMove), w0 = TAU / 2.2;
-        const dep = clamp(0.5 * Math.pow(w0 / Math.max(w, 0.2), 0.35), 0.32, 0.72);
-        const steps = Math.ceil(Math.abs(d) / (TAU / NSEG / 2));
-        const A = G.S.amount;
+        const w = Math.abs(d) / Math.max(1e-3, G.dtMove);
+        b.w = b.fresh ? w : b.w + (w - b.w) * 0.35; b.fresh = false; // smoothed speed (radians per second)
+        // ideal: one lap in about 2.5 s. Slower = thicker, faster = thinner.
+        const dep = clamp(Math.pow(PIPE_W / Math.max(b.w, 0.15), 0.75), 0.3, 1.9);
+        const steps = Math.ceil(Math.abs(d) / (TAU / NSEG / 3)), A = G.S.amount;
         for (let k = 1; k <= steps; k++) {
           const a = b.prev + (d * k) / steps, i = Math.round((wrapAng(a) / TAU) * NSEG) % NSEG;
-          const add = (dep * Math.abs(d)) / steps / (TAU / NSEG);
-          A[i] = Math.min(1.9, A[i] + add * 0.6);
-          A[(i + 1) % NSEG] = Math.min(1.9, A[(i + 1) % NSEG] + add * 0.2);
-          A[(i + NSEG - 1) % NSEG] = Math.min(1.9, A[(i + NSEG - 1) % NSEG] + add * 0.2);
+          if (!b.seen[i]) { b.seen[i] = 1; A[i] = dep; }   // each spot of rim gets piped once
         }
         b.rate = Math.min(1, b.rate + Math.abs(d) * 2);
         b.prev = th;
+        let n = 0; for (let i = 0; i < NSEG; i++) n += b.seen[i];
+        if (n >= NSEG) { b.done = true; b.down = false; sfx.pop(); }
       }
       b.th = th;
     },
     up(G) { G.bag.down = false; G.bag.prev = null; },
     update(G, dt) {
       const b = G.bag; b.sq += ((b.down ? 1 : 0) - b.sq) * Math.min(1, dt * 12); b.rate *= Math.pow(0.02, dt);
+      if (!b.down) b.w *= Math.pow(0.05, dt);
       // fresh marshmallow slowly settles, evening out small lumps
       const A = G.S.amount, B = A.slice(), k = Math.min(0.5, dt * 1.2);
       for (let i = 0; i < NSEG; i++) { if (B[i] <= 0) continue; const l = B[(i + NSEG - 1) % NSEG], r = B[(i + 1) % NSEG]; if (l > 0 && r > 0) A[i] = B[i] + (l + r - 2 * B[i]) * k * 0.5; }
-      if (G.audio) sfx.set('squeeze', b.rate * 0.5, 260 + b.rate * 200);
+      if (G.audio) sfx.set('squeeze', b.done ? 0 : b.rate * 0.5, 260 + b.rate * 200);
     },
     nozzle(G) { const th = G.bag.th, [x, y] = collarPos(th), rr = tubeR(segAt(G.S.amount, th)); return [x, y - Math.max(rr, 12) * 0.9 - 4]; },
     guide(G) {
       return (g) => {
+        const b = G.bag;
         g.save(); g.setLineDash([6, 9]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.55)';
         g.lineDashOffset = -G.t * 20;
         g.beginPath(); g.ellipse(CX, COLLAR_Y, COLLAR_RX, COLLAR_RY, 0, 0, TAU); g.stroke(); g.restore();
       };
     },
-    tool(G) { return (g) => { const [x, y] = this.nozzle(G); drawBag(g, x, y, Math.cos(G.bag.th) * 0.32, G.bag.sq); }; },
+    tool(G) { return (g) => { if (G.bag.done) return; const [x, y] = this.nozzle(G); drawBag(g, x, y, Math.cos(G.bag.th) * 0.32, G.bag.sq); }; },
+    cover(G) { let n = 0; for (let i = 0; i < NSEG; i++) n += G.bag.seen[i]; return n / NSEG; },
     meter(G) {
-      let c = 0; for (let i = 0; i < NSEG; i++) if (G.S.amount[i] >= 0.75) c++;
-      const v = c / NSEG; return { v, zone: [0.98, 1], label: v >= 0.98 ? 'Full ring!' : 'Ring ' + Math.round(v * 100) + '%', good: v >= 0.98 };
+      const b = G.bag, v = this.cover(G);
+      let label;
+      if (b.done) label = 'Done! ' + ['', 'Uneven', 'Pretty even', 'Perfectly even'][this.stars(G)];
+      else if (b.down && b.w > 0.3) { const r = b.w / PIPE_W; label = r > 1.35 ? 'Slow down: too thin' : r < 0.7 ? 'Speed up: too thick' : 'Perfect speed'; }
+      else label = v > 0 ? 'Keep going ' + Math.round(v * 100) + '%' : 'One lap round';
+      return { v, zone: [0.98, 1], label, good: b.done || (b.down && b.w / PIPE_W >= 0.7 && b.w / PIPE_W <= 1.35) };
     },
-    can(G) { let c = 0; for (let i = 0; i < NSEG; i++) if (G.S.amount[i] >= 0.4) c++; return c / NSEG >= 0.85; },
-    goal(G) { for (let i = 0; i < NSEG; i++) if (G.S.amount[i] < 0.75) return false; return true; },
-    even(G) { let c = 0; for (let i = 0; i < NSEG; i++) { const a = G.S.amount[i]; if (a >= 0.75 && a <= 1.45) c++; } return c / NSEG; },
-    stars(G) { const e = this.even(G); return e >= 0.88 ? 3 : e >= 0.65 ? 2 : 1; },
+    can(G) { return this.cover(G) >= 0.85; },
+    goal(G) { return G.bag.done; },
+    even(G) { let c = 0, n = 0; for (let i = 0; i < NSEG; i++) { if (!G.bag.seen[i]) continue; n++; const a = G.S.amount[i]; if (a >= 0.78 && a <= 1.3) c++; } return n ? c / NSEG : 0; },
+    stars(G) { const e = this.even(G); return e >= 0.8 ? 3 : e >= 0.55 ? 2 : 1; },
     note(G, n) {
-      let over = 0; for (let i = 0; i < NSEG; i++) if (G.S.amount[i] > 1.45) over++;
       if (n === 3) return 'A lovely even ring.';
-      return over > NSEG * 0.15 ? 'A bit heavy in places. Keep an even pace.' : 'Go all the way round, about two laps.';
+      let thin = 0, thick = 0; for (let i = 0; i < NSEG; i++) { const a = G.S.amount[i]; if (a < 0.78) thin++; else if (a > 1.3) thick++; }
+      return thick > thin ? 'Pipe a little faster for a slimmer ring.' : 'Pipe a little slower for a fuller ring.';
     },
-    hint(t) { const a = -0.6 + t * 2.6; return { x: CX + Math.cos(a) * (COLLAR_RX + 70), y: COLLAR_Y + Math.sin(a) * (COLLAR_RX + 70) * 0.62, down: true }; },
+    hint(t) { const a = -0.6 + t * (TAU / 2.5); return { x: CX + Math.cos(a) * (COLLAR_RX + 70), y: COLLAR_Y + Math.sin(a) * (COLLAR_RX + 70) * 0.62, down: true }; },
   },
 
   /* 3. TORCH ------------------------------------------------------------- */
   {
-    id: 'torch', name: 'Torch', title: 'Torch it golden', sub: 'Hold to fire. Keep moving so it doesn’t burn.',
+    id: 'torch', name: 'Torch', title: 'Torch it golden', sub: 'Hold to fire and sweep round. Watch the ring turn green.',
     enter(G) { G.torch = { x: 620, y: 300, lit: false, warnT: 0, crack: 0 }; },
     aim(G, p) { const off = G.ptype === 'touch' ? 96 : 0; G.torch.x = clamp(p.x, 40, W - 40); G.torch.y = clamp(p.y - off, 60, H - 80); },
     down(G, p) { this.aim(G, p); G.torch.lit = true; sfx.ignite(); buzz(15); },
@@ -1440,20 +1448,23 @@ const STEPS = [
       let sizzle = 0, burning = 0;
       if (T.lit) {
         const thH = angleOnRim(T.x, T.y + 14), rp = collarPos(thH);
-        const off = Math.hypot(T.x - rp[0], T.y + 14 - rp[1]), offF = Math.exp(-(off * off) / (48 * 48));
+        const off = Math.hypot(T.x - rp[0], T.y + 14 - rp[1]), offF = Math.exp(-(off * off) / (60 * 60));
         for (let i = 0; i < NSEG; i++) {
           if (S.amount[i] < 0.15) continue;
           const th = ((i + 0.5) / NSEG) * TAU, [x, y0] = collarPos(th), y = y0 - tubeR(S.amount[i]) * 0.45;
-          const arc = angDiff(thH, th) * COLLAR_RX, heat = 1.8 * offF * Math.exp(-(arc * arc) / (40 * 40));
+          const arc = angDiff(thH, th) * COLLAR_RX;
+          let heat = 0.7 * offF * Math.exp(-(arc * arc) / (55 * 55));
+          if (S.toast[i] > 0.95) heat *= 0.4; // golden marshmallow browns slowly, so there is time to move on
           if (heat < 0.02) continue;
           const before = S.toast[i];
           S.toast[i] = Math.min(1.5, before + heat * dt);
           if (S.toast[i] > 0.55) sizzle += heat;
-          if (S.toast[i] > 1.0) {
+          if (S.toast[i] > 1.12) {
             burning += heat;
             if (Math.random() < heat * dt * 6) G.spawn({ x: x + rand(-8, 8), y: y - 6, vx: rand(-10, 10), vy: rand(-60, -30), g: -20, life: rand(1, 1.8), size: rand(8, 14), grow: 22, col: S.toast[i] > 1.2 ? 'rgba(50,46,44,' : 'rgba(170,165,160,', smoke: 1 });
           }
-          if (before <= 1.2 && S.toast[i] > 1.2 && T.warnT <= 0) { T.warnT = 2.5; G.say('Too hot!', x, y - 50, '#ffb3a0'); sfx.warn(); buzz([30, 40, 30]); }
+          if (before <= 1.08 && S.toast[i] > 1.08 && T.warnT <= 0) { T.warnT = 2.5; G.say('Move on!', x, y - 50, '#ffe1a0'); sfx.tick(); buzz(20); }
+          if (before <= 1.22 && S.toast[i] > 1.22) { G.say('Burnt!', x, y - 50, '#ffb3a0'); sfx.warn(); buzz([30, 40, 30]); }
         }
         if (Math.random() < dt * 14) G.spawn({ x: T.x, y: T.y, vx: rand(-90, 90), vy: rand(-140, -30), g: 200, life: rand(0.2, 0.45), size: rand(1.5, 3), col: '#ffc46b', add: 1 });
         T.crack -= dt * (sizzle * 4 + burning * 10);
@@ -1465,7 +1476,30 @@ const STEPS = [
         sfx.set('sizzle', T.lit ? Math.min(0.3, sizzle * 0.18 + burning * 0.25) : 0);
       }
     },
-    tool(G) { return (g) => drawTorch(g, G.torch.x, G.torch.y, G.torch.lit, G.t, 1); },
+    guide(G) {
+      // a ring round the cup shows each part: white = still pale, green = golden, red = burnt
+      return (g) => {
+        const S = G.S, rx = COLLAR_RX + 48, ry = COLLAR_RY + 48 * K + 14, cy = COLLAR_Y + 6;
+        g.save(); g.lineCap = 'butt'; g.lineWidth = 9;
+        for (let i = 0; i < NSEG; i++) {
+          if (S.amount[i] < 0.15) continue;
+          const t = S.toast[i], a0 = (i / NSEG) * TAU, a1 = ((i + 1) / NSEG) * TAU + 0.01;
+          g.strokeStyle = t > 1.22 ? 'rgba(230,80,60,.95)' : t >= 0.5 ? 'rgba(120,220,150,.95)' : `rgba(255,255,255,${0.25 + t * 0.6})`;
+          g.beginPath(); g.ellipse(CX, cy, rx, ry, 0, a0, a1); g.stroke();
+        }
+        g.restore();
+      };
+    },
+    tool(G) {
+      return (g) => {
+        const T = G.torch;
+        if (!T.lit) { // show where the flame will land
+          g.save(); g.strokeStyle = 'rgba(255,214,140,.9)'; g.lineWidth = 3; g.setLineDash([5, 6]); g.lineDashOffset = -G.t * 16;
+          g.beginPath(); g.arc(T.x, T.y + 14, 26, 0, TAU); g.stroke(); g.restore();
+        }
+        drawTorch(g, T.x, T.y, T.lit, G.t, T.lit ? 0.8 : 1);
+      };
+    },
     tally(G) {
       let n = 0, gold = 0, burnt = 0, raw = 0;
       for (let i = 0; i < NSEG; i++) {
@@ -2022,7 +2056,7 @@ class Game {
       steam: S.level > 0.4 ? (S.creamP > 0 ? 0.55 : 1) : 0,
       fillLine: st && st.id === 'pour',
       stream: st && st.stream ? st.stream(this) : null,
-      guide: st && st.id === 'pipe' && !st.goal(this) ? st.guide(this) : null,
+      guide: st && st.id === 'pipe' && !st.goal(this) ? st.guide(this) : st && st.id === 'torch' ? st.guide(this) : null,
       snowBack: (gg) => drawSnow(gg, this.snow, false, this.t, this.oy),
       snowFront: (gg) => drawSnow(gg, this.snow, true, this.t, this.oy),
       tool: toolFn ? (gg) => { gg.save(); gg.globalAlpha = k; gg.translate((1 - k) * 80, -(1 - k) * 80); toolFn(gg); gg.restore(); } : null,
