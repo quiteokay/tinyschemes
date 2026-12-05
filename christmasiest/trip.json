@@ -200,7 +200,7 @@
         }
       ],
       "spin": {
-        "caption": "Josef Lada, Zimní radovánky (Winter Fun), 1951, wrapped around our mulled-wine cup. Drag to spin it.",
+        "caption": "Josef Lada, Zimní radovánky (Winter Fun), 1951, wrapped around our mulled-wine cup.",
         "frames": [
           "photos/2026-12-04-lada-cup-front.jpg",
           "photos/2026-12-04-lada-cup-sledding.jpg",
@@ -279,6 +279,6 @@
       "game": "hotcoco"
     }
   ],
-  "version": "0.36",
-  "updated": "Dec 5, 3:43 AM"
+  "version": "0.37",
+  "updated": "Dec 5, 3:55 AM"
 }
