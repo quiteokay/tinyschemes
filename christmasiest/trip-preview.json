@@ -428,14 +428,14 @@
         "q": "How much did Satia's market klobása cost?",
         "photo": "photos/thumbs/2026-12-05-klobasa.jpg",
         "options": [
-          120,
-          180,
-          250
+          90,
+          140,
+          220
         ],
-        "answer": 180,
+        "answer": 140,
         "rate": 22.48,
         "rateDate": "Dec 3, 2026",
-        "note": "A big grilled Czech sausage in a sesame roll, with ketchup and mustard: our snack to tide us over until dinner."
+        "note": "The \"Mistr Klobasník\" (Master Sausage-maker): a large klobása in a sesame baguette with sauce. Our snack to tide us over until dinner."
       },
       "quote": {
         "text": "Purrague. Czech Me-owt!",
