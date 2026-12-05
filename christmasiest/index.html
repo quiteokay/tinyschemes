@@ -81,6 +81,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .entry.on { border-color: var(--gold); box-shadow: 0 6px 18px rgba(192,138,43,.15); }
 .entry h4 { margin: 0 0 6px; font-size: 18px; line-height: 1.3; }
 .entry p { margin: 0; }
+.entry p.tx + p.tx { margin-top: .75em; }
 .stops { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .stops a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 3px 10px; border-radius: 999px; background: rgba(31,58,46,.08); color: var(--pine); }
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin-top: 12px; }
@@ -162,8 +163,8 @@ html.fsopen, html.fsopen body { overflow: hidden; }
 .qres { margin-top: 12px; }
 .qres h5 { margin: 0 0 8px; font: 700 18px var(--serif); }
 .qres ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
-.qres li { display: flex; gap: 10px; align-items: baseline; font-size: 15px; }
-.qres li span:first-child { width: 22px; text-align: center; }
+.qres li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.qres li span:first-child { width: 22px; height: 22px; display: grid; place-items: center; flex: none; }
 .qres li b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .qres li.tot { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 4px; font-weight: 700; }
 .qres .note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
@@ -329,7 +330,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         var n = photoList.push(ph) - 1;
         return '<button type="button" data-n="' + n + '" aria-label="' + esc(ph.caption) + '"><img loading="lazy" src="' + esc(ph.thumb || ph.src) + '" alt="' + esc(ph.caption) + '">' + (ph.type === "video" ? '<span class="play"><span>▶</span></span>' : "") + "</button>";
       }).join("");
-      el.innerHTML = '<div class="date"><b>' + dd.day + "</b><span>" + dd.mon + '</span></div><div class="entry" tabindex="0"><h4>' + esc(x.title) + "</h4><p>" + esc(x.text) + "</p>" +
+      el.innerHTML = '<div class="date"><b>' + dd.day + "</b><span>" + dd.mon + '</span></div><div class="entry" tabindex="0"><h4>' + esc(x.title) + "</h4>" + String(x.text).split(/\n\s*\n/).map(function (q) { return '<p class="tx">' + esc(q) + "</p>"; }).join("") +
         (x.stops.length ? '<div class="stops">' + x.stops.map(function (s) { return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + " " + p.name) + '" target="_blank" rel="noopener">📍 ' + esc(s.name) + "</a>"; }).join("") + "</div>" : "") +
         (x.quote ? '<blockquote class="q">“' + esc(x.quote.text) + '”<cite>— ' + esc(x.quote.by) + "</cite></blockquote>" : "") +
         (photos ? '<div class="photos">' + photos + "</div>" : "") +
@@ -428,6 +429,8 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     stage.addEventListener("pointercancel", function () { startX = null; });
   }
 
+  var CLOTHES = {"hat": "<path d=\"M5 16a7 7 0 0 1 14 0z\" fill=\"#c0392b\"/><rect x=\"4\" y=\"15.5\" width=\"16\" height=\"4\" rx=\"1.5\" fill=\"#e8d9c4\"/><path d=\"M8 17.5h0M12 17.5h0M16 17.5h0\" stroke=\"#b9a58a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"7\" r=\"2.6\" fill=\"#f4efe6\" stroke=\"#b9a58a\"/>", "gloves": "<path d=\"M7 21v-4l-2.5-3.2a1.5 1.5 0 0 1 2.3-1.9L8 13V7a2 2 0 0 1 4 0V5.5a2 2 0 0 1 4 0V7a2 2 0 0 1 3 1.7V15a6 6 0 0 1-2 4.5V21z\" fill=\"#2f6f8f\"/><rect x=\"7\" y=\"19\" width=\"10\" height=\"2.5\" rx=\"1\" fill=\"#e8d9c4\"/>", "tights": "<path d=\"M6 3h12l-.5 9-1.8 8.2a1 1 0 0 1-1 .8H12.6l-.6-8-.6 8H9.3a1 1 0 0 1-1-.8L6.5 12z\" fill=\"#3b3b4f\"/><rect x=\"6\" y=\"3\" width=\"12\" height=\"2.4\" fill=\"#6b6b84\"/><path d=\"M14.7 21H17a1 1 0 0 0 .3-2M9.3 21H7a1 1 0 0 1-.3-2\" stroke=\"#3b3b4f\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/>", "scarf": "<path d=\"M5 6c3 2 11 2 14 0v3c-3 2-11 2-14 0z\" fill=\"#a8322d\"/><path d=\"M13 9.5l3 10-3.4.8-2.2-10z\" fill=\"#a8322d\"/><path d=\"M5.5 7.5l13-.3M13.6 12l3 0M14.4 15l3-.4\" stroke=\"#f0c96a\" stroke-width=\"1.2\"/><path d=\"M12.8 20.4v1.6M14.2 20v1.8M15.6 19.7v1.8\" stroke=\"#a8322d\" stroke-width=\"1.1\" stroke-linecap=\"round\"/>", "socks": "<path d=\"M8 3h7v9l3.4 3.4a2.8 2.8 0 0 1-4 4L9 14a3 3 0 0 1-1-2.2z\" fill=\"#e2a042\"/><rect x=\"8\" y=\"3\" width=\"7\" height=\"3\" fill=\"#f4efe6\"/><path d=\"M8 9h7\" stroke=\"#a8322d\" stroke-width=\"1.6\"/>", "undershirt": "<path d=\"M8 3h2a2 2 0 0 0 4 0h2v4.5c1.5.8 2 2.2 2 4V21H6v-9.5c0-1.8.5-3.2 2-4z\" fill=\"#f4efe6\" stroke=\"#b9a58a\" stroke-width=\"1\"/>", "hoodie": "<path d=\"M8.5 5.5a3.5 3.5 0 0 1 7 0L20 8l1.5 9-2.8.6L17 12v9H7v-9l-1.7 5.6-2.8-.6L4 8z\" fill=\"#7a5aa6\"/><path d=\"M9 6.5a3 3 0 0 0 6 0\" fill=\"#5c4282\"/><path d=\"M10.5 8v3M13.5 8v3\" stroke=\"#f4efe6\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M9 15h6l1 3H8z\" fill=\"#5c4282\"/>", "fleece": "<path d=\"M9 4h6l5 3 1.5 10-2.8.6L17 12v9H7v-9l-1.7 5.6-2.8-.6L4 7z\" fill=\"#3f8a5d\"/><path d=\"M9 4l3 3 3-3\" fill=\"#2f6b47\"/><path d=\"M12 7v6\" stroke=\"#d2d8dd\" stroke-width=\"1.3\"/><circle cx=\"12\" cy=\"13\" r=\".9\" fill=\"#d2d8dd\"/>", "jacket": "<path d=\"M8 3.5h8l4.5 3.2 1 11-2.8.5L17 13v8H7v-8l-1.7 5.2-2.8-.5 1-11z\" fill=\"#1f3a5c\"/><path d=\"M5 10.5h3.5M15.5 10.5H19M7 14h10M7 17.5h10M4.5 14.5l2.5-.5M19.5 14.5l-2.5-.5\" stroke=\"#3f6a94\" stroke-width=\"1.1\"/><path d=\"M12 4v17\" stroke=\"#d2d8dd\" stroke-width=\"1.2\"/><path d=\"M8 3.5l1 2.5h6l1-2.5\" fill=\"#2c4f78\"/>", "shoes": "<path d=\"M3 13.5c0-1.2.8-2 2-2h1.5l2 1.2 2.2-.2 1.8-3 3 .6c1 2 3 3.4 5 4 .8.3 1.5 1 1.5 2V18H3z\" fill=\"#8b5a33\"/><rect x=\"3\" y=\"17\" width=\"18.5\" height=\"2.4\" rx=\"1\" fill=\"#3b2516\"/><path d=\"M11 12.4l1.2.8M12.4 11.4l1.2.8\" stroke=\"#f4efe6\" stroke-width=\"1\" stroke-linecap=\"round\"/>"};
+  function clothIcon(k) { return CLOTHES[k] ? '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' + CLOTHES[k] + "</svg>" : esc(k); }
   function quiz(box, Q) {
     var res = box.querySelector(".qres"), bs = box.querySelectorAll(".qopts button");
     function reset() { res.hidden = true; [].forEach.call(bs, function (b) { b.disabled = false; b.className = ""; }); }
@@ -438,7 +441,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         if (!ok) b.className = "wrong";
         var d = Math.abs(v - Q.answer);
         res.innerHTML = "<h5>" + (ok ? "🎉 You got it! " + Q.answer + "." : (d <= 3 ? "So close! " : "Not quite! ") + "It was " + Q.answer + ".") + "</h5><ul>" +
-          Q.items.map(function (it) { return "<li><span>" + it[0] + "</span><span>" + esc(it[1]) + "</span><b>" + it[2] + "</b></li>"; }).join("") +
+          Q.items.map(function (it) { return "<li><span>" + clothIcon(it[0]) + "</span><span>" + esc(it[1]) + "</span><b>" + it[2] + "</b></li>"; }).join("") +
           '<li class="tot"><span></span><span>Total</span><b>' + Q.answer + "</b></li></ul>" + (Q.note ? '<p class="note">' + esc(Q.note) + "</p>" : "") + '<button type="button">Play again</button>';
         res.hidden = false; res.querySelector("button").onclick = reset;
       };

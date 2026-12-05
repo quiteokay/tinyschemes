@@ -30,7 +30,7 @@
       "date": "2026-12-04",
       "place": "prague",
       "title": "Waffles, a 600-year-old clock and three Christmas markets",
-      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom): a duck and pumpkin waffle with a fried egg, and a pulled pork waffle with red cabbage. Then Taiyaki Bar for a very chocolatey hot chocolate. They squeeze a marshmallow straight onto the lip of the cup and torch it brown right in front of you. On to Old Town Square, where the big tree stands in front of the Týn Church. We got to the Astronomical Clock by accident five minutes before 3 PM: perfect timing, though Sats says five minutes in the cold was plenty. On the hour, the apostles parade past the little windows while Death rings his bell. Then Wenceslas Square for its own tree and market, and Primark for warm hats and layers. Dinner was at the Náměstí Míru market under the twin spires of St. Ludmila's: mulled wine, a bramborák (a Czech potato pancake) with sauerkraut, and a \"Christmas hot dog\" with cranberry sauce and a mystery local sauce. The mulled wine came in a reusable cup printed with Josef Lada's 1951 painting Zimní radovánky (Winter Fun). Spin the cup below to see the whole painting.",
+      "text": "Breakfast at Coffee & Waffles, under a Christmas tree hung upside down from the ceiling (an old Central European custom): a duck and pumpkin waffle with a fried egg, and a pulled pork waffle with red cabbage. Then Taiyaki Bar for a very chocolatey hot chocolate. They squeeze a marshmallow straight onto the lip of the cup and torch it brown right in front of you.\n\nOn to Old Town Square, where the big tree stands in front of the Týn Church. We got to the Astronomical Clock by accident five minutes before 3 PM: perfect timing, though Sats says five minutes in the cold was plenty. On the hour, the apostles parade past the little windows while Death rings his bell.\n\nThen Wenceslas Square for its own tree and market, and Primark for warm hats and layers.\n\nDinner was at the Náměstí Míru market under the twin spires of St. Ludmila's: mulled wine, a bramborák (a Czech potato pancake) with sauerkraut, and a \"Christmas hot dog\" with cranberry sauce and a mystery local sauce. The mulled wine came in a reusable cup printed with Josef Lada's 1951 painting Zimní radovánky (Winter Fun). Spin the cup below to see the whole painting.",
       "stops": [
         {
           "name": "Coffee & Waffles",
@@ -225,52 +225,52 @@
         "answer": 20,
         "items": [
           [
-            "❄️",
+            "hat",
             "Warm hat",
             1
           ],
           [
-            "🧤",
+            "gloves",
             "Gloves (2 pairs)",
             4
           ],
           [
-            "🧦",
+            "tights",
             "Tights",
             3
           ],
           [
-            "🧣",
+            "scarf",
             "Scarf",
             1
           ],
           [
-            "🧦",
+            "socks",
             "Socks (2 pairs)",
             4
           ],
           [
-            "👕",
+            "undershirt",
             "Undershirts",
             2
           ],
           [
-            "🧥",
+            "hoodie",
             "Hoodie",
             1
           ],
           [
-            "🧥",
+            "fleece",
             "Fleece",
             1
           ],
           [
-            "🧥",
+            "jacket",
             "Jacket",
             1
           ],
           [
-            "👟",
+            "shoes",
             "Shoes",
             2
           ]
@@ -279,6 +279,6 @@
       "game": "hotcoco"
     }
   ],
-  "version": "0.43",
-  "updated": "Dec 5, 11:27 AM"
+  "version": "0.44",
+  "updated": "Dec 5, 12:23 PM"
 }
