@@ -225,28 +225,25 @@
         "q": "Prague was cold. How many articles of clothing was Sats wearing?",
         "photo": "photos/thumbs/2026-12-04-coffee-waffles-selfie.jpg",
         "options": [
-          6,
-          9,
-          12,
+          10,
           15,
-          18,
-          21
+          20
         ],
-        "answer": 15,
+        "answer": 20,
         "items": [
           [
-            "🧢",
-            "Hat",
+            "❄️",
+            "Warm hat",
             1
           ],
           [
             "🧤",
-            "Gloves (2 pairs, layered)",
-            2
+            "Gloves (2 pairs)",
+            4
           ],
           [
             "🧦",
-            "Tights (3 pairs, layered)",
+            "Tights",
             3
           ],
           [
@@ -257,7 +254,7 @@
           [
             "🧦",
             "Socks (2 pairs)",
-            2
+            4
           ],
           [
             "👕",
@@ -281,11 +278,10 @@
           ],
           [
             "👟",
-            "Shoes (1 pair)",
-            1
+            "Shoes",
+            2
           ]
-        ],
-        "note": "Count every single glove, sock and shoe on its own and it's 20."
+        ]
       }
     }
   ]
