@@ -102,6 +102,9 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .spin .dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
 .spin .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
 .spin .dots i.on { background: var(--berry); }
+.pstack { position: relative; width: 56px; height: 56px; border-radius: 12px; border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35), 5px 5px 0 -1px #fff, 5px 5px 0 1px rgba(0,0,0,.15); overflow: visible; cursor: pointer; }
+.pstack img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; }
+.pstack span { position: absolute; top: -9px; right: -9px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #a8322d; color: #fff; font: 700 12px/22px Inter, system-ui; text-align: center; }
 .ppin { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.35); background: #ccc; cursor: pointer; }
 .ppin img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb video { max-width: 100%; max-height: 78vh; border-radius: 10px; background: #000; }
@@ -345,7 +348,18 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="ppin"><img src="' + esc(ph.thumb || ph.src) + '" alt=""></div>', iconSize: [40, 40], iconAnchor: [20, 20] }), title: ph.caption })
         .on("click", function () { window.__show(n); }).addTo(pinLayer);
     });
-    function pins() { if (map.getZoom() >= 13) { if (!map.hasLayer(pinLayer)) pinLayer.addTo(map); } else if (map.hasLayer(pinLayer)) map.removeLayer(pinLayer); }
+    // zoomed out: one stack per city with a photo count; tap it to zoom in to the individual photo pins
+    var stackLayer = L.layerGroup();
+    visited.forEach(function (id) {
+      var ph = []; T.days.forEach(function (x) { if (x.place === id) ph = ph.concat(x.photos.filter(function (q) { return q.lat != null; })); });
+      if (!ph.length) return; var c = byId[id];
+      L.marker([c.lat, c.lng], { zIndexOffset: 1000, icon: L.divIcon({ className: "", iconSize: [56, 56], iconAnchor: [28, 62],
+        html: '<div class="pstack"><img src="' + esc(ph[0].thumb || ph[0].src) + '" alt=""><span>' + ph.length + "</span></div>" }) })
+        .on("click", function () { focusCity(id); }).addTo(stackLayer);
+    });
+    function pins() { var z = map.getZoom() >= 13;
+      if (z) { if (!map.hasLayer(pinLayer)) pinLayer.addTo(map); if (map.hasLayer(stackLayer)) map.removeLayer(stackLayer); }
+      else { if (map.hasLayer(pinLayer)) map.removeLayer(pinLayer); if (!map.hasLayer(stackLayer)) stackLayer.addTo(map); } }
     map.on("zoomend", pins); pins();
 
     // Lightbox
