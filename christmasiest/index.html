@@ -407,8 +407,8 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     function wrap(a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; }
     function seg(t) { return ((Math.floor(((t % TAU) + TAU) % TAU / TAU * N)) % N + N) % N; }
     var TEXT = [
-      ["Pipe the marshmallow", "Hold the piping bag and drag it around the rim."],
-      ["Toast it with the torch", "Tap the switch on the torch, then hold the gas canister and circle the rim. About 3 seconds a lap is perfect; linger and it burns."],
+      ["Pipe the marshmallow", "Draw circles with your finger anywhere on the picture. The piping bag follows you around the rim."],
+      ["Toast it with the torch", "Tap the switch on the torch, then draw circles anywhere. About 3 seconds a lap is perfect; linger and it burns."],
       ["Pour the hot chocolate", "Drag the pitcher's spout down to tip it and pour."],
       ["Add the whipped cream", "Drag the scoop onto the cup."],
       ["Dust with cocoa", "Drag the sifter over the cream and shake it around."],
@@ -598,9 +598,9 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       if (al <= 0) return;
       var k = (S.t * .5) % 1, st = S.step;
       if (st === 0 || (st === 1 && S.torchOn)) {
-        var o = grabOff(st), a = S.th + k * TAU, rp = rimPt(a);
-        ctx.save(); ctx.globalAlpha = al * .6; ctx.strokeStyle = "#a8322d"; ctx.lineWidth = W * .008; ctx.setLineDash([W * .02, W * .02]); ctx.beginPath(); ctx.ellipse(G.cx + o[0], G.top + o[1], G.rT, G.ry, 0, 0, TAU); ctx.stroke(); ctx.restore();
-        finger(rp[0] + o[0], rp[1] + o[1], al, true); label(st === 0 ? "Hold the bag and pipe around the rim" : "Hold the torch, circle slowly (~3 sec a lap)", G.cx, W * .94, al);
+        var hx = W * .8, hy = W * .7, hr = W * .09, a = k * TAU;
+        ctx.save(); ctx.globalAlpha = al * .6; ctx.strokeStyle = "#a8322d"; ctx.lineWidth = W * .008; ctx.setLineDash([W * .02, W * .02]); ctx.beginPath(); ctx.arc(hx, hy, hr, 0, TAU); ctx.stroke(); ctx.restore();
+        finger(hx + Math.cos(a) * hr, hy + Math.sin(a) * hr, al, true); label(st === 0 ? "Draw circles anywhere to pipe" : "Circle anywhere, slowly (~3 sec a lap)", G.cx, W * .94, al);
       } else if (st === 1) { finger(S.sw[0], S.sw[1], al, true); label("Tap the switch", S.sw[0] - W * .05, S.sw[1] - W * .06, al); }
       else if (st === 2) { var sp = S.spout || [W * .3, W * .12], f = (k < .7 ? k / .7 : 1); finger(sp[0], sp[1] + f * W * .14, al, true); arrow(sp[0] + W * .05, sp[1] + W * .02, sp[0] + W * .05, sp[1] + W * .17, al); label("Drag the spout down", G.cx, W * .94, al); }
       else { var from = toolPos(st === 3 ? "scoop" : st === 4 ? "sifter" : "tweez"), to = st === 5 ? [G.cx + W * .11, G.top - W * .27] : [G.cx, G.top - W * (st === 3 ? .02 : .12)], f2 = Math.min(1, k / .7);
@@ -630,16 +630,16 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       if (S.step === 1 && near(p, S.sw, W * .06)) { S.torchOn = !S.torchOn; return; }
       ptr = { x: p[0], y: p[1], a: angOf(p[0], p[1]), y0: p[1], t: performance.now() };
       if (S.step === 0 || (S.step === 1 && S.torchOn)) { var o = grabOff(S.step), rp = rimPt(S.th), gp = [rp[0] + o[0], rp[1] + o[1]];
-        if (near(p, gp, W * .11)) { ptr.grab = true; ptr.a = angOf(p[0] - o[0], p[1] - o[1]); } }
+        ptr.grab = true; ptr.lx = p[0]; ptr.ly = p[1]; ptr.h = null; }
       var k = { 2: "pitcher", 3: "scoop", 4: "sifter", 5: "tweez" }[S.step];
       if (k && near(p, toolPos(k), W * .17)) { var tp = toolPos(k); S.tool = { k: k, x: tp[0], y: tp[1], dx: tp[0] - p[0], dy: tp[1] - p[1], y0: p[1], t0: S.tilt }; }
     });
     cv.addEventListener("pointermove", function (e) {
       if (!ptr) return; var p = pos(e), now = performance.now();
       if (ptr.grab) {
-        var off = grabOff(S.step), qx = p[0] - off[0], qy = p[1] - off[1];
-        var a = angOf(qx, qy), d = wrap(a - ptr.a); d = Math.max(-.6, Math.min(.6, d)); ptr.a = a;
-        if (Math.hypot(qx - G.cx, (qy - G.top) * 2) < W * .04) d = 0;
+        // the finger can circle anywhere: how far the tool travels = how much the finger's direction of motion has turned
+        var d = 0, mvx = p[0] - ptr.lx, mvy = p[1] - ptr.ly;
+        if (Math.hypot(mvx, mvy) > W * .012) { var h = Math.atan2(mvy, mvx); if (ptr.h != null) d = Math.max(-.8, Math.min(.8, wrap(h - ptr.h))); ptr.h = h; ptr.lx = p[0]; ptr.ly = p[1]; }
         var from = S.th; S.th += d;
         if (S.step === 0) { var steps = Math.ceil(Math.abs(d) / (TAU / N / 2)) + 1; for (var i = 0; i <= steps; i++) { var sIdx = seg(from + d * i / steps); S.m[sIdx] = Math.min(1, S.m[sIdx] + .6); } }
         var dt = Math.max(1, now - ptr.t) / 1000, w = Math.abs(d) / dt; ptr.t = now;
