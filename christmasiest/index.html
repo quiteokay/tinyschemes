@@ -109,7 +109,6 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .ppin { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.35); background: #ccc; cursor: pointer; }
 .ppin img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb video { max-width: 100%; max-height: 78vh; border-radius: 10px; background: #000; }
-.hc { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--bg); text-align: center; }
 .cvwrap { position: relative; }
 .cuplayer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .spin .cvwrap { width: 100%; max-width: 420px; margin: 0 auto; }
@@ -129,27 +128,13 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .playbtn { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font: 700 15px var(--sans); padding: 10px 18px; border-radius: 999px; border: 0; background: rgba(20,30,25,.82); color: #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); white-space: nowrap; }
 .fs .playbtn { display: none; }
 .fsx { display: none; }
-.hc:not(.fs) .hcbtn, .hc:not(.fs) .hcagain, .hc:not(.fs) .hctip { display: none !important; }
 .playable.fs { position: fixed; inset: 0; z-index: 3000; margin: 0; border: 0; border-radius: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: auto;
   padding: calc(52px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
 .spin.fs { background: #141d2b; }
 .spin.fs .hint { color: #cfd6e0; }
 .fs .fsx { display: grid; place-items: center; position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 24px; cursor: pointer; z-index: 2; }
 .spin.fs .cup3d { width: 100%; max-width: none; }
-.hc.fs canvas { width: min(100%, calc(100dvh - 300px)); max-width: none; }
 html.fsopen, html.fsopen body { overflow: hidden; }
-.hck { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); }
-.hcstep { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
-.hc canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; display: block; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; margin: 10px auto 0; border-radius: 12px; }
-.hcmsg { margin: 10px 0 2px; font-weight: 700; font-size: 17px; }
-.hctip { margin: 0 auto 10px; font-size: 14px; color: var(--muted); max-width: 30em; }
-.hcshare { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(100%, 340px); margin: 4px auto 0; font: 700 17px var(--sans); padding: 15px 22px; border-radius: 16px; border: 0; background: var(--pine); color: #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(31,58,46,.25); }
-.hcshare svg { width: 20px; height: 20px; }
-.hcshare:active { transform: scale(.98); }
-.hc:not(.fs) .hcshare { display: none !important; }
-.hcagain { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--muted); text-decoration: underline; font: 600 13px var(--sans); cursor: pointer; }
-.hcbtn { font: 600 16px var(--sans); padding: 12px 22px; border-radius: 999px; border: 0; background: var(--pine); color: var(--bg); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; }
-.hcbtn:active { transform: scale(.97); }
 .quiz { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--bg); }
 .qhead { display: flex; gap: 12px; align-items: center; }
 .qhead img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; }
@@ -191,6 +176,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 }
 @media (prefers-reduced-motion: reduce) { #snow { display: none; } .now .dot { animation: none; } }
 </style>
+<link rel="stylesheet" href="hot-chocolate.css?v=2">
 </head>
 <body>
 
@@ -229,6 +215,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 
 <script>if(location.search.indexOf("v=")>0)history.replaceState(null,"",location.pathname+location.hash);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="hot-chocolate.js?v=2"></script>
 <script>
 (function () {
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -337,11 +324,11 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.quiz ? '<div class="quiz"><div class="qhead">' + (x.quiz.photo ? '<img src="' + esc(x.quiz.photo) + '" alt="">' : "") + '<div><b>Guessing game</b><p>' + esc(x.quiz.q) + '</p></div></div><div class="qopts">' +
           x.quiz.options.map(function (o) { return '<button type="button" data-v="' + o + '">' + o + "</button>"; }).join("") + '</div><div class="qres" hidden></div></div>' : "") +
         (x.spin && x.spin.pano ? '<div class="spin playable"><button type="button" class="fsx" aria-label="Close">×</button><div class="cvwrap"><canvas class="cup3d" data-pano="' + esc(x.spin.pano) + '" aria-label="' + esc(x.spin.caption) + '" role="img"></canvas><span class="spinhint">👆 Drag to spin</span><button type="button" class="playbtn">⤢ Full screen</button></div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") +
-        (x.game === "hotcoco" ? '<div class="hc playable"><button type="button" class="fsx" aria-label="Close">×</button><b class="hck">Make your own Taiyaki Bar hot chocolate</b><span class="hcstep"></span><div class="cvwrap"><canvas aria-label="A glass of hot chocolate you build step by step"></canvas><button type="button" class="playbtn">▶ Play</button></div><p class="hcmsg"></p><p class="hctip"></p><button type="button" class="hcbtn" hidden></button><button type="button" class="hcshare" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share my hot chocolate</button><button type="button" class="hcagain"></button></div>' : "") +
+        (x.game === "hotcoco" ? '<div class="hcgame"></div>' : "") +
         (x.spin && !x.spin.pano ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");
       entry.addEventListener("click", function (e) {
-        if (e.target.closest("a,button,canvas,.spin,.hc,.quiz,.photos")) return;
+        if (e.target.closest("a,button,canvas,.spin,.hcgame,.quiz,.photos")) return;
         clearOn(); entry.classList.add("on"); press(x.place); stopLayer.clearLayers();
         if (x.stops.length) { addStops(x.stops); map.flyToBounds(L.latLngBounds(x.stops.map(function (q) { return [q.lat, q.lng]; })).pad(0.6), { duration: .8, maxZoom: 16 }); }
         else map.flyTo([p.lat, p.lng], 11, { duration: .8 });
@@ -351,7 +338,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var sp = el.querySelector(".spin .stage"); if (sp) spinner(sp, el.querySelectorAll(".spin .dots i"));
       var cv = el.querySelector("canvas.cup3d"); if (cv) cup3d(cv);
       var qz = el.querySelector(".quiz"); if (qz) quiz(qz, x.quiz);
-      var hc = el.querySelector(".hc"); if (hc) hotcoco(hc);
+      var hc = el.querySelector(".hcgame"); if (hc && window.HotChocolateGame) HotChocolateGame.mount(hc, { photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg" });
       [].forEach.call(el.querySelectorAll(".playable"), playable);
     });
     function clearOn() { [].forEach.call(document.querySelectorAll(".entry.on"), function (e) { e.classList.remove("on"); }); }
@@ -446,345 +433,6 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         res.hidden = false; res.querySelector("button").onclick = reset;
       };
     });
-  }
-
-  // Make-your-own Taiyaki Bar hot chocolate. Every step is done by hand on the canvas.
-  function hotcoco(box) {
-    var cv = box.querySelector("canvas"), ctx = cv.getContext("2d"), btn = box.querySelector(".hcbtn"), again = box.querySelector(".hcagain"),
-      msg = box.querySelector(".hcmsg"), tip = box.querySelector(".hctip"), stepEl = box.querySelector(".hcstep");
-    var N = 48, S, W = 300, dpr = 1, last = 0, ptr = null, TAU = Math.PI * 2;
-    var G = {};
-    function geo() { G = { cx: W * .5, top: W * .44, rT: W * .2, ry: W * .062, bot: W * .8, rB: W * .155, table: W * .79 }; }
-    function grabOff(st) { return st === 0 ? [-W * .03, -W * .15] : [W * .125, W * .06]; }
-    function rimPt(t) { return [G.cx + Math.cos(t) * G.rT, G.top + Math.sin(t) * G.ry]; }
-    function angOf(x, y) { return Math.atan2((y - G.top) / G.ry, (x - G.cx) / G.rT); }
-    function wrap(a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; }
-    function seg(t) { return ((Math.floor(((t % TAU) + TAU) % TAU / TAU * N)) % N + N) % N; }
-    var TEXT = [
-      ["Pipe the marshmallow", "Draw circles with your finger anywhere on the picture. The piping bag follows you around the rim."],
-      ["Toast it with the torch", "Tap the gas switch in the corner, then draw circles anywhere. About 3 seconds a lap is perfect; linger and it burns."],
-      ["Pour the hot chocolate", "Drag down anywhere to tip the pitcher. Pour as much as you like, then tap Done."],
-      ["Add the whipped cream", "Drag the scoop onto the cup."],
-      ["Dust with cocoa", "Drag the sifter over the cream and shake as much as you like, then tap Done."],
-      ["Add the wafer", "Pick up the chef's tweezers and tuck the wafer into the cream."]
-    ];
-    function reset() { dx2.clearRect(0, 0, dl.width, dl.height);
-      S = { step: 0, m: new Float32Array(N), heat: new Float32Array(N), th: -Math.PI / 2, thT: -Math.PI / 2, wS: 0, torchOn: false, fill: 0, tilt: 0, cream: 0, creamDrop: null,
-        dust: [], fall: [], wafer: null, tool: null, t: 0, speedT: 0, spl: 0 };
-      ui();
-    }
-    function ui() {
-      var s = S.step;
-      stepEl.textContent = s < 6 ? "Step " + (s + 1) + " of 6" : "Done!";
-      if (s < 6) { msg.textContent = TEXT[s][0]; tip.textContent = TEXT[s][1]; }
-      else { var r = verdict(); msg.textContent = r[0]; tip.textContent = r[1]; }
-      btn.hidden = !(s === 1 || s === 4 || (s === 2 && S.fill > .05)); box.querySelector(".hcshare").hidden = s < 6;
-      btn.textContent = s === 1 ? "Done toasting →" : s === 2 ? "Done pouring →" : "Done dusting →";
-      again.textContent = s < 6 ? "Start over" : "Make another ↺";
-    }
-    function pctToast() { var p = 0; for (var i = 0; i < N; i++) { var h = S.heat[i]; if (h >= .55 && h <= 1.8) p++; } return Math.round(p / N * 100); }
-    function verdict() {
-      var p = 0, l = 0, b = 0; for (var i = 0; i < N; i++) { var h = S.heat[i]; if (h < .55) l++; else if (h > 1.8) b++; else p++; }
-      var pct = Math.round(p / N * 100);
-      if (b > N * .25) return ["Enjoy! A little burnt in places 🔥", pct + "% perfectly toasted. Smoky, but still very chocolatey."];
-      if (l > N * .35) return ["Enjoy! A bit pale, but tasty", pct + "% perfectly toasted. Next time slow the torch down a little."];
-      return ["Perfect! Just like ours 🎉", pct + "% of the marshmallow perfectly toasted. Very chocolatey."];
-    }
-    function next() { S.step++; S.tool = null; S.lastTouch = 0; S.thT = S.th; ui(); }
-    function size() { var r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * dpr); geo(); rebakeDust(); }
-    function lerp(a, b, t) { return a + (b - a) * t; }
-    function mallowCol(h, shade) {
-      var stops = [[0, [255, 251, 244]], [.55, [240, 205, 150]], [1.05, [206, 138, 62]], [1.8, [140, 78, 32]], [2.6, [45, 28, 18]]], i = 0;
-      while (i < stops.length - 2 && h > stops[i + 1][0]) i++;
-      var a = stops[i], b = stops[i + 1], t = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0])));
-      return "rgb(" + [0, 1, 2].map(function (k) { return Math.round(lerp(a[1][k], b[1][k], t) * shade); }).join(",") + ")";
-    }
-    // whipped-cream dome: top surface y at x
-    // whipped cream as a 3D mound: X across, Z toward the viewer, both in px; KZ squashes depth into screen y
-    var KZ = .32;
-    function cR() { return G.rT * .8; }
-    function cBase() { return G.top - G.ry * .35; }
-    function moundH(X, Z) { var R = cR(), d = (X * X + Z * Z) / (R * R); return d >= 1 ? 0 : W * .16 * S.cream * Math.pow(1 - d, .65) * (1 + .05 * Math.sin(X * 40 / W + Z * 30 / W)); }
-    function surfY(X, Z) { return cBase() + Z * KZ - moundH(X, Z); }
-    function creamTop(x) { var X = x - G.cx, R = cR(); if (Math.abs(X) >= R) return null; var m = 1e9, zr = Math.sqrt(R * R - X * X);
-      for (var i = 0; i <= 16; i++) { var Z = -zr + 2 * zr * i / 16; m = Math.min(m, surfY(X, Z)); } return m; }
-    function visibleAt(X, Z) { var y = surfY(X, Z), R = cR(), zr = Math.sqrt(Math.max(0, R * R - X * X)); for (var z2 = Z + W * .01; z2 <= zr; z2 += W * .01) if (surfY(X, z2) < y - .5) return false; return true; }
-    // tool rest positions
-    function toolPos(k) {
-      if (S.tool && S.tool.k === k) return [S.tool.x, S.tool.y];
-      return { pitcher: [W * .2, W * .2], scoop: [W * .82, W * .3], sifter: [W * .82, W * .24], tweez: [W * .82, W * .3] }[k];
-    }
-    // ---------- drawing ----------
-    function drawMallow(front) {
-      for (var i = 0; i < N; i++) {
-        if (S.m[i] <= 0) continue;
-        var t = (i + .5) / N * TAU, isF = Math.sin(t) > 0; if (isF !== front) continue;
-        var p = rimPt(t), r = W * (isF ? .03 : .026) * Math.min(1, S.m[i]) * (1 + .12 * Math.sin(i * 2.7)), h = S.heat[i];
-        var g = ctx.createRadialGradient(p[0] - r * .3, p[1] - r * .5, r * .1, p[0], p[1], r * 1.1);
-        g.addColorStop(0, mallowCol(h * .8, 1)); g.addColorStop(1, mallowCol(h * 1.1, .9));
-        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p[0], p[1] - r * .2, r * 1.15, r * .9, 0, 0, TAU); ctx.fill();
-        if (isF && i % 4 === 1) { ctx.beginPath(); ctx.ellipse(p[0], p[1] + r * 1.1, r * .45, r * .75, 0, 0, TAU); ctx.fill(); }
-      }
-    }
-    function drawCup() {
-      var c = G;
-      // shadow + body
-      ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(c.cx + c.rB * .2, c.bot + c.ry * .5, c.rB * 1.45, c.ry * 1.3, 0, 0, TAU); ctx.fill();
-      ctx.save(); ctx.beginPath(); ctx.moveTo(c.cx - c.rT, c.top); ctx.lineTo(c.cx - c.rB, c.bot); ctx.ellipse(c.cx, c.bot, c.rB, c.ry * .8, 0, Math.PI, 0, true); ctx.lineTo(c.cx + c.rT, c.top); ctx.ellipse(c.cx, c.top, c.rT, c.ry, 0, 0, Math.PI, true); ctx.closePath();
-      ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.fill(); ctx.clip();
-      if (S.fill > 0) {
-        var lvl = lerp(c.bot, c.top + c.ry * .6, S.fill), rl = lerp(c.rB, c.rT, (c.bot - lvl) / (c.bot - c.top));
-        var cg = ctx.createLinearGradient(c.cx - c.rT, 0, c.cx + c.rT, 0); cg.addColorStop(0, "#3a1d0f"); cg.addColorStop(.35, "#6e3c20"); cg.addColorStop(1, "#2e170b");
-        ctx.fillStyle = cg; ctx.fillRect(0, lvl, W, c.bot + c.ry - lvl);
-        ctx.fillStyle = "#7d4727"; ctx.beginPath(); ctx.ellipse(c.cx, lvl, rl, rl * .3, 0, 0, TAU); ctx.fill();
-        if (S.spl > 0) { ctx.fillStyle = "rgba(160,95,55," + S.spl + ")"; ctx.beginPath(); ctx.ellipse(c.cx, lvl, rl * .4 * (1.4 - S.spl), rl * .1, 0, 0, TAU); ctx.fill(); }
-      }
-      ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(c.cx - c.rT * .72, c.top, W * .025, c.bot - c.top);
-      ctx.restore();
-      ctx.strokeStyle = "rgba(120,90,70,.5)"; ctx.lineWidth = W * .005;
-      ctx.beginPath(); ctx.moveTo(c.cx - c.rT, c.top); ctx.lineTo(c.cx - c.rB, c.bot); ctx.ellipse(c.cx, c.bot, c.rB, c.ry * .8, 0, Math.PI, 0, true); ctx.lineTo(c.cx + c.rT, c.top); ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = W * .007; ctx.beginPath(); ctx.ellipse(c.cx, c.top, c.rT, c.ry, 0, 0, TAU); ctx.stroke();
-    }
-    function drawCream() {
-      if (S.cream <= 0) return;
-      var R = cR(), base = cBase(), cx = G.cx;
-      ctx.save();
-      if (S.creamDrop != null) { var t = S.creamDrop, off = 0, sq = 1;
-        if (t < .5) off = (1 - Math.pow(t / .5, 2)) * W * .32; else { var u = (t - .5) / .7; sq = 1 - .22 * Math.sin(Math.min(1, u) * Math.PI * 2) * Math.max(0, 1 - u); }
-        ctx.translate(cx, base - off); ctx.scale(1 + (1 - sq) * .6, sq); ctx.translate(-cx, -base); }
-      ctx.beginPath();
-      for (var i = 0; i <= 48; i++) { var x = cx - R + 2 * R * i / 48, t = creamTop(x); if (t == null) t = base; i ? ctx.lineTo(x, t) : ctx.moveTo(x, t); }
-      ctx.ellipse(cx, base, R, R * KZ, 0, 0, Math.PI); ctx.closePath();
-      var top = base - W * .16 * S.cream;
-      var g = ctx.createRadialGradient(cx - R * .35, top + R * .15, R * .05, cx, base, R * 1.25); g.addColorStop(0, "#ffffff"); g.addColorStop(.55, "#f5f0e8"); g.addColorStop(1, "#d9cdbd");
-      ctx.fillStyle = g; ctx.fill();
-      ctx.strokeStyle = "rgba(190,176,158,.55)"; ctx.lineWidth = W * .004;
-      [.25, .5, .72, .88].forEach(function (f, k) { var lv = W * .16 * S.cream * f, r = R * Math.sqrt(1 - Math.pow(f, 1 / .65)); ctx.beginPath(); ctx.ellipse(cx + (k % 2 ? 2 : -2), base - lv, r, r * KZ, 0, .15, Math.PI - .15); ctx.stroke(); });
-      if (S.dust.length) ctx.drawImage(dl, 0, 0, W, W);
-      ctx.restore();
-    }
-    // settled cocoa is painted once into its own layer, so any amount of dusting stays fast
-    var dl = document.createElement("canvas"), dx2 = dl.getContext("2d");
-    function bakeDust(d) {
-      if (!d[4]) return; var R = cR(), y = surfY(d[0], d[1]), shade = .7 + .3 * ((d[1] / R + 1) / 2);
-      dx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dx2.fillStyle = "rgba(" + Math.round(110 * shade) + "," + Math.round(60 * shade) + "," + Math.round(28 * shade) + "," + d[2] + ")";
-      dx2.beginPath(); dx2.ellipse(G.cx + d[0], y, d[3], d[3] * .75, 0, 0, TAU); dx2.fill();
-    }
-    function rebakeDust() { dl.width = cv.width; dl.height = cv.height; if (S) S.dust.forEach(bakeDust); }
-    function tweezTip(gx, gy) { return [gx - W * .11, gy + W * .14]; }
-    function drawWafer(x, y, ang) {
-      var s = W * .11; ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0);
-      ctx.beginPath(); ctx.moveTo(-s * .55, s * .45); ctx.lineTo(s * .55, s * .45); ctx.lineTo(s * .05, -s * .6); ctx.closePath();
-      ctx.fillStyle = "#8a4f2a"; ctx.fill(); ctx.save(); ctx.clip(); ctx.strokeStyle = "#5e3218"; ctx.lineWidth = W * .004;
-      for (var i = -6; i < 7; i++) { ctx.beginPath(); ctx.moveTo(i * s * .14, -s); ctx.lineTo(i * s * .14 + s, s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i * s * .14, -s); ctx.lineTo(i * s * .14 - s, s); ctx.stroke(); }
-      ctx.restore(); ctx.restore();
-    }
-    function drawTools() {
-      var s = S.step;
-      if (s === 0) { // piping bag at current rim angle
-        var p = rimPt(S.th); ctx.save(); ctx.translate(p[0], p[1] - W * .02); ctx.rotate(-.25);
-        ctx.fillStyle = "#f4efe7"; ctx.strokeStyle = "#c9bfb2"; ctx.lineWidth = W * .004;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-W * .06, -W * .2); ctx.quadraticCurveTo(0, -W * .24, W * .06, -W * .2); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#b8bec6"; ctx.beginPath(); ctx.moveTo(-W * .012, -W * .02); ctx.lineTo(W * .012, -W * .02); ctx.lineTo(0, W * .01); ctx.fill(); ctx.restore();
-      }
-      if (s === 1) { // kitchen blowtorch: red gas canister, black head, nozzle aimed at the rim
-        var q = rimPt(S.th), tip = [q[0] + W * .025, q[1] - W * .05], hx = tip[0] + W * .1, hy = tip[1] - W * .06;
-        S.sw = [W * .13, W * .9];
-        if (S.torchOn) {
-          var fl = W * (ptr && ptr.grab ? .07 : .045) * (1 + .12 * Math.sin(S.t * 50)), dx = q[0] - tip[0], dy = q[1] - tip[1], L = Math.hypot(dx, dy);
-          var fg = ctx.createLinearGradient(tip[0], tip[1], tip[0] + dx / L * fl, tip[1] + dy / L * fl); fg.addColorStop(0, "rgba(110,150,255,.95)"); fg.addColorStop(.55, "rgba(255,190,80,.85)"); fg.addColorStop(1, "rgba(255,120,40,0)");
-          ctx.strokeStyle = fg; ctx.lineCap = "round"; ctx.lineWidth = W * .028; ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(tip[0] + dx / L * fl, tip[1] + dy / L * fl); ctx.stroke();
-          if (ptr && ptr.grab) { ctx.fillStyle = "rgba(255,170,60,.25)"; ctx.beginPath(); ctx.ellipse(q[0], q[1], G.rT * .32, G.ry * .9, 0, 0, TAU); ctx.fill(); }
-        }
-        // canister
-        var cg = ctx.createLinearGradient(hx - W * .04, 0, hx + W * .04, 0); cg.addColorStop(0, "#8e1f17"); cg.addColorStop(.4, "#e0473a"); cg.addColorStop(1, "#8e1f17");
-        ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(hx - W * .04, hy + W * .025, W * .08, W * .2, W * .018); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(hx - W * .04, hy + W * .1, W * .08, W * .03);
-        ctx.fillStyle = "#a8322d"; ctx.font = "700 " + Math.round(W * .022) + "px Inter, system-ui"; ctx.textAlign = "center"; ctx.fillText("GAS", hx, hy + W * .122); ctx.textAlign = "start";
-        // head and nozzle
-        ctx.fillStyle = "#2b2b2b"; ctx.beginPath(); ctx.roundRect(hx - W * .045, hy - W * .045, W * .09, W * .075, W * .015); ctx.fill();
-        ctx.strokeStyle = "#9aa0a6"; ctx.lineWidth = W * .02; ctx.lineCap = "butt"; ctx.beginPath(); ctx.moveTo(hx - W * .04, hy - W * .01); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
-        ctx.strokeStyle = "#6b7177"; ctx.lineWidth = W * .026; ctx.beginPath(); ctx.moveTo(tip[0] + W * .012, tip[1] - W * .006); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
-        // gas switch, bottom-left corner
-        var sx = S.sw[0], sy = S.sw[1];
-        ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.roundRect(sx - W * .1, sy - W * .055, W * .2, W * .11, W * .03); ctx.fill();
-        ctx.fillStyle = "#333"; ctx.font = "700 " + Math.round(W * .03) + "px Inter, system-ui"; ctx.textAlign = "center"; ctx.fillText(S.torchOn ? "GAS ON" : "GAS OFF", sx, sy - W * .02);
-        ctx.fillStyle = S.torchOn ? "#34c759" : "#c7c7cc"; ctx.beginPath(); ctx.roundRect(sx - W * .045, sy - W * .008, W * .09, W * .046, W * .023); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = W * .01; ctx.beginPath(); ctx.arc(sx + (S.torchOn ? W * .022 : -W * .022), sy + W * .015, W * .02, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; ctx.textAlign = "start";
-      }
-      if (s === 2) { // pitcher; spout at the right tip, pivots on the handle
-        var pp = toolPos("pitcher"), a = S.tilt * 1.25, u = W;
-        ctx.save(); ctx.translate(pp[0], pp[1]); ctx.rotate(a);
-        // handle
-        var hg = ctx.createLinearGradient(-u * .15, 0, -u * .07, 0); hg.addColorStop(0, "#5c636a"); hg.addColorStop(.5, "#eef1f3"); hg.addColorStop(1, "#7b838a");
-        ctx.strokeStyle = hg; ctx.lineWidth = u * .022; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-u * .078, -u * .07); ctx.bezierCurveTo(-u * .16, -u * .065, -u * .16, u * .04, -u * .074, u * .05); ctx.stroke();
-        // body: tapered stainless steel with a spout
-        ctx.beginPath(); ctx.moveTo(-u * .085, -u * .1); ctx.bezierCurveTo(-u * .088, -u * .02, -u * .082, u * .05, -u * .07, u * .09);
-        ctx.ellipse(0, u * .09, u * .07, u * .018, 0, Math.PI, 0, true);
-        ctx.bezierCurveTo(u * .082, u * .05, u * .088, -u * .02, u * .085, -u * .1); ctx.quadraticCurveTo(u * .11, -u * .11, u * .13, -u * .128); ctx.lineTo(u * .1, -u * .095); ctx.closePath();
-        var bg = ctx.createLinearGradient(-u * .09, 0, u * .09, 0); bg.addColorStop(0, "#5a6168"); bg.addColorStop(.18, "#c9ced3"); bg.addColorStop(.32, "#f8fafb"); bg.addColorStop(.45, "#a3abb2");
-        bg.addColorStop(.62, "#e3e7ea"); bg.addColorStop(.82, "#8b939a"); bg.addColorStop(1, "#4c5359"); ctx.fillStyle = bg; ctx.fill();
-        ctx.strokeStyle = "rgba(40,45,50,.45)"; ctx.lineWidth = u * .003; ctx.stroke();
-        // opening, with chocolate inside
-        var og = ctx.createLinearGradient(0, -u * .12, 0, -u * .08); og.addColorStop(0, "#2f3438"); og.addColorStop(1, "#7a8288");
-        ctx.fillStyle = og; ctx.beginPath(); ctx.ellipse(0, -u * .1, u * .085, u * .02, 0, 0, TAU); ctx.fill();
-        if (S.fill < 1) { ctx.fillStyle = "#4a2410"; ctx.beginPath(); ctx.ellipse(u * .004, -u * .097, u * .074, u * .014, 0, 0, TAU); ctx.fill(); }
-        ctx.strokeStyle = "#f4f6f7"; ctx.lineWidth = u * .005; ctx.beginPath(); ctx.ellipse(0, -u * .1, u * .085, u * .02, 0, 0, TAU); ctx.stroke();
-        // base rim highlight
-        ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = u * .003; ctx.beginPath(); ctx.ellipse(0, u * .085, u * .068, u * .016, 0, .2, Math.PI - .2); ctx.stroke();
-        ctx.restore();
-        S.spout = [pp[0] + Math.cos(a) * W * .13 - Math.sin(a) * -W * .128, pp[1] + Math.sin(a) * W * .13 + Math.cos(a) * -W * .128];
-        if (S.tilt > .45 && S.fill < 1) { var lv = lerp(G.bot, G.top + G.ry * .6, S.fill);
-          ctx.strokeStyle = "#5a2e15"; ctx.lineCap = "round"; ctx.lineWidth = W * .02 * Math.min(1, (S.tilt - .45) * 3);
-          ctx.beginPath(); ctx.moveTo(S.spout[0], S.spout[1]); ctx.quadraticCurveTo(S.spout[0] + W * .04, S.spout[1] + W * .02, Math.min(G.cx, S.spout[0] + W * .05), lv); ctx.stroke(); }
-      }
-      if (s === 3 && S.creamDrop == null) { var sp = toolPos("scoop");
-        ctx.strokeStyle = "#9aa1aa"; ctx.lineWidth = W * .018; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(sp[0] + W * .04, sp[1] + W * .02); ctx.lineTo(sp[0] + W * .13, sp[1] + W * .12); ctx.stroke();
-        ctx.fillStyle = "#c3c9d0"; ctx.beginPath(); ctx.arc(sp[0], sp[1] + W * .01, W * .05, 0, Math.PI); ctx.fill();
-        var g2 = ctx.createRadialGradient(sp[0] - W * .02, sp[1] - W * .03, 2, sp[0], sp[1], W * .07); g2.addColorStop(0, "#fff"); g2.addColorStop(1, "#e6ddd0");
-        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(sp[0], sp[1], W * .06, Math.PI, 0); ctx.ellipse(sp[0], sp[1], W * .06, W * .02, 0, 0, Math.PI); ctx.fill(); }
-      if (s === 4) { var sf = toolPos("sifter"), j = S.tool ? Math.sin(S.t * 40) * W * .006 : 0;
-        ctx.save(); ctx.translate(sf[0] + j, sf[1]);
-        ctx.fillStyle = "#c9ced4"; ctx.beginPath(); ctx.ellipse(0, 0, W * .06, W * .018, 0, 0, TAU); ctx.fill();
-        ctx.fillStyle = "#aab0b8"; ctx.beginPath(); ctx.moveTo(-W * .06, 0); ctx.lineTo(-W * .045, W * .05); ctx.lineTo(W * .045, W * .05); ctx.lineTo(W * .06, 0); ctx.fill();
-        ctx.fillStyle = "#6b3a1c"; ctx.beginPath(); ctx.ellipse(0, W * .05, W * .045, W * .012, 0, 0, TAU); ctx.fill();
-        ctx.strokeStyle = "#8a9098"; ctx.lineWidth = W * .012; ctx.beginPath(); ctx.moveTo(W * .06, 0); ctx.lineTo(W * .13, -W * .03); ctx.stroke(); ctx.restore(); }
-      if (s === 5 && !S.wafer) { var tw = toolPos("tweez"), tp = tweezTip(tw[0], tw[1]), bk = [tw[0] + W * .1, tw[1] - W * .13];
-        drawWafer(tp[0], tp[1] + W * .035, .2);
-        var ux = tp[0] - bk[0], uy = tp[1] - bk[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L;
-        [-1, 1].forEach(function (sd) { var g = ctx.createLinearGradient(bk[0], bk[1], tp[0], tp[1]); g.addColorStop(0, "#8d949c"); g.addColorStop(.5, "#e6e9ec"); g.addColorStop(1, "#a9b0b7");
-          ctx.fillStyle = g; ctx.beginPath();
-          ctx.moveTo(bk[0] + nx * W * .004 * sd, bk[1] + ny * W * .004 * sd);
-          ctx.lineTo(bk[0] + ux * .55 + nx * W * .016 * sd, bk[1] + uy * .55 + ny * W * .016 * sd);
-          ctx.lineTo(tp[0] + nx * W * .004 * sd, tp[1] + ny * W * .004 * sd);
-          ctx.lineTo(tp[0] + nx * W * .001 * sd, tp[1] + ny * W * .001 * sd);
-          ctx.lineTo(bk[0] + ux * .55 + nx * W * .008 * sd, bk[1] + uy * .55 + ny * W * .008 * sd);
-          ctx.lineTo(bk[0], bk[1]); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = "rgba(60,66,72,.5)"; ctx.lineWidth = W * .002; ctx.stroke(); });
-        ctx.fillStyle = "#7d848b"; ctx.beginPath(); ctx.arc(bk[0], bk[1], W * .006, 0, TAU); ctx.fill(); }
-    }
-    // Animated hints: a ghost finger showing the gesture, shown until the player starts and again after a pause.
-    function arrow(x1, y1, x2, y2, al) {
-      ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = "#a8322d"; ctx.fillStyle = "#a8322d"; ctx.lineWidth = W * .01; ctx.setLineDash([W * .025, W * .018]); ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - W * .08, x2, y2); ctx.stroke(); ctx.setLineDash([]);
-      var a = Math.atan2(y2 - (Math.min(y1, y2) - W * .08), x2 - (x1 + x2) / 2); ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - Math.cos(a - .5) * W * .04, y2 - Math.sin(a - .5) * W * .04); ctx.lineTo(x2 - Math.cos(a + .5) * W * .04, y2 - Math.sin(a + .5) * W * .04); ctx.fill(); ctx.restore();
-    }
-    function finger(x, y, al, press) { ctx.save(); ctx.globalAlpha = al; ctx.font = Math.round(W * .085) + "px system-ui"; ctx.textAlign = "center"; ctx.fillText("👆", x + W * .015, y + W * .07); 
-      if (press) { ctx.strokeStyle = "rgba(168,50,45,.8)"; ctx.lineWidth = W * .006; ctx.beginPath(); ctx.arc(x, y, W * (.02 + .02 * ((S.t * 2) % 1)), 0, TAU); ctx.stroke(); } ctx.restore(); }
-    function label(t, x, y, al) { ctx.save(); ctx.globalAlpha = al; ctx.font = "700 " + Math.round(W * .042) + "px Inter, system-ui"; ctx.textAlign = "center"; var w = ctx.measureText(t).width + W * .05;
-      ctx.fillStyle = "rgba(168,50,45,.92)"; ctx.beginPath(); ctx.roundRect(x - w / 2, y - W * .04, w, W * .06, W * .03); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(t, x, y + W * .005); ctx.restore(); }
-    function drawHints() {
-      if (S.step > 5 || !box.classList.contains("fs")) return;
-      var idle = ptr ? 0 : S.t - (S.lastTouch || 0), al = ptr ? 0 : Math.min(1, Math.max(0, (idle - (S.lastTouch ? 3 : 0.3)) * 2));
-      if (al <= 0) return;
-      var k = (S.t * .5) % 1, st = S.step;
-      if (st === 0 || (st === 1 && S.torchOn)) {
-        var hx = W * .8, hy = W * .7, hr = W * .09, a = k * TAU;
-        ctx.save(); ctx.globalAlpha = al * .6; ctx.strokeStyle = "#a8322d"; ctx.lineWidth = W * .008; ctx.setLineDash([W * .02, W * .02]); ctx.beginPath(); ctx.arc(hx, hy, hr, 0, TAU); ctx.stroke(); ctx.restore();
-        finger(hx + Math.cos(a) * hr, hy + Math.sin(a) * hr, al, true); label(st === 0 ? "Draw circles anywhere to pipe" : "Circle anywhere, slowly (~3 sec a lap)", G.cx, W * .94, al);
-      } else if (st === 1) { finger(S.sw[0], S.sw[1] + W * .015, al, true); label("Tap to turn on the gas", G.cx, W * .07, al); }
-      else if (st === 2) { var sp = S.spout || [W * .3, W * .12], f = (k < .7 ? k / .7 : 1); finger(W * .8, W * .45 + f * W * .25, al, true); arrow(W * .86, W * .45, W * .86, W * .72, al); label("Drag down anywhere to pour", G.cx, W * .94, al); }
-      else { var from = toolPos(st === 3 ? "scoop" : st === 4 ? "sifter" : "tweez"), to = st === 5 ? [G.cx + W * .11, G.top - W * .27] : [G.cx, G.top - W * (st === 3 ? .02 : .12)], f2 = Math.min(1, k / .7);
-        arrow(from[0], from[1], to[0], to[1], al * .8); finger(lerp(from[0], to[0], f2), lerp(from[1], to[1], f2), al, true);
-        label(st === 3 ? "Drag the scoop onto the cup" : st === 4 ? "Drag the sifter over and shake" : "Grab the tweezers, tuck the wafer in", G.cx, W * .94, al); }
-    }
-    function draw() {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
-      var bg = ctx.createLinearGradient(0, 0, 0, W); bg.addColorStop(0, "#f6e7d3"); bg.addColorStop(1, "#ead2b4"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, W);
-      ctx.fillStyle = "#9a6a3e"; ctx.fillRect(0, G.table, W, W - G.table); ctx.fillStyle = "rgba(255,230,190,.35)"; ctx.fillRect(0, G.table, W, 2);
-      drawMallow(false); drawCup(); drawCream();
-      if (S.wafer) { drawWafer(S.wafer[0], S.wafer[1], S.wafer[2]); var cy = creamTop(S.wafer[0]); if (cy != null) { ctx.fillStyle = "#f4efe8"; ctx.beginPath(); ctx.ellipse(S.wafer[0], S.wafer[1] + W * .05, W * .05, W * .02, 0, 0, TAU); ctx.fill(); } }
-      drawMallow(true);
-      S.fall.forEach(function (f) { ctx.fillStyle = "rgba(110,60,28,.75)"; ctx.fillRect(G.cx + f[0], f[2], f[4], f[4]); });
-      if (S.fill > .85) { ctx.lineCap = "round"; for (var q = 0; q < 2; q++) { var x0 = G.cx + (q ? 1 : -1) * G.rT * .62, ph = S.t * 1.3 + q * 2, len = W * .16, y0 = G.top - W * .02;
-        var sg = ctx.createLinearGradient(0, y0, 0, y0 - len); sg.addColorStop(0, "rgba(255,255,255,.65)"); sg.addColorStop(1, "rgba(255,255,255,0)"); ctx.strokeStyle = sg; ctx.lineWidth = W * .018; ctx.beginPath();
-        for (var j = 0; j <= 16; j++) { var ff = j / 16, yy = y0 - ff * len, xx = x0 + Math.sin(ff * 5 + ph) * W * .02; j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } }
-      drawTools(); drawHints();
-      if (S.step === 1 && S.torchOn && ptr && ptr.grab) { var secs = S.speedT, lab = secs < 2 ? "Too fast: still pale" : secs > 4.5 ? "Too slow: burning!" : "Perfect pace 👌";
-        ctx.fillStyle = secs < 2 ? "#8a6d00" : secs > 4.5 ? "#a8322d" : "#1f6b3e"; ctx.font = "700 " + Math.round(W * .045) + "px Inter, system-ui"; ctx.textAlign = "center"; ctx.fillText(lab, G.cx, W * .07); ctx.textAlign = "start"; }
-    }
-    // ---------- input ----------
-    function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-    function near(p, q, r) { return q && Math.hypot(p[0] - q[0], p[1] - q[1]) < r; }
-    cv.addEventListener("pointerdown", function (e) {
-      var p = pos(e); cv.setPointerCapture(e.pointerId); S.lastTouch = S.t;
-      if (S.step === 1 && S.sw && Math.abs(p[0] - S.sw[0]) < W * .11 && Math.abs(p[1] - S.sw[1]) < W * .07) { S.torchOn = !S.torchOn; return; }
-      ptr = { x: p[0], y: p[1], a: angOf(p[0], p[1]), y0: p[1], t: performance.now() };
-      if (S.step === 0 || (S.step === 1 && S.torchOn)) { var o = grabOff(S.step), rp = rimPt(S.th), gp = [rp[0] + o[0], rp[1] + o[1]];
-        ptr.grab = true; ptr.lx = p[0]; ptr.ly = p[1]; ptr.h = null; }
-      var k = { 2: "pitcher", 3: "scoop", 4: "sifter", 5: "tweez" }[S.step];
-      if (k && (k === "pitcher" || near(p, toolPos(k), W * .17))) { var tp = toolPos(k); S.tool = { k: k, x: tp[0], y: tp[1], dx: tp[0] - p[0], dy: tp[1] - p[1], y0: p[1], t0: S.tilt }; }
-    });
-    cv.addEventListener("pointermove", function (e) {
-      if (!ptr) return; var p = pos(e), now = performance.now();
-      if (ptr.grab) {
-        // the finger can circle anywhere: how far the tool travels = how much the finger's direction of motion has turned
-        var d = 0, mvx = p[0] - ptr.lx, mvy = p[1] - ptr.ly;
-        if (Math.hypot(mvx, mvy) > W * .005) { var h = Math.atan2(mvy, mvx); if (ptr.h != null) d = Math.max(-.6, Math.min(.6, wrap(h - ptr.h))); ptr.h = h; ptr.lx = p[0]; ptr.ly = p[1]; }
-        S.thT += d;
-      }
-      if (S.tool) {
-        if (S.tool.k === "pitcher") S.tilt = Math.max(0, Math.min(1, S.tool.t0 + (p[1] - S.tool.y0) / (W * .22)));
-        else { S.tool.x = p[0] + S.tool.dx; S.tool.y = p[1] + S.tool.dy;
-          if (S.tool.k === "sifter") { var mv = Math.hypot(e.movementX || 0, e.movementY || 0); for (var n2 = 0; n2 < 5 + Math.min(10, mv / 2); n2++) { var X = S.tool.x - G.cx + (Math.random() - .5) * W * .13, Z = (Math.random() * 2 - 1) * cR() * .95;
-            S.fall.push([X, Z, S.tool.y + W * .05 + Z * KZ, 0, W * (.004 + Math.random() * .004)]); } } }
-      }
-    });
-    function up() {
-      if (S.tool) {
-        var t = S.tool;
-        if (t.k === "pitcher") { S.tilt = 0; }
-        if (t.k === "scoop") { if (Math.abs(t.x - G.cx) < G.rT * 1.1 && t.y < G.top + W * .05) { S.creamDrop = 0; } }
-        if (t.k === "tweez") { var tp2 = tweezTip(t.x, t.y), X2 = tp2[0] - G.cx, ct = Math.abs(X2) < cR() ? surfY(X2, 0) : null;
-          if (ct != null && tp2[1] > ct - W * .1 && tp2[1] < G.top + W * .04) { S.wafer = [tp2[0], ct + W * .02, X2 / G.rT * .45]; next(); } }
-        if (S.tool && t.k !== "pitcher") S.tool = null; else if (S.tool) S.tool = null;
-      }
-      ptr = null; S.lastTouch = S.t;
-    }
-    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-    btn.addEventListener("click", function () { next(); });
-    again.addEventListener("click", reset);
-    box.querySelector(".hcshare").addEventListener("click", function () {
-      var v = verdict(), msgTxt = v[0].replace(/[🎉🔥]/g, "").trim();
-      var text = "I made a hot chocolate with " + pctToast() + "% toasting accuracy. ☕🔥";
-      // compose a share card: the drink plus a caption strip
-      var out = document.createElement("canvas"), sz = 1080; out.width = sz; out.height = sz + 220; var o = out.getContext("2d");
-      o.fillStyle = "#1f3a2e"; o.fillRect(0, 0, sz, sz + 220); o.drawImage(cv, 0, 0, sz, sz);
-      o.fillStyle = "#fff"; o.textAlign = "center"; o.font = "700 52px Georgia, serif"; o.fillText(v[0].replace(/[🎉🔥]/g, "").trim(), sz / 2, sz + 90);
-      o.font = "34px Inter, system-ui, sans-serif"; o.fillStyle = "#cfe3d6"; o.fillText("Taiyaki Bar hot chocolate · The Christmasiest Trip", sz / 2, sz + 160);
-      out.toBlob(function (blob) {
-        var file = new File([blob], "my-hot-chocolate.png", { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: text, title: "My hot chocolate" }).catch(function () {});
-        else if (navigator.share) navigator.share({ text: text, title: "My hot chocolate" }).catch(function () {});
-        else { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-hot-chocolate.png"; a.click(); }
-      }, "image/png");
-    });
-    // ---------- simulation ----------
-    function tick(ts) {
-      var dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; S.t += dt;
-      // ease the tool toward where the finger has steered it, so it glides instead of hopping
-      var prevTh = S.th; S.th += (S.thT - S.th) * Math.min(1, dt * 16);
-      var dth = S.th - prevTh; S.wS = lerp(S.wS, Math.abs(dth) / Math.max(dt, 1e-3), Math.min(1, dt * 4));
-      S.speedT = S.wS > .1 ? Math.min(20, TAU / S.wS) : 20;
-      if (S.step === 0 && dth !== 0) { var steps = Math.ceil(Math.abs(dth) / (TAU / N / 2)) + 1; for (var ii = 0; ii <= steps; ii++) { var sIdx = seg(prevTh + dth * ii / steps); S.m[sIdx] = Math.min(1, S.m[sIdx] + .6); } }
-      if (S.step === 0) { var all = true; for (var i = 0; i < N; i++) if (S.m[i] < 1) { all = false; break; } if (all) next(); }
-      if (S.step === 1 && S.torchOn && ptr && ptr.grab) { for (var k = 0; k < N; k++) { var dd = Math.abs(wrap((k + .5) / N * TAU - S.th)) / (TAU * .05); if (dd < 1) S.heat[k] += dt * 6.7 * (1 - dd); } }
-      if (S.step === 2 && S.tilt > .45 && S.fill < 1) { var was = S.fill; S.fill = Math.min(1, S.fill + dt * (S.tilt - .45) * .55); S.spl = .8; if (was <= .05 && S.fill > .05) ui(); }
-      if (S.spl > 0) S.spl = Math.max(0, S.spl - dt * 1.5);
-      if (S.step === 3 && S.creamDrop != null) { S.cream = 1; S.creamDrop += dt * 1.6; if (S.creamDrop > 1.2) { S.creamDrop = null; next(); } }
-      var R0 = cR();
-      for (var f = S.fall.length - 1; f >= 0; f--) { var p = S.fall[f]; p[3] += dt * W * 1.6; p[2] += p[3] * dt; p[0] += (Math.random() - .5) * W * .002;
-        var inside = p[0] * p[0] + p[1] * p[1] < R0 * R0;
-        if (inside && S.cream > 0 && p[2] >= surfY(p[0], p[1])) { var dd = [p[0], p[1], .55 + Math.random() * .4, p[4] * .8, visibleAt(p[0], p[1])]; S.dust.push(dd); bakeDust(dd); S.fall.splice(f, 1); }
-        else if (p[2] > G.top + G.ry * 1.2 && Math.abs(p[0]) < G.rT) S.fall.splice(f, 1);
-        else if (p[2] > G.table) S.fall.splice(f, 1); }
-      if (S.step === 4) { var cells = {}, tot = 0, got = 0, R1 = cR(); S.dust.forEach(function (d) { var k = Math.floor((d[0] / R1 + 1) * 3) + "," + Math.floor((d[1] / R1 + 1) * 3); cells[k] = (cells[k] || 0) + 1; });
-        for (var gx = 0; gx < 6; gx++) for (var gz = 0; gz < 6; gz++) { var X = ((gx + .5) / 3 - 1), Z = ((gz + .5) / 3 - 1); if (X * X + Z * Z < .8) { tot++; if ((cells[gx + "," + gz] || 0) >= 6) got++; } }
-        S.cover = got / tot; }
-      draw(); requestAnimationFrame(tick);
-    }
-    size(); addEventListener("resize", function () { size(); }); reset(); requestAnimationFrame(tick);
   }
 
   function playable(box) {
