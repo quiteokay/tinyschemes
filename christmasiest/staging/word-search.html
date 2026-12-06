@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f3a2e">
+<title>Prague Word Hunt (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f2ea; --card: #fffdf8; --ink: #1d2420; --muted: #66706a; --line: #e4ddd0;
+  --pine: #1f3a2e; --berry: #a8322d; --gold: #c08a2b; --good: #2f7d4f; --btn: #1f3a2e; --btnink: #fff;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif; --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111714; --card: #18201c; --ink: #eef0ea; --muted: #9aa49d; --line: #2a342f; --berry: #e2766f; --gold: #e0b25c; --good: #6cc492; --btn: #8fc4a6; --btnink: #111714; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+header { position: relative; overflow: hidden; background: #1f3a2e; color: #fff;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px)); }
+header .wrap { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; white-space: nowrap; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 clamp(28px, 7vw, 40px)/1.05 var(--serif); margin: 12px 0 0; }
+.stat { display: flex; gap: 18px; margin-top: 8px; font-size: 14px; opacity: .9; }
+.stat b { font-family: var(--serif); font-size: 18px; }
+main { max-width: 640px; margin: 0 auto; padding: 16px max(12px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.muted { color: var(--muted); font-size: 14px; }
+.board { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.grid { position: relative; display: grid; gap: 0; }
+.cell { aspect-ratio: 1; display: grid; place-items: center; font: 700 clamp(15px, 4.6vw, 22px) var(--sans); position: relative; z-index: 1; cursor: pointer; }
+.cell.sel { color: #fff; }
+.cell.start { color: #fff; }
+svg.ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.words { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 14px; }
+.w { padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.w b { display: block; font: 700 15px var(--sans); letter-spacing: .06em; }
+.w span { font-size: 12.5px; color: var(--muted); }
+.w.found { opacity: .55; }
+.w.found b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.w.found b::after { content: "✓"; color: var(--good); display: inline-block; margin-left: 6px; text-decoration: none; }
+.btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; font: 700 17px var(--sans); padding: 15px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--btn); color: var(--btnink); margin-top: 16px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.win { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(0,0,0,.45); padding: 20px; }
+.win .card { background: var(--card); border-radius: 20px; padding: 22px; max-width: 380px; width: 100%; text-align: center; }
+.win h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 6px; color: var(--berry); }
+.hidden { display: none !important; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--pine); color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 700; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (prefers-reduced-motion: reduce) { #snow { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <canvas id="snow"></canvas>
+  <div class="wrap">
+    <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+    <h1>Prague Word Hunt</h1>
+    <div class="stat"><span>Found <b id="found">0</b>/<span id="tot">12</span></span><span>⏱ <b id="time">0:00</b></span></div>
+  </div>
+</header>
+<main>
+  <p class="muted" style="margin:0 0 10px">Drag across a word, or tap its first letter then its last. Words run in any direction, even backwards.</p>
+  <div class="board" id="board"><div class="grid" id="grid"></div><svg class="ov" id="ov"></svg></div>
+  <div class="words" id="words"></div>
+  <button class="btn ghost" id="newg">🔀 New puzzle</button>
+</main>
+<div class="win hidden" id="win"><div class="card">
+  <h2>Všechno nalezeno!</h2>
+  <p style="margin:0">All found. That's Czech for “found everything”.</p>
+  <p style="font:700 40px var(--serif);margin:10px 0" id="wtime"></p>
+  <button class="btn" id="share">Share my time</button>
+  <button class="btn ghost" id="again">Play again</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var WORDS = [
+    ["VLTAVA", "the river through Prague"], ["ORLOJ", "the astronomical clock"], ["PIVO", "beer"], ["TRDELNIK", "sugary chimney cake"],
+    ["PETRIN", "hill with a mini Eiffel Tower"], ["GOLEM", "clay giant of legend"], ["KAFKA", "Prague's most famous writer"], ["TRAM", "red-and-cream ride"],
+    ["SVARAK", "mulled wine"], ["HRAD", "castle"], ["KNEDLIK", "dumpling"], ["MOST", "bridge"]
+  ];
+  var N = 11, COLORS = ["#e2766f", "#8fc4a6", "#e0b25c", "#7fb0e0", "#c79be0", "#f29e5c"];
+  var DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
+  var grid, placed, found, foundCount, t0, timer, start = null, dragging = false, pending = null, curEnd = null;
+
+  function build() {
+    for (var attempt = 0; attempt < 50; attempt++) {
+      grid = []; for (var r = 0; r < N; r++) { grid.push(new Array(N).fill("")); }
+      placed = []; var ok = true;
+      var list = WORDS.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+      for (var w = 0; w < list.length && ok; w++) {
+        var word = list[w][0], done = false;
+        for (var t = 0; t < 400 && !done; t++) {
+          var d = DIRS[Math.floor(Math.random() * 8)], r0 = Math.floor(Math.random() * N), c0 = Math.floor(Math.random() * N);
+          var r1 = r0 + d[0] * (word.length - 1), c1 = c0 + d[1] * (word.length - 1);
+          if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+          var fits = true;
+          for (var k = 0; k < word.length; k++) { var ch = grid[r0 + d[0] * k][c0 + d[1] * k]; if (ch && ch !== word[k]) { fits = false; break; } }
+          if (!fits) continue;
+          for (k = 0; k < word.length; k++) grid[r0 + d[0] * k][c0 + d[1] * k] = word[k];
+          placed.push({ word: word, r0: r0, c0: c0, r1: r1, c1: c1 }); done = true;
+        }
+        if (!done) ok = false;
+      }
+      if (ok) break;
+    }
+    var fill = "ABCDEFGHIJKLMNOPRSTUVYZ";
+    for (r = 0; r < N; r++) for (var c = 0; c < N; c++) if (!grid[r][c]) grid[r][c] = fill[Math.floor(Math.random() * fill.length)];
+    found = {}; foundCount = 0; start = null; pending = null;
+    $("grid").style.gridTemplateColumns = "repeat(" + N + ", 1fr)";
+    var h = ""; for (r = 0; r < N; r++) for (c = 0; c < N; c++) h += '<div class="cell" data-r="' + r + '" data-c="' + c + '">' + grid[r][c] + '</div>';
+    $("grid").innerHTML = h;
+    $("ov").setAttribute("viewBox", "0 0 " + (N * 10) + " " + (N * 10));
+    $("ov").innerHTML = '<g id="perm"></g><g id="live"></g>';
+    $("words").innerHTML = WORDS.map(function (w) { return '<div class="w" id="w-' + w[0] + '"><b>' + w[0] + '</b><span>' + w[1] + '</span></div>'; }).join("");
+    $("found").textContent = 0; $("tot").textContent = WORDS.length;
+    t0 = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick();
+    $("win").classList.add("hidden");
+  }
+  function fmtTime(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  function tick() { $("time").textContent = fmtTime(Date.now() - t0); }
+
+  // overlay: grid occupies board minus padding; overlay covers the padding box, so map with an inset
+  function placeOverlay() { var g = $("grid"); $("ov").style.inset = g.offsetTop + "px auto auto " + g.offsetLeft + "px"; $("ov").style.width = g.offsetWidth + "px"; $("ov").style.height = g.offsetHeight + "px"; }
+  function seg(a, b, color, op) {
+    return '<line x1="' + (a.c * 10 + 5) + '" y1="' + (a.r * 10 + 5) + '" x2="' + (b.c * 10 + 5) + '" y2="' + (b.r * 10 + 5) + '" stroke="' + color + '" stroke-width="8" stroke-linecap="round" opacity="' + op + '"/>';
+  }
+  function aligned(a, b) { var dr = b.r - a.r, dc = b.c - a.c; return dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc); }
+  function cellAt(x, y) { var el = document.elementFromPoint(x, y); if (el && el.classList.contains("cell")) return { r: +el.dataset.r, c: +el.dataset.c }; return null; }
+  function snap(a, b) { // snap to nearest of 8 directions
+    var dr = b.r - a.r, dc = b.c - a.c; if (aligned(a, b)) return b;
+    var len = Math.max(Math.abs(dr), Math.abs(dc)), ang = Math.atan2(dr, dc), best = Math.round(ang / (Math.PI / 4)) * Math.PI / 4;
+    var r = a.r + Math.round(Math.sin(best)) * len, c = a.c + Math.round(Math.cos(best)) * len;
+    r = Math.max(0, Math.min(N - 1, r)); c = Math.max(0, Math.min(N - 1, c));
+    return aligned(a, { r: r, c: c }) ? { r: r, c: c } : a;
+  }
+  function live(a, b) { $("live").innerHTML = a ? seg(a, b || a, "#1f3a2e", .55) : ""; }
+  function marks(a, b) {
+    Array.prototype.forEach.call(document.querySelectorAll(".cell.sel"), function (e) { e.classList.remove("sel"); });
+    if (!a) return; var dr = Math.sign(b.r - a.r), dc = Math.sign(b.c - a.c), n = Math.max(Math.abs(b.r - a.r), Math.abs(b.c - a.c));
+    for (var k = 0; k <= n; k++) { var e = document.querySelector('.cell[data-r="' + (a.r + dr * k) + '"][data-c="' + (a.c + dc * k) + '"]'); if (e) e.classList.add("sel"); }
+  }
+  function check(a, b) {
+    for (var i = 0; i < placed.length; i++) {
+      var p = placed[i]; if (found[p.word]) continue;
+      if ((p.r0 === a.r && p.c0 === a.c && p.r1 === b.r && p.c1 === b.c) || (p.r1 === a.r && p.c1 === a.c && p.r0 === b.r && p.c0 === b.c)) {
+        found[p.word] = 1; foundCount++;
+        $("perm").insertAdjacentHTML("beforeend", seg({ r: p.r0, c: p.c0 }, { r: p.r1, c: p.c1 }, COLORS[foundCount % COLORS.length], .75));
+        $("w-" + p.word).classList.add("found"); $("found").textContent = foundCount;
+        toast("✨ " + p.word + "!"); flurry();
+        if (foundCount === placed.length) win();
+        return true;
+      }
+    }
+    return false;
+  }
+  var tt; function toast(s) { $("toast").textContent = s; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { $("toast").classList.remove("on"); }, 1100); }
+  function clearSel() { live(null); marks(null); }
+
+  var board = $("board");
+  board.addEventListener("pointerdown", function (e) {
+    var c = cellAt(e.clientX, e.clientY); if (!c) return;
+    e.preventDefault();
+    if (pending && (pending.r !== c.r || pending.c !== c.c)) {
+      var b = snap(pending, c); check(pending, b); pending = null; clearSel(); return;
+    }
+    start = c; dragging = true; curEnd = c; live(c, c); marks(c, c);
+  });
+  board.addEventListener("pointermove", function (e) {
+    if (!dragging) return; var c = cellAt(e.clientX, e.clientY); if (!c) return;
+    curEnd = snap(start, c); live(start, curEnd); marks(start, curEnd);
+  });
+  function up() {
+    if (!dragging) return; dragging = false;
+    if (curEnd && (curEnd.r !== start.r || curEnd.c !== start.c)) { check(start, curEnd); pending = null; clearSel(); }
+    else if (pending && pending.r === start.r && pending.c === start.c) { pending = null; clearSel(); }
+    else { pending = start; live(start, start); marks(start, start); }
+  }
+  addEventListener("pointerup", up); addEventListener("pointercancel", up);
+
+  function win() {
+    clearInterval(timer); var t = fmtTime(Date.now() - t0); $("wtime").textContent = "⏱ " + t;
+    setTimeout(function () { $("win").classList.remove("hidden"); }, 600);
+  }
+  $("newg").onclick = function () { build(); placeOverlay(); };
+  $("again").onclick = function () { build(); placeOverlay(); };
+  $("share").onclick = function () {
+    var text = "I found all 12 Prague words in " + $("wtime").textContent.replace("⏱ ", "") + " 🔎🇨🇿";
+    if (navigator.share) navigator.share({ title: "Prague Word Hunt", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  build(); placeOverlay(); addEventListener("resize", placeOverlay);
+  window.__placed = function () { return placed; };
+
+  var c = $("snow"), ctx = c.getContext("2d"), flakes = [];
+  function size() { c.width = c.offsetWidth * devicePixelRatio; c.height = c.offsetHeight * devicePixelRatio; }
+  size(); addEventListener("resize", size);
+  for (var i = 0; i < 50; i++) flakes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + 1, s: Math.random() * .4 + .2, w: Math.random() * 6.28 });
+  function flurry() { flakes.forEach(function (f) { f.boost = 7; }); }
+  (function tickS() {
+    if (c.width !== c.offsetWidth * devicePixelRatio) size();
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = "rgba(255,255,255,.75)";
+    flakes.forEach(function (f) { var bo = f.boost || 1; f.y += f.s / 250 * bo; f.w += .01 * bo; if (f.boost > 1) f.boost = Math.max(1, f.boost * .985); if (f.y > 1.05) { f.y = -.05; f.x = Math.random(); }
+      ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * .01) * c.width, f.y * c.height, f.r * devicePixelRatio, 0, 7); ctx.fill(); });
+    requestAnimationFrame(tickS);
+  })();
+})();
+</script>
+</body>
+</html>
