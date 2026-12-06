@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#14203a">
+<title>Tongue Out: first snow in Prague (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #14203a; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
+.hud { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.stage { position: relative; }
+canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
+.over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; background: rgba(14,22,44,.82); border-radius: 16px; }
+.over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; }
+.over p { margin: 0 0 6px; opacity: .92; }
+.btn { display: inline-flex; justify-content: center; min-width: 210px; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: #fff; color: #14203a; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+.hint { text-align: center; font-size: 13px; opacity: .7; margin-top: 8px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Tongue Out ❄️</h1>
+  <div class="hud"><span id="hearts">❤️❤️❤️</span><span>❄️ <span id="score">0</span></span></div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="over" id="over"><div>
+      <h2 id="oh">První sníh!</h2>
+      <p id="op">That's Czech for “first snow”. It's finally snowing over Prague. Catch the flakes on your tongue, but watch out for icicles falling off the rooftops!</p>
+      <p id="ob" style="opacity:.75;font-size:14px">Drag anywhere to move. ✨ Sparkly flakes are worth 5.</p>
+      <button class="btn" id="play">Stick your tongue out 👅</button><br>
+      <button class="btn ghost hidden" id="share">Share my score</button>
+    </div></div>
+  </div>
+  <p class="hint">Best: <b id="best">0</b> flakes</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("cv"), ctx = cv.getContext("2d"), W, H, GROUND;
+  var state = "menu", px, tx, items, bg, pops, score, lives, t, spawnT, hurt, best = 0, chomp = 0, depth = 0;
+  try { best = +localStorage.getItem("tongueBest") || 0; } catch (e) {} $("best").textContent = best;
+  function resize() { var w = cv.parentElement.clientWidth, d = devicePixelRatio || 1; W = w; H = Math.round(Math.min(w * 1.4, innerHeight * .72)); GROUND = H - 34; cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; ctx.setTransform(d, 0, 0, d, 0, 0); if (px === undefined) px = tx = W / 2; }
+  addEventListener("resize", resize); resize();
+  bg = []; for (var i = 0; i < 90; i++) bg.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, s: .02 + Math.random() * .04, w: Math.random() * 6 });
+
+  function newGame() { items = []; pops = []; score = 0; lives = 3; t = 0; spawnT = 0; hurt = 0; depth = 0; px = tx = W / 2; state = "play"; $("over").classList.add("hidden"); hud(); }
+  function hud() { $("score").textContent = score; $("hearts").textContent = "❤️".repeat(Math.max(0, lives)) + "🤍".repeat(3 - Math.max(0, lives)); }
+  function spawn() {
+    var lvl = Math.min(1, t / 70), r = Math.random(), kind = r < .12 + lvl * .16 ? "ice" : r < .2 + lvl * .12 ? "gold" : "flake";
+    items.push({ kind: kind, x: 20 + Math.random() * (W - 40), y: -20, vy: (kind === "ice" ? 2.4 : 1.2 + Math.random() * .8) * (1 + lvl * .9), sway: Math.random() * 6, rot: Math.random() * 6, r: kind === "gold" ? 11 : 6 + Math.random() * 4 });
+  }
+  var AC; function blip(f, d, type) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var a = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(f * 1.5, a + d); g.gain.setValueAtTime(.1, a); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + d + .02); } catch (e) {} }
+
+  function skyline() {
+    // distant hill + castle + cathedral
+    ctx.fillStyle = "#24345a"; ctx.beginPath(); ctx.moveTo(0, H * .52); ctx.quadraticCurveTo(W * .3, H * .38, W * .62, H * .46); ctx.lineTo(W, H * .5); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    ctx.fillStyle = "#2c3e68"; ctx.fillRect(W * .12, H * .42, W * .34, H * .06);
+    ctx.beginPath(); ctx.moveTo(W * .3, H * .42); ctx.lineTo(W * .31, H * .3); ctx.lineTo(W * .32, H * .42); ctx.moveTo(W * .34, H * .42); ctx.lineTo(W * .35, H * .27); ctx.lineTo(W * .36, H * .42); ctx.fill();
+    // Old Town houses with gables, Týn church twin towers
+    var by = H * .64, hw = W / 7;
+    ctx.fillStyle = "#2a3961"; ctx.fillRect(0, by, W, H - by);
+    for (var i = 0; i < 8; i++) {
+      var x = i * hw - hw * .3, h = 34 + ((i * 37) % 26), top = by - h;
+      ctx.fillStyle = i % 2 ? "#33457a" : "#2d3e6e"; ctx.fillRect(x, top, hw - 2, h + 2);
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + (hw - 2) / 2, top - 20); ctx.lineTo(x + hw - 2, top); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.moveTo(x - 1, top + 1); ctx.lineTo(x + (hw - 2) / 2, top - 21); ctx.lineTo(x + hw - 1, top + 1); ctx.lineTo(x + (hw - 2) / 2, top - 15); ctx.closePath(); ctx.fill();
+      for (var f = 0; f < 2; f++) for (var c = 0; c < 2; c++) { ctx.fillStyle = (i + f + c) % 3 ? "#ffd27a" : "#3a4c80"; ctx.fillRect(x + hw * .2 + c * hw * .38, top + 8 + f * 16, hw * .16, 9); }
+    }
+    var tx0 = W * .58; ctx.fillStyle = "#1f2b4d";
+    ctx.fillRect(tx0, by - 110, 72, 112);
+    [tx0 + 2, tx0 + 48].forEach(function (x) {
+      ctx.fillRect(x, by - 150, 22, 44); ctx.beginPath(); ctx.moveTo(x - 4, by - 150); ctx.lineTo(x + 11, by - 210); ctx.lineTo(x + 26, by - 150); ctx.fill();
+      [x - 3, x + 25].forEach(function (sx) { ctx.beginPath(); ctx.moveTo(sx - 3, by - 150); ctx.lineTo(sx, by - 174); ctx.lineTo(sx + 3, by - 150); ctx.fill(); });
+      ctx.fillStyle = "#e0b25c"; ctx.beginPath(); ctx.arc(x + 11, by - 212, 2.5, 0, 7); ctx.fill(); ctx.fillStyle = "#1f2b4d";
+    });
+    ctx.fillStyle = "#ffd27a"; ctx.fillRect(tx0 + 30, by - 80, 12, 26);
+  }
+  function flake(x, y, r, rot, gold) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = gold ? "#ffe9a0" : "#fff"; ctx.lineWidth = gold ? 2.4 : 1.8; ctx.lineCap = "round";
+    for (var k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r); ctx.moveTo(0, -r * .55); ctx.lineTo(-r * .3, -r * .8); ctx.moveTo(0, -r * .55); ctx.lineTo(r * .3, -r * .8); ctx.stroke(); }
+    if (gold) { ctx.fillStyle = "rgba(255,230,140,.35)"; ctx.beginPath(); ctx.arc(0, 0, r * 1.3, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  function icicle(x, y) {
+    ctx.fillStyle = "#bfe3ff"; ctx.strokeStyle = "#7fb3dd"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 22); ctx.lineTo(x + 9, y - 22); ctx.lineTo(x + 3, y + 4); ctx.lineTo(x, y + 16); ctx.lineTo(x - 3, y + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillRect(x - 5, y - 20, 2.5, 18);
+  }
+  function kid(x) {
+    var y = GROUND - 6, sh = hurt > 0 ? Math.sin(hurt * 40) * 4 : 0; x += sh;
+    // body
+    ctx.fillStyle = "#a8322d"; ctx.beginPath(); ctx.ellipse(x, y + 26, 30, 22, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#e0b25c"; ctx.fillRect(x - 26, y + 6, 52, 9); ctx.fillRect(x + 12, y + 6, 9, 22);
+    // head
+    ctx.fillStyle = "#f2d2b6"; ctx.beginPath(); ctx.arc(x, y - 14, 22, 0, 7); ctx.fill();
+    ctx.fillStyle = "#e79a8a"; ctx.beginPath(); ctx.arc(x - 13, y - 8, 5, 0, 7); ctx.arc(x + 13, y - 8, 5, 0, 7); ctx.fill();
+    // hat
+    ctx.fillStyle = "#2f6b45"; ctx.beginPath(); ctx.arc(x, y - 20, 22, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 24, y - 22, 48, 7);
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y - 44, 7, 0, 7); ctx.fill();
+    // face looking up
+    ctx.fillStyle = "#1d2420";
+    if (hurt > 0) { ctx.font = "700 12px Inter"; ctx.textAlign = "center"; ctx.fillText("× ×", x, y - 10); }
+    else { ctx.beginPath(); ctx.arc(x - 7, y - 13, 2.4, 0, 7); ctx.arc(x + 7, y - 13, 2.4, 0, 7); ctx.fill(); }
+    // mouth + tongue up
+    ctx.fillStyle = "#5a1a1a"; ctx.beginPath(); ctx.ellipse(x, y - 2, 6, 4 + chomp * 2, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff7a8a"; ctx.beginPath(); ctx.ellipse(x, y - 4 - chomp * 3, 4.5, 5 + chomp * 2, 0, 0, 7); ctx.fill();
+  }
+  var lastF = performance.now();
+  function frame(now) {
+    now = now || performance.now(); var k = Math.min(3, (now - lastF) / (1000 / 60)); lastF = now;
+    ctx.clearRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0e1730"); g.addColorStop(1, "#3a4f7a"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    skyline();
+    // background snow
+    ctx.fillStyle = "rgba(255,255,255,.55)";
+    bg.forEach(function (f) { f.y += f.s * .016 * k * (state === "play" ? 1.4 : 1); f.w += .02 * k; if (f.y > 1) { f.y = 0; f.x = Math.random(); } ctx.beginPath(); ctx.arc(f.x * W + Math.sin(f.w) * 6, f.y * H, f.r, 0, 7); ctx.fill(); });
+    // ground snow builds up
+    ctx.fillStyle = "#eef4fb"; ctx.beginPath(); ctx.moveTo(0, H);
+    for (var x = 0; x <= W; x += 20) ctx.lineTo(x, GROUND + 12 - depth - Math.sin(x * .05) * 3);
+    ctx.lineTo(W, H); ctx.fill();
+    if (state === "play") {
+      t += k / 60; spawnT -= k / 60;
+      if (spawnT <= 0) { spawn(); spawnT = Math.max(.22, .7 - t * .006); }
+      px += (tx - px) * Math.min(1, .25 * k); hurt = Math.max(0, hurt - k / 60); chomp = Math.max(0, chomp - .08 * k);
+      var mouth = { x: px, y: GROUND - 10 };
+      items.forEach(function (it) {
+        it.y += it.vy * k; it.rot += .02 * k; var x = it.x + Math.sin(it.y * .02 + it.sway) * (it.kind === "ice" ? 0 : 14);
+        it.cx = x;
+        var dx = x - mouth.x, dy = it.y - mouth.y;
+        if (!it.gone && Math.abs(dy) < 18 && Math.abs(dx) < (it.kind === "ice" ? 24 : 22)) {
+          it.gone = true;
+          if (it.kind === "ice") { lives--; hurt = .6; blip(160, .3, "square"); pops.push({ x: x, y: mouth.y - 40, t: "Ouch! 🧊", c: "#ff9a8a", life: 1 }); hud(); if (lives <= 0) gameOver(); }
+          else { var v = it.kind === "gold" ? 5 : 1; score += v; chomp = 1; blip(it.kind === "gold" ? 900 : 600, .1); pops.push({ x: x, y: mouth.y - 40, t: "+" + v, c: it.kind === "gold" ? "#ffe9a0" : "#fff", life: 1 }); hud(); }
+        }
+        if (it.y > GROUND + 10 && !it.gone) { it.gone = true; if (it.kind !== "ice") depth = Math.min(24, depth + .05); }
+      });
+      items = items.filter(function (it) { return !it.gone; });
+    }
+    if (items) items.forEach(function (it) { if (it.kind === "ice") icicle(it.cx || it.x, it.y); else flake(it.cx || it.x, it.y, it.r, it.rot, it.kind === "gold"); });
+    kid(px);
+    if (pops) { pops.forEach(function (p) { p.life -= .02 * k; p.y -= .8 * k; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.font = "700 18px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(p.t, p.x, p.y); ctx.globalAlpha = 1; }); pops = pops.filter(function (p) { return p.life > 0; }); }
+    requestAnimationFrame(frame);
+  }
+  function gameOver() {
+    state = "over";
+    if (score > best) { best = score; try { localStorage.setItem("tongueBest", best); } catch (e) {} $("best").textContent = best; }
+    $("oh").textContent = score + " snowflakes";
+    $("op").textContent = score >= 150 ? "🏆 A true snow connoisseur. Prague's snow tastes of trdelník." : score >= 80 ? "❄️ Brrr-illiant. Your tongue may be frozen." : score >= 30 ? "⛄ A good first snow." : "🧊 Mostly icicles, sadly. Try again!";
+    $("ob").textContent = "Best: " + best;
+    $("play").textContent = "Again!"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+  }
+  function moveTo(e) { var r = cv.getBoundingClientRect(); tx = Math.max(30, Math.min(W - 30, e.clientX - r.left)); }
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); moveTo(e); });
+  cv.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" || e.buttons || e.pressure > 0) moveTo(e); });
+  document.addEventListener("touchmove", function (e) { if (e.target === cv) e.preventDefault(); }, { passive: false });
+  addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") tx = Math.max(30, tx - 40); if (e.key === "ArrowRight") tx = Math.min(W - 30, tx + 40); });
+  $("play").onclick = newGame;
+  $("share").onclick = function () {
+    var text = "I caught " + score + " snowflakes on my tongue in Prague's first snow ❄️👅";
+    if (navigator.share) navigator.share({ title: "Tongue Out", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
