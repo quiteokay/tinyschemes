@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f3a2e">
+<title>Czech It Out: guess the idiom (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f2ea; --card: #fffdf8; --ink: #1d2420; --muted: #66706a; --line: #e4ddd0;
+  --pine: #1f3a2e; --berry: #a8322d; --gold: #c08a2b; --good: #2f7d4f; --btn: #1f3a2e; --btnink: #fff;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif; --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111714; --card: #18201c; --ink: #eef0ea; --muted: #9aa49d; --line: #2a342f; --berry: #e2766f; --gold: #e0b25c; --good: #6cc492; --btn: #8fc4a6; --btnink: #111714; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+header { position: relative; overflow: hidden; background: #1f3a2e; color: #fff;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px)); }
+header .wrap { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; white-space: nowrap; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 clamp(28px, 7vw, 40px)/1.05 var(--serif); margin: 12px 0 0; }
+.prog { display: flex; gap: 5px; margin-top: 12px; }
+.prog i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); }
+.prog i.done { background: #8fc4a6; } .prog i.half { background: #e0b25c; } .prog i.miss { background: #ff8a80; } .prog i.cur { background: #fff; }
+main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.lead { font-size: 17px; margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: 14px; }
+.btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; font: 700 17px var(--sans); padding: 15px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--btn); color: var(--btnink); margin-top: 16px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.big { font: 700 clamp(30px, 8vw, 44px)/1.1 var(--serif); color: var(--berry); margin: 6px 0; }
+.kicker { font: 700 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--berry); margin: 0 0 6px; display: flex; justify-content: space-between; }
+.kicker span:last-child { color: var(--muted); }
+.cz { font: 700 clamp(26px, 7.5vw, 36px)/1.15 var(--serif); margin: 4px 0 10px; text-wrap: balance; }
+.cz::before { content: "„"; color: var(--gold); } .cz::after { content: "“"; color: var(--gold); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 7px 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.pill:disabled { opacity: .5; cursor: default; }
+.lit { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #ffe7b0; color: #5a3d00; font-weight: 600; }
+.lit small { display: block; font-weight: 700; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.q { font: 700 18px var(--serif); margin: 18px 0 8px; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 13px 14px; font-weight: 600; cursor: pointer; transition: transform .1s; }
+.opt:active { transform: scale(.98); }
+@media (hover: hover) { .opt:hover:not(:disabled) { border-color: var(--gold); } }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--card)); }
+.opt.wrong { border-color: var(--berry); opacity: .7; }
+.fb { margin-top: 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.fb b { font-family: var(--serif); font-size: 19px; }
+.fb p { margin: 4px 0 0; }
+.end-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.end-list li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.end-list li b { font-family: var(--serif); }
+.end-list li span { display: block; color: var(--muted); font-size: 14px; }
+.hidden { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #snow { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <canvas id="snow"></canvas>
+  <div class="wrap">
+    <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+    <h1 id="title">Czech It Out</h1>
+    <div class="prog" id="prog"></div>
+  </div>
+</header>
+<main>
+  <section id="start">
+    <div class="card">
+      <p class="lead">Czech has some wonderfully strange sayings. We'll show you one in Czech. You guess what it means.</p>
+      <p class="muted">Stuck? Peek at the word-for-word translation, but it halves your points.</p>
+      <p class="muted">✨ 2 points without peeking · 1 point with a peek · 10 idioms</p>
+      <button class="btn" id="go">Let's go 🇨🇿</button>
+    </div>
+  </section>
+
+  <section id="round" class="hidden">
+    <div class="card">
+      <p class="kicker"><span id="rk"></span><span id="pts"></span></p>
+      <div class="cz" id="cz" lang="cs"></div>
+      <div class="tools">
+        <button class="pill" id="peek">👀 Peek at the literal translation</button>
+        <button class="pill" id="say">🔊 Hear it</button>
+      </div>
+      <div class="lit hidden" id="lit"></div>
+    </div>
+    <p class="q">What does it mean?</p>
+    <div class="opts" id="opts"></div>
+    <div class="fb hidden" id="fb"></div>
+    <button class="btn hidden" id="next">Next idiom →</button>
+  </section>
+
+  <section id="end" class="hidden">
+    <div class="card">
+      <p class="kicker"><span>Final score</span></p>
+      <div class="big" id="score"></div>
+      <p class="lead" id="rank"></p>
+      <p class="muted" style="margin:0">Your phrasebook from this game:</p>
+      <ul class="end-list" id="recap"></ul>
+      <button class="btn" id="share">Share my score</button>
+      <button class="btn ghost" id="again">Play again (new idioms)</button>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var IDIOMS = [
+    { cz: "Mít máslo na hlavě", lit: "To have butter on your head", m: "To have a guilty conscience" },
+    { cz: "Chodit kolem horké kaše", lit: "To walk around hot porridge", m: "To beat around the bush" },
+    { cz: "To je pro mě španělská vesnice", lit: "That's a Spanish village to me", m: "It's all Greek to me" },
+    { cz: "Kupovat zajíce v pytli", lit: "To buy a hare in a sack", m: "To buy something without seeing it first" },
+    { cz: "Nosit dříví do lesa", lit: "To carry firewood into the forest", m: "To bring something where there's already plenty" },
+    { cz: "Dělat z komára velblouda", lit: "To make a camel out of a mosquito", m: "To make a mountain out of a molehill" },
+    { cz: "Mít opici", lit: "To have a monkey", m: "To be drunk" },
+    { cz: "To je mi buřt", lit: "That's a sausage to me", m: "I couldn't care less" },
+    { cz: "Házet flintu do žita", lit: "To throw the rifle into the rye", m: "To give up" },
+    { cz: "Mít knedlík v krku", lit: "To have a dumpling in your throat", m: "To have a lump in your throat" },
+    { cz: "Bez práce nejsou koláče", lit: "Without work there are no kolaches", m: "No pain, no gain" },
+    { cz: "Tma jako v pytli", lit: "Dark like inside a sack", m: "Pitch black" },
+    { cz: "Mít to v malíčku", lit: "To have it in your little finger", m: "To know something inside out" },
+    { cz: "Házet hrách na zeď", lit: "To throw peas at a wall", m: "To talk to a brick wall" },
+    { cz: "Pozdě bycha honit", lit: "Too late to chase the 'would have'", m: "No use crying over spilt milk" }
+  ];
+  var N = 10, deck = [], idx = 0, results = [], peeked = false, cur;
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function show(id) { ["start", "round", "end"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); scrollTo(0, 0); }
+  function total() { return results.reduce(function (a, b) { return a + b; }, 0); }
+  function drawProg() {
+    var h = ""; for (var i = 0; i < N; i++) { var r = results[i], c = r === undefined ? (i === idx && !$("round").classList.contains("hidden") ? "cur" : "") : r === 2 ? "done" : r === 1 ? "half" : "miss"; h += '<i class="' + c + '"></i>'; }
+    $("prog").innerHTML = h;
+  }
+  var czVoice = null;
+  function loadVoice() { try { czVoice = speechSynthesis.getVoices().filter(function (v) { return /^cs/i.test(v.lang); })[0] || null; } catch (e) {} }
+  if ("speechSynthesis" in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+
+  function round() {
+    cur = deck[idx]; peeked = false;
+    $("rk").textContent = "Idiom " + (idx + 1) + " of " + N;
+    $("pts").textContent = "Score " + total();
+    $("cz").textContent = cur.cz;
+    $("lit").classList.add("hidden"); $("peek").disabled = false;
+    $("say").classList.toggle("hidden", !("speechSynthesis" in window));
+    var others = shuffle(IDIOMS.filter(function (x) { return x !== cur; })).slice(0, 3);
+    var opts = shuffle([cur].concat(others));
+    $("opts").innerHTML = opts.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + o.m + '</button>'; }).join("");
+    Array.prototype.forEach.call($("opts").children, function (b, i) { b.onclick = function () { answer(opts[i], b); }; });
+    $("fb").classList.add("hidden"); $("next").classList.add("hidden");
+    show("round"); drawProg();
+  }
+  $("peek").onclick = function () {
+    peeked = true; $("peek").disabled = true;
+    $("lit").innerHTML = "<small>Word for word</small>“" + cur.lit + "”"; $("lit").classList.remove("hidden");
+  };
+  $("say").onclick = function () {
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(cur.cz); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
+  };
+  var YES = ["Výborně!", "Správně!", "Bravo!", "Paráda!"], NO = ["Ale ne!", "Škoda!", "Oops!"];
+  function answer(o, btn) {
+    var ok = o === cur, pts = ok ? (peeked ? 1 : 2) : 0;
+    results.push(pts);
+    Array.prototype.forEach.call($("opts").children, function (b) { b.disabled = true; if (b.textContent === cur.m) b.classList.add("right"); });
+    if (!ok) btn.classList.add("wrong");
+    $("peek").disabled = true;
+    $("lit").innerHTML = "<small>Word for word</small>“" + cur.lit + "”"; $("lit").classList.remove("hidden");
+    $("fb").innerHTML = "<b>" + (ok ? YES[Math.floor(Math.random() * YES.length)] + " +" + pts : NO[Math.floor(Math.random() * NO.length)]) + "</b><p><i lang='cs'>" + cur.cz + "</i> means <b style='font:inherit;font-weight:700'>" + cur.m.charAt(0).toLowerCase() + cur.m.slice(1) + "</b>.</p>";
+    $("fb").classList.remove("hidden");
+    $("next").textContent = idx === N - 1 ? "See my score →" : "Next idiom →";
+    $("next").classList.remove("hidden");
+    $("pts").textContent = "Score " + total();
+    if (ok) flurry();
+    drawProg();
+    setTimeout(function () { $("next").scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 150);
+  }
+  function end() {
+    var t = total();
+    $("score").textContent = t + " / " + (N * 2);
+    $("rank").textContent = t >= 19 ? "🏆 Rodilý mluvčí. You're basically a native speaker." :
+      t >= 15 ? "🍺 You could order a beer and a pun." :
+      t >= 10 ? "🥟 Halfway to dumpling fluency." :
+      t >= 5 ? "🗺️ It's still a bit of a Spanish village to you." : "🐒 Did you have a monkey? Try again.";
+    $("recap").innerHTML = deck.map(function (d, i) { return "<li>" + ["❌", "👀", "✅"][results[i]] + " <b lang='cs'>" + d.cz + "</b><span>" + d.lit + " → " + d.m + "</span></li>"; }).join("");
+    $("title").textContent = "Konec! (The end)";
+    show("end"); drawProg(); if (t >= 15) flurry();
+  }
+  function start() { deck = shuffle(IDIOMS).slice(0, N); idx = 0; results = []; $("title").textContent = "Czech It Out"; round(); }
+  $("go").onclick = start; $("again").onclick = start;
+  $("next").onclick = function () { idx++; if (idx >= N) end(); else round(); };
+  $("share").onclick = function () {
+    var text = "I scored " + total() + "/" + (N * 2) + " guessing Czech idioms 🇨🇿🥟";
+    if (navigator.share) navigator.share({ title: "Czech It Out", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  drawProg();
+
+  var c = $("snow"), ctx = c.getContext("2d"), flakes = [];
+  function size() { c.width = c.offsetWidth * devicePixelRatio; c.height = c.offsetHeight * devicePixelRatio; }
+  size(); addEventListener("resize", size);
+  for (var i = 0; i < 50; i++) flakes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + 1, s: Math.random() * .4 + .2, w: Math.random() * 6.28 });
+  function flurry() { flakes.forEach(function (f) { f.boost = 7; }); }
+  (function tick() {
+    if (c.width !== c.offsetWidth * devicePixelRatio) size();
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = "rgba(255,255,255,.75)";
+    flakes.forEach(function (f) { var bo = f.boost || 1; f.y += f.s / 250 * bo; f.w += .01 * bo; if (f.boost > 1) f.boost = Math.max(1, f.boost * .985); if (f.y > 1.05) { f.y = -.05; f.x = Math.random(); }
+      ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * .01) * c.width, f.y * c.height, f.r * devicePixelRatio, 0, 7); ctx.fill(); });
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>
