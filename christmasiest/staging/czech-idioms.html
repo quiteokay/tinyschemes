@@ -92,8 +92,8 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
       <p class="kicker"><span id="rk"></span><span id="pts"></span></p>
       <div class="cz" id="cz" lang="cs"></div>
       <div class="tools">
-        <button class="pill" id="peek">👀 Peek at the literal translation</button>
         <button class="pill" id="say">🔊 Hear it</button>
+        <button class="pill" id="peek">👀 Peek at the literal translation</button>
       </div>
       <div class="lit hidden" id="lit"></div>
     </div>
@@ -111,7 +111,7 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
       <p class="muted" style="margin:0">Your phrasebook from this game:</p>
       <ul class="end-list" id="recap"></ul>
       <button class="btn" id="share">Share my score</button>
-      <button class="btn ghost" id="again">Play again (new idioms)</button>
+      <button class="btn ghost" id="again">Play again</button>
     </div>
   </section>
 </main>
@@ -119,22 +119,18 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  // Fixed set and order. Each idiom has its own wrong answers, so answers to other idioms never show up as options.
   var IDIOMS = [
-    { cz: "Mít máslo na hlavě", lit: "To have butter on your head", m: "To have a guilty conscience" },
-    { cz: "Chodit kolem horké kaše", lit: "To walk around hot porridge", m: "To beat around the bush" },
-    { cz: "To je pro mě španělská vesnice", lit: "That's a Spanish village to me", m: "It's all Greek to me" },
-    { cz: "Kupovat zajíce v pytli", lit: "To buy a hare in a sack", m: "To buy something without seeing it first" },
-    { cz: "Nosit dříví do lesa", lit: "To carry firewood into the forest", m: "To bring something where there's already plenty" },
-    { cz: "Dělat z komára velblouda", lit: "To make a camel out of a mosquito", m: "To make a mountain out of a molehill" },
-    { cz: "Mít opici", lit: "To have a monkey", m: "To be drunk" },
-    { cz: "To je mi buřt", lit: "That's a sausage to me", m: "I couldn't care less" },
-    { cz: "Házet flintu do žita", lit: "To throw the rifle into the rye", m: "To give up" },
-    { cz: "Mít knedlík v krku", lit: "To have a dumpling in your throat", m: "To have a lump in your throat" },
-    { cz: "Bez práce nejsou koláče", lit: "Without work there are no kolaches", m: "No pain, no gain" },
-    { cz: "Tma jako v pytli", lit: "Dark like inside a sack", m: "Pitch black" },
-    { cz: "Mít to v malíčku", lit: "To have it in your little finger", m: "To know something inside out" },
-    { cz: "Házet hrách na zeď", lit: "To throw peas at a wall", m: "To talk to a brick wall" },
-    { cz: "Pozdě bycha honit", lit: "Too late to chase the 'would have'", m: "No use crying over spilt milk" }
+    { cz: "Mít máslo na hlavě", lit: "To have butter on your head", m: "To have a guilty conscience", d: ["To be very wealthy", "To be a terrible cook", "To have a bad hair day"] },
+    { cz: "Chodit kolem horké kaše", lit: "To walk around hot porridge", m: "To beat around the bush", d: ["To be too impatient to wait", "To skip dinner on purpose", "To be a nosy busybody"] },
+    { cz: "To je pro mě španělská vesnice", lit: "That's a Spanish village to me", m: "It's all Greek to me", d: ["It's a hidden gem", "It's in the middle of nowhere", "It's far too expensive"] },
+    { cz: "Kupovat zajíce v pytli", lit: "To buy a hare in a sack", m: "To buy something without seeing it first", d: ["To get a real bargain", "To catch someone red-handed", "To pay far too much"] },
+    { cz: "Nosit dříví do lesa", lit: "To carry firewood into the forest", m: "To bring something where there's already plenty", d: ["To prepare well for winter", "To return something you borrowed", "To go the long way round"] },
+    { cz: "Dělat z komára velblouda", lit: "To make a camel out of a mosquito", m: "To make a mountain out of a molehill", d: ["To tell tall tales about your travels", "To turn a weakness into a strength", "To be extremely picky"] },
+    { cz: "To je mi buřt", lit: "That's a sausage to me", m: "I couldn't care less", d: ["That's my favourite thing", "That's a piece of cake", "That's way too expensive"] },
+    { cz: "Házet flintu do žita", lit: "To throw the rifle into the rye", m: "To give up", d: ["To start a fight", "To hide the evidence", "To celebrate the harvest"] },
+    { cz: "Mít knedlík v krku", lit: "To have a dumpling in your throat", m: "To have a lump in your throat", d: ["To have eaten far too much", "To have a sore throat", "To be a picky eater"] },
+    { cz: "Bez práce nejsou koláče", lit: "Without work there are no kolaches", m: "No pain, no gain", d: ["Grandma's baking is the best", "Dessert comes before work", "Don't count your chickens before they hatch"] }
   ];
   var N = 10, deck = [], idx = 0, results = [], peeked = false, cur;
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -155,9 +151,8 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
     $("cz").textContent = cur.cz;
     $("lit").classList.add("hidden"); $("peek").disabled = false;
     $("say").classList.toggle("hidden", !("speechSynthesis" in window));
-    var others = shuffle(IDIOMS.filter(function (x) { return x !== cur; })).slice(0, 3);
-    var opts = shuffle([cur].concat(others));
-    $("opts").innerHTML = opts.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + o.m + '</button>'; }).join("");
+    var opts = shuffle([cur.m].concat(cur.d));
+    $("opts").innerHTML = opts.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + o + '</button>'; }).join("");
     Array.prototype.forEach.call($("opts").children, function (b, i) { b.onclick = function () { answer(opts[i], b); }; });
     $("fb").classList.add("hidden"); $("next").classList.add("hidden");
     show("round"); drawProg();
@@ -171,7 +166,7 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
   };
   var YES = ["Výborně!", "Správně!", "Bravo!", "Paráda!"], NO = ["Ale ne!", "Škoda!", "Oops!"];
   function answer(o, btn) {
-    var ok = o === cur, pts = ok ? (peeked ? 1 : 2) : 0;
+    var ok = o === cur.m, pts = ok ? (peeked ? 1 : 2) : 0;
     results.push(pts);
     Array.prototype.forEach.call($("opts").children, function (b) { b.disabled = true; if (b.textContent === cur.m) b.classList.add("right"); });
     if (!ok) btn.classList.add("wrong");
@@ -192,12 +187,12 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
     $("rank").textContent = t >= 19 ? "🏆 Rodilý mluvčí. You're basically a native speaker." :
       t >= 15 ? "🍺 You could order a beer and a pun." :
       t >= 10 ? "🥟 Halfway to dumpling fluency." :
-      t >= 5 ? "🗺️ It's still a bit of a Spanish village to you." : "🐒 Did you have a monkey? Try again.";
+      t >= 5 ? "🗺️ It's still a bit of a Spanish village to you." : "🍷 Too much svařák? Try again.";
     $("recap").innerHTML = deck.map(function (d, i) { return "<li>" + ["❌", "👀", "✅"][results[i]] + " <b lang='cs'>" + d.cz + "</b><span>" + d.lit + " → " + d.m + "</span></li>"; }).join("");
     $("title").textContent = "Konec! (The end)";
     show("end"); drawProg(); if (t >= 15) flurry();
   }
-  function start() { deck = shuffle(IDIOMS).slice(0, N); idx = 0; results = []; $("title").textContent = "Czech It Out"; round(); }
+  function start() { deck = IDIOMS.slice(0, N); idx = 0; results = []; $("title").textContent = "Czech It Out"; round(); }
   $("go").onclick = start; $("again").onclick = start;
   $("next").onclick = function () { idx++; if (idx >= N) end(); else round(); };
   $("share").onclick = function () {
