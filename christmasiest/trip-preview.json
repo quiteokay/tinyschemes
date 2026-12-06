@@ -460,7 +460,7 @@
       "games": [
         {
           "title": "Market Stall Rush",
-          "sub": "Run a Prague market stall for 90 seconds and give the right change in koruna, fast.",
+          "sub": "Run a Prague market stall for 60 seconds and give the right change in koruna, fast.",
           "emoji": "🪙",
           "src": "staging/market-stall.html?embed=1",
           "photo": "photos/thumbs/2026-12-05-kampa-market-above.jpg"
@@ -468,8 +468,8 @@
       ]
     }
   ],
-  "version": "0.73.02",
-  "updated": "Dec 6, 12:56 PM",
+  "version": "0.73.03",
+  "updated": "Dec 6, 1:09 PM",
   "markets": [
     {
       "name": "Old Town Square market",

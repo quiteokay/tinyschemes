@@ -62,7 +62,12 @@ body { overflow-x: hidden; }
 .paid b { font: 700 22px var(--serif); }
 .trayhead { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 6px; }
 .trayhead b { font: 700 20px var(--serif); }
-.tray { min-height: 62px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; padding: 8px; border: 2px dashed var(--line); border-radius: 14px; }
+.tray { height: 66px; display: flex; flex-wrap: nowrap; gap: 4px; padding: 6px 8px; border: 2px dashed var(--line); border-radius: 14px; overflow: hidden; }
+.tray::-webkit-scrollbar { display: none; }
+.tray .m { flex: 0 0 auto; }
+.tray .m + .m.coin { margin-left: -10px; }
+.tray .m + .m.note { margin-left: -30px; }
+.tray .m:hover, .tray .m:focus { z-index: 1; }
 .tray:empty::before { content: "Tap money to add. Tap here to take it back."; color: var(--muted); font-size: 13px; padding: 10px 4px; }
 .money { margin-top: 12px; }
 .money .row { display: flex; gap: 6px; align-items: center; }
@@ -253,6 +258,13 @@ body { overflow-x: hidden; }
   }
   function drawTray() {
     $("tray").innerHTML = tray.slice().sort(function (a, b) { return b - a; }).map(function (v) { return chip(v, true); }).join("");
+    // keep everything on one row: overlap the pieces just enough to fit, like a fanned-out handful of change
+    var tr = $("tray"), kids = tr.children, n = kids.length;
+    for (var i = 0; i < n; i++) kids[i].style.marginLeft = "";
+    if (n > 1 && tr.scrollWidth > tr.clientWidth) {
+      var extra = (tr.scrollWidth - tr.clientWidth + 4) / (n - 1);
+      for (var j = 1; j < n; j++) kids[j].style.marginLeft = (parseFloat(getComputedStyle(kids[j]).marginLeft) - extra) + "px";
+    }
     $("sum").textContent = fmt(tray.reduce(function (a, b) { return a + b; }, 0));
   }
   $("money").addEventListener("click", function (e) { var b = e.target.closest(".m"); if (!b || !running || busy) return; tray.push(+b.dataset.v); +b.dataset.v >= 100 ? sfx.note() : sfx.coin(); drawTray(); });
