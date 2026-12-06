@@ -74,8 +74,9 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
 
   /*SIM*/
   // Difficulty depends on score and stops increasing at 120 points.
-  // Tuned by simulation: about 50% of players reach 30, 25% reach 60, 12% reach 90, 5-6% reach 120.
-  var P = { int0: .66, int1: .47, ice0: .104, ice1: .145, gold: .06, speed: .28, iceV: 2.5, aim0: 0, aim1: .2, spread: 70 };
+  // Re-tuned after real play: the first curve was far too easy for a person (150+ with no trouble).
+  // Roughly 2-3x the icicle pressure of v1, still capped at 120 points.
+  var P = { int0: .62, int1: .40, ice0: .20, ice1: .30, gold: .06, speed: .6, iceV: 2.5, aim0: .1, aim1: .45, spread: 70 };
   function diffAt(sc) { return Math.min(1, sc / 120); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function makeWorld(W, H) { return { W: W, H: H, GROUND: H - 34, px: W / 2, tx: W / 2, items: [], score: 0, dead: false, t: 0, spawnT: .8, id: 0 }; }
