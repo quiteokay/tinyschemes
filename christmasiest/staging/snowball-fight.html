@@ -33,9 +33,11 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 .spot { position: relative; aspect-ratio: 3 / 3.6; border: 0; padding: 0; cursor: pointer; border-radius: 40px 40px 4px 4px; background: #3a4c6b; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px #c9a27a; overflow: hidden; }
 .spot::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: -2px; height: 12px; background: #fff; border-radius: 8px; z-index: 3; }
 .spot .glow { position: absolute; inset: 7px; border-radius: 34px 34px 2px 2px; background: radial-gradient(circle at 50% 60%, #ffdf9a, #e9a95a); opacity: .9; }
-.spot .who { position: absolute; left: 0; right: 0; bottom: -70%; text-align: center; font-size: clamp(40px, 12vw, 58px); line-height: 1; transition: bottom .16s ease-out; z-index: 2; }
-.spot.up .who { bottom: 8%; }
-.spot .who .warn { position: absolute; top: -6px; right: 14%; font-size: 22px; animation: blink .3s infinite alternate; }
+.spot .who { position: absolute; left: 6%; right: 6%; bottom: -95%; transition: bottom .16s ease-out; z-index: 2; }
+.spot .who svg { display: block; width: 100%; height: auto; }
+.spot .who svg.hit { position: absolute; inset: 0; animation: pop .22s ease-out; }
+@keyframes pop { from { transform: scale(.3); } to { transform: scale(1); } }
+.spot.up .who { bottom: 3%; }
 @keyframes blink { to { opacity: .2; } }
 .spot .hitfx { position: absolute; inset: 0; display: grid; place-items: center; font: 700 18px var(--serif); z-index: 4; pointer-events: none; opacity: 0; }
 .spot .hitfx.on { animation: rise .8s forwards; }
@@ -44,7 +46,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 .street .spot { aspect-ratio: 3 / 2.4; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
 .street .spot::after { left: -10px; right: -10px; bottom: 0; height: 46%; border-radius: 50% 50% 8px 8px; background: #fff; box-shadow: 0 -3px 0 #dfe8f1 inset; }
 .street .spot .glow { display: none; }
-.street .spot .who { bottom: -40%; } .street .spot.up .who { bottom: 30%; }
+.street .spot .who { bottom: -60%; left: 14%; right: 14%; } .street .spot.up .who { bottom: 22%; }
 .ground { height: 18px; background: #fff; border-radius: 0 0 14px 14px; margin: 0 -2px; box-shadow: 0 6px 10px rgba(0,0,0,.08); }
 .door { position: absolute; left: 50%; bottom: 0; width: 18%; height: 0; }
 .ball { position: fixed; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dde7f0); box-shadow: 0 2px 4px rgba(0,0,0,.25); z-index: 20; pointer-events: none; }
@@ -58,7 +60,8 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 .over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: #a8322d; }
 .over p { margin: 0 0 6px; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; margin: 12px 0 4px; font-size: 14px; }
-.legend div { background: #f3eee5; border-radius: 10px; padding: 6px 8px; }
+.legend div { background: #f3eee5; border-radius: 10px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; line-height: 1.2; }
+.legend svg { width: 34px; height: 34px; flex: none; }
 .btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: #1f3a2e; color: #fff; margin-top: 12px; }
 .btn.ghost { background: transparent; color: #1d2420; border: 1px solid #d9d2c5; }
 .hidden { display: none !important; }
@@ -67,7 +70,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 <body>
 <div class="wrap">
   <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
-  <h1>Snowball Fight ☃️</h1>
+  <h1>Snowball Fight</h1>
   <div class="hud"><span>⭐ <span id="score">0</span></span><span>🎯 <span id="combo">x1</span></span><span>⏱ <span id="time">60</span>s</span></div>
   <div class="timebar"><i id="tb"></i></div>
   <div class="house"><div class="sign">U SNĚHULÁKA · 1726</div><div class="grid" id="wins"></div></div>
@@ -80,9 +83,9 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   <h2 id="oh">Snow day in Old Town!</h2>
   <p id="op">The first proper snow has fallen on Prague, and the whole street is out for a snowball fight. Tap a window to throw. Hit your friends, not the neighbours!</p>
   <div class="legend" id="legend">
-    <div>🧒 Kid <b>+10</b></div><div>⛄ Snowman <b>+5</b></div>
-    <div>🧒❗ About to throw: <b>+20</b>, hit them first!</div><div>🎅 Rare Santa <b>+50</b></div>
-    <div>👵 Babička <b>−25</b></div><div>🐈 Cat <b>−15</b></div>
+    <div data-a="kid"><span>Kid <b>+10</b></span></div><div data-a="snowman"><span>Snowman <b>+5</b></span></div>
+    <div data-a="thrower"><span>About to throw: <b>+20</b>, hit them first!</span></div><div data-a="santa"><span>Rare Santa <b>+50</b></span></div>
+    <div data-a="granny"><span>Babička <b>−25</b></span></div><div data-a="cat"><span>Cat <b>−15</b></span></div>
   </div>
   <button class="btn" id="play">Let's throw! ❄️</button>
   <button class="btn ghost hidden" id="share">Share my score</button>
@@ -93,13 +96,56 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var TYPES = {
-    kid: { e: "🧒", pts: 10, life: 1300, w: 34, say: ["Got 'em!", "Bullseye!", "Zásah! (Hit!)"] },
-    thrower: { e: "🧒", pts: 20, life: 1250, w: 14, warn: true, say: ["Got 'em first!", "Too quick for them!"] },
-    snowman: { e: "⛄", pts: 5, life: 2000, w: 14, say: ["Poor Mr Snowman.", "Off with his hat!"] },
-    santa: { e: "🎅", pts: 50, life: 900, w: 3, say: ["SANTA! 🎅"] },
-    granny: { e: "👵", pts: -25, life: 1500, w: 15, say: ["Neee! Not babička! 😱", "She'll tell your mother!"] },
-    cat: { e: "🐈", pts: -15, life: 1300, w: 10, say: ["Mňau! Leave the cat alone!"] }
+    kid: { pts: 10, life: 1300, w: 34, say: ["Got 'em!", "Bullseye!", "Zásah! (Hit!)"] },
+    thrower: { pts: 20, life: 1250, w: 14, warn: true, say: ["Got 'em first!", "Too quick for them!"] },
+    snowman: { pts: 5, life: 2000, w: 14, say: ["Poor Mr Snowman.", "Off with his hat!"] },
+    santa: { pts: 50, life: 900, w: 3, say: ["You got Santa!"] },
+    granny: { pts: -25, life: 1500, w: 15, say: ["Neee! Not babička!", "She'll tell your mother!"] },
+    cat: { pts: -15, life: 1300, w: 10, say: ["Mňau! Leave the cat alone!"] }
   };
+
+  var SK = "#f2d2b6", INK = "#1d2420";
+  function svgWrap(b) { return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + b + '</svg>'; }
+  function kidBase(coat, hat, scarf) {
+    return '<path d="M12 101 Q14 72 50 70 Q86 72 88 101Z" fill="' + coat + '"/>' +
+      '<path d="M30 69 Q50 80 70 69 L71 78 Q50 89 29 78Z" fill="' + scarf + '"/><rect x="58" y="76" width="9" height="20" rx="2" fill="' + scarf + '"/><rect x="58" y="86" width="9" height="3" fill="#e0b25c"/>' +
+      '<circle cx="50" cy="48" r="22" fill="' + SK + '"/><circle cx="37" cy="55" r="4.5" fill="#f0a090" opacity=".75"/><circle cx="63" cy="55" r="4.5" fill="#f0a090" opacity=".75"/>' +
+      '<path d="M27 45 Q27 17 50 17 Q73 17 73 45Z" fill="' + hat + '"/><rect x="25" y="38" width="50" height="10" rx="5" fill="#fff"/><path d="M32 43h36" stroke="' + hat + '" stroke-width="2" stroke-dasharray="3 3"/><circle cx="50" cy="15" r="7.5" fill="#fff"/>';
+  }
+  var ART = {
+    kid: svgWrap(kidBase("#3d6fb0", "#c8102e", "#2f7d4f") + '<circle cx="42" cy="51" r="2.8" fill="' + INK + '"/><circle cx="58" cy="51" r="2.8" fill="' + INK + '"/><path d="M43 59 Q50 66 57 59" stroke="#7a2a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'),
+    thrower: svgWrap(kidBase("#e07a2a", "#2f6b45", "#c8102e") + '<circle cx="42" cy="52" r="2.8" fill="' + INK + '"/><circle cx="58" cy="52" r="2.8" fill="' + INK + '"/><path d="M36 46 L46 49 M64 46 L54 49" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/><path d="M42 58 Q50 67 59 57 Z" fill="#7a2a1a"/>' +
+      '<path d="M76 84 Q92 64 88 36" stroke="#e07a2a" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="88" cy="32" r="7" fill="#2f6b45"/><circle cx="88" cy="18" r="11" fill="#fff" stroke="#c9d6e3" stroke-width="2"/>' +
+      '<circle cx="14" cy="16" r="11" fill="#c8102e"/><rect x="12" y="8" width="4" height="10" rx="2" fill="#fff"/><circle cx="14" cy="22" r="2.2" fill="#fff"/>'),
+    snowman: svgWrap('<circle cx="50" cy="104" r="36" fill="#fff" stroke="#d3dde8" stroke-width="2"/><circle cx="50" cy="84" r="3" fill="' + INK + '"/><circle cx="50" cy="95" r="3" fill="' + INK + '"/>' +
+      '<path d="M20 86 L4 72 M10 77 L6 68" stroke="#6b4a2f" stroke-width="3" stroke-linecap="round"/><path d="M80 86 L96 72 M90 77 L95 69" stroke="#6b4a2f" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M30 70 Q50 79 70 70 L70 77 Q50 86 30 77Z" fill="#c8102e"/>' +
+      '<circle cx="50" cy="52" r="21" fill="#fff" stroke="#d3dde8" stroke-width="2"/><circle cx="43" cy="47" r="2.8" fill="' + INK + '"/><circle cx="57" cy="47" r="2.8" fill="' + INK + '"/><path d="M50 53 L68 56 L50 58Z" fill="#f08a24"/>' +
+      '<circle cx="41" cy="62" r="1.6" fill="' + INK + '"/><circle cx="45.5" cy="64.5" r="1.6" fill="' + INK + '"/><circle cx="50.5" cy="65.3" r="1.6" fill="' + INK + '"/><circle cx="55.5" cy="64.5" r="1.6" fill="' + INK + '"/><circle cx="60" cy="62" r="1.6" fill="' + INK + '"/>' +
+      '<rect x="30" y="31" width="40" height="5" rx="2" fill="' + INK + '"/><rect x="37" y="8" width="26" height="25" rx="2" fill="' + INK + '"/><rect x="37" y="25" width="26" height="5" fill="#c8102e"/><circle cx="60" cy="27.5" r="2.5" fill="#2f6b45"/>'),
+    santa: svgWrap('<path d="M10 101 Q12 70 50 68 Q88 70 90 101Z" fill="#c8102e"/><rect x="47" y="70" width="6" height="31" fill="#fff"/>' +
+      '<circle cx="50" cy="47" r="19" fill="' + SK + '"/>' +
+      '<path d="M29 50 Q26 86 50 92 Q74 86 71 50 Q64 63 50 63 Q36 63 29 50Z" fill="#fff" stroke="#e3e8ee"/>' +
+      '<ellipse cx="43" cy="58" rx="8" ry="4" fill="#fff"/><ellipse cx="57" cy="58" rx="8" ry="4" fill="#fff"/><circle cx="50" cy="54" r="4.2" fill="#e87a6a"/>' +
+      '<path d="M39 47 q3.5 -4 7 0 M54 47 q3.5 -4 7 0" stroke="' + INK + '" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M38 41 q4 -3 8 -1 M54 40 q4 -2 8 1" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M29 36 Q36 6 66 12 Q82 18 86 38 Q76 26 68 28 L70 36Z" fill="#c8102e"/><rect x="27" y="30" width="46" height="10" rx="5" fill="#fff"/><circle cx="86" cy="40" r="6.5" fill="#fff"/>'),
+    granny: svgWrap('<path d="M12 101 Q14 72 50 70 Q86 72 88 101Z" fill="#7a4a9e"/><path d="M44 72 L50 90 L56 72" fill="#f4efe6"/><circle cx="50" cy="94" r="3" fill="#e0b25c"/>' +
+      '<circle cx="50" cy="49" r="20" fill="#f0d0b8"/>' +
+      '<path d="M26 54 Q22 18 50 18 Q78 18 74 54 Q70 34 50 34 Q30 34 26 54Z" fill="#a8322d"/><circle cx="38" cy="26" r="2" fill="#fff"/><circle cx="50" cy="22" r="2" fill="#fff"/><circle cx="62" cy="26" r="2" fill="#fff"/><circle cx="32" cy="38" r="2" fill="#fff"/><circle cx="68" cy="38" r="2" fill="#fff"/>' +
+      '<path d="M30 52 Q32 66 46 70 L50 76 L54 70 Q68 66 70 52 Q66 64 50 66 Q34 64 30 52Z" fill="#a8322d"/><path d="M46 70 L42 82 L50 76 L58 82 L54 70Z" fill="#8e2a26"/>' +
+      '<circle cx="42" cy="49" r="6.5" fill="rgba(255,255,255,.35)" stroke="' + INK + '" stroke-width="1.8"/><circle cx="58" cy="49" r="6.5" fill="rgba(255,255,255,.35)" stroke="' + INK + '" stroke-width="1.8"/><path d="M48.5 49h3" stroke="' + INK + '" stroke-width="1.8"/>' +
+      '<circle cx="42" cy="49.5" r="2.2" fill="' + INK + '"/><circle cx="58" cy="49.5" r="2.2" fill="' + INK + '"/><path d="M36 40 L46 38 M64 40 L54 38" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M44 61 Q50 58 56 61" stroke="#7a2a1a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 58 q2 2 4 0 M60 58 q2 2 4 0" stroke="#d3a890" stroke-width="1.4" fill="none"/>'),
+    cat: svgWrap('<path d="M74 98 Q100 86 88 62" stroke="#7d828c" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="50" cy="90" rx="27" ry="20" fill="#8a8f99"/><path d="M36 80 q4 -6 8 0 M56 80 q4 -6 8 0" stroke="#6c717b" stroke-width="3" fill="none"/>' +
+      '<path d="M31 46 L35 22 L48 36Z" fill="#8a8f99"/><path d="M69 46 L65 22 L52 36Z" fill="#8a8f99"/><path d="M35 40 L37 28 L44 36Z" fill="#f2a6b0"/><path d="M65 40 L63 28 L56 36Z" fill="#f2a6b0"/>' +
+      '<circle cx="50" cy="54" r="21" fill="#8a8f99"/><path d="M42 36 l2 8 M50 34 v9 M58 36 l-2 8" stroke="#6c717b" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<ellipse cx="42" cy="53" rx="4" ry="5" fill="#b6e05a"/><ellipse cx="58" cy="53" rx="4" ry="5" fill="#b6e05a"/><ellipse cx="42" cy="53" rx="1.2" ry="4" fill="' + INK + '"/><ellipse cx="58" cy="53" rx="1.2" ry="4" fill="' + INK + '"/>' +
+      '<path d="M47 60 L53 60 L50 63Z" fill="#f2a6b0"/><path d="M50 63 q-3 4 -6 2 M50 63 q3 4 6 2" stroke="' + INK + '" stroke-width="1.4" fill="none"/>' +
+      '<path d="M40 62 L24 59 M40 65 L25 67 M60 62 L76 59 M60 65 L75 67" stroke="#fff" stroke-width="1.2" opacity=".85"/>')
+  };
+  var SPLAT = '<svg class="hit" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M50 22 L58 36 L76 26 L70 44 L90 46 L74 58 L86 74 L66 70 L62 90 L50 74 L38 90 L34 70 L14 74 L26 58 L10 46 L30 44 L24 26 L42 36Z" fill="#fff" stroke="#cfdbe7" stroke-width="2"/><circle cx="50" cy="54" r="14" fill="#fff"/><circle cx="18" cy="24" r="4" fill="#fff"/><circle cx="84" cy="20" r="3" fill="#fff"/><circle cx="90" cy="84" r="4" fill="#fff"/></svg>';
+  Array.prototype.forEach.call(document.querySelectorAll(".legend [data-a]"), function (d) { d.insertAdjacentHTML("afterbegin", ART[d.dataset.a]); });
   var spots = [], score, combo, timeLeft, running = false, last, spawnT, best = 0;
   try { best = +localStorage.getItem("snowballBest") || 0; } catch (e) {} $("best").textContent = best;
   function makeSpot(parent) {
@@ -115,7 +161,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
     var free = spots.filter(function (s) { return !s.occ; }); if (!free.length) return;
     var s = free[Math.floor(Math.random() * free.length)], type = pickType(), T = TYPES[type];
     var speed = Math.max(.6, 1 - (60 - timeLeft) / 110);
-    s.occ = { type: type }; s.who.innerHTML = T.e + (T.warn ? '<span class="warn">❗</span>' : ""); s.el.classList.add("up");
+    s.occ = { type: type }; s.who.innerHTML = ART[type]; s.el.classList.add("up");
     s.timer = setTimeout(function () {
       if (!s.occ) return;
       if (type === "thrower") hitMe();
@@ -153,7 +199,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
     if (T.pts > 0) { combo = Math.min(5, combo + 1); say(T.say[Math.floor(Math.random() * T.say.length)] + " +" + pts, "#2f7d4f"); }
     else { combo = 1; say(T.say[Math.floor(Math.random() * T.say.length)] + " " + pts, "#a8322d"); }
     s.fx.textContent = (pts > 0 ? "+" : "") + pts; s.fx.style.color = pts > 0 ? "#fff" : "#ffb3ad"; s.fx.classList.remove("on"); void s.fx.offsetWidth; s.fx.classList.add("on");
-    s.who.innerHTML = "💥"; s.occ = null; clearTimeout(s.timer); setTimeout(function () { hide(s); }, 220);
+    s.who.insertAdjacentHTML("beforeend", SPLAT); s.occ = null; clearTimeout(s.timer); setTimeout(function () { hide(s); }, 220);
     hud();
   }
   function hud() { $("score").textContent = score; $("combo").textContent = "x" + combo; $("time").textContent = Math.ceil(timeLeft); $("tb").style.width = (timeLeft / 60 * 100) + "%"; $("tb").style.background = timeLeft < 10 ? "#a8322d" : "#2f7d4f"; }
@@ -172,7 +218,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
     running = false; spots.forEach(hide);
     if (score > best) { best = score; try { localStorage.setItem("snowballBest", best); } catch (e) {} $("best").textContent = best; }
     $("oh").textContent = score + " points";
-    $("op").textContent = score >= 600 ? "🏆 Champion of the Old Town Square snowball fight!" : score >= 350 ? "❄️ Deadly aim. The whole street fears you." : score >= 150 ? "⛄ A solid snow day." : "🧤 Cold hands, huh? Try again.";
+    $("op").textContent = score >= 600 ? "Champion of the Old Town Square snowball fight!" : score >= 350 ? "Deadly aim. The whole street fears you." : score >= 150 ? "A solid snow day." : "Cold hands, huh? Try again.";
     $("legend").classList.add("hidden"); $("play").textContent = "Another round ❄️"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
   $("play").onclick = start;
