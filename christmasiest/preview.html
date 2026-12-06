@@ -54,6 +54,15 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 .prevdays[open] > summary::after { transform: rotate(180deg); }
 .prevdays > summary span { font: 600 12px var(--sans); background: var(--line); border-radius: 999px; padding: 2px 9px; }
 .prevbox { padding: 0 12px 6px; }
+.gamecard { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; width: 100%; margin: 14px 0; padding: 18px; min-height: 150px; justify-content: flex-end; border-radius: 16px; cursor: pointer; color: #fff;
+  background: linear-gradient(to top, rgba(15,28,22,.92), rgba(15,28,22,.35)), var(--ph) center/cover, #1f3a2e; }
+.gamecard b { font: 700 22px var(--serif); }
+.gamecard span { font-size: 14px; opacity: .9; }
+.gamecard .gc-tag { font: 700 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #ffd98a; opacity: 1; }
+.gamecard .gc-go { align-self: flex-start; margin-top: 8px; background: #fff; color: #1f3a2e; font-weight: 700; border-radius: 999px; padding: 8px 16px; opacity: 1; }
+.gameov { position: fixed; inset: 0; z-index: 5000; background: #1f3a2e; }
+.gameov[hidden] { display: none; }
+.gameov iframe { width: 100%; height: 100%; border: 0; display: block; }
 .statbtn { all: unset; cursor: pointer; font-size: 13px; opacity: .85; border-bottom: 1px dashed currentColor; padding-bottom: 2px; }
 .statbtn span { opacity: .75; }
 .statbtn b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; }
@@ -385,6 +394,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.stops.length ? '<div class="stops">' + x.stops.map(function (s) { return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + " " + p.name) + '" target="_blank" rel="noopener">📍 ' + esc(s.name) + "</a>"; }).join("") + "</div>" : "") +
         (x.quote ? '<blockquote class="q">“' + esc(x.quote.text) + '”<cite>— ' + esc(x.quote.by) + "</cite></blockquote>" : "") +
         (photos ? '<div class="photos">' + photos + "</div>" : "") +
+        (x.games ? x.games.map(function (g, i) { return '<button type="button" class="gamecard" data-g="' + i + '" style="--ph:url(' + esc(g.photo || "") + ')"><span class="gc-tag">Play a game</span><b>' + esc(g.emoji || "") + " " + esc(g.title) + "</b><span>" + esc(g.sub) + '</span><span class="gc-go">▶ Play</span></button>'; }).join("") : "") +
         (x.price ? '<div class="quiz pgame"><div class="qhead">' + (x.price.photo ? '<img src="' + esc(x.price.photo) + '" alt="">' : "") + '<div><b>Guess the cost</b><p>' + esc(x.price.q) + '</p></div></div><div class="qopts">' +
           x.price.options.map(function (o) { return '<button type="button" data-v="' + o + '">' + o.toLocaleString("en-US") + " CZK</button>"; }).join("") + '</div><div class="qres" hidden></div></div>' : "") +
         (x.quiz ? '<div class="quiz"><div class="qhead">' + (x.quiz.photo ? '<img src="' + esc(x.quiz.photo) + '" alt="">' : "") + '<div><b>Guessing game</b><p>' + esc(x.quiz.q) + '</p></div></div><div class="qopts">' +
@@ -394,7 +404,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.spin && !x.spin.pano ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");
       entry.addEventListener("click", function (e) {
-        if (e.target.closest("a,button,canvas,.spin,.hcgame,.quiz,.photos")) return;
+        if (e.target.closest("a,button,canvas,.spin,.hcgame,.quiz,.photos,.gamecard")) return;
         clearOn(); entry.classList.add("on"); press(x.place); stopLayer.clearLayers();
         if (x.stops.length) { addStops(x.stops); map.flyToBounds(L.latLngBounds(x.stops.map(function (q) { return [q.lat, q.lng]; })).pad(0.6), { duration: .8, maxZoom: 16 }); }
         else map.flyTo([p.lat, p.lng], 11, { duration: .8 });
@@ -405,6 +415,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var cv = el.querySelector("canvas.cup3d"); if (cv) cup3d(cv);
       var qz = el.querySelector(".quiz:not(.pgame)"); if (qz) quiz(qz, x.quiz);
       var pg = el.querySelector(".pgame"); if (pg) priceGame(pg, x.price);
+      [].forEach.call(el.querySelectorAll(".gamecard"), function (b) { b.onclick = function () { openGame(x.games[+b.dataset.g].src); }; });
       var hc = el.querySelector(".hcgame"); if (hc && window.HotChocolateGame) HotChocolateGame.mount(hc, { photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg" });
       [].forEach.call(el.querySelectorAll(".playable"), playable);
     });
@@ -485,6 +496,18 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 
   var CLOTHES = {"hat": "<path d=\"M5 16a7 7 0 0 1 14 0z\" fill=\"#c0392b\"/><rect x=\"4\" y=\"15.5\" width=\"16\" height=\"4\" rx=\"1.5\" fill=\"#e8d9c4\"/><path d=\"M8 17.5h0M12 17.5h0M16 17.5h0\" stroke=\"#b9a58a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"7\" r=\"2.6\" fill=\"#f4efe6\" stroke=\"#b9a58a\"/>", "gloves": "<path d=\"M7 21v-4l-2.5-3.2a1.5 1.5 0 0 1 2.3-1.9L8 13V7a2 2 0 0 1 4 0V5.5a2 2 0 0 1 4 0V7a2 2 0 0 1 3 1.7V15a6 6 0 0 1-2 4.5V21z\" fill=\"#2f6f8f\"/><rect x=\"7\" y=\"19\" width=\"10\" height=\"2.5\" rx=\"1\" fill=\"#e8d9c4\"/>", "tights": "<path d=\"M6 3h12l-.5 9-1.8 8.2a1 1 0 0 1-1 .8H12.6l-.6-8-.6 8H9.3a1 1 0 0 1-1-.8L6.5 12z\" fill=\"#3b3b4f\"/><rect x=\"6\" y=\"3\" width=\"12\" height=\"2.4\" fill=\"#6b6b84\"/><path d=\"M14.7 21H17a1 1 0 0 0 .3-2M9.3 21H7a1 1 0 0 1-.3-2\" stroke=\"#3b3b4f\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/>", "scarf": "<path d=\"M5 6c3 2 11 2 14 0v3c-3 2-11 2-14 0z\" fill=\"#a8322d\"/><path d=\"M13 9.5l3 10-3.4.8-2.2-10z\" fill=\"#a8322d\"/><path d=\"M5.5 7.5l13-.3M13.6 12l3 0M14.4 15l3-.4\" stroke=\"#f0c96a\" stroke-width=\"1.2\"/><path d=\"M12.8 20.4v1.6M14.2 20v1.8M15.6 19.7v1.8\" stroke=\"#a8322d\" stroke-width=\"1.1\" stroke-linecap=\"round\"/>", "socks": "<path d=\"M8 3h7v9l3.4 3.4a2.8 2.8 0 0 1-4 4L9 14a3 3 0 0 1-1-2.2z\" fill=\"#e2a042\"/><rect x=\"8\" y=\"3\" width=\"7\" height=\"3\" fill=\"#f4efe6\"/><path d=\"M8 9h7\" stroke=\"#a8322d\" stroke-width=\"1.6\"/>", "undershirt": "<path d=\"M8 3h2a2 2 0 0 0 4 0h2v4.5c1.5.8 2 2.2 2 4V21H6v-9.5c0-1.8.5-3.2 2-4z\" fill=\"#f4efe6\" stroke=\"#b9a58a\" stroke-width=\"1\"/>", "hoodie": "<path d=\"M8.5 5.5a3.5 3.5 0 0 1 7 0L20 8l1.5 9-2.8.6L17 12v9H7v-9l-1.7 5.6-2.8-.6L4 8z\" fill=\"#7a5aa6\"/><path d=\"M9 6.5a3 3 0 0 0 6 0\" fill=\"#5c4282\"/><path d=\"M10.5 8v3M13.5 8v3\" stroke=\"#f4efe6\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M9 15h6l1 3H8z\" fill=\"#5c4282\"/>", "fleece": "<path d=\"M9 4h6l5 3 1.5 10-2.8.6L17 12v9H7v-9l-1.7 5.6-2.8-.6L4 7z\" fill=\"#3f8a5d\"/><path d=\"M9 4l3 3 3-3\" fill=\"#2f6b47\"/><path d=\"M12 7v6\" stroke=\"#d2d8dd\" stroke-width=\"1.3\"/><circle cx=\"12\" cy=\"13\" r=\".9\" fill=\"#d2d8dd\"/>", "jacket": "<path d=\"M8 3.5h8l4.5 3.2 1 11-2.8.5L17 13v8H7v-8l-1.7 5.2-2.8-.5 1-11z\" fill=\"#1f3a5c\"/><path d=\"M5 10.5h3.5M15.5 10.5H19M7 14h10M7 17.5h10M4.5 14.5l2.5-.5M19.5 14.5l-2.5-.5\" stroke=\"#3f6a94\" stroke-width=\"1.1\"/><path d=\"M12 4v17\" stroke=\"#d2d8dd\" stroke-width=\"1.2\"/><path d=\"M8 3.5l1 2.5h6l1-2.5\" fill=\"#2c4f78\"/>", "shoes": "<path d=\"M3 13.5c0-1.2.8-2 2-2h1.5l2 1.2 2.2-.2 1.8-3 3 .6c1 2 3 3.4 5 4 .8.3 1.5 1 1.5 2V18H3z\" fill=\"#8b5a33\"/><rect x=\"3\" y=\"17\" width=\"18.5\" height=\"2.4\" rx=\"1\" fill=\"#3b2516\"/><path d=\"M11 12.4l1.2.8M12.4 11.4l1.2.8\" stroke=\"#f4efe6\" stroke-width=\"1\" stroke-linecap=\"round\"/>"};
   function clothIcon(k) { return CLOTHES[k] ? '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' + CLOTHES[k] + "</svg>" : esc(k); }
+  // Full-screen mini games, loaded in a frame on top of the page
+  var gameOv;
+  function openGame(src) {
+    if (!gameOv) {
+      gameOv = document.createElement("div"); gameOv.className = "gameov"; gameOv.innerHTML = '<iframe title="Game"></iframe>';
+      document.body.appendChild(gameOv);
+      addEventListener("message", function (e) { if (e.origin === location.origin && e.data === "closeGame") closeGame(); });
+    }
+    gameOv.querySelector("iframe").src = src; gameOv.hidden = false; document.documentElement.classList.add("fsopen");
+  }
+  function closeGame() { if (!gameOv) return; gameOv.hidden = true; gameOv.querySelector("iframe").src = "about:blank"; document.documentElement.classList.remove("fsopen"); }
+
   function priceGame(box, Q) {
     var res = box.querySelector(".qres"), bs = box.querySelectorAll(".qopts button");
     function usd(k) { return "$" + (k / Q.rate).toFixed(2); }

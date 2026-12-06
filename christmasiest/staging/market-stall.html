@@ -82,7 +82,7 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
 <body>
 <div class="roof"></div>
 <header><div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Market Stall Rush</h1>
   <div class="hud" id="hud"><span>👥 <span id="served">0</span> served</span><span>⏱ <span id="time">90</span>s</span><span>⭐ <span id="score">0</span></span></div>
   <div class="timebar"><i id="tb"></i></div>
@@ -124,7 +124,12 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var MENU = [["Svařák (mulled wine)", 110, "🍷"], ["Trdelník", 150, "🥐"], ["Klobása (sausage)", 180, "🌭"], ["Medovina (mead)", 90, "🍯"],
+  // Opened inside the trip page: the back link closes the game instead of navigating away
+  if (/[?&]embed=1/.test(location.search)) {
+    $("stag").remove(); $("back").textContent = "✕ Close";
+    $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); };
+  }
+  var MENU = [["Svařák (mulled wine)", 110, "🍷"], ["Trdelník", 150, "🥐"], ["Klobása (sausage)", 140, "🌭"], ["Medovina (mead)", 90, "🍯"],
     ["Perník (gingerbread)", 60, "🍪"], ["Bramborák", 130, "🥔"], ["Horká čokoláda", 85, "☕"], ["Punč", 120, "🍹"]];
   var DENOMS = [2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
   var SHOWN = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
