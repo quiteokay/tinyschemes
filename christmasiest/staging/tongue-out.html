@@ -34,6 +34,10 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
 .say.playing { background: rgba(255,231,176,.25); }
 .say.big.playing { background: none; color: #ffe7b0; }
 .words { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+.pick { display: flex; gap: 8px; justify-content: center; margin: 12px 0 2px; }
+.who { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 8px 4px 6px; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+.who.on { border-color: #ffe7b0; background: rgba(255,231,176,.16); }
+.who .av { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: #2a3961; display: grid; place-items: center; font-size: 30px; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -48,6 +52,11 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
       <button class="say big" id="sayTitle" data-cz="První sníh!">🔊 <span id="czTitle">První sníh!</span></button><h2 id="oh" class="hidden"></h2>
       <p id="op">That's Czech for “first snow”. It's finally snowing over Prague. Catch the flakes on your tongue, but one icicle from the rooftops and it's over!</p>
       <p id="ob" style="opacity:.75;font-size:14px">Drag anywhere to move. ✨ Sparkly flakes are worth 5.</p>
+      <div class="pick" id="pick">
+        <button class="who" data-c="kid"><span class="av kid">🧒</span>Kid</button>
+        <button class="who" data-c="anthony"><img class="av" src="img/anthony.webp" alt="">Anthony</button>
+        <button class="who" data-c="satia"><img class="av" src="img/satia.webp" alt="">Satia</button>
+      </div>
       <button class="btn" id="play">Stick your tongue out 👅</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button>
     </div></div>
@@ -141,6 +150,28 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
     ctx.beginPath(); ctx.moveTo(x - 9, y - 22); ctx.lineTo(x + 9, y - 22); ctx.lineTo(x + 3, y + 4); ctx.lineTo(x, y + 16); ctx.lineTo(x - 3, y + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillRect(x - 5, y - 20, 2.5, 18);
   }
+  // Characters: mx/my = mouth position, hx/ht = head centre x and top of head (fractions of the image)
+  var CHARS = { kid: null, anthony: { src: "img/anthony.webp", mx: .455, my: .555, hx: .45, ht: .07, hw: .44, name: "Anthony" }, satia: { src: "img/satia.webp", mx: .625, my: .552, hx: .6, ht: .04, hw: .5, name: "Satia" } };
+  Object.keys(CHARS).forEach(function (k) { if (CHARS[k]) { CHARS[k].img = new Image(); CHARS[k].img.src = CHARS[k].src; } });
+  var who = "kid"; try { who = localStorage.getItem("tongueWho") || "kid"; } catch (e) {} if (!(who in CHARS)) who = "kid";
+  function markPick() { Array.prototype.forEach.call(document.querySelectorAll(".who"), function (b) { b.classList.toggle("on", b.dataset.c === who); }); }
+  Array.prototype.forEach.call(document.querySelectorAll(".who"), function (b) { b.onclick = function () { who = b.dataset.c; try { localStorage.setItem("tongueWho", who); } catch (e) {} markPick(); }; });
+  markPick();
+  function portrait(x, c) {
+    var S = Math.min(124, W * .33), my = GROUND - 10, sh = hurt > 0 ? Math.sin(hurt * 40) * 4 : 0;
+    var left = x - c.mx * S + sh, top = my - c.my * S;
+    if (c.img.complete && c.img.naturalWidth) ctx.drawImage(c.img, left, top, S, S);
+    // bobble hat on top of the head
+    var hx = left + c.hx * S, hy = top + (c.ht + .19) * S, hw = c.hw * S * 1.12;
+    ctx.fillStyle = "#2f6b45"; ctx.beginPath(); ctx.ellipse(hx, hy, hw * .5, S * .17, 0, Math.PI, 0); ctx.fill(); ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 1.5; for (var r = -2; r <= 2; r++) { ctx.beginPath(); ctx.moveTo(hx + r * hw * .16, hy - S * .02); ctx.lineTo(hx + r * hw * .12, hy - S * .14 + Math.abs(r) * S * .03); ctx.stroke(); }
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(hx - hw * .52, hy - S * .03, hw * 1.04, S * .07, S * .035) : ctx.rect(hx - hw * .52, hy - S * .03, hw * 1.04, S * .07); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx, hy - S * .18, S * .05, 0, 7); ctx.fill();
+    // tongue sticking out of the mouth
+    var tx = left + c.mx * S, ty = top + c.my * S, tl = S * (.07 + chomp * .04);
+    ctx.fillStyle = "#e85d75"; ctx.strokeStyle = "#a82c45"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(tx, ty + tl * .55, S * .055, tl, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#b8344d"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tx, ty + tl * .1); ctx.lineTo(tx, ty + tl * 1.1); ctx.stroke();
+    if (hurt > 0) { ctx.fillStyle = "rgba(255,80,80," + Math.min(.35, hurt) + ")"; ctx.beginPath(); ctx.arc(left + c.hx * S, top + .4 * S, S * .32, 0, 7); ctx.fill(); }
+  }
   function kid(x) {
     var y = GROUND - 6, sh = hurt > 0 ? Math.sin(hurt * 40) * 4 : 0; x += sh;
     // body
@@ -183,7 +214,7 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
       });
     } else hurt = Math.max(0, hurt - k / 60);
     if (items) items.forEach(function (it) { if (it.kind === "ice") icicle(it.cx || it.x, it.y); else flake(it.cx || it.x, it.y, it.r, it.rot, it.kind === "gold"); });
-    kid(px);
+    if (CHARS[who]) portrait(px, CHARS[who]); else kid(px);
     if (pops) { pops.forEach(function (p) { p.life -= .02 * k; p.y -= .8 * k; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.font = "700 18px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(p.t, p.x, p.y); ctx.globalAlpha = 1; }); pops = pops.filter(function (p) { return p.life > 0; }); }
     requestAnimationFrame(frame);
   }
@@ -223,7 +254,7 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
   }
   Array.prototype.forEach.call(document.querySelectorAll(".say"), function (b) { b.addEventListener("click", function () { speak(b); }); });
   $("share").onclick = function () {
-    var text = "I caught " + score + " snowflakes on my tongue in Prague's first snow ❄️👅";
+    var text = (CHARS[who] ? CHARS[who].name + " caught " : "I caught ") + score + " snowflakes on " + (CHARS[who] ? (who === "satia" ? "her" : "his") : "my") + " tongue in Prague's first snow ❄️👅";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
