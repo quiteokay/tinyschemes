@@ -93,15 +93,15 @@ body { overflow-x: hidden; }
 <body>
 <div class="roof"></div>
 <header><div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span style="display:flex;gap:10px;align-items:center"><button id="snd" aria-label="Sound on" style="background:none;border:0;color:#fff;font-size:18px;padding:0;cursor:pointer">🔊</button><span class="tag" id="stag">Staging</span></span></div>
   <h1>Market Stall Rush</h1>
-  <div class="hud" id="hud"><span>👥 <span id="served">0</span> served</span><span>⏱ <span id="time">90</span>s</span><span>⭐ <span id="score">0</span></span></div>
+  <div class="hud" id="hud"><span>👥 <span id="served">0</span> served</span><span>⏱ <span id="time">60</span>s</span><span>⭐ <span id="score">0</span></span></div>
   <div class="timebar"><i id="tb"></i></div>
 </div></header>
 <main>
   <section id="start" class="card">
     <p style="margin:0 0 8px;font-size:17px">You're running a stall at the Old Town Christmas market. Customers pay in Czech koruna (CZK). Give the right change, fast!</p>
-    <p class="muted" style="margin:0">⏱ 90 seconds · ⭐ +10 per correct customer · +5 if you use the fewest coins and notes · wrong change costs 5 seconds</p>
+    <p class="muted" style="margin:0">⏱ 60 seconds · ⭐ +10 per correct customer · +5 if you use the fewest coins and notes · wrong change costs 5 seconds</p>
     <ul class="menu" id="menu"></ul>
     <button class="btn full" id="go">Open the stall 🎄</button>
   </section>
@@ -137,7 +137,43 @@ body { overflow-x: hidden; }
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var MENU = [["Svařák (mulled wine)", 110, "🍷"], ["Trdelník", 150, "🥐"], ["Klobása (sausage)", 180, "🌭"], ["Medovina (mead)", 90, "🍯"],
+  // ---- Sound effects (made on the fly with Web Audio, no files) ----
+  var AC = null, muted = false;
+  try { muted = localStorage.getItem("stallMute") === "1"; } catch (e) {}
+  function setSndIcon() { $("snd").textContent = muted ? "🔇" : "🔊"; $("snd").setAttribute("aria-label", muted ? "Sound off" : "Sound on"); }
+  setSndIcon();
+  $("snd").onclick = function () { muted = !muted; try { localStorage.setItem("stallMute", muted ? "1" : "0"); } catch (e) {} setSndIcon(); if (!muted) { ac(); sfx.coin(); } };
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === "suspended") AC.resume(); return AC; }
+  function tone(f, t0, dur, type, vol, f2) {
+    var a = ac(); if (!a || muted) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(t0, dur, vol, hp) {
+    var a = ac(); if (!a || muted) return; var n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    var src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = buf; f.type = "highpass"; f.frequency.value = hp || 2000; g.gain.value = vol || .2;
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start(a.currentTime + t0);
+  }
+  var sfx = {
+    coin: function () { tone(2600, 0, .09, "triangle", .12); tone(3900, .015, .12, "sine", .07); },          // metallic clink
+    note: function () { noise(0, .12, .18, 1500); },                                                          // paper swish
+    back: function () { tone(1800, 0, .06, "triangle", .08, 1200); },
+    right: function () { noise(0, .05, .2, 3000); tone(1568, .04, .18, "triangle", .18); tone(2093, .12, .5, "triangle", .2); tone(2637, .12, .5, "sine", .08); }, // ka-ching!
+    high: function () { tone(660, 0, .16, "sawtooth", .1, 640); tone(520, .17, .16, "sawtooth", .1, 500); tone(392, .34, .42, "sawtooth", .1, 300); }, // "wah-wah-waaah": you overpaid
+    low: function () { tone(140, 0, .38, "square", .12, 130); tone(147, 0, .38, "square", .08, 137); tone(140, .45, .25, "square", .1); },              // grumpy buzz: you short-changed them
+    tick: function () { tone(1200, 0, .03, "square", .05); },
+    open: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .09, .2, "triangle", .14); }); },
+    end: function () { [1047, 784, 659, 523].forEach(function (f, i) { tone(f, i * .12, .35, "triangle", .14); }); tone(1568, .55, 1.2, "sine", .1); }
+  };
+
+  // Opened inside the trip page: the back link closes the game instead of navigating away
+  if (/[?&]embed=1/.test(location.search)) {
+    $("stag").remove(); $("back").textContent = "✕ Close";
+    $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); };
+  }
+  var MENU = [["Svařák (mulled wine)", 110, "🍷"], ["Trdelník", 150, "🥐"], ["Klobása (sausage)", 140, "🌭"], ["Medovina (mead)", 90, "🍯"],
     ["Perník (gingerbread)", 60, "🍪"], ["Bramborák", 130, "🥔"], ["Horká čokoláda", 85, "☕"], ["Punč", 120, "🍹"]];
   var DENOMS = [2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
   var SHOWN = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
@@ -148,7 +184,7 @@ body { overflow-x: hidden; }
   var METAL = { silver: ["#ffffff", "#c9ced4", "#868d95"], copper: ["#ffd2b0", "#c8733f", "#7f3e1e"], brass: ["#fff4b8", "#d7b043", "#8d6a12"] };
   var FACES = ["🙂", "😀", "🧑‍🎄", "👵", "👴", "🧔", "👩", "🧒", "🤶", "🎅", "👨‍🦰", "👩‍🦱"];
   var SAYS = ["Dobrý den!", "Hello! Merry Christmas!", "Ahoj!", "Hallo! Ein bisschen schnell, bitte.", "Hi! Is this the famous trdelník?", "Dobrý večer!", "Bonjour !", "Ciao!"];
-  var TIME = 90, timeLeft, score, served, mistakes, tray, cur, best = 0, running = false, last;
+  var TIME = 60, timeLeft, score, served, mistakes, tray, cur, best = 0, running = false, last;
   try { best = +localStorage.getItem("stallBest") || 0; } catch (e) {}
   $("menu").innerHTML = MENU.map(function (m) { return "<li><span>" + m[2] + " " + m[0] + "</span><span>" + m[1] + " Kč</span></li>"; }).join("");
 
@@ -219,9 +255,9 @@ body { overflow-x: hidden; }
     $("tray").innerHTML = tray.slice().sort(function (a, b) { return b - a; }).map(function (v) { return chip(v, true); }).join("");
     $("sum").textContent = fmt(tray.reduce(function (a, b) { return a + b; }, 0));
   }
-  $("money").addEventListener("click", function (e) { var b = e.target.closest(".m"); if (!b || !running || busy) return; tray.push(+b.dataset.v); drawTray(); });
-  $("tray").addEventListener("click", function (e) { var b = e.target.closest(".m"); if (!b || !running) return; var v = +b.dataset.v, i = tray.indexOf(v); if (i >= 0) tray.splice(i, 1); drawTray(); });
-  $("clear").onclick = function () { tray = []; drawTray(); };
+  $("money").addEventListener("click", function (e) { var b = e.target.closest(".m"); if (!b || !running || busy) return; tray.push(+b.dataset.v); +b.dataset.v >= 100 ? sfx.note() : sfx.coin(); drawTray(); });
+  $("tray").addEventListener("click", function (e) { var b = e.target.closest(".m"); if (!b || !running) return; var v = +b.dataset.v, i = tray.indexOf(v); if (i >= 0) tray.splice(i, 1); sfx.back(); drawTray(); });
+  $("clear").onclick = function () { if (tray.length) sfx.back(); tray = []; drawTray(); };
   var fbT; function fb(s, cls) { $("fb").textContent = s; $("fb").className = "fb " + cls; clearTimeout(fbT); fbT = setTimeout(function () { $("fb").textContent = ""; }, 1800); }
   function anim(c) { var f = $("face"); f.classList.remove("bounce", "shake"); void f.offsetWidth; f.classList.add(c); }
   var busy = false;
@@ -231,7 +267,7 @@ body { overflow-x: hidden; }
     if (sum === cur.change) {
       var pts = 10, bonus = tray.length === minCount(cur.change);
       if (bonus) pts += 5; score += pts; served++;
-      $("face").textContent = "😄"; anim("bounce");
+      $("face").textContent = "😄"; anim("bounce"); sfx.right();
       fb("", "good"); busy = true;
       $("paidpts").textContent = "+" + pts + (bonus ? " · fewest coins ✨" : "");
       $("paidok").classList.add("on"); hud();
@@ -244,14 +280,15 @@ body { overflow-x: hidden; }
       }, 900);
     } else {
       mistakes++; timeLeft = Math.max(0, timeLeft - 5);
-      $("face").textContent = sum < cur.change ? "😠" : "😲"; anim("shake");
+      $("face").textContent = sum < cur.change ? "😠" : "😲"; anim("shake"); sum < cur.change ? sfx.low() : sfx.high();
       fb(sum < cur.change ? "Hey, that's " + fmt(cur.change - sum) + " short! (−5s)" : "Too much! You'd lose " + fmt(sum - cur.change) + " (−5s)", "bad");
     }
   };
   function hud() { $("served").textContent = served; $("score").textContent = score; $("time").textContent = Math.ceil(timeLeft); $("tb").style.width = (timeLeft / TIME * 100) + "%"; $("tb").style.background = timeLeft < 15 ? "#ff8a80" : "#8fc4a6"; }
   function loop(now) {
     if (!running) return;
-    timeLeft -= (now - last) / 1000; last = now;
+    var before = Math.ceil(timeLeft); timeLeft -= (now - last) / 1000; last = now;
+    if (timeLeft > 0 && timeLeft <= 10 && Math.ceil(timeLeft) < before) sfx.tick();
     if (timeLeft <= 0) { timeLeft = 0; hud(); return end(); }
     hud(); requestAnimationFrame(loop);
   }
@@ -259,18 +296,18 @@ body { overflow-x: hidden; }
     timeLeft = TIME; score = 0; served = 0; mistakes = 0; running = true;
     $("start").classList.add("hidden"); $("end").classList.add("hidden"); $("game").classList.remove("hidden");
     busy = false; $("paidok").classList.remove("on"); $("ccard").classList.remove("out", "in");
-    newCustomer(); hud(); last = performance.now(); requestAnimationFrame(loop);
+    ac(); sfx.open(); newCustomer(); hud(); last = performance.now(); requestAnimationFrame(loop);
   }
   function end() {
-    running = false;
+    running = false; sfx.end();
     if (score > best) { best = score; try { localStorage.setItem("stallBest", best); } catch (e) {} }
     $("final").textContent = score + " ⭐";
     var acc = served + mistakes ? Math.round(served / (served + mistakes) * 100) : 0;
     $("sServed").textContent = served; $("sAcc").textContent = acc + "%"; $("sBest").textContent = best;
-    $("rank").textContent = score >= 200 ? "🏆 Vendor of the Year. The Old Town Square bows to you." :
-      score >= 130 ? "🍷 Svařák slinger. The queue loves you." :
-      score >= 70 ? "🥐 Solid trdelník trader." :
-      score >= 30 ? "🪙 Still counting on your fingers." : "😅 Maybe stick to buying, not selling.";
+    $("rank").textContent = score >= 140 ? "🏆 Vendor of the Year. The Old Town Square bows to you." :
+      score >= 90 ? "🍷 Svařák slinger. The queue loves you." :
+      score >= 50 ? "🥐 Solid trdelník trader." :
+      score >= 20 ? "🪙 Still counting on your fingers." : "😅 Maybe stick to buying, not selling.";
     $("game").classList.add("hidden"); $("end").classList.remove("hidden"); scrollTo(0, 0);
   }
   $("go").onclick = start; $("again").onclick = start;
