@@ -141,7 +141,15 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
     $("prog").innerHTML = h;
   }
   var czVoice = null;
-  function loadVoice() { try { czVoice = speechSynthesis.getVoices().filter(function (v) { return /^cs/i.test(v.lang); })[0] || null; } catch (e) {} }
+  // Prefer the most natural Czech voice the device has: neural "Natural"/"Online" voices (Edge),
+  // Apple "Premium"/"Enhanced" downloads, then Google's, then any Czech voice.
+  function pickVoice(list) {
+    var cz = list.filter(function (v) { return /^cs/i.test(v.lang); });
+    function score(v) { var n = v.name; return (/natural|neural/i.test(n) ? 50 : 0) + (/premium/i.test(n) ? 40 : 0) + (/enhanced|vylepšen/i.test(n) ? 30 : 0) + (/online|google/i.test(n) ? 20 : 0) + (v.localService ? 0 : 5); }
+    cz.sort(function (a, b) { return score(b) - score(a); });
+    return cz[0] || null;
+  }
+  function loadVoice() { try { czVoice = pickVoice(speechSynthesis.getVoices()); } catch (e) {} }
   if ("speechSynthesis" in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
 
   function round() {
@@ -162,7 +170,7 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
     $("lit").innerHTML = "<small>Word for word</small>“" + cur.lit + "”"; $("lit").classList.remove("hidden");
   };
   $("say").onclick = function () {
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(cur.cz); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(cur.cz); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = .95; speechSynthesis.speak(u); } catch (e) {}
   };
   var YES = ["Výborně!", "Správně!", "Bravo!", "Paráda!"], NO = ["Ale ne!", "Škoda!", "Oops!"];
   function answer(o, btn) {
@@ -197,8 +205,8 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
   $("next").onclick = function () { idx++; if (idx >= N) end(); else round(); };
   $("share").onclick = function () {
     var text = "I scored " + total() + "/" + (N * 2) + " guessing Czech idioms 🇨🇿🥟";
-    if (navigator.share) navigator.share({ title: "Czech It Out", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
   drawProg();
 

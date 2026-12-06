@@ -224,8 +224,8 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   $("play").onclick = start;
   $("share").onclick = function () {
     var text = "I scored " + score + " in a snowball fight in Prague's Old Town ☃️❄️ (and only hit babička a little)";
-    if (navigator.share) navigator.share({ title: "Snowball Fight", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
 })();
 </script>

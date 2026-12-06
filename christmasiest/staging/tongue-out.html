@@ -209,12 +209,20 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
   addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") tx = Math.max(30, tx - 40); if (e.key === "ArrowRight") tx = Math.min(W - 30, tx + 40); });
   $("play").onclick = newGame;
   var czVoice = null;
-  function loadVoice() { try { czVoice = speechSynthesis.getVoices().filter(function (v) { return /^cs/i.test(v.lang); })[0] || null; } catch (e) {} }
+  // Prefer the most natural Czech voice the device has: neural "Natural"/"Online" voices (Edge),
+  // Apple "Premium"/"Enhanced" downloads, then Google's, then any Czech voice.
+  function pickVoice(list) {
+    var cz = list.filter(function (v) { return /^cs/i.test(v.lang); });
+    function score(v) { var n = v.name; return (/natural|neural/i.test(n) ? 50 : 0) + (/premium/i.test(n) ? 40 : 0) + (/enhanced|vylepšen/i.test(n) ? 30 : 0) + (/online|google/i.test(n) ? 20 : 0) + (v.localService ? 0 : 5); }
+    cz.sort(function (a, b) { return score(b) - score(a); });
+    return cz[0] || null;
+  }
+  function loadVoice() { try { czVoice = pickVoice(speechSynthesis.getVoices()); } catch (e) {} }
   if ("speechSynthesis" in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
   function speak(btn) {
     if (!("speechSynthesis" in window)) return;
     try {
-      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(btn.dataset.cz); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = .85;
+      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(btn.dataset.cz); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = .95;
       btn.classList.add("playing"); u.onend = u.onerror = function () { btn.classList.remove("playing"); }; setTimeout(function () { btn.classList.remove("playing"); }, 2500);
       speechSynthesis.speak(u);
     } catch (e) {}
@@ -222,8 +230,8 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
   Array.prototype.forEach.call(document.querySelectorAll(".say"), function (b) { b.addEventListener("click", function () { speak(b); }); });
   $("share").onclick = function () {
     var text = "I caught " + score + " snowflakes on my tongue in Prague's first snow ❄️👅";
-    if (navigator.share) navigator.share({ title: "Tongue Out", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
   requestAnimationFrame(frame);
 })();

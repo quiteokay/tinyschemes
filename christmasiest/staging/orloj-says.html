@@ -145,8 +145,8 @@ h1 { font: 700 32px/1.05 var(--serif); margin: 10px 0 2px; color: var(--gold); }
   $("go").onclick = start;
   $("share").onclick = function () {
     var text = "I followed the Prague Orloj apostles for " + (seq.length - 1) + " rounds in Orloj Says 🔔💀🐓";
-    if (navigator.share) navigator.share({ title: "Orloj Says", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
 })();
 </script>

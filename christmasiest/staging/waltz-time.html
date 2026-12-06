@@ -171,8 +171,8 @@ canvas { display: block; width: 100%; height: 110px; border-radius: 16px; backgr
   $("play").onclick = start;
   $("share").onclick = function () {
     var text = "I scored " + score + " dancing the Viennese waltz in Waltz Time 💃🕺🎻";
-    if (navigator.share) navigator.share({ title: "Waltz Time", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
 })();
 </script>

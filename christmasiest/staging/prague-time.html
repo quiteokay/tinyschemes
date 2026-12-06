@@ -479,8 +479,8 @@ select { width: 100%; font: 600 16px var(--sans); padding: 12px 14px; border-rad
   $("again").onclick = function () { $("title").textContent = "What time is it in Prague?"; results = []; idx = 0; show("start"); renderStart(); };
   $("share").onclick = function () {
     var n = results.filter(Boolean).length, text = "I got " + n + "/" + ROUNDS.length + " on “What time is it in Prague?” 🕰️🎄";
-    if (navigator.share) navigator.share({ title: "What time is it in Prague?", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
 
   fillCities(); renderStart();

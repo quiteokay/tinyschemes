@@ -173,8 +173,8 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   $("play").onclick = newGame;
   $("share").onclick = function () {
     var text = "I escaped three Schönbrunn hedge mazes in " + lastTotal.toFixed(1) + "s 🌳🏛️";
-    if (navigator.share) navigator.share({ title: "Schönbrunn Maze", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
   level = 0; makeMaze(LEVELS[0][0], LEVELS[0][1]); resize(); requestAnimationFrame(draw);
 })();

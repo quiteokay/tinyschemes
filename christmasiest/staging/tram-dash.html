@@ -278,8 +278,8 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   $("play").onclick = newGame;
   $("share").onclick = function () {
     var text = "I scored " + score + " in Tram Dash, dodging Prague trams to reach the Christmas market 🚋🎄";
-    if (navigator.share) navigator.share({ title: "Tram Dash", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
 
   resize(); filled = {}; resetPlayer(); hud(); requestAnimationFrame(loop);

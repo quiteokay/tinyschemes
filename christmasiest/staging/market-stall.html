@@ -252,8 +252,8 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
   $("go").onclick = start; $("again").onclick = start;
   $("share").onclick = function () {
     var text = "I scored " + score + " ⭐ running a Prague Christmas market stall (" + served + " customers served) 🎄🍷";
-    if (navigator.share) navigator.share({ title: "Market Stall Rush", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
 })();
 </script>

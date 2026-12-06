@@ -153,8 +153,8 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; c
   $("play").onclick = newGame;
   $("share").onclick = function () {
     var text = "I stacked a " + score + "-layer Sachertorte in Vienna 🍫☕";
-    if (navigator.share) navigator.share({ title: "Sachertorte Stack", text: text, url: location.href }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
   stack = [{ x: (W - BASEW) / 2, w: BASEW }]; falling = []; popups = []; cam = 0; camT = 0; score = 0;
   requestAnimationFrame(draw);
