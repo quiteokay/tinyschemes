@@ -53,14 +53,16 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
 .trayhead b { font: 700 20px var(--serif); }
 .tray { min-height: 62px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; padding: 8px; border: 2px dashed var(--line); border-radius: 14px; }
 .tray:empty::before { content: "Tap money below to give change. Tap here to take it back."; color: var(--muted); font-size: 13px; padding: 10px 4px; }
-.money { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; align-items: center; }
-.money .m { width: 100%; min-width: 0; }
-.m { border: 0; cursor: pointer; display: grid; place-items: center; font: 700 14px var(--sans); transition: transform .08s; padding: 0; }
+.money { margin-top: 12px; }
+.money .row { display: flex; gap: 6px; align-items: center; }
+.money .row + .row { margin-top: 10px; }
+.money .row .m { flex: var(--g) 1 0; min-width: 0; }
+.m { border: 0; background: none; cursor: pointer; padding: 0; transition: transform .08s; }
 .m:active { transform: scale(.92); }
-.coin { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8 0 12%, transparent 30%), var(--cc); box-shadow: inset 0 0 0 3px rgba(0,0,0,.15), 0 2px 0 rgba(0,0,0,.2); color: #3a2a00; }
-.note { aspect-ratio: 1.6; border-radius: 6px; background: var(--cc); color: #fff; box-shadow: inset 0 0 0 3px rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.2); text-shadow: 0 1px 2px rgba(0,0,0,.4); grid-column: span 1; }
-.tray .m { width: 46px; font-size: 12px; }
-.tray .note { width: 62px; }
+.m svg { display: block; width: 100%; height: auto; }
+.note svg { filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.coin svg { filter: drop-shadow(0 2px 1px rgba(0,0,0,.3)); }
+.tray { align-items: center; }
 .actions { display: flex; gap: 8px; margin-top: 12px; }
 .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 17px var(--sans); padding: 15px 14px; border-radius: 14px; border: 0; cursor: pointer; background: var(--btn); color: var(--btnink); }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); flex: 0 0 auto; }
@@ -87,7 +89,7 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
 </div></header>
 <main>
   <section id="start" class="card">
-    <p style="margin:0 0 8px;font-size:17px">You're running a stall at the Old Town Christmas market. Customers pay in Czech crowns (Kč). Give the right change, fast!</p>
+    <p style="margin:0 0 8px;font-size:17px">You're running a stall at the Old Town Christmas market. Customers pay in Czech koruna (CZK). Give the right change, fast!</p>
     <p class="muted" style="margin:0">⏱ 90 seconds · ⭐ +10 per correct customer · +5 if you use the fewest coins and notes · wrong change costs 5 seconds</p>
     <ul class="menu" id="menu"></ul>
     <button class="btn full" id="go">Open the stall 🎄</button>
@@ -126,15 +128,62 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
     ["Perník (gingerbread)", 60, "🍪"], ["Bramborák", 130, "🥔"], ["Horká čokoláda", 85, "☕"], ["Punč", 120, "🍹"]];
   var DENOMS = [2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
   var SHOWN = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
-  var COLOR = { 1000: "#7b4a9e", 500: "#9a4a3a", 200: "#d07a2a", 100: "#3a8a6a", 50: "#e3c35a", 20: "#e3c35a", 10: "#d9a066", 5: "#c9ccd1", 2: "#c9ccd1", 1: "#c9ccd1" };
+  // Real sizes in millimetres: coins are diameters, notes are width × height.
+  var COIN_MM = { 1: 20, 2: 21.5, 5: 23, 10: 24.5, 20: 26, 50: 27.5 };
+  var NOTE_MM = { 100: [140, 69], 200: [146, 69], 500: [152, 69], 1000: [158, 74] };
+  var NOTE_COL = { 100: ["#1f7a68", "#3aa58c", "#cfeee3"], 200: ["#a85a1c", "#d98a3c", "#f8dcb8"], 500: ["#8e2f2a", "#c4554b", "#f5d0c8"], 1000: ["#5a3a8c", "#8c66c0", "#e4d8f4"] };
+  var METAL = { silver: ["#ffffff", "#c9ced4", "#868d95"], copper: ["#ffd2b0", "#c8733f", "#7f3e1e"], brass: ["#fff4b8", "#d7b043", "#8d6a12"] };
   var FACES = ["🙂", "😀", "🧑‍🎄", "👵", "👴", "🧔", "👩", "🧒", "🤶", "🎅", "👨‍🦰", "👩‍🦱"];
   var SAYS = ["Dobrý den!", "Hello! Merry Christmas!", "Ahoj!", "Hallo! Ein bisschen schnell, bitte.", "Hi! Is this the famous trdelník?", "Dobrý večer!", "Bonjour !", "Ciao!"];
   var TIME = 90, timeLeft, score, served, mistakes, tray, cur, best = 0, running = false, last;
   try { best = +localStorage.getItem("stallBest") || 0; } catch (e) {}
   $("menu").innerHTML = MENU.map(function (m) { return "<li><span>" + m[2] + " " + m[0] + "</span><span>" + m[1] + " Kč</span></li>"; }).join("");
 
-  function chip(v) { var n = v >= 100; return '<button class="m ' + (n ? "note" : "coin") + '" style="--cc:' + COLOR[v] + '" data-v="' + v + '">' + v + '</button>'; }
-  $("money").innerHTML = SHOWN.map(chip).join("");
+  function grad(id, c) { return '<radialGradient id="' + id + '" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".55" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></radialGradient>'; }
+  function outline(v) {
+    var pts = [], n = v === 2 ? 11 : v === 20 ? 13 : 0, i, a;
+    if (!n) return null;
+    for (i = 0; i < 132; i++) { a = i / 132 * Math.PI * 2; var r = v === 2 ? 46 + 2.4 * Math.cos(n * a) : 48 / Math.cos(((a + Math.PI / n) % (2 * Math.PI / n)) - Math.PI / n) * .965; pts.push((50 + r * Math.sin(a)).toFixed(1) + "," + (50 - r * Math.cos(a)).toFixed(1)); }
+    return pts.join(" ");
+  }
+  function coinSVG(v) {
+    var metal = v <= 5 ? "silver" : v === 10 ? "copper" : "brass", id = "g" + metal, s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>' + grad(id, METAL[metal]) + grad("gcopper", METAL.copper) + '</defs>';
+    var o = outline(v);
+    s += o ? '<polygon points="' + o + '" fill="url(#' + id + ')" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>' : '<circle cx="50" cy="50" r="48" fill="url(#' + id + ')" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>';
+    if (v === 50) s += '<circle cx="50" cy="50" r="31" fill="url(#gcopper)" stroke="rgba(0,0,0,.2)" stroke-width="1"/>';
+    s += '<circle cx="50" cy="50" r="' + (v === 50 ? 27 : 40) + '" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>';
+    for (var k = 0; k < 24; k++) { var a = k / 24 * Math.PI * 2; s += '<circle cx="' + (50 + 43 * Math.sin(a)).toFixed(1) + '" cy="' + (50 - 43 * Math.cos(a)).toFixed(1) + '" r="1" fill="rgba(0,0,0,.18)"/>'; }
+    var ink = metal === "silver" ? "#4a5058" : metal === "copper" ? "#5e2a12" : "#5e4508";
+    s += '<text x="50" y="' + (v >= 10 ? 57 : 59) + '" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="' + (v >= 10 ? 34 : 40) + '" fill="rgba(255,255,255,.55)" dx="1" dy="1">' + v + '</text>';
+    s += '<text x="50" y="' + (v >= 10 ? 57 : 59) + '" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="' + (v >= 10 ? 34 : 40) + '" fill="' + ink + '">' + v + '</text>';
+    s += '<text x="50" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="' + ink + '" opacity=".8">Kč</text>';
+    return s + '</svg>';
+  }
+  function noteSVG(v) {
+    var w = NOTE_MM[v][0], h = NOTE_MM[v][1], c = NOTE_COL[v], id = "n" + v, s = '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg"><defs>';
+    s += '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[2] + '"/><stop offset=".45" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[0] + '"/></linearGradient></defs>';
+    s += '<rect x=".5" y=".5" width="' + (w - 1) + '" height="' + (h - 1) + '" rx="3" fill="url(#' + id + ')"/>';
+    // fine guilloche waves across the note
+    for (var i = 0; i < 9; i++) { var y = 8 + i * (h - 16) / 8; s += '<path d="M0 ' + y.toFixed(1) + ' q' + (w / 8) + ' -5 ' + (w / 4) + ' 0 t' + (w / 4) + ' 0 t' + (w / 4) + ' 0 t' + (w / 4) + ' 0" fill="none" stroke="rgba(255,255,255,.16)" stroke-width=".7"/>'; }
+    // watermark window and rosette
+    var cx = w * .28, cy = h * .5, r = h * .34;
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (r * .85) + '" ry="' + r + '" fill="' + c[2] + '" opacity=".75"/>';
+    for (var k = 0; k < 12; k++) s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (r * .7) + '" ry="' + (r * .25) + '" transform="rotate(' + (k * 15) + ' ' + cx + ' ' + cy + ')" fill="none" stroke="' + c[0] + '" stroke-width=".6" opacity=".55"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * .18) + '" fill="' + c[0] + '" opacity=".6"/>';
+    // security thread, frame, value
+    s += '<rect x="' + (w * .52) + '" y="0" width="2.2" height="' + h + '" fill="rgba(40,40,40,.35)"/>';
+    s += '<rect x="3.5" y="3.5" width="' + (w - 7) + '" height="' + (h - 7) + '" rx="2" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/>';
+    s += '<text x="' + (w - 9) + '" y="' + (h * .62) + '" text-anchor="end" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="' + (h * .42) + '" fill="#fff" stroke="' + c[0] + '" stroke-width=".8" paint-order="stroke">' + v + '</text>';
+    s += '<text x="' + (w - 9) + '" y="' + (h * .84) + '" text-anchor="end" font-family="Inter, sans-serif" font-weight="700" font-size="' + (h * .14) + '" fill="#fff" opacity=".9" letter-spacing="1">KORUN</text>';
+    s += '<text x="9" y="' + (h * .2) + '" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="' + (h * .16) + '" fill="#fff" opacity=".9">' + v + '</text>';
+    return s + '</svg>';
+  }
+  function chip(v, small) {
+    var n = v >= 100, size = n ? NOTE_MM[v][0] : COIN_MM[v];
+    var style = small ? "width:" + (n ? size * .44 : size * 1.75).toFixed(0) + "px" : "--g:" + size;
+    return '<button class="m ' + (n ? "note" : "coin") + '" style="' + style + '" data-v="' + v + '" aria-label="' + v + ' koruna">' + (n ? noteSVG(v) : coinSVG(v)) + '</button>';
+  }
+  $("money").innerHTML = '<div class="row">' + [100, 200, 500, 1000].map(function (v) { return chip(v); }).join("") + '</div><div class="row">' + [1, 2, 5, 10, 20, 50].map(function (v) { return chip(v); }).join("") + "</div>";
   function fmt(n) { return n.toLocaleString("cs-CZ").replace(/ /g, " ") + " Kč"; }
   function minCount(n) { var c = 0; DENOMS.forEach(function (d) { c += Math.floor(n / d); n %= d; }); return c; }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -153,7 +202,7 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
     tray = []; drawTray();
   }
   function drawTray() {
-    $("tray").innerHTML = tray.slice().sort(function (a, b) { return b - a; }).map(chip).join("");
+    $("tray").innerHTML = tray.slice().sort(function (a, b) { return b - a; }).map(function (v) { return chip(v, true); }).join("");
     $("sum").textContent = fmt(tray.reduce(function (a, b) { return a + b; }, 0));
   }
   $("money").addEventListener("click", function (e) { var b = e.target.closest(".m"); if (!b || !running) return; tray.push(+b.dataset.v); drawTray(); });
