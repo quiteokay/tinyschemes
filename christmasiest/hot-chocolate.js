@@ -23,6 +23,7 @@ const ROPE_MAX = 420;
 const POUR_ZONE = [0.86, 0.95], FILL_LINE = 0.905;
 const CREAM_ZONE = [0.88, 1.1], CREAM_MAX = 1.45;
 const PIPE_W = TAU / 2.5; // ideal piping speed: one lap in 2.5 s
+const RIM_LEN = (() => { let L = 0; for (let i = 0; i < 360; i++) { const a = (i + .5) / 360 * TAU; L += Math.hypot(Math.sin(a), K * Math.cos(a)) * COLLAR_RX * TAU / 360; } return L / TAU; })(); // rim length per radian, on average
 const SAUCER = { x: 668, y: 884 };
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -1151,8 +1152,10 @@ const STEPS = [
       if (isDown && b.down && !b.done && b.prev != null) {
         let d = angDiff(b.prev, th);
         if (Math.abs(d) > 1.3) d = Math.sign(d) * 1.3;
-        const w = Math.abs(d) / Math.max(1e-3, G.dtMove);
-        b.w = b.fresh ? w : b.w + (w - b.w) * 0.35; b.fresh = false; // smoothed speed (radians per second)
+        // measure how fast the finger travels along the rim on screen, so a steady hand reads as steady all the way round
+        const mid = b.prev + d / 2, arc = Math.abs(d) * Math.hypot(Math.sin(mid), K * Math.cos(mid)) * COLLAR_RX / RIM_LEN;
+        const w = arc / Math.max(1e-3, G.dtMove);
+        b.w = b.fresh ? w : b.w + (w - b.w) * 0.2; b.fresh = false; // smoothed speed (radians per second)
         // ideal: one lap in about 2.5 s. Slower = thicker, faster = thinner.
         const dep = clamp(Math.pow(PIPE_W / Math.max(b.w, 0.15), 0.75), 0.3, 1.9);
         const steps = Math.ceil(Math.abs(d) / (TAU / NSEG / 3)), A = G.S.amount;
@@ -1197,8 +1200,8 @@ const STEPS = [
     },
     can(G) { return this.cover(G) >= 0.85; },
     goal(G) { return G.bag.done; },
-    even(G) { let c = 0, n = 0; for (let i = 0; i < NSEG; i++) { if (!G.bag.seen[i]) continue; n++; const a = G.S.amount[i]; if (a >= 0.78 && a <= 1.3) c++; } return n ? c / NSEG : 0; },
-    stars(G) { const e = this.even(G); return e >= 0.8 ? 3 : e >= 0.55 ? 2 : 1; },
+    even(G) { let c = 0, n = 0; for (let i = 0; i < NSEG; i++) { if (!G.bag.seen[i]) continue; n++; const a = G.S.amount[i]; if (a >= 0.72 && a <= 1.38) c++; } return n ? c / NSEG : 0; },
+    stars(G) { const e = this.even(G); return e >= 0.72 ? 3 : e >= 0.5 ? 2 : 1; },
     note(G, n) {
       if (n === 3) return 'A lovely even ring.';
       let thin = 0, thick = 0; for (let i = 0; i < NSEG; i++) { const a = G.S.amount[i]; if (a < 0.78) thin++; else if (a > 1.3) thick++; }
