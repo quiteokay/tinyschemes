@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f3a2e">
+<title>Schnitzel Smash (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f6f2ea; --card: #fffdf8; --ink: #1d2420; --muted: #66706a; --line: #e4ddd0; --red: #c8102e; --gold: #c08a2b; --good: #2f7d4f;
+  --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111714; --card: #18201c; --ink: #eef0ea; --muted: #9aa49d; --line: #2a342f; --red: #ff6b6b; --gold: #e0b25c; --good: #6cc492; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.flag { height: 18px; background: linear-gradient(#c8102e 0 33%, #fff 33% 66%, #c8102e 66%); }
+header { background: #1f3a2e; color: #fff; padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); }
+header .wrap, main { max-width: 520px; margin: 0 auto; }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 clamp(28px, 7vw, 36px)/1.05 var(--serif); margin: 10px 0 0; }
+.hud { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 700; font-size: 15px; }
+main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.steps { display: flex; gap: 6px; margin-bottom: 10px; }
+.steps span { flex: 1; text-align: center; font-size: 12.5px; font-weight: 700; padding: 6px 4px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.steps span.on { background: #1f3a2e; color: #fff; border-color: #1f3a2e; }
+.steps span.done { color: var(--good); border-color: var(--good); }
+.kicker { font: 700 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin: 0; }
+.title { font: 700 22px/1.15 var(--serif); margin: 2px 0 4px; }
+.tip { margin: 0; color: var(--muted); font-size: 14px; }
+.board { position: relative; height: 210px; display: grid; place-items: center; margin: 10px 0; border-radius: 16px; background: repeating-linear-gradient(90deg, #d8b98d 0 26px, #cfae80 26px 52px); overflow: hidden; }
+.board.pan { background: radial-gradient(circle, #3a3a3a 0 58%, #222 59% 64%, transparent 65%), #e9e2d4; }
+.board svg.meat { width: 70%; max-width: 280px; height: auto; transition: transform .08s; }
+.board .hammer { position: absolute; right: 10%; top: 6%; font-size: 46px; transform-origin: 80% 80%; transition: transform .07s; pointer-events: none; }
+.board .hammer.hit { transform: rotate(-35deg) translateY(10px); }
+.meter { position: relative; height: 22px; border-radius: 11px; background: #e9e2d4; overflow: hidden; margin-top: 6px; border: 1px solid var(--line); }
+.meter .zone { position: absolute; top: 0; bottom: 0; background: rgba(47,125,79,.35); border-left: 2px solid var(--good); border-right: 2px solid var(--good); }
+.meter .needle { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: var(--ink); border-radius: 2px; }
+.meter.fry { background: linear-gradient(90deg, #e9d2a0, #e0a43a 55%, #b8732a 72%, #7a4518 85%, #2a1a0e); }
+.mlabels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 3px; }
+.bowls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+.bowl { border: 2px solid var(--line); background: var(--card); border-radius: 16px; padding: 10px 4px; text-align: center; cursor: pointer; }
+.bowl:active { transform: scale(.96); }
+.bowl .e { font-size: 34px; line-height: 1.2; display: block; }
+.bowl b { display: block; font: 700 16px var(--serif); }
+.bowl span { font-size: 12px; color: var(--muted); }
+.bowl.used { opacity: .45; border-color: var(--good); }
+.bowl.bad { animation: shake .35s; border-color: var(--red); }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; font: 700 18px var(--sans); padding: 16px 14px; border-radius: 14px; border: 0; cursor: pointer; background: var(--red); color: #fff; margin-top: 12px; }
+.btn.green { background: #1f3a2e; }
+@media (prefers-color-scheme: dark) { .btn.green { background: #8fc4a6; color: #111714; } }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.big { padding: 22px 14px; font-size: 22px; }
+.fb { margin-top: 10px; min-height: 24px; text-align: center; font-weight: 700; }
+.fb.good { color: var(--good); } .fb.bad { color: var(--red); }
+.timer { font: 700 18px var(--serif); }
+.plate { display: grid; place-items: center; margin: 6px 0; }
+.plate svg { width: 100%; max-width: 320px; }
+.bigscore { font: 700 clamp(32px, 9vw, 46px)/1.1 var(--serif); color: var(--red); margin: 4px 0; }
+.list { list-style: none; padding: 0; margin: 8px 0 0; }
+.list li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<header><div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Schnitzel Smash</h1>
+  <div class="hud"><span>Schnitzel <span id="sn">1</span>/3</span><span>⭐ <span id="score">0</span></span></div>
+</div></header>
+<main>
+  <section id="start" class="card">
+    <p style="margin:0 0 8px;font-size:17px">Three hungry guests have ordered a proper Wiener Schnitzel. Make each one in three steps:</p>
+    <p style="margin:0 0 4px">🔨 <b>Pound</b> the veal thin, but don't tear it.</p>
+    <p style="margin:0 0 4px">🥚 <b>Bread</b> it in the right order.</p>
+    <p style="margin:0 0 4px">🍳 <b>Fry</b> both sides until golden.</p>
+    <p class="muted" style="margin:8px 0 0">Each schnitzel is worth up to 300 ⭐. Each one gets a little trickier.</p>
+    <button class="btn" id="go">Fire up the kitchen 🔥</button>
+  </section>
+
+  <section id="game" class="hidden card">
+    <div class="steps"><span id="s1">🔨 Pound</span><span id="s2">🥚 Bread</span><span id="s3">🍳 Fry</span></div>
+    <!-- pound -->
+    <div id="pound">
+      <p class="kicker">Step 1</p><div class="title">Pound it thin! <span class="timer" id="ptime"></span></div>
+      <p class="tip">Tap the board fast. Aim for the green zone, about 4 mm. Go past it and the veal tears.</p>
+      <div class="board" id="pboard"><span class="hammer" id="hammer">🔨</span><div id="pmeat"></div></div>
+      <div class="meter"><div class="zone" id="pzone"></div><div class="needle" id="pneedle"></div></div>
+      <div class="mlabels"><span>10 mm (thick)</span><span id="pmm"></span><span>torn</span></div>
+      <button class="btn green" id="pdone">That's thin enough ✓</button>
+    </div>
+    <!-- bread -->
+    <div id="bread" class="hidden">
+      <p class="kicker">Step 2</p><div class="title">Bread it, the Viennese way</div>
+      <p class="tip">Dip it in the three bowls in the right order. Do you know it?</p>
+      <div class="board"><div id="bmeat"></div></div>
+      <div class="bowls" id="bowls"></div>
+    </div>
+    <!-- fry -->
+    <div id="fry" class="hidden">
+      <p class="kicker">Step 3</p><div class="title" id="ftitle">Fry side one</div>
+      <p class="tip">Lots of hot fat. Tap when the needle is in the golden zone.</p>
+      <div class="board pan"><div id="fmeat"></div></div>
+      <div class="meter fry"><div class="zone" id="fzone" style="background:rgba(255,255,255,.25);border-color:#fff"></div><div class="needle" id="fneedle"></div></div>
+      <div class="mlabels"><span>pale</span><span>golden</span><span>burnt</span></div>
+      <button class="btn big" id="fbtn">Flip! 🍳</button>
+    </div>
+    <div class="fb" id="fb"></div>
+  </section>
+
+  <section id="result" class="hidden card">
+    <p class="kicker" id="rk"></p>
+    <div class="plate" id="plate"></div>
+    <ul class="list" id="rlist"></ul>
+    <button class="btn" id="rnext">Next schnitzel →</button>
+  </section>
+
+  <section id="end" class="hidden card">
+    <p class="muted" style="margin:0">The kitchen is closed</p>
+    <div class="bigscore" id="final"></div>
+    <p style="margin:0;font-size:17px" id="rank"></p>
+    <ul class="list" id="elist"></ul>
+    <button class="btn" id="again">Cook again 🔥</button>
+    <button class="btn ghost" id="share">Share my score</button>
+    <p class="muted" style="text-align:center;margin:10px 0 0">Best: <b id="best">0</b> ⭐</p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var n = 0, total = 0, best = 0, results = [], cur, th, ptimer, pend, coats, fryV, fryRaf, side, fLast;
+  try { best = +localStorage.getItem("schnitzelBest") || 0; } catch (e) {}
+  var DIFF = [{ ptime: 6, fry: .32 }, { ptime: 5, fry: .42 }, { ptime: 4.2, fry: .55 }];
+  var FRY_LO = .5, FRY_HI = .66, P_LO = 3.4, P_HI = 4.8, TORN = 2.6;
+
+  function mix(a, b, t) { var p = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }, A = p(a), B = p(b); return "rgb(" + A.map(function (v, i) { return Math.round(v + (B[i] - v) * t); }).join(",") + ")"; }
+  function fryColor(v) { var stops = [[0, "#ecd7a8"], [.5, "#e6b04a"], [.66, "#d38f2c"], [.8, "#8a5220"], [1, "#2a1a0e"]];
+    for (var i = 1; i < stops.length; i++) if (v <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (v - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0])); return "#2a1a0e"; }
+  function meat(opts) {
+    var sc = opts.scale || 1, fill = opts.fill || "#e8a59a", s = '<svg class="meat" viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg" style="transform:scale(' + sc + ')">';
+    s += '<path d="M30 60 C20 25 70 10 110 18 C160 22 190 45 182 75 C176 108 130 122 88 116 C46 112 38 92 30 60Z" fill="' + fill + '" stroke="rgba(0,0,0,.15)" stroke-width="2"/>';
+    if (opts.marbling) s += '<path d="M60 50 q20 10 40 0 M90 80 q25 10 50 -5 M70 95 q10 -6 22 0" stroke="#f4d3cc" stroke-width="3" fill="none" opacity=".8"/>';
+    if (opts.crumbs) for (var i = 0; i < 46; i++) { var x = 45 + ((i * 37) % 130), y = 30 + ((i * 53) % 80); s += '<circle cx="' + x + '" cy="' + y + '" r="' + (1.5 + (i % 3)) + '" fill="rgba(120,70,20,.35)"/>'; }
+    if (opts.egg) s += '<path d="M30 60 C20 25 70 10 110 18 C160 22 190 45 182 75 C176 108 130 122 88 116 C46 112 38 92 30 60Z" fill="rgba(255,220,90,.35)"/>';
+    if (opts.flour) s += '<path d="M30 60 C20 25 70 10 110 18 C160 22 190 45 182 75 C176 108 130 122 88 116 C46 112 38 92 30 60Z" fill="rgba(255,255,255,.45)"/>';
+    if (opts.torn) s += '<ellipse cx="90" cy="60" rx="12" ry="8" fill="#d8b98d"/><ellipse cx="135" cy="80" rx="9" ry="6" fill="#d8b98d"/><ellipse cx="70" cy="90" rx="6" ry="4" fill="#d8b98d"/>';
+    if (opts.wavy) s += '<path d="M40 50 q10 -6 20 0 q10 6 20 0 M100 40 q10 -6 20 0 q10 6 20 0 M80 90 q10 -6 20 0 q10 6 20 0" stroke="rgba(255,240,200,.45)" stroke-width="3" fill="none"/>';
+    return s + '</svg>';
+  }
+  var fbT; function fb(s, c) { $("fb").textContent = s; $("fb").className = "fb " + (c || ""); clearTimeout(fbT); fbT = setTimeout(function () { $("fb").textContent = ""; }, 1800); }
+  function steps(k) { ["s1", "s2", "s3"].forEach(function (id, i) { $(id).className = i < k ? "done" : i === k ? "on" : ""; }); }
+  function showPart(id) { ["pound", "bread", "fry"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); }); }
+  function show(id) { ["start", "game", "result", "end"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); }); scrollTo(0, 0); }
+  var AC; function thud(f, d) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .5, t + d); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} }
+
+  // ---- pound
+  function pmm() { return 10 - th; }
+  function drawPound() {
+    var torn = th < TORN;
+    $("pmeat").innerHTML = meat({ scale: .75 + (10 - th) * .055, marbling: true, torn: torn });
+    var pos = (10 - th) / (10 - 1.5) * 100; $("pneedle").style.left = Math.min(100, pos) + "%";
+    $("pmm").textContent = th.toFixed(1) + " mm";
+  }
+  function startPound() {
+    th = 10; cur = { n: n + 1 }; pend = false; steps(0); showPart("pound");
+    var z1 = (10 - P_HI) / 8.5 * 100, z2 = (10 - P_LO) / 8.5 * 100; $("pzone").style.left = z1 + "%"; $("pzone").style.width = (z2 - z1) + "%";
+    drawPound(); var tl = DIFF[n].ptime, t0 = performance.now();
+    $("ptime").textContent = "⏱ " + tl.toFixed(1);
+    clearInterval(ptimer); ptimer = setInterval(function () { var left = tl - (performance.now() - t0) / 1000; $("ptime").textContent = "⏱ " + Math.max(0, left).toFixed(1); if (left <= 0) finishPound(); }, 100);
+  }
+  $("pboard").addEventListener("pointerdown", function (e) {
+    e.preventDefault(); if (pend || $("pound").classList.contains("hidden")) return;
+    th = Math.max(1.5, th - (.28 + Math.random() * .14)); drawPound(); thud(120, .12);
+    var h = $("hammer"); h.classList.add("hit"); setTimeout(function () { h.classList.remove("hit"); }, 70);
+    if (th < TORN) { fb("Oh nein, it tore!", "bad"); finishPound(); }
+  });
+  $("pdone").onclick = function () { finishPound(); };
+  function finishPound() {
+    if (pend) return; pend = true; clearInterval(ptimer);
+    var sc; if (th < TORN) sc = 10; else if (th >= P_LO && th <= P_HI) sc = Math.round(100 - Math.abs(th - 4.1) * 20); else sc = Math.max(0, Math.round(70 - (th - P_HI) * 22));
+    cur.pound = sc; cur.torn = th < TORN; cur.th = th;
+    fb(cur.torn ? "Torn! +" + sc : th > P_HI ? "A bit thick… +" + sc : "Perfectly thin! +" + sc, sc >= 70 ? "good" : "bad");
+    setTimeout(startBread, 900);
+  }
+  // ---- bread
+  var BOWLS = [["flour", "🌾", "Mehl", "flour"], ["egg", "🥚", "Ei", "beaten egg"], ["crumbs", "🍞", "Brösel", "breadcrumbs"]];
+  function drawBread() { $("bmeat").innerHTML = meat({ scale: 1, marbling: !coats.length, fill: coats.indexOf("crumbs") >= 0 ? "#ecd7a8" : "#e8a59a", flour: coats.indexOf("flour") >= 0 && coats.indexOf("crumbs") < 0, egg: coats.indexOf("egg") >= 0 && coats.indexOf("crumbs") < 0, crumbs: coats.indexOf("crumbs") >= 0, torn: cur.torn }); }
+  function startBread() {
+    coats = []; cur.mist = 0; steps(1); showPart("bread"); drawBread();
+    var order = BOWLS.slice().sort(function () { return Math.random() - .5; });
+    $("bowls").innerHTML = order.map(function (b) { return '<button class="bowl" data-k="' + b[0] + '"><span class="e">' + b[1] + '</span><b>' + b[2] + '</b><span>' + b[3] + '</span></button>'; }).join("");
+  }
+  $("bowls").addEventListener("click", function (e) {
+    var b = e.target.closest(".bowl"); if (!b || b.classList.contains("used")) return;
+    var need = BOWLS[coats.length][0];
+    if (b.dataset.k !== need) { cur.mist++; b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); fb("Falsch! " + (coats.length === 0 ? "Flour always comes first." : coats.length === 1 ? "Egg next, so the crumbs stick." : "Crumbs last!"), "bad"); return; }
+    coats.push(need); b.classList.add("used"); drawBread(); thud(300, .08);
+    if (coats.length === 3) { cur.bread = Math.max(0, 100 - cur.mist * 35); fb(cur.mist ? "Breaded. +" + cur.bread : "Mehl, Ei, Brösel. Perfekt! +100", cur.mist ? "bad" : "good"); setTimeout(startFry, 900); }
+  });
+  // ---- fry
+  function drawFry() {
+    $("fmeat").innerHTML = meat({ scale: .8, fill: fryColor(fryV), crumbs: true, wavy: fryV > .3 && fryV < .85, torn: cur.torn });
+    $("fneedle").style.left = (fryV * 100) + "%";
+  }
+  function startFry() {
+    side = 1; cur.fry = 0; steps(2); showPart("fry");
+    $("fzone").style.left = FRY_LO * 100 + "%"; $("fzone").style.width = (FRY_HI - FRY_LO) * 100 + "%";
+    beginSide();
+  }
+  function beginSide() {
+    fryV = 0; $("ftitle").textContent = side === 1 ? "Fry side one" : "Now the other side"; $("fbtn").textContent = side === 1 ? "Flip! 🍳" : "Serve! 🍽️"; $("fbtn").disabled = false;
+    fLast = performance.now(); cancelAnimationFrame(fryRaf); fryRaf = requestAnimationFrame(fryTick);
+  }
+  function fryTick(now) {
+    var dt = (now - fLast) / 1000; fLast = now; fryV = Math.min(1, fryV + dt * DIFF[n].fry * (0.75 + fryV * .6)); drawFry();
+    if (Math.random() < .3) thud(2000 + Math.random() * 2000, .02);
+    if (fryV >= 1) { stopSide(); return; }
+    fryRaf = requestAnimationFrame(fryTick);
+  }
+  function stopSide() {
+    cancelAnimationFrame(fryRaf); $("fbtn").disabled = true;
+    var mid = (FRY_LO + FRY_HI) / 2, sc = fryV >= 1 ? 0 : fryV >= FRY_LO && fryV <= FRY_HI ? Math.round(50 - Math.abs(fryV - mid) * 120) : Math.max(0, Math.round(35 - Math.abs(fryV - mid) * 160));
+    cur.fry += sc;
+    fb(fryV >= 1 ? "Burnt to a crisp! +0" : fryV < FRY_LO ? "Still pale… +" + sc : fryV > FRY_HI ? "A little dark… +" + sc : "Goldbraun! +" + sc, sc >= 35 ? "good" : "bad");
+    cur["c" + side] = fryV;
+    setTimeout(function () { if (side === 1) { side = 2; beginSide(); } else finishSchnitzel(); }, 900);
+  }
+  $("fbtn").onclick = function () { if (!$("fbtn").disabled) stopSide(); };
+  // ---- result
+  function finishSchnitzel() {
+    var sum = cur.pound + cur.bread + cur.fry; cur.sum = sum; results.push(cur); total += sum; $("score").textContent = total;
+    var color = fryColor((cur.c1 + cur.c2) / 2);
+    $("rk").textContent = "Schnitzel " + (n + 1) + " · " + sum + " / 300 ⭐";
+    $("plate").innerHTML = '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"><ellipse cx="160" cy="104" rx="150" ry="88" fill="#fff" stroke="#e4ddd0" stroke-width="3"/><ellipse cx="160" cy="104" rx="122" ry="68" fill="none" stroke="#c9a54a" stroke-width="2"/>' +
+      '<g transform="translate(40 34) scale(' + (.9 + (10 - cur.th) * .03) + ')"><path d="M30 60 C20 25 70 10 110 18 C160 22 190 45 182 75 C176 108 130 122 88 116 C46 112 38 92 30 60Z" fill="' + color + '" stroke="rgba(0,0,0,.15)" stroke-width="2"/>' +
+      '<path d="M50 50 q10 -6 20 0 q10 6 20 0 M110 40 q10 -6 20 0 q10 6 20 0 M80 90 q10 -6 20 0 q10 6 20 0" stroke="rgba(255,240,200,.45)" stroke-width="3" fill="none"/></g>' +
+      '<path d="M236 120 a26 26 0 0 1 40 -18 z" fill="#f7e05e" stroke="#d9be2a" stroke-width="2"/><circle cx="226" cy="146" r="7" fill="#3d8257"/><circle cx="236" cy="152" r="6" fill="#2f6b45"/><circle cx="218" cy="154" r="5" fill="#3d8257"/></svg>';
+    $("rlist").innerHTML = "<li><span>🔨 Pounding" + (cur.torn ? " (torn)" : "") + "</span><b>" + cur.pound + "</b></li><li><span>🥚 Breading</span><b>" + cur.bread + "</b></li><li><span>🍳 Frying</span><b>" + cur.fry + "</b></li>";
+    $("rnext").textContent = n < 2 ? "Next schnitzel →" : "See the final score →";
+    show("result");
+  }
+  $("rnext").onclick = function () { n++; if (n >= 3) return end(); $("sn").textContent = n + 1; show("game"); startPound(); };
+  function end() {
+    if (total > best) { best = total; try { localStorage.setItem("schnitzelBest", best); } catch (e) {} }
+    $("final").textContent = total + " / 900 ⭐";
+    $("rank").textContent = total >= 780 ? "🏆 Every Beisl in Vienna wants to hire you." : total >= 600 ? "🍋 Golden, crispy, wunderbar." : total >= 400 ? "🥔 Decent. Serve it with lots of potato salad." : "🔥 Maybe order the Schnitzel next time.";
+    $("elist").innerHTML = results.map(function (r) { return "<li><span>Schnitzel " + r.n + "</span><b>" + r.sum + "</b></li>"; }).join("");
+    $("best").textContent = best; show("end");
+  }
+  function start() { n = 0; total = 0; results = []; $("sn").textContent = 1; $("score").textContent = 0; show("game"); startPound(); }
+  $("go").onclick = start; $("again").onclick = start;
+  $("share").onclick = function () {
+    var text = "I scored " + total + "/900 making Wiener Schnitzel in Schnitzel Smash 🔨🥚🍳🍋";
+    if (navigator.share) navigator.share({ title: "Schnitzel Smash", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+})();
+</script>
+</body>
+</html>
