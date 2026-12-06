@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f3a2e">
+<title>Snowball Fight in Old Town (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: linear-gradient(#9fb4cc, #dfe8f1 60%); background-attachment: fixed; color: #1d2420; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #1d2420; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
+.hud { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.timebar { height: 6px; border-radius: 3px; background: rgba(0,0,0,.12); margin-bottom: 10px; overflow: hidden; }
+.timebar i { display: block; height: 100%; width: 100%; background: #2f7d4f; }
+.house { position: relative; background: #f2c9a0; border-radius: 6px 6px 0 0; padding: 70px 14px 0; box-shadow: inset 0 -8px 0 rgba(0,0,0,.05); }
+.house::before { content: ""; position: absolute; left: 0; right: 0; top: -58px; height: 60px; background: #f2c9a0; clip-path: polygon(0 100%, 12% 100%, 12% 60%, 30% 60%, 30% 25%, 42% 25%, 50% 0, 58% 25%, 70% 25%, 70% 60%, 88% 60%, 88% 100%, 100% 100%); }
+.house::after { content: ""; position: absolute; left: 30%; right: 30%; top: -66px; height: 22px; background: #fff; clip-path: polygon(0 100%, 40% 30%, 50% 0, 60% 30%, 100% 100%, 80% 100%, 50% 45%, 20% 100%); opacity: .95; }
+.house:not(.base) { margin-top: 70px; padding-bottom: 12px; }
+.house.base { padding-top: 16px; border-radius: 0; background: #e7b98d; }
+.house.base::before, .house.base::after { display: none; }
+.sign { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font: 700 13px var(--serif); letter-spacing: .2em; color: #8a5a34; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.spot { position: relative; aspect-ratio: 3 / 3.6; border: 0; padding: 0; cursor: pointer; border-radius: 40px 40px 4px 4px; background: #3a4c6b; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px #c9a27a; overflow: hidden; }
+.spot::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: -2px; height: 12px; background: #fff; border-radius: 8px; z-index: 3; }
+.spot .glow { position: absolute; inset: 7px; border-radius: 34px 34px 2px 2px; background: radial-gradient(circle at 50% 60%, #ffdf9a, #e9a95a); opacity: .9; }
+.spot .who { position: absolute; left: 0; right: 0; bottom: -70%; text-align: center; font-size: clamp(40px, 12vw, 58px); line-height: 1; transition: bottom .16s ease-out; z-index: 2; }
+.spot.up .who { bottom: 8%; }
+.spot .who .warn { position: absolute; top: -6px; right: 14%; font-size: 22px; animation: blink .3s infinite alternate; }
+@keyframes blink { to { opacity: .2; } }
+.spot .hitfx { position: absolute; inset: 0; display: grid; place-items: center; font: 700 18px var(--serif); z-index: 4; pointer-events: none; opacity: 0; }
+.spot .hitfx.on { animation: rise .8s forwards; }
+@keyframes rise { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-30px); } }
+.street { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 0; padding: 0 0 4px; }
+.street .spot { aspect-ratio: 3 / 2.4; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+.street .spot::after { left: -10px; right: -10px; bottom: 0; height: 46%; border-radius: 50% 50% 8px 8px; background: #fff; box-shadow: 0 -3px 0 #dfe8f1 inset; }
+.street .spot .glow { display: none; }
+.street .spot .who { bottom: -40%; } .street .spot.up .who { bottom: 30%; }
+.ground { height: 18px; background: #fff; border-radius: 0 0 14px 14px; margin: 0 -2px; box-shadow: 0 6px 10px rgba(0,0,0,.08); }
+.door { position: absolute; left: 50%; bottom: 0; width: 18%; height: 0; }
+.ball { position: fixed; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dde7f0); box-shadow: 0 2px 4px rgba(0,0,0,.25); z-index: 20; pointer-events: none; }
+.mark { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; background: #fff; border-radius: 50%; opacity: .9; pointer-events: none; z-index: 1; clip-path: polygon(50% 0, 62% 30%, 95% 20%, 72% 48%, 100% 70%, 65% 70%, 55% 100%, 42% 72%, 8% 85%, 30% 55%, 0 30%, 36% 32%); }
+.splat { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.splat.on { opacity: 1; transition: opacity .05s; }
+.splat svg { width: 100%; height: 100%; }
+.msg { text-align: center; font-weight: 700; min-height: 24px; margin-top: 8px; }
+.over { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(20,30,45,.7); padding: 20px; }
+.over .box { background: #fffdf8; border-radius: 20px; padding: 22px; max-width: 380px; text-align: center; }
+.over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: #a8322d; }
+.over p { margin: 0 0 6px; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; margin: 12px 0 4px; font-size: 14px; }
+.legend div { background: #f3eee5; border-radius: 10px; padding: 6px 8px; }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: #1f3a2e; color: #fff; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #1d2420; border: 1px solid #d9d2c5; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Snowball Fight ☃️</h1>
+  <div class="hud"><span>⭐ <span id="score">0</span></span><span>🎯 <span id="combo">x1</span></span><span>⏱ <span id="time">60</span>s</span></div>
+  <div class="timebar"><i id="tb"></i></div>
+  <div class="house"><div class="sign">U SNĚHULÁKA · 1726</div><div class="grid" id="wins"></div></div>
+  <div class="house base"><div class="street" id="street"></div></div>
+  <div class="ground"></div>
+  <div class="msg" id="msg"></div>
+</div>
+<div class="splat" id="splat"><svg viewBox="0 0 100 160" preserveAspectRatio="none"><g fill="#fff" opacity=".93"><circle cx="40" cy="70" r="26"/><circle cx="62" cy="58" r="18"/><circle cx="30" cy="96" r="15"/><circle cx="70" cy="90" r="20"/><circle cx="52" cy="42" r="10"/><circle cx="16" cy="60" r="8"/><circle cx="86" cy="70" r="7"/><circle cx="50" cy="118" r="9"/><circle cx="20" cy="30" r="5"/><circle cx="84" cy="118" r="5"/></g></svg></div>
+<div class="over" id="over"><div class="box">
+  <h2 id="oh">Snow day in Old Town!</h2>
+  <p id="op">The first proper snow has fallen on Prague, and the whole street is out for a snowball fight. Tap a window to throw. Hit your friends, not the neighbours!</p>
+  <div class="legend" id="legend">
+    <div>🧒 Kid <b>+10</b></div><div>⛄ Snowman <b>+5</b></div>
+    <div>🧒❗ About to throw: <b>+20</b>, hit them first!</div><div>🎅 Rare Santa <b>+50</b></div>
+    <div>👵 Babička <b>−25</b></div><div>🐈 Cat <b>−15</b></div>
+  </div>
+  <button class="btn" id="play">Let's throw! ❄️</button>
+  <button class="btn ghost hidden" id="share">Share my score</button>
+  <p style="font-size:13px;color:#66706a;margin:10px 0 0">Best: <b id="best">0</b></p>
+</div></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var TYPES = {
+    kid: { e: "🧒", pts: 10, life: 1300, w: 34, say: ["Got 'em!", "Bullseye!", "Zásah! (Hit!)"] },
+    thrower: { e: "🧒", pts: 20, life: 1250, w: 14, warn: true, say: ["Got 'em first!", "Too quick for them!"] },
+    snowman: { e: "⛄", pts: 5, life: 2000, w: 14, say: ["Poor Mr Snowman.", "Off with his hat!"] },
+    santa: { e: "🎅", pts: 50, life: 900, w: 3, say: ["SANTA! 🎅"] },
+    granny: { e: "👵", pts: -25, life: 1500, w: 15, say: ["Neee! Not babička! 😱", "She'll tell your mother!"] },
+    cat: { e: "🐈", pts: -15, life: 1300, w: 10, say: ["Mňau! Leave the cat alone!"] }
+  };
+  var spots = [], score, combo, timeLeft, running = false, last, spawnT, best = 0;
+  try { best = +localStorage.getItem("snowballBest") || 0; } catch (e) {} $("best").textContent = best;
+  function makeSpot(parent) {
+    var b = document.createElement("button"); b.className = "spot"; b.innerHTML = '<span class="glow"></span><span class="who"></span><span class="hitfx"></span>';
+    parent.appendChild(b); var s = { el: b, who: b.querySelector(".who"), fx: b.querySelector(".hitfx"), occ: null, timer: null };
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); throwAt(s, e); }); spots.push(s);
+  }
+  for (var i = 0; i < 6; i++) makeSpot($("wins"));
+  for (i = 0; i < 3; i++) makeSpot($("street"));
+
+  function pickType() { var tot = 0, k; for (k in TYPES) tot += TYPES[k].w; var r = Math.random() * tot; for (k in TYPES) { r -= TYPES[k].w; if (r < 0) return k; } return "kid"; }
+  function spawn() {
+    var free = spots.filter(function (s) { return !s.occ; }); if (!free.length) return;
+    var s = free[Math.floor(Math.random() * free.length)], type = pickType(), T = TYPES[type];
+    var speed = Math.max(.6, 1 - (60 - timeLeft) / 110);
+    s.occ = { type: type }; s.who.innerHTML = T.e + (T.warn ? '<span class="warn">❗</span>' : ""); s.el.classList.add("up");
+    s.timer = setTimeout(function () {
+      if (!s.occ) return;
+      if (type === "thrower") hitMe();
+      hide(s);
+    }, T.life * speed);
+  }
+  function hide(s) { s.el.classList.remove("up"); s.occ = null; clearTimeout(s.timer); setTimeout(function () { if (!s.occ) s.who.innerHTML = ""; }, 180); }
+  function hitMe() {
+    if (!running) return;
+    $("splat").classList.add("on"); setTimeout(function () { $("splat").classList.remove("on"); }, 900);
+    score = Math.max(0, score - 10); combo = 1; say("Splat! You got hit. −10", "#a8322d"); thump(140); hud();
+  }
+  var AC; function thump(f) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .4, t + .15); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.0001, t + .18); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .2); } catch (e) {} }
+  var mt; function say(s, c) { $("msg").textContent = s; $("msg").style.color = c || "#1d2420"; clearTimeout(mt); mt = setTimeout(function () { $("msg").textContent = ""; }, 1400); }
+  function throwAt(s, e) {
+    if (!running) return;
+    var r = s.el.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height * .55, sx = innerWidth / 2, sy = innerHeight + 20;
+    var ball = document.createElement("div"); ball.className = "ball"; document.body.appendChild(ball);
+    var dur = 230, mx = (sx + tx) / 2, my = Math.min(sy, ty) - 60;
+    var anim = ball.animate([
+      { transform: "translate(" + sx + "px," + sy + "px) scale(1.6)" },
+      { transform: "translate(" + mx + "px," + my + "px) scale(1.1)", offset: .5 },
+      { transform: "translate(" + tx + "px," + ty + "px) scale(.8)" }], { duration: dur, easing: "ease-out" });
+    ball.style.left = "0"; ball.style.top = "0";
+    anim.onfinish = function () { ball.remove(); land(s, e, r); };
+  }
+  function land(s, e, r) {
+    thump(220);
+    if (!s.occ) { // splat on the wall
+      var m = document.createElement("span"); m.className = "mark"; m.style.left = (e.clientX - r.left) + "px"; m.style.top = (e.clientY - r.top) + "px";
+      s.el.appendChild(m); setTimeout(function () { m.remove(); }, 1500); combo = 1; hud(); return;
+    }
+    var T = TYPES[s.occ.type], pts = T.pts > 0 ? T.pts * combo : T.pts;
+    score = Math.max(0, score + pts);
+    if (T.pts > 0) { combo = Math.min(5, combo + 1); say(T.say[Math.floor(Math.random() * T.say.length)] + " +" + pts, "#2f7d4f"); }
+    else { combo = 1; say(T.say[Math.floor(Math.random() * T.say.length)] + " " + pts, "#a8322d"); }
+    s.fx.textContent = (pts > 0 ? "+" : "") + pts; s.fx.style.color = pts > 0 ? "#fff" : "#ffb3ad"; s.fx.classList.remove("on"); void s.fx.offsetWidth; s.fx.classList.add("on");
+    s.who.innerHTML = "💥"; s.occ = null; clearTimeout(s.timer); setTimeout(function () { hide(s); }, 220);
+    hud();
+  }
+  function hud() { $("score").textContent = score; $("combo").textContent = "x" + combo; $("time").textContent = Math.ceil(timeLeft); $("tb").style.width = (timeLeft / 60 * 100) + "%"; $("tb").style.background = timeLeft < 10 ? "#a8322d" : "#2f7d4f"; }
+  function loop(now) {
+    if (!running) return;
+    var dt = (now - last) / 1000; last = now; timeLeft -= dt; spawnT -= dt;
+    if (spawnT <= 0) { spawn(); if (timeLeft < 40 && Math.random() < .35) spawn(); spawnT = Math.max(.35, .9 - (60 - timeLeft) * .01); }
+    if (timeLeft <= 0) { timeLeft = 0; hud(); return end(); }
+    hud(); requestAnimationFrame(loop);
+  }
+  function start() {
+    score = 0; combo = 1; timeLeft = 60; spawnT = .6; running = true; spots.forEach(hide);
+    $("over").classList.add("hidden"); last = performance.now(); hud(); requestAnimationFrame(loop);
+  }
+  function end() {
+    running = false; spots.forEach(hide);
+    if (score > best) { best = score; try { localStorage.setItem("snowballBest", best); } catch (e) {} $("best").textContent = best; }
+    $("oh").textContent = score + " points";
+    $("op").textContent = score >= 600 ? "🏆 Champion of the Old Town Square snowball fight!" : score >= 350 ? "❄️ Deadly aim. The whole street fears you." : score >= 150 ? "⛄ A solid snow day." : "🧤 Cold hands, huh? Try again.";
+    $("legend").classList.add("hidden"); $("play").textContent = "Another round ❄️"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+  }
+  $("play").onclick = start;
+  $("share").onclick = function () {
+    var text = "I scored " + score + " in a snowball fight in Prague's Old Town ☃️❄️ (and only hit babička a little)";
+    if (navigator.share) navigator.share({ title: "Snowball Fight", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+})();
+</script>
+</body>
+</html>
