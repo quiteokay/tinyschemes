@@ -273,7 +273,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.50";
+  var PAGE_VER = "0.71.01";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -299,7 +299,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     var visited = []; T.days.forEach(function (x) { if (visited.indexOf(x.place) < 0) visited.push(x.place); });
     var last = T.days[T.days.length - 1], cur = byId[last.place];
     document.getElementById("who").textContent = T.who;
-    if (T.version) document.getElementById("ver").textContent = "· v" + T.version + (T.updated ? " · " + T.updated : "");
+    if (T.version) window.TRIPVER = T.version; document.getElementById("ver").textContent = "· Staging v" + T.version + (T.updated ? " · " + T.updated : "");
     document.getElementById("now").lastElementChild.textContent = "Now in " + cur.name + " " + cur.flag;
 
     var start = new Date(T.days[0].date), end = new Date(last.date);
@@ -504,7 +504,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       document.body.appendChild(gameOv);
       addEventListener("message", function (e) { if (e.origin === location.origin && e.data === "closeGame") closeGame(); });
     }
-    gameOv.querySelector("iframe").src = src; gameOv.hidden = false; document.documentElement.classList.add("fsopen");
+    gameOv.querySelector("iframe").src = src + (src.indexOf("?") < 0 ? "?" : "&") + "v=" + (window.TRIPVER || Date.now()); gameOv.hidden = false; document.documentElement.classList.add("fsopen");
   }
   function closeGame() { if (!gameOv) return; gameOv.hidden = true; gameOv.querySelector("iframe").src = "about:blank"; document.documentElement.classList.remove("fsopen"); }
 
