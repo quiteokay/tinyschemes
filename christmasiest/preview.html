@@ -47,6 +47,13 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 26px; }
 .stats div { font-size: 13px; opacity: .85; }
 .pgame .qopts button { font-size: 17px; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.prevdays { margin: 6px 0 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.prevdays > summary { list-style: none; cursor: pointer; padding: 14px 18px; font: 600 16px var(--serif); display: flex; align-items: center; gap: 10px; }
+.prevdays > summary::-webkit-details-marker { display: none; }
+.prevdays > summary::after { content: "▾"; margin-left: auto; transition: transform .2s; opacity: .6; }
+.prevdays[open] > summary::after { transform: rotate(180deg); }
+.prevdays > summary span { font: 600 12px var(--sans); background: var(--line); border-radius: 999px; padding: 2px 9px; }
+.prevbox { padding: 0 12px 6px; }
 .statbtn { all: unset; cursor: pointer; font-size: 13px; opacity: .85; border-bottom: 1px dashed currentColor; padding-bottom: 2px; }
 .statbtn span { opacity: .75; }
 .statbtn b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; }
@@ -198,7 +205,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     <p class="kicker" id="who">Satia &amp; Anthony</p>
     <h1>The Christmasiest Trip</h1>
     <p class="sub">A December of Christmas markets across Central Europe. Here's what we've been up to so far…</p>
-    <div class="now" id="now"><span class="dot"></span><span>Now in …</span></div><a class="scrollcue" href="#sofar">See our days <span>↓</span></a>
+    <div class="now" id="now"><span class="dot"></span><span>Now in …</span></div><a class="scrollcue" href="#timeline">See our days <span>↓</span></a>
     <div class="stats" id="stats"></div>
   </div>
 </header>
@@ -209,7 +216,6 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     <div class="legend" id="legend"></div>
   </section>
 
-  <h2 id="sofar">So far</h2>
   <div id="timeline"></div>
   <p class="tbc">To be continued… 🎄</p>
 </main>
@@ -235,8 +241,28 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   function d(iso) { var p = iso.split("-"); return { day: +p[2], mon: MON[+p[1] - 1] }; }
   function gmaps(s) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name) + "&query_place_id=&center=" + s.lat + "," + s.lng; }
 
-  fetch("trip-preview.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(render).then(jumpToDay);
-  function jumpToDay() { var h = location.hash.slice(1), t = h && document.getElementById(h); if (t) setTimeout(function () { t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300); }
+  fetch("trip-preview.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(render).then(collapseOld).then(jumpToDay);
+  // Older days fold into a "Previous days" section so the newest day sits right under the map
+  function collapseOld() {
+    var tl = document.getElementById("timeline"), days = tl.querySelectorAll("article.day");
+    if (days.length < 2) return;
+    var last = days[days.length - 1], det = document.createElement("details"), sum = document.createElement("summary"), box = document.createElement("div");
+    det.className = "prevdays"; sum.innerHTML = "Previous days <span>" + (days.length - 1) + "</span>"; box.className = "prevbox";
+    det.appendChild(sum); det.appendChild(box);
+    while (tl.firstChild && tl.firstChild !== last && !tl.firstChild.contains(last)) box.appendChild(tl.firstChild);
+    // keep a city heading that belongs to the newest day with it
+    var prev = box.lastElementChild; if (prev && !prev.matches("article.day")) tl.insertBefore(prev, tl.firstChild);
+    tl.insertBefore(det, tl.firstChild);
+    det.addEventListener("toggle", function () { if (det.open) dispatchEvent(new Event("resize")); });
+  }
+  function jumpToDay() {
+    var h = location.hash.slice(1), t = h && document.getElementById(h); if (!t) return;
+    var det = t.closest("details"); if (det) det.open = true;
+    var days = document.querySelectorAll("article.day"), latest = days[days.length - 1];
+    // for the newest day, land a little higher so the snow, stats and map frame it
+    var target = t === latest ? document.getElementById("stats") : t;
+    setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
+  }
   addEventListener("hashchange", jumpToDay);
   var PAGE_VER = "0.50";
   var loadedVer = PAGE_VER;
