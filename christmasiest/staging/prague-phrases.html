@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f3a2e">
+<title>10 Phrases You'll Hear in Prague (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f6f2ea; --card: #fffdf8; --ink: #1d2420; --muted: #66706a; --line: #e4ddd0; --pine: #1f3a2e; --berry: #a8322d; --gold: #c08a2b; --good: #2f7d4f; --btn: #1f3a2e; --btnink: #fff;
+  --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111714; --card: #18201c; --ink: #eef0ea; --muted: #9aa49d; --line: #2a342f; --berry: #e2766f; --gold: #e0b25c; --good: #6cc492; --btn: #8fc4a6; --btnink: #111714; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+header { background: #1f3a2e; color: #fff; padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+header .wrap, main { max-width: 600px; margin: 0 auto; }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 clamp(26px, 7vw, 36px)/1.1 var(--serif); margin: 12px 0 4px; }
+.sub { margin: 0; opacity: .85; font-size: 15px; }
+.tabs { display: flex; gap: 6px; margin-top: 14px; }
+.tabs button { flex: 1; border: 0; padding: 11px 8px; border-radius: 12px 12px 0 0; background: rgba(255,255,255,.12); color: #fff; font-weight: 700; cursor: pointer; }
+.tabs button.on { background: var(--bg); color: var(--ink); }
+main { padding: 16px max(14px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+.progress { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; margin: 0 10px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--good); width: 0; transition: width .3s; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
+.phrase { display: flex; gap: 12px; align-items: flex-start; }
+.num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--pine); color: #fff; display: grid; place-items: center; font: 700 13px var(--sans); margin-top: 3px; }
+@media (prefers-color-scheme: dark) { .num { background: #8fc4a6; color: #111714; } }
+.num.done { background: var(--good); }
+.body { flex: 1; min-width: 0; }
+.cz { font: 700 21px/1.25 var(--serif); margin: 0; }
+.pron { color: var(--muted); font-size: 14px; margin: 2px 0 0; letter-spacing: .02em; }
+.en { font-weight: 600; margin: 8px 0 0; }
+.where { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+.reply { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: #ffe7b0; color: #5a3d00; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reply b { font-family: var(--serif); font-size: 16px; }
+.say { flex: none; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; width: 42px; height: 42px; font-size: 18px; cursor: pointer; }
+.say.small { width: 34px; height: 34px; font-size: 15px; background: rgba(255,255,255,.6); border-color: rgba(0,0,0,.1); }
+.say.playing { background: #ffe7b0; border-color: var(--gold); }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.chip.on { background: var(--good); border-color: var(--good); color: #fff; }
+.slow { font-size: 13px; color: var(--muted); }
+.btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; font: 700 17px var(--sans); padding: 15px 14px; border-radius: 14px; border: 0; cursor: pointer; background: var(--btn); color: var(--btnink); margin-top: 12px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.qcard { text-align: center; padding: 22px 16px; }
+.qcard .big { width: 84px; height: 84px; font-size: 34px; border-radius: 50%; }
+.qcard .cz { margin-top: 12px; min-height: 28px; }
+.reveal { font-size: 14px; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; margin-top: 4px; }
+.opts { display: grid; gap: 8px; margin-top: 12px; }
+.opt { text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 13px 14px; font-weight: 600; cursor: pointer; }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--card)); }
+.opt.wrong { border-color: var(--berry); opacity: .7; }
+.fb { margin-top: 10px; text-align: center; font-weight: 700; min-height: 24px; }
+.fb.good { color: var(--good); } .fb.bad { color: var(--berry); }
+.score { font: 700 clamp(30px, 8vw, 42px)/1.1 var(--serif); color: var(--berry); margin: 4px 0; }
+.note { font-size: 13px; color: var(--muted); text-align: center; margin-top: 14px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>10 phrases you'll hear in Prague</h1>
+  <p class="sub">What shopkeepers, waiters and the metro will say to you, and what to say back.</p>
+  <div class="tabs"><button class="on" data-tab="learn">📖 Learn</button><button data-tab="quiz">👂 Listening quiz</button></div>
+</div></header>
+<main>
+  <section id="learn">
+    <div class="progress"><span>Learned</span><div class="bar"><i id="pbar"></i></div><span id="pcount">0/10</span></div>
+    <div id="list"></div>
+    <p class="note">🔊 plays the phrase. Tap it twice quickly to hear it slowly. Voice quality depends on your phone. On iPhone, download the Czech “Zuzana (Enhanced)” voice in Settings for a more natural sound.</p>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div id="qplay">
+      <div class="progress"><span id="qnum">1 of 10</span><div class="bar"><i id="qbar"></i></div><span id="qscore">0 ✓</span></div>
+      <div class="card qcard">
+        <button class="say big" id="qsay" aria-label="Play the phrase">🔊</button>
+        <div class="cz" id="qcz"></div>
+        <button class="reveal" id="qshow">Can't hear it? Show the words</button>
+      </div>
+      <p style="font:700 18px var(--serif);margin:14px 0 0">What did they just say?</p>
+      <div class="opts" id="qopts"></div>
+      <div class="fb" id="qfb"></div>
+      <button class="btn hidden" id="qnext">Next →</button>
+    </div>
+    <div id="qend" class="hidden card" style="text-align:center">
+      <p class="slow" style="margin:0">Your score</p>
+      <div class="score" id="qfinal"></div>
+      <p id="qrank" style="margin:0 0 4px;font-size:17px"></p>
+      <button class="btn" id="qagain">Try again</button>
+      <button class="btn ghost" id="qshare">Share my score</button>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var P = [
+    { cz: "Dobrý den!", pron: "DOH-bree den", en: "Hello! (literally “good day”)", where: "Every shop, café and hotel greets you with this. It's polite to say it back when you walk in.", reply: "Dobrý den!", rEn: "Say it right back" },
+    { cz: "Prosím?", pron: "PRO-seem", en: "Yes? / Can I help you? (also “please”, “you're welcome” and “pardon?”)", where: "The most useful word in Czech. You'll hear it when they're ready to take your order, when they hand you something, and after you say thanks.", reply: "Prosím.", rEn: "Please (when you ask for something)" },
+    { cz: "Ještě něco?", pron: "YESH-tyeh NYEH-tso", en: "Anything else?", where: "At the counter after you've ordered, at bakeries, markets and stalls.", reply: "Ne, děkuju.", rEn: "No, thanks" },
+    { cz: "Tady, nebo s sebou?", pron: "TAH-dee, NEH-boh SSEH-boh", en: "For here or to go?", where: "Cafés, bakeries and trdelník stands.", reply: "S sebou, prosím.", rEn: "To go, please" },
+    { cz: "Kartou, nebo hotově?", pron: "KAR-toh, NEH-boh HOH-toh-vyeh", en: "Card or cash?", where: "When you pay, almost anywhere. Cards work nearly everywhere in Prague.", reply: "Kartou, prosím.", rEn: "Card, please" },
+    { cz: "Děkuju!", pron: "DYEH-koo-yoo", en: "Thank you!", where: "When you pay or hand something over. (The more formal version is “Děkuji”.)", reply: "Prosím.", rEn: "You're welcome" },
+    { cz: "Dobrou chuť!", pron: "DOH-broh khoot", en: "Enjoy your meal!", where: "When the waiter puts your food down, and from Czechs at your table.", reply: "Děkuju!", rEn: "Thanks!" },
+    { cz: "Na zdraví!", pron: "NAH zdrah-vee", en: "Cheers! (literally “to health”)", where: "Whenever glasses clink over beer or svařák. Look people in the eye when you toast!", reply: "Na zdraví!", rEn: "Cheers right back" },
+    { cz: "Ukončete výstup a nástup, dveře se zavírají.", pron: "OO-kon-cheh-teh VEE-stoop ah NAH-stoop, DVEH-rzheh seh ZAH-vee-rah-yee", en: "Stop getting on and off, the doors are closing.", where: "The famous Prague metro announcement, right before the doors shut. Don't run for it!", reply: null },
+    { cz: "Na shledanou!", pron: "NAH skhleh-dah-noh", en: "Goodbye!", where: "As you leave any shop or restaurant.", reply: "Na shledanou!", rEn: "Say it back as you leave" }
+  ];
+  // ---- voice
+  var czVoice = null;
+  function pickVoice(list) {
+    var cz = list.filter(function (v) { return /^cs/i.test(v.lang); });
+    function score(v) { var n = v.name; return (/natural|neural/i.test(n) ? 50 : 0) + (/premium/i.test(n) ? 40 : 0) + (/enhanced|vylepšen/i.test(n) ? 30 : 0) + (/online|google/i.test(n) ? 20 : 0) + (v.localService ? 0 : 5); }
+    cz.sort(function (a, b) { return score(b) - score(a); }); return cz[0] || null;
+  }
+  function loadVoice() { try { czVoice = pickVoice(speechSynthesis.getVoices()); } catch (e) {} }
+  if ("speechSynthesis" in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+  var lastTap = 0, lastText = "";
+  function speak(text, btn) {
+    if (!("speechSynthesis" in window)) return;
+    var now = Date.now(), slow = text === lastText && now - lastTap < 2200; lastTap = now; lastText = text;
+    try {
+      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = slow ? .6 : .95;
+      if (btn) { btn.classList.add("playing"); u.onend = u.onerror = function () { btn.classList.remove("playing"); }; setTimeout(function () { btn.classList.remove("playing"); }, 5000); }
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  // ---- learn
+  var learned = {};
+  try { learned = JSON.parse(localStorage.getItem("praguePhrases") || "{}"); } catch (e) {}
+  function save() { try { localStorage.setItem("praguePhrases", JSON.stringify(learned)); } catch (e) {} }
+  function drawList() {
+    $("list").innerHTML = P.map(function (p, i) {
+      return '<div class="card"><div class="phrase"><span class="num' + (learned[i] ? " done" : "") + '">' + (learned[i] ? "✓" : i + 1) + '</span><div class="body">' +
+        '<p class="cz" lang="cs">' + p.cz + '</p><p class="pron">' + p.pron + '</p><p class="en">' + p.en + '</p><p class="where">' + p.where + '</p>' +
+        (p.reply ? '<div class="reply"><span>You say: <b lang="cs">' + p.reply + '</b><br><span class="slow" style="color:inherit;opacity:.8">' + p.rEn + '</span></span><button class="say small" data-say="' + p.reply + '" aria-label="Hear the reply">🔊</button></div>' : "") +
+        '<div class="row"><button class="chip' + (learned[i] ? " on" : "") + '" data-learn="' + i + '">' + (learned[i] ? "✓ Got it" : "Mark as learned") + '</button></div>' +
+        '</div><button class="say" data-say="' + p.cz + '" aria-label="Hear it">🔊</button></div></div>';
+    }).join("");
+    var n = Object.keys(learned).filter(function (k) { return learned[k]; }).length;
+    $("pcount").textContent = n + "/10"; $("pbar").style.width = n * 10 + "%";
+  }
+  $("list").addEventListener("click", function (e) {
+    var s = e.target.closest("[data-say]"); if (s) return speak(s.dataset.say, s);
+    var l = e.target.closest("[data-learn]"); if (l) { var i = +l.dataset.learn; learned[i] = !learned[i]; save(); drawList(); }
+  });
+  drawList();
+  // ---- tabs
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+    b.onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (x) { x.classList.toggle("on", x === b); });
+      $("learn").classList.toggle("hidden", b.dataset.tab !== "learn"); $("quiz").classList.toggle("hidden", b.dataset.tab !== "quiz");
+      if (b.dataset.tab === "quiz" && !deck) startQuiz();
+    };
+  });
+  // ---- quiz
+  var deck = null, qi = 0, qs = 0, cur;
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function startQuiz() { deck = shuffle(P); qi = 0; qs = 0; $("qend").classList.add("hidden"); $("qplay").classList.remove("hidden"); question(); }
+  function question() {
+    cur = deck[qi];
+    $("qnum").textContent = (qi + 1) + " of 10"; $("qbar").style.width = qi * 10 + "%"; $("qscore").textContent = qs + " ✓";
+    $("qcz").textContent = ""; $("qshow").classList.remove("hidden");
+    var others = shuffle(P.filter(function (p) { return p !== cur; })).slice(0, 3);
+    var opts = shuffle([cur].concat(others));
+    $("qopts").innerHTML = opts.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + o.en.replace(/ \(.*\)$/, "") + '</button>'; }).join("");
+    Array.prototype.forEach.call($("qopts").children, function (b, i) { b.onclick = function () { answer(opts[i], b); }; });
+    $("qfb").textContent = ""; $("qnext").classList.add("hidden");
+    if (!("speechSynthesis" in window)) { $("qcz").textContent = cur.cz; $("qshow").classList.add("hidden"); }
+    else setTimeout(function () { speak(cur.cz, $("qsay")); }, 350);
+  }
+  $("qsay").onclick = function () { speak(cur.cz, $("qsay")); };
+  $("qshow").onclick = function () { $("qcz").textContent = cur.cz; $("qshow").classList.add("hidden"); };
+  function answer(o, btn) {
+    var ok = o === cur; if (ok) qs++;
+    Array.prototype.forEach.call($("qopts").children, function (b) { b.disabled = true; if (b.textContent === cur.en.replace(/ \(.*\)$/, "")) b.classList.add("right"); });
+    if (!ok) btn.classList.add("wrong");
+    $("qcz").textContent = cur.cz; $("qshow").classList.add("hidden");
+    $("qfb").textContent = ok ? ["Výborně!", "Správně!", "Paráda!"][Math.floor(Math.random() * 3)] : "Not quite. It means: " + cur.en.replace(/ \(.*\)$/, "");
+    $("qfb").className = "fb " + (ok ? "good" : "bad");
+    $("qscore").textContent = qs + " ✓";
+    $("qnext").textContent = qi === 9 ? "See my score →" : "Next →"; $("qnext").classList.remove("hidden");
+  }
+  $("qnext").onclick = function () {
+    qi++; if (qi < 10) return question();
+    $("qplay").classList.add("hidden"); $("qend").classList.remove("hidden");
+    $("qfinal").textContent = qs + " / 10";
+    $("qrank").textContent = qs === 10 ? "Perfektní! You're ready for Prague." : qs >= 7 ? "Skvělé! (Great!) Just a couple to brush up on." : qs >= 4 ? "Getting there. Have another look in Learn." : "Head back to Learn and listen a few more times.";
+  };
+  $("qagain").onclick = startQuiz;
+  $("qshare").onclick = function () {
+    var text = "I understood " + qs + " of 10 everyday Czech phrases 🇨🇿👂";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("qshare").textContent = "Copied! ✓"; });
+  };
+})();
+</script>
+</body>
+</html>
