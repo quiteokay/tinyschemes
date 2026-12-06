@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#5a1622">
+<title>Waltz Time (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f0cf7a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #7a2030, #3a0c15 70%); background-attachment: fixed; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; min-height: 100vh; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 30px/1.1 var(--serif); margin: 8px 0 2px; color: var(--gold); }
+.sub { margin: 0 0 10px; opacity: .85; font-size: 14px; }
+.chand { text-align: center; font-size: 30px; letter-spacing: 30px; opacity: .9; margin: 2px 0 0 30px; }
+.floor { position: relative; height: 150px; display: grid; place-items: center; }
+.couple { font-size: 64px; transition: transform .35s cubic-bezier(.3,1.4,.5,1); filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+.couple.wobble { animation: wob .5s; }
+@keyframes wob { 25% { transform: rotate(-25deg); } 75% { transform: rotate(20deg); } }
+.judge { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font: 700 24px var(--serif); opacity: 0; transition: opacity .15s; }
+.judge.on { opacity: 1; }
+.hud { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+canvas { display: block; width: 100%; height: 110px; border-radius: 16px; background: rgba(0,0,0,.25); }
+.tap { display: block; width: 100%; margin-top: 12px; height: 120px; border-radius: 22px; border: 3px solid var(--gold); background: rgba(240,207,122,.12); color: var(--gold); font: 700 34px var(--serif); cursor: pointer; transition: transform .05s, background .1s; }
+.tap:active, .tap.hit { transform: scale(.97); background: rgba(240,207,122,.32); }
+.over { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(40,6,12,.86); padding: 22px; text-align: center; z-index: 5; }
+.over .box { max-width: 380px; }
+.over h2 { font: 700 32px/1.1 var(--serif); margin: 0 0 10px; color: var(--gold); }
+.over p { margin: 0 0 8px; opacity: .92; }
+.btn { display: inline-flex; justify-content: center; min-width: 220px; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #3a0c15; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
+.stats div { border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 8px; font-size: 13px; opacity: .9; }
+.stats b { display: block; font: 700 22px var(--serif); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Waltz Time</h1>
+  <p class="sub">A Viennese waltz goes ONE-two-three, ONE-two-three. Tap only on the ONE.</p>
+  <div class="chand">🕯️🕯️🕯️</div>
+  <div class="floor"><div class="judge" id="judge"></div><div class="couple" id="couple">💃🕺</div></div>
+  <div class="hud"><span>Score <span id="score">0</span></span><span>Combo <span id="combo">0</span></span><span>Bar <span id="bar">0</span>/32</span></div>
+  <canvas id="cv"></canvas>
+  <button class="tap" id="tap">ONE!</button>
+</div>
+<div class="over" id="over"><div class="box">
+  <h2 id="oh">Shall we dance?</h2>
+  <p id="op">The band plays oom-pah-pah. Tap the big button when a gold <b>1</b> reaches the ring. The music speeds up, and some bars are rests, so don't tap those!</p>
+  <p id="ox" style="font-size:13px;opacity:.7">🔊 Sound on (and silent mode off on iPhone). Space bar works too.</p>
+  <div class="stats hidden" id="stats"><div><b id="sA"></b>accuracy</div><div><b id="sC"></b>best combo</div><div><b id="sB"></b>best score</div></div>
+  <button class="btn" id="play">Start the waltz 🎻</button><br>
+  <button class="btn ghost hidden" id="share">Share my score</button>
+</div></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var BARS = 32, cv = $("cv"), ctx = cv.getContext("2d"), W, H = 110;
+  var AC = null, t0, beats = [], notes = [], score, combo, maxCombo, hits, judged, running = false, spin = 0, best = 0, schedUntil = 0;
+  try { best = +localStorage.getItem("waltzBest") || 0; } catch (e) {}
+  function resize() { var d = devicePixelRatio || 1; W = cv.clientWidth; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  addEventListener("resize", resize); resize();
+
+  // Chords: D major / A7, oom-pah-pah
+  var PROG = [["D2", ["F#4", "A4", "D5"]], ["A1", ["G4", "A4", "C#5"]], ["A1", ["G4", "A4", "C#5"]], ["D2", ["F#4", "A4", "D5"]],
+              ["G1", ["G4", "B4", "D5"]], ["D2", ["F#4", "A4", "D5"]], ["A1", ["G4", "A4", "C#5"]], ["D2", ["F#4", "A4", "D5"]]];
+  function hz(n) { var m = n.match(/([A-G]#?)(\d)/), idx = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].indexOf(m[1]); return 440 * Math.pow(2, (idx - 9) / 12 + (+m[2] - 4)); }
+  function tone(f, t, dur, vol, type) {
+    var o = AC.createOscillator(), g = AC.createGain(); o.type = type || "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  function build() {
+    beats = []; notes = []; var t = 0, bpm = 150;
+    for (var b = 0; b < BARS; b++) {
+      var beat = 60 / bpm, rest = b >= 4 && b < BARS - 1 && Math.random() < .16 && !(notes.length && notes[notes.length - 1].rest);
+      for (var k = 0; k < 3; k++) beats.push({ t: t + k * beat, k: k, bar: b, rest: rest });
+      notes.push({ t: t, bar: b, rest: rest, done: false });
+      t += 3 * beat; bpm = Math.min(200, bpm + 1.6);
+    }
+  }
+  function schedule() { // schedule audio a little ahead
+    var now = AC.currentTime - t0;
+    beats.forEach(function (bt) {
+      if (bt.sched || bt.t > now + .3) return; bt.sched = true;
+      var at = t0 + bt.t, ch = PROG[bt.bar % PROG.length];
+      if (bt.k === 0) { if (!bt.rest) { tone(hz(ch[0]), at, .45, .35, "triangle"); tone(hz(ch[0]) * 2, at, .3, .12, "sine"); } }
+      else ch[1].forEach(function (n) { tone(hz(n), at, .18, .07, "triangle"); });
+    });
+  }
+  function judge(text, color) { var j = $("judge"); j.textContent = text; j.style.color = color; j.classList.add("on"); clearTimeout(judge.t); judge.t = setTimeout(function () { j.classList.remove("on"); }, 450); }
+  function hud(bar) { $("score").textContent = score; $("combo").textContent = combo; if (bar !== undefined) $("bar").textContent = Math.min(BARS, bar); }
+  function tap() {
+    if (!running) return;
+    $("tap").classList.add("hit"); setTimeout(function () { $("tap").classList.remove("hit"); }, 90);
+    var now = AC.currentTime - t0, bestN = null, bd = 9;
+    notes.forEach(function (n) { var d = Math.abs(now - n.t); if (d < bd) { bd = d; bestN = n; } });
+    if (!bestN || bd > .22) { combo = 0; score = Math.max(0, score - 5); judge("Off beat!", "#ff9a8a"); wobble(); return hud(); }
+    if (bestN.rest) { if (!bestN.done) { bestN.done = true; judged++; } combo = 0; score = Math.max(0, score - 10); judge("Shh, that's a rest!", "#ff9a8a"); wobble(); return hud(); }
+    if (bestN.done) return;
+    bestN.done = true; judged++;
+    if (bd < .06) { score += 100 + combo * 5; combo++; hits++; judge("Wunderbar!", "#f0cf7a"); twirl(); }
+    else if (bd < .13) { score += 50 + combo * 2; combo++; hits += .6; judge("Gut!", "#bfe3c8"); twirl(); }
+    else { combo = 0; judge(now < bestN.t ? "Too early" : "Too late", "#ff9a8a"); wobble(); }
+    maxCombo = Math.max(maxCombo, combo); hud();
+  }
+  function twirl() { spin += 360; $("couple").style.transform = "rotate(" + spin + "deg)"; }
+  function wobble() { var c = $("couple"); c.classList.remove("wobble"); void c.offsetWidth; c.classList.add("wobble"); }
+  function frame() {
+    if (!running) return;
+    schedule();
+    var now = AC.currentTime - t0;
+    // auto-judge missed notes and rests
+    notes.forEach(function (n) {
+      if (!n.done && now - n.t > .22) {
+        n.done = true; judged++;
+        if (n.rest) { score += 30; judge("Nice rest 🤫", "#bfe3c8"); }
+        else { combo = 0; judge("Missed!", "#ff9a8a"); wobble(); }
+        hud();
+      }
+    });
+    var bar = 0; notes.forEach(function (n) { if (n.t <= now + .05) bar = n.bar + 1; }); hud(bar);
+    // draw lane
+    ctx.clearRect(0, 0, W, H);
+    var hitX = W * .2, pps = W * .42, cy = H / 2;
+    ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+    beats.forEach(function (bt) {
+      var x = hitX + (bt.t - now) * pps; if (x < -30 || x > W + 30) return;
+      if (bt.k === 0) {
+        if (bt.rest) { ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, cy, 18, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.font = "700 13px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("rest", x, cy); }
+        else { var n = notes.filter(function (q) { return q.t === bt.t; })[0]; ctx.globalAlpha = n && n.done ? .25 : 1; ctx.fillStyle = "#f0cf7a"; ctx.beginPath(); ctx.arc(x, cy, 20, 0, 7); ctx.fill(); ctx.fillStyle = "#3a0c15"; ctx.font = "700 20px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("1", x, cy + 1); ctx.globalAlpha = 1; }
+      } else { ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.beginPath(); ctx.arc(x, cy, 5, 0, 7); ctx.fill(); ctx.font = "600 11px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText(bt.k + 1, x, cy + 20); }
+    });
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hitX, cy, 25, 0, 7); ctx.stroke();
+    var last = notes[notes.length - 1];
+    if (now > last.t + 1.2) return end();
+    requestAnimationFrame(frame);
+  }
+  function start() {
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {}
+    if (!AC) { alert("Sorry, this browser can't play audio."); return; }
+    build(); score = 0; combo = 0; maxCombo = 0; hits = 0; judged = 0; hud(0);
+    t0 = AC.currentTime + 2.2; running = true; $("over").classList.add("hidden"); resize();
+    // count-in clicks
+    for (var i = 0; i < 3; i++) tone(1200, t0 - 1.5 + i * .4, .06, .15, "square");
+    requestAnimationFrame(frame);
+  }
+  function end() {
+    running = false;
+    var real = notes.filter(function (n) { return !n.rest; }).length, acc = Math.round(hits / real * 100);
+    if (score > best) { best = score; try { localStorage.setItem("waltzBest", best); } catch (e) {} }
+    $("oh").textContent = score + " points";
+    $("op").textContent = acc >= 90 ? "🎻 Strauss himself would ask you to dance." : acc >= 70 ? "🥂 Ready for the Opera Ball." : acc >= 45 ? "👞 A few stepped-on toes, but charming." : "🙈 Maybe start with the polka.";
+    $("ox").textContent = "";
+    $("sA").textContent = acc + "%"; $("sC").textContent = maxCombo; $("sB").textContent = best; $("stats").classList.remove("hidden");
+    $("play").textContent = "Dance again"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+  }
+  $("tap").addEventListener("pointerdown", function (e) { e.preventDefault(); tap(); });
+  addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (running) tap(); } });
+  $("play").onclick = start;
+  $("share").onclick = function () {
+    var text = "I scored " + score + " dancing the Viennese waltz in Waltz Time 💃🕺🎻";
+    if (navigator.share) navigator.share({ title: "Waltz Time", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+})();
+</script>
+</body>
+</html>
