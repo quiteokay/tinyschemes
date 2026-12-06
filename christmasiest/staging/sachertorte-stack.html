@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#3a1f14">
+<title>Sachertorte Stack (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #3a1f14; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 460px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 2px; }
+.sub { margin: 0 0 10px; opacity: .8; font-size: 14px; }
+.stage { position: relative; }
+canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; cursor: pointer; }
+.over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; background: rgba(40,20,12,.78); border-radius: 16px; }
+.over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: #f3c27a; }
+.over p { margin: 0 0 6px; }
+.btn { display: inline-flex; justify-content: center; min-width: 210px; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: #f3c27a; color: #3a1f14; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+.hidden { display: none !important; }
+.foot { text-align: center; opacity: .7; font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Sachertorte Stack</h1>
+  <p class="sub">Tap to drop each layer of chocolate sponge. Whatever hangs over the edge gets sliced off.</p>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="over" id="over"><div>
+      <h2 id="oh">Ready to bake?</h2>
+      <p id="op">Build the tallest Sachertorte in Vienna. Line up a layer perfectly for a ✨ Perfekt! bonus.</p>
+      <button class="btn" id="play">Start baking 🍫</button><br>
+      <button class="btn ghost hidden" id="share">Share my cake</button>
+    </div></div>
+  </div>
+  <p class="foot">Best: <b id="best">0</b> layers</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("cv"), ctx = cv.getContext("2d"), W = 360, H = 540, LH = 22, BASEW = 200;
+  var stack, cur, falling, cam, camT, state = "menu", perfectRun, score, best = 0, popups, glaze = 0, flash = 0;
+  try { best = +localStorage.getItem("sacherBest") || 0; } catch (e) {} $("best").textContent = best;
+  function resize() { var w = cv.parentElement.clientWidth, d = devicePixelRatio || 1; W = w; H = Math.round(Math.min(w * 1.45, innerHeight * .7)); cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; ctx.setTransform(d, 0, 0, d, 0, 0); BASEW = Math.round(W * .56); }
+  addEventListener("resize", resize); resize();
+
+  function baseY(i) { return H - 70 - i * LH; } // screen y of layer i (before camera)
+  function newGame() {
+  stack = [{ x: (W - BASEW) / 2, w: BASEW }]; falling = []; popups = []; cam = 0; camT = 0; perfectRun = 0; score = 0; glaze = 0;
+    spawn(); state = "play"; $("over").classList.add("hidden");
+  }
+  function spawn() {
+    var top = stack[stack.length - 1], fromLeft = stack.length % 2 === 0;
+    var sp = Math.min(5.5, 1.9 + stack.length * 0.12) * (W / 360);
+    cur = { x: fromLeft ? -top.w * .6 : W - top.w * .4, w: top.w, dir: fromLeft ? 1 : -1, sp: sp };
+  }
+  function drop() {
+    if (state !== "play") return;
+    var top = stack[stack.length - 1], y = stack.length;
+    var dx = cur.x - top.x;
+    if (Math.abs(dx) < Math.max(3, W * .012)) {
+      cur.x = top.x; perfectRun++; flash = 1;
+      if (perfectRun >= 3 && cur.w < BASEW) { cur.w = Math.min(BASEW, cur.w + 8); cur.x = Math.max(0, cur.x - 4); }
+      popups.push({ t: perfectRun >= 3 ? "✨ Perfekt! ×" + perfectRun : "✨ Perfekt!", y: y, life: 1 });
+      chime(660 + perfectRun * 60);
+    } else {
+      perfectRun = 0;
+      var left = Math.max(cur.x, top.x), right = Math.min(cur.x + cur.w, top.x + top.w);
+      if (right <= left) { falling.push({ x: cur.x, w: cur.w, i: y, vy: 0, rot: 0, vr: (cur.dir) * .04 }); return gameOver(); }
+      if (cur.x < top.x) falling.push({ x: cur.x, w: top.x - cur.x, i: y, vy: 0, rot: 0, vr: -.05 });
+      else falling.push({ x: top.x + top.w, w: cur.x + cur.w - (top.x + top.w), i: y, vy: 0, rot: 0, vr: .05 });
+      cur.x = left; cur.w = right - left; chime(330);
+    }
+    stack.push({ x: cur.x, w: cur.w }); score = stack.length - 1;
+    camT = Math.max(0, stack.length * LH - H * .5);
+    spawn();
+  }
+  function gameOver() {
+    state = "glaze"; glaze = 0;
+    setTimeout(function () {
+      state = "over";
+      if (score > best) { best = score; try { localStorage.setItem("sacherBest", best); } catch (e) {} $("best").textContent = best; }
+      $("oh").textContent = score + (score === 1 ? " layer" : " layers");
+      $("op").textContent = score >= 30 ? "🏆 Hotel-worthy. Serve it with a mountain of Schlagobers." :
+        score >= 20 ? "☕ Magnificent. Pairs perfectly with a Melange." :
+        score >= 10 ? "🍫 A respectable Torte." : "🥄 More of a pancake, really.";
+      $("play").textContent = "Bake another"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+    }, 1400);
+  }
+  var AC; function chime(f) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = "triangle"; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .3); } catch (e) {} }
+
+  function layer(x, y, w, i, top) {
+    var g = ctx.createLinearGradient(0, y, 0, y + LH);
+    g.addColorStop(0, i % 2 ? "#5a3322" : "#4f2c1d"); g.addColorStop(1, "#3c2014");
+    ctx.fillStyle = g; ctx.fillRect(x, y + 4, w, LH - 4);
+    ctx.fillStyle = "#e7902f"; ctx.fillRect(x, y, w, 4); // apricot jam
+    ctx.fillStyle = "rgba(255,255,255,.06)"; for (var k = 6; k < w - 4; k += 11) ctx.fillRect(x + k, y + 9 + ((k * 7) % 7), 2, 2);
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // wallpaper
+    ctx.fillStyle = "#f4e8d4"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(160,110,60,.10)"; for (var s = 0; s < W; s += 28) ctx.fillRect(s, 0, 12, H);
+    cam += (camT - cam) * .12;
+    ctx.save(); ctx.translate(0, cam);
+    // plate
+    var py = baseY(0) + LH;
+    ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.ellipse(W / 2, py + 14, W * .44, 16, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(W / 2, py + 8, W * .42, 15, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#c9a54a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(W / 2, py + 8, W * .36, 11, 0, 0, 7); ctx.stroke();
+    stack.forEach(function (l, i) { layer(l.x, baseY(i), l.w, i); });
+    // glaze on top at game over
+    if (state === "glaze" || state === "over") {
+      glaze = Math.min(1, glaze + .02);
+      var tl = stack[stack.length - 1], ty = baseY(stack.length - 1);
+      ctx.fillStyle = "#2a140b"; ctx.fillRect(tl.x - 2, ty - 6, tl.w + 4, 8);
+      for (var d = 0; d < tl.w; d += 14) { var len = (8 + ((d * 13) % 17)) * glaze; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(tl.x + d, ty, 8, len + 4, 4) : ctx.rect(tl.x + d, ty, 8, len + 4); ctx.fill(); }
+      ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.arc(tl.x + tl.w / 2, ty - 10, 10 * glaze, 0, 7); ctx.arc(tl.x + tl.w / 2 - 8, ty - 6, 7 * glaze, 0, 7); ctx.arc(tl.x + tl.w / 2 + 8, ty - 6, 7 * glaze, 0, 7); ctx.fill();
+    }
+    if (state === "play") {
+      cur.x += cur.dir * cur.sp;
+      if (cur.x + cur.w > W + cur.w * .4) cur.dir = -1; if (cur.x < -cur.w * .4) cur.dir = 1;
+      layer(cur.x, baseY(stack.length), cur.w, stack.length);
+    }
+    falling.forEach(function (f) {
+      f.vy += .5; f.rot += f.vr; var y = baseY(f.i) + (f.dy = (f.dy || 0) + f.vy);
+      ctx.save(); ctx.translate(f.x + f.w / 2, y + LH / 2); ctx.rotate(f.rot); layer(-f.w / 2, -LH / 2, f.w, f.i); ctx.restore();
+    });
+    falling = falling.filter(function (f) { return f.dy < H + 200; });
+    popups.forEach(function (p) { p.life -= .015; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = "#a8322d"; ctx.font = "700 18px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(p.t, W / 2, baseY(p.y) - 14 - (1 - p.life) * 30); ctx.globalAlpha = 1; });
+    popups = popups.filter(function (p) { return p.life > 0; });
+    ctx.restore();
+    if (flash > 0) { ctx.fillStyle = "rgba(255,240,200," + flash * .35 + ")"; ctx.fillRect(0, 0, W, H); flash -= .06; }
+    // score
+    ctx.fillStyle = "#3a1f14"; ctx.font = "700 40px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(score || 0, W / 2, 52);
+    requestAnimationFrame(draw);
+  }
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); drop(); });
+  addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (state === "play") drop(); } });
+  $("play").onclick = newGame;
+  $("share").onclick = function () {
+    var text = "I stacked a " + score + "-layer Sachertorte in Vienna 🍫☕";
+    if (navigator.share) navigator.share({ title: "Sachertorte Stack", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  stack = [{ x: (W - BASEW) / 2, w: BASEW }]; falling = []; popups = []; cam = 0; camT = 0; score = 0;
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
