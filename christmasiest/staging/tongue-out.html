@@ -28,43 +28,88 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
 .btn { display: inline-flex; justify-content: center; min-width: 210px; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: #fff; color: #14203a; margin-top: 12px; }
 .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
 .hint { text-align: center; font-size: 13px; opacity: .7; margin-top: 8px; }
+.say { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+.say b { font-weight: 700; margin-right: 4px; }
+.say.big { font: 700 28px/1.1 var(--serif); border: 0; background: none; padding: 0 0 8px; }
+.say.playing { background: rgba(255,231,176,.25); }
+.say.big.playing { background: none; color: #ffe7b0; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
 .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
-  <h1>Tongue Out ❄️</h1>
-  <div class="hud"><span id="hearts">❤️❤️❤️</span><span>❄️ <span id="score">0</span></span></div>
+  <h1>Tongue Out</h1>
+  <div class="hud"><span>Best <span id="best2">0</span></span><span>❄️ <span id="score">0</span></span></div>
   <div class="stage">
     <canvas id="cv"></canvas>
     <div class="over" id="over"><div>
-      <h2 id="oh">První sníh!</h2>
-      <p id="op">That's Czech for “first snow”. It's finally snowing over Prague. Catch the flakes on your tongue, but watch out for icicles falling off the rooftops!</p>
+      <button class="say big" id="sayTitle" data-cz="První sníh!">🔊 <span id="czTitle">První sníh!</span></button><h2 id="oh" class="hidden"></h2>
+      <p id="op">That's Czech for “first snow”. It's finally snowing over Prague. Catch the flakes on your tongue, but one icicle from the rooftops and it's over!</p>
       <p id="ob" style="opacity:.75;font-size:14px">Drag anywhere to move. ✨ Sparkly flakes are worth 5.</p>
       <button class="btn" id="play">Stick your tongue out 👅</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button>
     </div></div>
   </div>
-  <p class="hint">Best: <b id="best">0</b> flakes</p>
+  <div class="words" id="words">
+    <button class="say" data-cz="sníh">🔊 <b>sníh</b> snow</button>
+    <button class="say" data-cz="vločka">🔊 <b>vločka</b> snowflake</button>
+    <button class="say" data-cz="rampouch">🔊 <b>rampouch</b> icicle</button>
+    <button class="say" data-cz="jazyk">🔊 <b>jazyk</b> tongue</button>
+    <button class="say" data-cz="zima">🔊 <b>zima</b> winter, cold</button>
+  </div>
+  <p class="hint">Tap a word to hear it in Czech.<b id="best" hidden>0</b></p>
 </div>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var cv = $("cv"), ctx = cv.getContext("2d"), W, H, GROUND;
-  var state = "menu", px, tx, items, bg, pops, score, lives, t, spawnT, hurt, best = 0, chomp = 0, depth = 0;
-  try { best = +localStorage.getItem("tongueBest") || 0; } catch (e) {} $("best").textContent = best;
+  var state = "menu", px, tx, items, bg, pops, score = 0, hurt, best = 0, chomp = 0, depth = 0;
+  try { best = +localStorage.getItem("tongueBest") || 0; } catch (e) {} $("best").textContent = best; $("best2").textContent = best;
   function resize() { var w = cv.parentElement.clientWidth, d = devicePixelRatio || 1; W = w; H = Math.round(Math.min(w * 1.4, innerHeight * .72)); GROUND = H - 34; cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; ctx.setTransform(d, 0, 0, d, 0, 0); if (px === undefined) px = tx = W / 2; }
   addEventListener("resize", resize); resize();
   bg = []; for (var i = 0; i < 90; i++) bg.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, s: .02 + Math.random() * .04, w: Math.random() * 6 });
 
-  function newGame() { items = []; pops = []; score = 0; lives = 3; t = 0; spawnT = 0; hurt = 0; depth = 0; px = tx = W / 2; state = "play"; $("over").classList.add("hidden"); hud(); }
-  function hud() { $("score").textContent = score; $("hearts").textContent = "❤️".repeat(Math.max(0, lives)) + "🤍".repeat(3 - Math.max(0, lives)); }
-  function spawn() {
-    var lvl = Math.min(1, t / 70), r = Math.random(), kind = r < .12 + lvl * .16 ? "ice" : r < .2 + lvl * .12 ? "gold" : "flake";
-    items.push({ kind: kind, x: 20 + Math.random() * (W - 40), y: -20, vy: (kind === "ice" ? 2.4 : 1.2 + Math.random() * .8) * (1 + lvl * .9), sway: Math.random() * 6, rot: Math.random() * 6, r: kind === "gold" ? 11 : 6 + Math.random() * 4 });
+  /*SIM*/
+  // Difficulty depends on score and stops increasing at 120 points.
+  // Tuned by simulation: about 50% of players reach 30, 25% reach 60, 12% reach 90, 5-6% reach 120.
+  var P = { int0: .66, int1: .47, ice0: .104, ice1: .145, gold: .06, speed: .28, iceV: 2.5, aim0: 0, aim1: .2, spread: 70 };
+  function diffAt(sc) { return Math.min(1, sc / 120); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function makeWorld(W, H) { return { W: W, H: H, GROUND: H - 34, px: W / 2, tx: W / 2, items: [], score: 0, dead: false, t: 0, spawnT: .8, id: 0 }; }
+  function spawnItem(w, rnd) {
+    var d = diffAt(w.score), ice = rnd() < lerp(P.ice0, P.ice1, d), kind = ice ? "ice" : rnd() < P.gold ? "gold" : "flake";
+    var sc = (1 + P.speed * d) * (w.H / 540), x;
+    if (ice && rnd() < lerp(P.aim0, P.aim1, d)) x = w.px + (rnd() - .5) * P.spread; else x = 20 + rnd() * (w.W - 40);
+    x = Math.max(16, Math.min(w.W - 16, x));
+    w.items.push({ id: w.id++, kind: kind, x: x, cx: x, y: -20, vy: (ice ? P.iceV : 1.2 + rnd() * .8) * sc, sway: rnd() * 6, rot: rnd() * 6, r: kind === "gold" ? 11 : 6 + rnd() * 4 });
   }
+  function stepWorld(w, k, rnd) {
+    var ev = [];
+    w.t += k / 60; w.spawnT -= k / 60;
+    if (w.spawnT <= 0) { spawnItem(w, rnd); w.spawnT = lerp(P.int0, P.int1, diffAt(w.score)); }
+    w.px += (w.tx - w.px) * Math.min(1, .25 * k);
+    var my = w.GROUND - 10;
+    w.items.forEach(function (it) {
+      if (w.dead) return;
+      it.y += it.vy * k; it.rot += .02 * k; it.cx = it.x + Math.sin(it.y * .02 + it.sway) * (it.kind === "ice" ? 0 : 14);
+      var dx = it.cx - w.px, dy = it.y - my;
+      if (!it.gone && Math.abs(dy) < 18 && Math.abs(dx) < (it.kind === "ice" ? 22 : 22)) {
+        it.gone = true;
+        if (it.kind === "ice") { w.dead = true; ev.push({ t: "hit", x: it.cx, y: my }); }
+        else { var v = it.kind === "gold" ? 5 : 1; w.score += v; ev.push({ t: "catch", v: v, x: it.cx, y: my, gold: it.kind === "gold" }); }
+      }
+      if (!it.gone && it.y > w.GROUND + 10) { it.gone = true; if (it.kind !== "ice") ev.push({ t: "land" }); }
+    });
+    w.items = w.items.filter(function (it) { return !it.gone; });
+    return ev;
+  }
+  /*ENDSIM*/
+  var world = null;
+  function newGame() { world = makeWorld(W, H); world.px = world.tx = px = tx = W / 2; items = world.items; pops = []; score = 0; hurt = 0; depth = 0; state = "play"; $("over").classList.add("hidden"); hud(); }
+  function hud() { $("score").textContent = score; $("best2").textContent = best; }
   var AC; function blip(f, d, type) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var a = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(f * 1.5, a + d); g.gain.setValueAtTime(.1, a); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + d + .02); } catch (e) {} }
 
   function skyline() {
@@ -135,23 +180,14 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
     for (var x = 0; x <= W; x += 20) ctx.lineTo(x, GROUND + 12 - depth - Math.sin(x * .05) * 3);
     ctx.lineTo(W, H); ctx.fill();
     if (state === "play") {
-      t += k / 60; spawnT -= k / 60;
-      if (spawnT <= 0) { spawn(); spawnT = Math.max(.22, .7 - t * .006); }
-      px += (tx - px) * Math.min(1, .25 * k); hurt = Math.max(0, hurt - k / 60); chomp = Math.max(0, chomp - .08 * k);
-      var mouth = { x: px, y: GROUND - 10 };
-      items.forEach(function (it) {
-        it.y += it.vy * k; it.rot += .02 * k; var x = it.x + Math.sin(it.y * .02 + it.sway) * (it.kind === "ice" ? 0 : 14);
-        it.cx = x;
-        var dx = x - mouth.x, dy = it.y - mouth.y;
-        if (!it.gone && Math.abs(dy) < 18 && Math.abs(dx) < (it.kind === "ice" ? 24 : 22)) {
-          it.gone = true;
-          if (it.kind === "ice") { lives--; hurt = .6; blip(160, .3, "square"); pops.push({ x: x, y: mouth.y - 40, t: "Ouch! 🧊", c: "#ff9a8a", life: 1 }); hud(); if (lives <= 0) gameOver(); }
-          else { var v = it.kind === "gold" ? 5 : 1; score += v; chomp = 1; blip(it.kind === "gold" ? 900 : 600, .1); pops.push({ x: x, y: mouth.y - 40, t: "+" + v, c: it.kind === "gold" ? "#ffe9a0" : "#fff", life: 1 }); hud(); }
-        }
-        if (it.y > GROUND + 10 && !it.gone) { it.gone = true; if (it.kind !== "ice") depth = Math.min(24, depth + .05); }
+      world.tx = tx; var ev = stepWorld(world, k, Math.random); px = world.px; items = world.items; score = world.score;
+      chomp = Math.max(0, chomp - .08 * k);
+      ev.forEach(function (e) {
+        if (e.t === "catch") { chomp = 1; blip(e.gold ? 900 : 600, .1); pops.push({ x: e.x, y: e.y - 40, t: "+" + e.v, c: e.gold ? "#ffe9a0" : "#fff", life: 1 }); hud(); }
+        else if (e.t === "land") depth = Math.min(24, depth + .05);
+        else if (e.t === "hit") { hurt = .8; blip(160, .3, "square"); pops.push({ x: e.x, y: e.y - 40, t: "Ouch! Rampouch!", c: "#ff9a8a", life: 1.4 }); gameOver(); }
       });
-      items = items.filter(function (it) { return !it.gone; });
-    }
+    } else hurt = Math.max(0, hurt - k / 60);
     if (items) items.forEach(function (it) { if (it.kind === "ice") icicle(it.cx || it.x, it.y); else flake(it.cx || it.x, it.y, it.r, it.rot, it.kind === "gold"); });
     kid(px);
     if (pops) { pops.forEach(function (p) { p.life -= .02 * k; p.y -= .8 * k; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.font = "700 18px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(p.t, p.x, p.y); ctx.globalAlpha = 1; }); pops = pops.filter(function (p) { return p.life > 0; }); }
@@ -160,9 +196,10 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
   function gameOver() {
     state = "over";
     if (score > best) { best = score; try { localStorage.setItem("tongueBest", best); } catch (e) {} $("best").textContent = best; }
-    $("oh").textContent = score + " snowflakes";
-    $("op").textContent = score >= 150 ? "🏆 A true snow connoisseur. Prague's snow tastes of trdelník." : score >= 80 ? "❄️ Brrr-illiant. Your tongue may be frozen." : score >= 30 ? "⛄ A good first snow." : "🧊 Mostly icicles, sadly. Try again!";
-    $("ob").textContent = "Best: " + best;
+    $("czTitle").textContent = "Konec hry!"; $("sayTitle").dataset.cz = "Konec hry!";
+    $("oh").textContent = score + (score === 1 ? " snowflake" : " snowflakes"); $("oh").classList.remove("hidden");
+    $("op").textContent = "That's Czech for “game over”. " + (score >= 120 ? "🏆 A legend of the Prague snow. Hardly anyone gets this far." : score >= 90 ? "❄️ Brrr-illiant. Your tongue may be frozen." : score >= 60 ? "⛄ Very good. Most people don't get this far." : score >= 30 ? "🧤 A good first snow." : "🧊 The rampouch got you. Try again!");
+    $("ob").textContent = "Best: " + best; hud();
     $("play").textContent = "Again!"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
   function moveTo(e) { var r = cv.getBoundingClientRect(); tx = Math.max(30, Math.min(W - 30, e.clientX - r.left)); }
@@ -171,6 +208,18 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; }
   document.addEventListener("touchmove", function (e) { if (e.target === cv) e.preventDefault(); }, { passive: false });
   addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") tx = Math.max(30, tx - 40); if (e.key === "ArrowRight") tx = Math.min(W - 30, tx + 40); });
   $("play").onclick = newGame;
+  var czVoice = null;
+  function loadVoice() { try { czVoice = speechSynthesis.getVoices().filter(function (v) { return /^cs/i.test(v.lang); })[0] || null; } catch (e) {} }
+  if ("speechSynthesis" in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+  function speak(btn) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(btn.dataset.cz); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = .85;
+      btn.classList.add("playing"); u.onend = u.onerror = function () { btn.classList.remove("playing"); }; setTimeout(function () { btn.classList.remove("playing"); }, 2500);
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".say"), function (b) { b.addEventListener("click", function () { speak(b); }); });
   $("share").onclick = function () {
     var text = "I caught " + score + " snowflakes on my tongue in Prague's first snow ❄️👅";
     if (navigator.share) navigator.share({ title: "Tongue Out", text: text, url: location.href }).catch(function () {});
