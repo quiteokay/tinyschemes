@@ -232,7 +232,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   fetch("trip.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(render).then(jumpToDay);
   function jumpToDay() { var h = location.hash.slice(1), t = h && document.getElementById(h); if (t) setTimeout(function () { t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300); }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.57";
+  var PAGE_VER = "0.71";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
