@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#16182b">
+<title>Orloj Says (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #e8c766; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #16182b; color: #fff; font: 16px/1.45 var(--sans); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 32px/1.05 var(--serif); margin: 10px 0 2px; color: var(--gold); }
+.sub { margin: 0 0 14px; opacity: .8; font-size: 15px; }
+.tower { position: relative; background: linear-gradient(#4b4036, #3a3129); border-radius: 120px 120px 18px 18px; padding: 44px 16px 14px; box-shadow: inset 0 0 0 4px #2a231d; }
+.tower::before { content: ""; position: absolute; left: 50%; top: -20px; transform: translateX(-50%); border: 0 solid transparent; border-width: 0 70px 40px; border-bottom-color: #2a231d; }
+.tower .roofstar { position: absolute; left: 50%; top: -36px; transform: translateX(-50%); font-size: 22px; }
+.wins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.win { position: relative; aspect-ratio: 1 / 1.08; border: 0; padding: 0; border-radius: 999px 999px 10px 10px; background: #0f1020; box-shadow: inset 0 0 0 4px #c9a54a, inset 0 0 0 8px #2a231d; cursor: pointer; overflow: hidden; transition: background .15s, transform .1s; }
+.win:active { transform: scale(.97); }
+.win .fig { position: absolute; inset: 14% 12% 8%; display: grid; place-items: center; opacity: .18; transition: opacity .12s, transform .12s; }
+.win svg { width: 62%; height: auto; }
+.win .emb { position: absolute; right: 14%; bottom: 22%; font-size: clamp(22px, 7vw, 32px); }
+.win .nm { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font: 700 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #2a231d; opacity: 0; }
+.win.lit { background: radial-gradient(circle at 50% 40%, #fff1b8, var(--c) 75%); }
+.win.lit .fig { opacity: 1; transform: translateY(-3px); }
+.win.lit .nm { opacity: .8; }
+.win[data-i="0"] { --c: #e2766f; } .win[data-i="1"] { --c: #7fb0e0; } .win[data-i="2"] { --c: #8fc4a6; } .win[data-i="3"] { --c: #e0b25c; }
+.dial { margin: 16px auto 0; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle, #4f8fc0 0 45%, #2b1d14 46% 64%, #c9a54a 65% 70%, #16182b 71%); box-shadow: 0 0 0 4px #c9a54a; position: relative; display: grid; place-items: center; }
+.dial .hand { position: absolute; left: 50%; top: 50%; width: 4px; height: 38px; background: var(--gold); border-radius: 2px; transform-origin: 50% 0; transform: rotate(180deg); transition: transform .5s; }
+.dial b { position: relative; font: 700 26px var(--serif); color: #fff; text-shadow: 0 1px 4px #000; }
+.side { position: absolute; bottom: 30px; font-size: 34px; transition: transform .2s; }
+.side.l { left: -6px; } .side.r { right: -6px; }
+.ring { animation: ring .25s 6 alternate; }
+@keyframes ring { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+.crow { animation: crow .4s 3 alternate; }
+@keyframes crow { from { transform: translateY(0) scale(1); } to { transform: translateY(-10px) scale(1.2); } }
+.status { text-align: center; font: 700 20px var(--serif); margin: 16px 0 4px; min-height: 28px; }
+.meta { display: flex; justify-content: center; gap: 22px; opacity: .85; font-size: 15px; }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 15px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #2a1d00; margin-top: 14px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.hidden { display: none !important; }
+.note { font-size: 13px; opacity: .6; text-align: center; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Orloj Says</h1>
+  <p class="sub">Every hour the apostles parade past the windows of Prague's Astronomical Clock. Watch their order, then repeat it.</p>
+  <div class="tower">
+    <span class="roofstar">⭐</span>
+    <span class="side l" id="death" title="Death">💀</span>
+    <span class="side r" id="rooster" title="Rooster">🐓</span>
+    <div class="wins" id="wins"></div>
+    <div class="dial"><div class="hand" id="hand"></div><b id="lvl">0</b></div>
+  </div>
+  <div class="status" id="status">Ready when you are</div>
+  <div class="meta"><span>Best: <b id="best">0</b></span></div>
+  <button class="btn" id="go">Ring the hour 🔔</button>
+  <button class="btn ghost hidden" id="share">Share my score</button>
+  <p class="note">🔊 Sound on for the bells. Death rings his bell if you slip up, and the rooster crows every 5 rounds.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var APOSTLES = [
+    { name: "Peter", emb: "🗝️", robe: "#a8322d", f: 523.25 },
+    { name: "Paul", emb: "⚔️", robe: "#3d6fb0", f: 659.25 },
+    { name: "John", emb: "🍷", robe: "#2f7d4f", f: 783.99 },
+    { name: "Andrew", emb: "✖️", robe: "#b07a1d", f: 1046.5 }
+  ];
+  function figure(robe) {
+    return '<svg viewBox="0 0 60 90" aria-hidden="true"><circle cx="30" cy="18" r="11" fill="#f2d2b6"/><path d="M19 16 q11 -16 22 0 q-2 -10 -11 -10 q-9 0 -11 10z" fill="#e8c766"/>' +
+      '<circle cx="30" cy="18" r="15" fill="none" stroke="#e8c766" stroke-width="2" opacity=".8"/>' +
+      '<path d="M14 88 L20 36 Q30 30 40 36 L46 88 Z" fill="' + robe + '"/><path d="M24 36 L30 60 L36 36" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>' +
+      '<path d="M22 26 q8 10 16 0" fill="#7a5a3a" opacity=".9"/></svg>';
+  }
+  $("wins").innerHTML = APOSTLES.map(function (a, i) {
+    return '<button class="win" data-i="' + i + '" aria-label="' + a.name + '"><span class="fig">' + figure(a.robe) + '<span class="emb">' + a.emb + '</span></span><span class="nm">' + a.name + '</span></button>';
+  }).join("");
+  var wins = Array.prototype.slice.call(document.querySelectorAll(".win"));
+
+  var AC = null;
+  function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
+  function bell(f, dur, vol) {
+    var ac = audio(); if (!ac) return; var t = ac.currentTime;
+    [1, 2.01, 3.03].forEach(function (m, k) {
+      var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f * m;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || .25) / (k + 1.5), t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || .8) / (k + 1));
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + (dur || .8));
+    });
+  }
+  function deathBell() { bell(146.8, 1.6, .35); setTimeout(function () { bell(138.6, 1.6, .35); }, 350); }
+  function crow() { var ac = audio(); if (!ac) return; var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(500, t); o.frequency.linearRampToValueAtTime(900, t + .15); o.frequency.linearRampToValueAtTime(700, t + .45); o.frequency.linearRampToValueAtTime(950, t + .6); o.frequency.linearRampToValueAtTime(400, t + .9);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.08, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + .95); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 1); }
+
+  var seq = [], pos = 0, accepting = false, best = 0, round = 0, timers = [];
+  try { best = +localStorage.getItem("orlojBest") || 0; } catch (e) {} $("best").textContent = best;
+  function light(i, ms) { var w = wins[i]; w.classList.add("lit"); bell(APOSTLES[i].f); timers.push(setTimeout(function () { w.classList.remove("lit"); }, ms)); }
+  function setRound(n) { round = n; $("lvl").textContent = n; $("hand").style.transform = "rotate(" + (180 + n * 30) + "deg)"; }
+  function playSeq() {
+    accepting = false; $("status").textContent = "Watch the parade… 👀";
+    var gap = Math.max(260, 650 - seq.length * 30), on = gap * .7;
+    seq.forEach(function (i, k) { timers.push(setTimeout(function () { light(i, on); }, 700 + k * gap)); });
+    timers.push(setTimeout(function () { accepting = true; pos = 0; $("status").textContent = "Your turn! (" + seq.length + ")"; }, 700 + seq.length * gap));
+  }
+  function next() {
+    seq.push(Math.floor(Math.random() * 4)); setRound(seq.length - 1);
+    if (round > 0 && round % 5 === 0) { $("rooster").classList.remove("crow"); void $("rooster").offsetWidth; $("rooster").classList.add("crow"); crow(); }
+    playSeq();
+  }
+  function start() {
+    audio(); timers.forEach(clearTimeout); timers = []; seq = []; setRound(0);
+    $("go").classList.add("hidden"); $("share").classList.add("hidden"); next();
+  }
+  function fail() {
+    accepting = false; var score = seq.length - 1;
+    $("death").classList.remove("ring"); void $("death").offsetWidth; $("death").classList.add("ring"); deathBell();
+    wins[seq[pos]].classList.add("lit"); timers.push(setTimeout(function () { wins[seq[pos]].classList.remove("lit"); }, 900));
+    if (score > best) { best = score; try { localStorage.setItem("orlojBest", best); } catch (e) {} $("best").textContent = best; }
+    $("status").textContent = "💀 Death rings the bell! You remembered " + score + (score === 1 ? " round." : " rounds.");
+    $("go").textContent = "Try again 🔔"; $("go").classList.remove("hidden"); $("share").classList.remove("hidden");
+  }
+  wins.forEach(function (w, i) {
+    w.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); if (!accepting) return;
+      light(i, 220);
+      if (i !== seq[pos]) return fail();
+      pos++;
+      if (pos === seq.length) { accepting = false; $("status").textContent = ["Bravo! ✨", "Perfect! 🔔", "Výborně! ✨"][Math.floor(Math.random() * 3)]; timers.push(setTimeout(next, 700)); }
+    });
+  });
+  $("go").onclick = start;
+  $("share").onclick = function () {
+    var text = "I followed the Prague Orloj apostles for " + (seq.length - 1) + " rounds in Orloj Says 🔔💀🐓";
+    if (navigator.share) navigator.share({ title: "Orloj Says", text: text, url: location.href }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + location.href).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+})();
+</script>
+</body>
+</html>
