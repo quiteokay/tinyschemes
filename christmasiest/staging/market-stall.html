@@ -63,7 +63,7 @@ body { overflow-x: hidden; }
 .trayhead { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 6px; }
 .trayhead b { font: 700 20px var(--serif); }
 .tray { min-height: 62px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; padding: 8px; border: 2px dashed var(--line); border-radius: 14px; }
-.tray:empty::before { content: "Tap money below to give change. Tap here to take it back."; color: var(--muted); font-size: 13px; padding: 10px 4px; }
+.tray:empty::before { content: "Tap money to add. Tap here to take it back."; color: var(--muted); font-size: 13px; padding: 10px 4px; }
 .money { margin-top: 12px; }
 .money .row { display: flex; gap: 6px; align-items: center; }
 .money .row + .row { margin-top: 10px; }
@@ -274,8 +274,10 @@ body { overflow-x: hidden; }
       var card = $("ccard");
       setTimeout(function () { card.classList.add("out"); }, 650);
       setTimeout(function () {
-        $("paidok").classList.remove("on"); card.classList.remove("out");
-        if (running) { newCustomer(); card.classList.remove("in"); void card.offsetWidth; card.classList.add("in"); }
+        $("paidok").classList.remove("on");
+        // jump back without animating (so it doesn't slide in from the left), then slide the new customer in from the right
+        card.style.transition = "none"; card.classList.remove("out", "in"); void card.offsetWidth; card.style.transition = "";
+        if (running) { newCustomer(); card.classList.add("in"); }
         busy = false;
       }, 900);
     } else {
