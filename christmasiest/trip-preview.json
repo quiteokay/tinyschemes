@@ -663,7 +663,7 @@
           "lng": 14.4221
         },
         {
-          "src": "photos/2026-12-06-quartet-live.mp4",
+          "src": "photos/2026-12-06-quartet-live-full.mp4",
           "thumb": "photos/thumbs/2026-12-06-quartet-live.jpg",
           "caption": "The quartet live",
           "lat": 50.0864,
@@ -714,8 +714,8 @@
       ]
     }
   ],
-  "version": "0.77.05",
-  "updated": "Dec 7, 6:43 PM",
+  "version": "0.77.06",
+  "updated": "Dec 7, 6:45 PM",
   "markets": [
     {
       "name": "Old Town Square market",
