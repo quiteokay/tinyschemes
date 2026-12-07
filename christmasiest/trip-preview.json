@@ -470,8 +470,8 @@
     {
       "date": "2026-12-06",
       "place": "prague",
-      "title": "Castle lights, Lada's Christmas and an 1886 saxophone",
-      "text": "A late breakfast back at the Náměstí Míru market: Prague ham carved off the spit (89 Kč per 100 grams), with rye bread and sauces, and the stall's soup of the day, bean soup with smoked sausage.\n\nIn the evening we went up to Prague Castle for the view over the rooftops of Malá Strana, with St. Nicholas Church glowing below, then walked down Mostecká under the Lesser Town Bridge Tower and across Charles Bridge.\n\nIn Old Town we found \"Lada's Christmas\" on Mariánské náměstí, where the shop windows are full of Josef Lada's characters (the same artist as on our mulled-wine cup). A choir was singing at the market in the park behind the Old Town Hall, and even a garbage truck rolled past strung with Christmas lights.\n\nDinner was at Bistro Pho Viet Nam on Náprstkova, a little Vietnamese place you reach through the back of a mini market: phở gà (chicken noodle soup) and stir-fried rice noodles with crispy shallots. Then a whole wall of rubber ducks on Karlova, and buchtičky (little Czech sweet buns in vanilla cream) with mulled wine.\n\nWe finished at AghaRTA with the Jaroslav Šindler Quartet. The saxophonist told us his Yamaha sax was from 1886, before motorcycles existed. (Yamaha was founded in 1887, so it's either a prototype or a very good story.) One tune was called \"Twenty Bars\" (that's the sheet music on the stand), and he said another could be played the same upside down.\n\nAfter the show we walked through Wenceslas Square, its trees still lit just before midnight, and took the metro home.",
+      "title": "Castle lights, Lada's Christmas and a Yamaha from 1887",
+      "text": "A late breakfast back at the Náměstí Míru market: Prague ham carved off the spit (89 Kč per 100 grams), with rye bread and sauces, and the stall's soup of the day, bean soup with smoked sausage.\n\nIn the evening we went up to Prague Castle for the view over the rooftops of Malá Strana, with St. Nicholas Church glowing below, then walked down Mostecká under the Lesser Town Bridge Tower and across Charles Bridge.\n\nIn Old Town we found \"Lada's Christmas\" on Mariánské náměstí, where the shop windows are full of Josef Lada's characters (the same artist as on our mulled-wine cup). A choir was singing at the market in the park behind the Old Town Hall, and even a garbage truck rolled past strung with Christmas lights.\n\nDinner was at Bistro Pho Viet Nam on Náprstkova, a little Vietnamese place you reach through the back of a mini market: phở gà (chicken noodle soup) and stir-fried rice noodles with crispy shallots. Then a whole wall of rubber ducks on Karlova, and buchtičky (little Czech sweet buns in vanilla cream) with mulled wine.\n\nWe finished at AghaRTA with the Jaroslav Šindler Quartet. The saxophonist played a Yamaha and reminded us the company dates back to 1887, long before Yamaha made motorcycles. One tune was called \"Twenty Bars\" (that's the sheet music on the stand), and he said another could be played the same upside down.\n\nAfter the show we walked through Wenceslas Square, its trees still lit just before midnight, and took the metro home.",
       "stops": [
         {
           "name": "Náměstí Míru market",
@@ -686,8 +686,8 @@
         }
       ],
       "quote": {
-        "text": "My Yamaha is from 1886, before motorcycles existed.",
-        "by": "The saxophonist at AghaRTA"
+        "text": "Yamaha: making music since 1887. The motorcycles came later.",
+        "by": "The saxophonist at AghaRTA (more or less)"
       },
       "games": [
         {
@@ -700,8 +700,8 @@
       ]
     }
   ],
-  "version": "0.77.09",
-  "updated": "Dec 7, 7:09 PM",
+  "version": "0.77.10",
+  "updated": "Dec 7, 7:23 PM",
   "markets": [
     {
       "name": "Old Town Square market",
