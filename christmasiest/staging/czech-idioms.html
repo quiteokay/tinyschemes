@@ -81,8 +81,8 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
   <section id="start">
     <div class="card">
       <p class="lead">Czech has some wonderfully strange sayings. We'll show you one in Czech. You guess what it means.</p>
-      <p class="muted">Miss on your first guess? You'll get the word-for-word translation as a hint and one more try.</p>
-      <p class="muted">✨ 2 points first try · 1 point with the hint · 10 idioms</p>
+      <p class="muted">💡 You'll see the word-for-word translation as a hint. One guess each.</p>
+      <p class="muted">✨ 1 point per idiom · 10 idioms</p>
       <button class="btn" id="go">Let's go 🇨🇿</button>
     </div>
   </section>
@@ -136,12 +136,12 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
     { cz: "Mít knedlík v krku", lit: "To have a dumpling in your throat", m: "To have a lump in your throat", d: ["To have eaten far too much", "To have a sore throat", "To be a picky eater"] },
     { cz: "Bez práce nejsou koláče", lit: "Without work there are no kolaches", m: "No pain, no gain", d: ["Grandma's baking is the best", "Dessert comes before work", "Don't count your chickens before they hatch"] }
   ];
-  var N = 10, deck = [], idx = 0, results = [], tries = 0, cur;
+  var N = 10, deck = [], idx = 0, results = [], cur;
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function show(id) { ["start", "round", "end"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); scrollTo(0, 0); }
   function total() { return results.reduce(function (a, b) { return a + b; }, 0); }
   function drawProg() {
-    var h = ""; for (var i = 0; i < N; i++) { var r = results[i], c = r === undefined ? (i === idx && !$("round").classList.contains("hidden") ? "cur" : "") : r === 2 ? "done" : r === 1 ? "half" : "miss"; h += '<i class="' + c + '"></i>'; }
+    var h = ""; for (var i = 0; i < N; i++) { var r = results[i], c = r === undefined ? (i === idx && !$("round").classList.contains("hidden") ? "cur" : "") : r === 1 ? "done" : "miss"; h += '<i class="' + c + '"></i>'; }
     $("prog").innerHTML = h;
   }
   var czVoice = null;
@@ -157,11 +157,11 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
   if ("speechSynthesis" in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
 
   function round() {
-    cur = deck[idx]; tries = 0;
+    cur = deck[idx];
     $("rk").textContent = "Idiom " + (idx + 1) + " of " + N;
     $("pts").textContent = "Score " + total();
     $("cz").textContent = cur.cz;
-    $("lit").classList.add("hidden");
+    $("lit").innerHTML = "<small>💡 Word for word</small>“" + cur.lit + "”"; $("lit").classList.remove("hidden");
     $("say").classList.toggle("hidden", !("speechSynthesis" in window));
     var opts = shuffle([cur.m].concat(cur.d));
     $("opts").innerHTML = opts.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + o + '</button>'; }).join("");
@@ -173,24 +173,13 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(cur.cz); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = .95; speechSynthesis.speak(u); } catch (e) {}
   };
   var YES = ["Výborně!", "Správně!", "Bravo!", "Paráda!"], NO = ["Ale ne!", "Škoda!", "Oops!"];
-  var HINT = ["Not quite!", "Close, but no knedlík.", "Try again!"];
   function answer(o, btn) {
-    var ok = o === cur.m; tries++;
-    if (!ok && tries === 1) {
-      // first miss: show the word-for-word translation as a hint and allow one more guess
-      btn.classList.add("wrong"); btn.disabled = true;
-      $("lit").innerHTML = "<small>💡 Hint: word for word</small>“" + cur.lit + "”"; $("lit").classList.remove("hidden");
-      $("fb").innerHTML = "<b>" + HINT[Math.floor(Math.random() * HINT.length)] + "</b><p>Here's what it says word for word. One more guess for 1 point.</p>";
-      $("fb").classList.remove("hidden");
-      setTimeout(function () { $("lit").scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 100);
-      return;
-    }
-    var pts = ok ? (tries === 1 ? 2 : 1) : 0;
+    var ok = o === cur.m;
+    var pts = ok ? 1 : 0;
     results.push(pts);
     Array.prototype.forEach.call($("opts").children, function (b) { b.disabled = true; if (b.textContent === cur.m) b.classList.add("right"); });
     if (!ok) btn.classList.add("wrong");
-    $("lit").innerHTML = "<small>Word for word</small>“" + cur.lit + "”"; $("lit").classList.remove("hidden");
-    $("fb").innerHTML = "<b>" + (ok ? YES[Math.floor(Math.random() * YES.length)] + " +" + pts : NO[Math.floor(Math.random() * NO.length)]) + "</b><p><i lang='cs'>" + cur.cz + "</i> means <b style='font:inherit;font-weight:700'>" + cur.m.charAt(0).toLowerCase() + cur.m.slice(1) + "</b>.</p>";
+    $("fb").innerHTML = "<b>" + (ok ? YES[Math.floor(Math.random() * YES.length)] : NO[Math.floor(Math.random() * NO.length)]) + "</b><p><i lang='cs'>" + cur.cz + "</i> means <b style='font:inherit;font-weight:700'>" + cur.m.charAt(0).toLowerCase() + cur.m.slice(1) + "</b>.</p>";
     $("fb").classList.remove("hidden");
     $("next").textContent = idx === N - 1 ? "See my score →" : "Next idiom →";
     $("next").classList.remove("hidden");
@@ -201,20 +190,20 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
   }
   function end() {
     var t = total();
-    $("score").textContent = t + " / " + (N * 2);
-    $("rank").textContent = t >= 19 ? "🏆 Rodilý mluvčí. You're basically a native speaker." :
-      t >= 15 ? "🍺 You could order a beer and a pun." :
-      t >= 10 ? "🥟 Halfway to dumpling fluency." :
-      t >= 5 ? "🗺️ It's still a bit of a Spanish village to you." : "🍷 Too much svařák? Try again.";
-    $("recap").innerHTML = deck.map(function (d, i) { return "<li>" + ["❌", "💡", "✅"][results[i]] + " <b lang='cs'>" + d.cz + "</b><span>" + d.lit + " → " + d.m + "</span></li>"; }).join("");
+    $("score").textContent = t + " / " + N;
+    $("rank").textContent = t >= 10 ? "🏆 Rodilý mluvčí. You're basically a native speaker." :
+      t >= 8 ? "🍺 You could order a beer and a pun." :
+      t >= 5 ? "🥟 Halfway to dumpling fluency." :
+      t >= 3 ? "🗺️ It's still a bit of a Spanish village to you." : "🍷 Too much svařák? Try again.";
+    $("recap").innerHTML = deck.map(function (d, i) { return "<li>" + (results[i] ? "✅" : "❌") + " <b lang='cs'>" + d.cz + "</b><span>" + d.lit + " → " + d.m + "</span></li>"; }).join("");
     $("title").textContent = "Konec! (The end)";
-    show("end"); drawProg(); if (t >= 15) flurry();
+    show("end"); drawProg(); if (t >= 8) flurry();
   }
   function start() { deck = IDIOMS.slice(0, N); idx = 0; results = []; $("title").textContent = "Czech It Out"; round(); }
   $("go").onclick = start; $("again").onclick = start;
   $("next").onclick = function () { idx++; if (idx >= N) end(); else round(); };
   $("share").onclick = function () {
-    var text = "I scored " + total() + "/" + (N * 2) + " guessing Czech idioms 🇨🇿🥟";
+    var text = "I scored " + total() + "/" + N + " guessing Czech idioms 🇨🇿🥟";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
