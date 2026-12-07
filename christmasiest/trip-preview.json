@@ -466,10 +466,210 @@
           "photo": "photos/thumbs/2026-12-05-kampa-market-above.jpg"
         }
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "place": "prague",
+      "title": "Castle lights, Lada's Christmas and an 1886 saxophone",
+      "text": "A late breakfast back at the Náměstí Míru market: Prague ham carved off the spit (89 Kč per 100 grams), with rye bread and sauces, and the stall's soup of the day, bean soup with smoked sausage.\n\nIn the evening we went up to Prague Castle for the view over the rooftops of Malá Strana, with St. Nicholas Church glowing below, then walked down Mostecká under the Lesser Town Bridge Tower and across Charles Bridge.\n\nIn Old Town we found \"Lada's Christmas\" on Mariánské náměstí, where the shop windows are full of Josef Lada's characters (the same artist as on our mulled-wine cup). A choir was singing at the market in the park behind the Old Town Hall, and a Christmas tram strung with lights rolled past.\n\nDinner was Thai near Betlémské náměstí, with a Pilsner Urquell. Then a whole wall of rubber ducks on Karlova, and buchtičky (little Czech sweet buns in vanilla cream) with mulled wine.\n\nWe finished at AghaRTA with the Jaroslav Šindler Quartet. The saxophonist told us his Yamaha sax was from 1886, before motorcycles existed. (Yamaha was founded in 1887, so it's either a prototype or a very good story.) One tune was called \"Twenty Bars\" (that's the sheet music on the stand), and he said another could be played the same upside down.",
+      "stops": [
+        {
+          "name": "Náměstí Míru market",
+          "lat": 50.0768,
+          "lng": 14.4386
+        },
+        {
+          "name": "Prague Castle",
+          "lat": 50.0917,
+          "lng": 14.4057
+        },
+        {
+          "name": "Mostecká",
+          "lat": 50.0875,
+          "lng": 14.4057
+        },
+        {
+          "name": "Mariánské náměstí",
+          "lat": 50.087,
+          "lng": 14.4175
+        },
+        {
+          "name": "Park behind the Old Town Hall",
+          "lat": 50.0878,
+          "lng": 14.4213
+        },
+        {
+          "name": "Betlémské náměstí",
+          "lat": 50.0841,
+          "lng": 14.4175
+        },
+        {
+          "name": "AghaRTA Jazz Centrum",
+          "lat": 50.0864,
+          "lng": 14.4222
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-06-ham-and-bean-soup.jpg",
+          "thumb": "photos/thumbs/2026-12-06-ham-and-bean-soup.jpg",
+          "caption": "Breakfast: Prague ham off the spit and bean soup with smoked sausage",
+          "lat": 50.0768,
+          "lng": 14.4386
+        },
+        {
+          "src": "photos/2026-12-06-castle-view.jpg",
+          "thumb": "photos/thumbs/2026-12-06-castle-view.jpg",
+          "caption": "Prague from the castle at dusk",
+          "lat": 50.0917,
+          "lng": 14.4057
+        },
+        {
+          "src": "photos/2026-12-06-st-nicholas-from-castle.jpg",
+          "thumb": "photos/thumbs/2026-12-06-st-nicholas-from-castle.jpg",
+          "caption": "St. Nicholas Church from above",
+          "lat": 50.0917,
+          "lng": 14.4057
+        },
+        {
+          "src": "photos/2026-12-06-mostecka.jpg",
+          "thumb": "photos/thumbs/2026-12-06-mostecka.jpg",
+          "caption": "Down Mostecká toward the Lesser Town Bridge Tower",
+          "lat": 50.0875,
+          "lng": 14.4057
+        },
+        {
+          "src": "photos/2026-12-06-marianske-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-06-marianske-tree.jpg",
+          "caption": "The tree on Mariánské náměstí, \"Lada's Christmas\"",
+          "lat": 50.0869,
+          "lng": 14.4175
+        },
+        {
+          "src": "photos/2026-12-06-lada-window.jpg",
+          "thumb": "photos/thumbs/2026-12-06-lada-window.jpg",
+          "caption": "Satia with Josef Lada's characters in a shop window",
+          "lat": 50.0871,
+          "lng": 14.4176
+        },
+        {
+          "src": "photos/2026-12-06-choir.mp4",
+          "thumb": "photos/thumbs/2026-12-06-choir.jpg",
+          "caption": "A choir at the market behind the Old Town Hall",
+          "lat": 50.0878,
+          "lng": 14.4213,
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-06-agharta-door.jpg",
+          "thumb": "photos/thumbs/2026-12-06-agharta-door.jpg",
+          "caption": "AghaRTA, down the steps at Železná 16",
+          "lat": 50.0864,
+          "lng": 14.4221
+        },
+        {
+          "src": "photos/2026-12-06-betlemske-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-06-betlemske-tree.jpg",
+          "caption": "The tree on Betlémské náměstí",
+          "lat": 50.0841,
+          "lng": 14.4175
+        },
+        {
+          "src": "photos/2026-12-06-christmas-tram.mp4",
+          "thumb": "photos/thumbs/2026-12-06-christmas-tram.jpg",
+          "caption": "The Christmas tram",
+          "lat": 50.0843,
+          "lng": 14.4165,
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-06-pilsner.jpg",
+          "thumb": "photos/thumbs/2026-12-06-pilsner.jpg",
+          "caption": "A Pilsner Urquell with dinner",
+          "lat": 50.0843,
+          "lng": 14.4159
+        },
+        {
+          "src": "photos/2026-12-06-thai-soup.jpg",
+          "thumb": "photos/thumbs/2026-12-06-thai-soup.jpg",
+          "caption": "Thai noodle soup",
+          "lat": 50.0843,
+          "lng": 14.4158
+        },
+        {
+          "src": "photos/2026-12-06-thai-noodles.jpg",
+          "thumb": "photos/thumbs/2026-12-06-thai-noodles.jpg",
+          "caption": "Stir-fried noodles",
+          "lat": 50.0843,
+          "lng": 14.4158
+        },
+        {
+          "src": "photos/2026-12-06-karlova-night.jpg",
+          "thumb": "photos/thumbs/2026-12-06-karlova-night.jpg",
+          "caption": "Karlova at night",
+          "lat": 50.086,
+          "lng": 14.4173
+        },
+        {
+          "src": "photos/2026-12-06-rubber-ducks.jpg",
+          "thumb": "photos/thumbs/2026-12-06-rubber-ducks.jpg",
+          "caption": "A whole wall of rubber ducks",
+          "lat": 50.0863,
+          "lng": 14.419
+        },
+        {
+          "src": "photos/2026-12-06-buchticky.jpg",
+          "thumb": "photos/thumbs/2026-12-06-buchticky.jpg",
+          "caption": "Buchtičky in vanilla cream, with mulled wine",
+          "lat": 50.0877,
+          "lng": 14.4207
+        },
+        {
+          "src": "photos/2026-12-06-buchticky-satia.jpg",
+          "thumb": "photos/thumbs/2026-12-06-buchticky-satia.jpg",
+          "caption": "Satia and the buchtičky",
+          "lat": 50.0879,
+          "lng": 14.4209
+        },
+        {
+          "src": "photos/2026-12-06-sindler-quartet.jpg",
+          "thumb": "photos/thumbs/2026-12-06-sindler-quartet.jpg",
+          "caption": "The Jaroslav Šindler Quartet at AghaRTA",
+          "lat": 50.0864,
+          "lng": 14.4221
+        },
+        {
+          "src": "photos/2026-12-06-twenty-bars.jpg",
+          "thumb": "photos/thumbs/2026-12-06-twenty-bars.jpg",
+          "caption": "\"Twenty Bars\" on the music stand",
+          "lat": 50.0864,
+          "lng": 14.4221
+        },
+        {
+          "src": "photos/2026-12-06-double-bass.jpg",
+          "thumb": "photos/thumbs/2026-12-06-double-bass.jpg",
+          "caption": "On double bass",
+          "lat": 50.0864,
+          "lng": 14.4221
+        }
+      ],
+      "quote": {
+        "text": "My Yamaha is from 1886, before motorcycles existed.",
+        "by": "The saxophonist at AghaRTA"
+      },
+      "games": [
+        {
+          "title": "Czech It Out",
+          "sub": "Ten Czech sayings, like \"to have butter on your head\". Can you guess what they really mean?",
+          "emoji": "🧈",
+          "src": "staging/czech-idioms.html?embed=1",
+          "photo": "photos/thumbs/2026-12-06-lada-window.jpg"
+        }
+      ]
     }
   ],
-  "version": "0.74.01",
-  "updated": "Dec 6, 1:21 PM",
+  "version": "0.77.02",
+  "updated": "Dec 7, 6:36 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -494,7 +694,8 @@
       "lng": 14.4372,
       "dates": [
         "2026-12-04",
-        "2026-12-05"
+        "2026-12-05",
+        "2026-12-06"
       ]
     },
     {
@@ -503,6 +704,22 @@
       "lng": 14.4086,
       "dates": [
         "2026-12-05"
+      ]
+    },
+    {
+      "name": "Lada's Christmas, Mariánské náměstí",
+      "lat": 50.087,
+      "lng": 14.4175,
+      "dates": [
+        "2026-12-06"
+      ]
+    },
+    {
+      "name": "Václavské Vánoce, park behind the Old Town Hall",
+      "lat": 50.0878,
+      "lng": 14.4213,
+      "dates": [
+        "2026-12-06"
       ]
     }
   ]

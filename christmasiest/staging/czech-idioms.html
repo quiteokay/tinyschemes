@@ -72,7 +72,7 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
 <header>
   <canvas id="snow"></canvas>
   <div class="wrap">
-    <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+    <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
     <h1 id="title">Czech It Out</h1>
     <div class="prog" id="prog"></div>
   </div>
@@ -119,6 +119,11 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  // Opened inside the trip page: the back link closes the game instead of navigating away
+  if (/[?&]embed=1/.test(location.search)) {
+    $("stag").remove(); $("back").textContent = "✕ Close";
+    $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); };
+  }
   // Fixed set and order. Each idiom has its own wrong answers, so answers to other idioms never show up as options.
   var IDIOMS = [
     { cz: "Mít máslo na hlavě", lit: "To have butter on your head", m: "To have a guilty conscience", d: ["To be very wealthy", "To be a terrible cook", "To have a bad hair day"] },
