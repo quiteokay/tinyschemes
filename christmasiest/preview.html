@@ -194,6 +194,15 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 .lb[hidden] { display: none; }
 .lb { touch-action: none; overscroll-behavior: contain; }
 .lb img { max-width: 100vw; max-height: 100vh; max-height: 100dvh; object-fit: contain; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lbend { color: #fff; text-align: center; padding: 24px; max-width: 22em; }
+.lbend-tree { font-size: 64px; animation: lbtree 2.4s ease-in-out infinite; }
+@keyframes lbtree { 50% { transform: translateY(-6px) rotate(-4deg); } }
+.lbend b { display: block; font: 700 34px var(--serif); margin: 10px 0 8px; }
+.lbend p { color: #ddd !important; font-size: 16px; line-height: 1.5; }
+.lbend span { display: block; margin: 14px 0 22px; font: italic 18px var(--serif); color: #ffd98a; }
+.lb .lbend button { position: static; display: block; width: auto; height: auto; margin: 10px auto 0; padding: 11px 20px; border-radius: 999px; font: 600 15px var(--sans); }
+.lb .lbend #lbendx { background: #fff; color: #1f3a2e; }
+.lb.atend #lbhint { display: none; }
 .lb .lbtext { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, rgba(0,0,0,.75), rgba(0,0,0,0)); pointer-events: none; transition: opacity .2s; }
 .lb.zoomed .lbtext, .lb.zoomed .prev, .lb.zoomed .next { opacity: 0; pointer-events: none; }
 .lb p { color: #eee; margin: 0 auto; text-align: center; max-width: 40em; }
@@ -237,6 +246,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <button class="x" id="lbx" aria-label="Close">×</button>
   <button class="prev" id="lbp" aria-label="Previous photo">‹</button>
+  <div class="lbend" id="lbend" hidden><div class="lbend-tree">🎄</div><b>Fin… for now</b><p>That's every photo so far. More coming as the markets keep calling.</p><span>Love, Satia &amp; Anthony</span><button type="button" id="lbendx">Back to the trip</button><button type="button" id="lbendtop">See them again from the start</button></div>
   <img id="lbimg" alt=""><video id="lbvid" controls playsinline preload="metadata" hidden></video>
   <div class="lbtext"><p id="lbcap"></p><p id="lbhint" style="color:#aaa;font-size:12px;margin-top:6px">Pinch to zoom · swipe for more · swipe down to close</p></div>
   <button class="next" id="lbn" aria-label="Next photo">›</button>
@@ -275,7 +285,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.77.07";
+  var PAGE_VER = "0.77.08";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -455,16 +465,23 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     function zReset(anim) { zs = 1; zx = 0; zy = 0; zApply(anim); }
     // zoom to scale s, keeping the screen point (px, py) still
     function zTo(s, px, py, anim) { s = Math.max(1, Math.min(5, s)); var cx = px - innerWidth / 2, cy = py - innerHeight / 2; zx = cx - (cx - zx) * s / zs; zy = cy - (cy - zy) * s / zs; zs = s; if (zs <= 1.01) { zs = 1; zx = zy = 0; } zClamp(); zApply(anim); }
-    function show(n) { zReset(false); cur_n = (n + photoList.length) % photoList.length; var ph = photoList[cur_n];
-      var im = document.getElementById("lbimg"), vd = document.getElementById("lbvid"); vd.pause();
+    function show(n) { zReset(false);
+      var im = document.getElementById("lbimg"), vd = document.getElementById("lbvid"), en = document.getElementById("lbend"); vd.pause();
+      // past the last photo: a little "fin, for now" card instead of looping back to the start
+      if (n >= photoList.length) { cur_n = photoList.length; im.hidden = vd.hidden = true; vd.removeAttribute("src"); en.hidden = false; lb.classList.add("atend");
+        document.getElementById("lbcap").textContent = ""; document.getElementById("lbp").hidden = false; document.getElementById("lbn").hidden = true; lb.hidden = false; document.documentElement.classList.add("fsopen"); return; }
+      en.hidden = true; lb.classList.remove("atend");
+      cur_n = Math.max(0, n); var ph = photoList[cur_n];
       if (ph.type === "video") { im.hidden = true; vd.hidden = false; vd.poster = ph.thumb || ""; vd.src = ph.src; vd.play().catch(function () {}); }
       else { vd.hidden = true; vd.removeAttribute("src"); im.hidden = false; im.src = ph.src; im.alt = ph.caption; }
       document.getElementById("lbcap").textContent = ph.caption;
-      document.getElementById("lbp").hidden = document.getElementById("lbn").hidden = photoList.length < 2; lb.hidden = false; document.documentElement.classList.add("fsopen"); }
+      document.getElementById("lbp").hidden = cur_n === 0; document.getElementById("lbn").hidden = false; lb.hidden = false; document.documentElement.classList.add("fsopen"); }
     tl.addEventListener("click", function (e) { var b = e.target.closest(".photos button"); if (b) show(+b.dataset.n); });
     function closeLb() { zReset(false); lb.hidden = true; document.getElementById("lbvid").pause(); if (!document.querySelector(".fs")) document.documentElement.classList.remove("fsopen"); }
     window.__show = show;
     document.getElementById("lbx").onclick = closeLb;
+    document.getElementById("lbendx").onclick = closeLb;
+    document.getElementById("lbendtop").onclick = function () { show(0); };
     document.getElementById("lbp").onclick = function () { show(cur_n - 1); };
     document.getElementById("lbn").onclick = function () { show(cur_n + 1); };
     lb.addEventListener("click", function (e) { if (e.target === lb && zs === 1) closeLb(); });
@@ -473,7 +490,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
     lb.addEventListener("touchstart", function (e) {
       lastTouch = Date.now();
-      sw = im0.hidden ? document.getElementById("lbvid") : im0;
+      sw = lb.classList.contains("atend") ? document.getElementById("lbend") : im0.hidden ? document.getElementById("lbvid") : im0;
       if (e.touches.length === 2 && !im0.hidden) { sx = null; pan = null; pinch = { d: dist(e.touches), s: zs, mx: (e.touches[0].clientX + e.touches[1].clientX) / 2, my: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
       if (e.touches.length !== 1) return;
       var t = e.touches[0];
@@ -495,13 +512,13 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       if (e.touches.length === 0 && now - lastTap < 300 && !im0.hidden && (zs > 1 || (sx != null && Math.abs(t0.clientX - sx) < 20))) { lastTap = 0; sx = null; swiped = true; if (zs > 1) zReset(true); else zTo(2.5, t0.clientX, t0.clientY, true); return; }
       lastTap = now;
       if (sx == null) return; var t = t0, dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && photoList.length > 1) {
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && !(dx > 0 && cur_n === 0) && !(dx < 0 && cur_n >= photoList.length)) {
         // keep going the way it was swiped, then slide the next photo in from the other side
         swiped = true; var dir = dx < 0 ? 1 : -1, wv = innerWidth;
         sw.style.transition = "transform .18s ease-in, opacity .18s"; sw.style.transform = "translateX(" + (-dir * wv) + "px)"; sw.style.opacity = "0";
         setTimeout(function () {
           sw.style.transition = "none"; sw.style.opacity = "0"; sw.style.transform = "translateX(" + (dir * wv) + "px)";
-          show(cur_n + dir); sw.style.transform = ""; sw.style.opacity = ""; sw = im0.hidden ? document.getElementById("lbvid") : im0;
+          show(cur_n + dir); sw.style.transform = ""; sw.style.opacity = ""; sw = lb.classList.contains("atend") ? document.getElementById("lbend") : im0.hidden ? document.getElementById("lbvid") : im0;
           sw.style.opacity = "0"; sw.style.transform = "translateX(" + (dir * wv) + "px)";
           var go = function () { sw.style.opacity = "1"; void sw.offsetWidth; sw.style.transition = "transform .25s ease-out"; sw.style.transform = "translateX(0)"; };
           (sw.decode ? sw.decode() : Promise.resolve()).then(go, go);
