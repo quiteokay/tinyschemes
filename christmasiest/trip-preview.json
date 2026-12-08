@@ -703,7 +703,7 @@
       "date": "2026-12-07",
       "place": "prague",
       "title": "Lunch by train, Kofola three ways and Hot Line at AghaRTA",
-      "text": "We set out around one, past a giant inflatable gingerbread man climbing up a balcony, and ate at Výtopna on Wenceslas Square, where model trains bring your food and drinks along tracks that run past every table. Each seat has its own stop (ours was 22A), and a screen shows how many meters away your train is before it even comes around the corner. We had the pulled beef burger with fermented vegetables and wasabi mayonnaise.\n\nThen the Christmas market on Náměstí Republiky, next to the Municipal House and the Powder Tower: towers of beeswax candles, slabs of lokum (Turkish delight) by the 100 grams, and souvenir cup number two, this time with gingerbread punch (80 Kč). Yum. We cut through the Palladium mall on the way out.\n\nIt's cold, so we took the metro to Nový Smíchov to stock up on hand warmers at Decathlon.\n\nAnthony also tried Kofola three ways: from the fountain, and from the bottle as Original and Nulka (no sugar). The fountain one is the fizziest, and the best. All three share the same strange, good flavor. Kofola was created in Czechoslovakia in 1960 as an answer to Coca-Cola, made from a syrup called Kofo with 14 herbal and fruit ingredients, including apple, cherry, currant, raspberry, cinnamon, orange peel and a dash of licorice. It has less sugar than Coke and no phosphoric acid, so it tastes less candy-sweet and more herbal: a little sweet-and-sour, with a licorice finish.\n\nA trdelník from the Náměstí Míru market, then down the long metro escalators and back to AghaRTA for a second night of jazz, this time Hot Line, Czech fusion led by pianist Jan Hála.",
+      "text": "We set out around one, past a giant inflatable gingerbread man climbing up a balcony, and ate at Výtopna on Wenceslas Square, where model trains bring your food and drinks along tracks that run past every table. Each seat has its own stop (ours was 22A), and a screen shows how many meters away your train is before it even comes around the corner. Anthony had the pulled beef burger with fermented vegetables and wasabi mayonnaise, and Satia had the bacon jam burger.\n\nThen the Christmas market on Náměstí Republiky, next to the Municipal House and the Powder Tower: towers of beeswax candles, slabs of lokum (Turkish delight) by the 100 grams, and souvenir cup number two, this time with gingerbread punch (80 Kč). Yum. We cut through the Palladium mall on the way out.\n\nIt's cold, so we took the metro to Nový Smíchov to stock up on hand warmers at Decathlon.\n\nAnthony also tried Kofola three ways: from the fountain, and from the bottle as Original and Nulka (no sugar). The fountain one is the fizziest, and the best. All three share the same strange, good flavor. Kofola was created in Czechoslovakia in 1960 as an answer to Coca-Cola, made from a syrup called Kofo with 14 herbal and fruit ingredients, including apple, cherry, currant, raspberry, cinnamon, orange peel and a dash of licorice. It has less sugar than Coke and no phosphoric acid, so it tastes less candy-sweet and more herbal: a little sweet-and-sour, with a licorice finish.\n\nA trdelník from the Náměstí Míru market, then down the long metro escalators and back to AghaRTA for a second night of jazz, this time Hot Line, Czech fusion led by pianist Jan Hála.",
       "stops": [
         {
           "name": "Výtopna",
@@ -773,7 +773,7 @@
         {
           "src": "photos/2026-12-07-vytopna-burgers.jpg",
           "thumb": "photos/thumbs/2026-12-07-vytopna-burgers.jpg",
-          "caption": "Pulled beef burger with fermented vegetables and wasabi mayo, delivered by train",
+          "caption": "Anthony's pulled beef burger (with wasabi mayo) and Satia's bacon jam burger, delivered by train",
           "lat": 50.0802,
           "lng": 14.429
         },
@@ -904,8 +904,8 @@
       ]
     }
   ],
-  "version": "0.78.03",
-  "updated": "Dec 8, 8:29 PM",
+  "version": "0.79.01",
+  "updated": "Dec 8, 10:21 PM",
   "markets": [
     {
       "name": "Old Town Square market",

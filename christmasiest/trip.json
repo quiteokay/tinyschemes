@@ -698,10 +698,214 @@
           "photo": "photos/thumbs/2026-12-06-lada-window.jpg"
         }
       ]
+    },
+    {
+      "date": "2026-12-07",
+      "place": "prague",
+      "title": "Lunch by train, Kofola three ways and Hot Line at AghaRTA",
+      "text": "We set out around one, past a giant inflatable gingerbread man climbing up a balcony, and ate at Výtopna on Wenceslas Square, where model trains bring your food and drinks along tracks that run past every table. Each seat has its own stop (ours was 22A), and a screen shows how many meters away your train is before it even comes around the corner. Anthony had the pulled beef burger with fermented vegetables and wasabi mayonnaise, and Satia had the bacon jam burger.\n\nThen the Christmas market on Náměstí Republiky, next to the Municipal House and the Powder Tower: towers of beeswax candles, slabs of lokum (Turkish delight) by the 100 grams, and souvenir cup number two, this time with gingerbread punch (80 Kč). Yum. We cut through the Palladium mall on the way out.\n\nIt's cold, so we took the metro to Nový Smíchov to stock up on hand warmers at Decathlon.\n\nAnthony also tried Kofola three ways: from the fountain, and from the bottle as Original and Nulka (no sugar). The fountain one is the fizziest, and the best. All three share the same strange, good flavor. Kofola was created in Czechoslovakia in 1960 as an answer to Coca-Cola, made from a syrup called Kofo with 14 herbal and fruit ingredients, including apple, cherry, currant, raspberry, cinnamon, orange peel and a dash of licorice. It has less sugar than Coke and no phosphoric acid, so it tastes less candy-sweet and more herbal: a little sweet-and-sour, with a licorice finish.\n\nA trdelník from the Náměstí Míru market, then down the long metro escalators and back to AghaRTA for a second night of jazz, this time Hot Line, Czech fusion led by pianist Jan Hála.",
+      "stops": [
+        {
+          "name": "Výtopna",
+          "lat": 50.0802,
+          "lng": 14.429
+        },
+        {
+          "name": "Náměstí Republiky market",
+          "lat": 50.0879,
+          "lng": 14.4297
+        },
+        {
+          "name": "Municipal House",
+          "lat": 50.0875,
+          "lng": 14.428
+        },
+        {
+          "name": "Palladium",
+          "lat": 50.0893,
+          "lng": 14.4297
+        },
+        {
+          "name": "Nový Smíchov",
+          "lat": 50.074,
+          "lng": 14.4022
+        },
+        {
+          "name": "Náměstí Míru market",
+          "lat": 50.0752,
+          "lng": 14.4361
+        },
+        {
+          "name": "AghaRTA Jazz Centrum",
+          "lat": 50.0864,
+          "lng": 14.4221
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-07-gingerbread-balcony.jpg",
+          "thumb": "photos/thumbs/2026-12-07-gingerbread-balcony.jpg",
+          "caption": "A giant gingerbread man, halfway up a balcony"
+        },
+        {
+          "src": "photos/2026-12-07-vytopna-track-22a.jpg",
+          "thumb": "photos/thumbs/2026-12-07-vytopna-track-22a.jpg",
+          "caption": "Výtopna: tracks past every table. Our stop was 22A",
+          "lat": 50.0802,
+          "lng": 14.429
+        },
+        {
+          "src": "photos/2026-12-07-vytopna-train-arrives.mp4",
+          "thumb": "photos/thumbs/2026-12-07-vytopna-train-arrives.jpg",
+          "caption": "Lunch arrives by train at stop 22A",
+          "type": "video",
+          "lat": 50.0802,
+          "lng": 14.429
+        },
+        {
+          "src": "photos/2026-12-07-vytopna-arrivals-board.mp4",
+          "thumb": "photos/thumbs/2026-12-07-vytopna-arrivals-board.jpg",
+          "caption": "Trains running the tables, and the Arrivals board tracking each delivery",
+          "type": "video",
+          "lat": 50.0802,
+          "lng": 14.429
+        },
+        {
+          "src": "photos/2026-12-07-vytopna-burgers.jpg",
+          "thumb": "photos/thumbs/2026-12-07-vytopna-burgers.jpg",
+          "caption": "Anthony's pulled beef burger (with wasabi mayo) and Satia's bacon jam burger, delivered by train",
+          "lat": 50.0802,
+          "lng": 14.429
+        },
+        {
+          "src": "photos/2026-12-07-municipal-house.jpg",
+          "thumb": "photos/thumbs/2026-12-07-municipal-house.jpg",
+          "caption": "The Municipal House and the Powder Tower",
+          "lat": 50.0875,
+          "lng": 14.4286
+        },
+        {
+          "src": "photos/2026-12-07-beeswax-candles.jpg",
+          "thumb": "photos/thumbs/2026-12-07-beeswax-candles.jpg",
+          "caption": "Beeswax candles at the Náměstí Republiky market",
+          "lat": 50.088,
+          "lng": 14.4296
+        },
+        {
+          "src": "photos/2026-12-07-lokum.jpg",
+          "thumb": "photos/thumbs/2026-12-07-lokum.jpg",
+          "caption": "Lokum by the slab",
+          "lat": 50.0879,
+          "lng": 14.4297
+        },
+        {
+          "src": "photos/2026-12-07-punch-stall.jpg",
+          "thumb": "photos/thumbs/2026-12-07-punch-stall.jpg",
+          "caption": "Mulled wine and gingerbread punch, served from the pot",
+          "lat": 50.0879,
+          "lng": 14.4297
+        },
+        {
+          "src": "photos/2026-12-07-gingerbread-punch-cup.jpg",
+          "thumb": "photos/thumbs/2026-12-07-gingerbread-punch-cup.jpg",
+          "caption": "Souvenir cup number two: gingerbread punch",
+          "lat": 50.0879,
+          "lng": 14.4297
+        },
+        {
+          "src": "photos/2026-12-07-republiky-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-07-republiky-tree.jpg",
+          "caption": "The tree on Náměstí Republiky",
+          "lat": 50.0888,
+          "lng": 14.4285
+        },
+        {
+          "src": "photos/2026-12-07-palladium.jpg",
+          "thumb": "photos/thumbs/2026-12-07-palladium.jpg",
+          "caption": "Palladium, all lit up for Christmas",
+          "lat": 50.0893,
+          "lng": 14.4297
+        },
+        {
+          "src": "photos/2026-12-07-novy-smichov.jpg",
+          "thumb": "photos/thumbs/2026-12-07-novy-smichov.jpg",
+          "caption": "Satia heading into Nový Smíchov for hand warmers",
+          "lat": 50.074,
+          "lng": 14.4022
+        },
+        {
+          "src": "photos/2026-12-07-kofola.jpg",
+          "thumb": "photos/thumbs/2026-12-07-kofola.jpg",
+          "caption": "Kofola Original and Kofola Nulka (no sugar)"
+        },
+        {
+          "src": "photos/2026-12-07-trdelnik-stall.jpg",
+          "thumb": "photos/thumbs/2026-12-07-trdelnik-stall.jpg",
+          "caption": "Trdelník, rolled and roasted on the spit",
+          "lat": 50.0752,
+          "lng": 14.4361
+        },
+        {
+          "src": "photos/2026-12-07-trdelnik-selfie.jpg",
+          "thumb": "photos/thumbs/2026-12-07-trdelnik-selfie.jpg",
+          "caption": "Satia and Anthony with a trdelník",
+          "lat": 50.0752,
+          "lng": 14.4361
+        },
+        {
+          "src": "photos/2026-12-07-metro-escalator.jpg",
+          "thumb": "photos/thumbs/2026-12-07-metro-escalator.jpg",
+          "caption": "Prague metro escalators: long, steep and fast",
+          "lat": 50.0846,
+          "lng": 14.4232
+        },
+        {
+          "src": "photos/2026-12-07-hot-line.jpg",
+          "thumb": "photos/thumbs/2026-12-07-hot-line.jpg",
+          "caption": "Hot Line at AghaRTA",
+          "lat": 50.0864,
+          "lng": 14.4221
+        },
+        {
+          "src": "photos/2026-12-07-hot-line-sax.jpg",
+          "thumb": "photos/thumbs/2026-12-07-hot-line-sax.jpg",
+          "caption": "Sax and guitar up close",
+          "lat": 50.0864,
+          "lng": 14.4221
+        },
+        {
+          "src": "photos/2026-12-07-hot-line-live.mp4",
+          "thumb": "photos/thumbs/2026-12-07-hot-line-live.jpg",
+          "caption": "Hot Line live",
+          "lat": 50.0864,
+          "lng": 14.4221,
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-07-agharta-panorama.jpg",
+          "thumb": "photos/thumbs/2026-12-07-agharta-panorama.jpg",
+          "caption": "AghaRTA's 14th-century cellar, full for a Monday",
+          "lat": 50.0864,
+          "lng": 14.4221
+        }
+      ],
+      "quote": {
+        "text": "Když ji miluješ, není co řešit. (If you love her, there's nothing to sort out.)",
+        "by": "Kofola's slogan"
+      },
+      "games": [
+        {
+          "title": "What time is it in Prague?",
+          "sub": "Read nine different clocks and pick the Prague time.",
+          "emoji": "🕰️",
+          "src": "staging/prague-time.html?embed=1",
+          "photo": "photos/thumbs/2026-12-04-astronomical-clock.jpg"
+        }
+      ]
     }
   ],
-  "version": "0.78",
-  "updated": "Dec 7, 7:28 PM",
+  "version": "0.79",
+  "updated": "Dec 8, 10:21 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -752,6 +956,14 @@
       "lng": 14.4213,
       "dates": [
         "2026-12-06"
+      ]
+    },
+    {
+      "name": "Náměstí Republiky",
+      "lat": 50.0879,
+      "lng": 14.4297,
+      "dates": [
+        "2026-12-07"
       ]
     }
   ]
