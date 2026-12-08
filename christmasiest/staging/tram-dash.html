@@ -41,7 +41,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Tram Dash 🚋</h1>
   <div class="hud"><span id="lives"></span><span>Level <span id="lvl">1</span></span><span>Score <span id="score">0</span></span></div>
   <div class="timebar"><i id="tb"></i></div>
@@ -64,6 +64,16 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   </div>
   <p class="hint">Best: <span id="best">0</span></p>
 </div>
+<script>
+(function () {
+  // Opened inside the trip page: the back link closes the game instead of navigating away
+  if (/[?&]embed=1/.test(location.search)) {
+    var b = document.getElementById("back"), s = document.getElementById("stag");
+    if (s) s.remove(); b.textContent = "✕ Close";
+    b.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); };
+  }
+})();
+</script>
 <script>
 (function () {
   "use strict";

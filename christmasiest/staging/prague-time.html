@@ -91,7 +91,7 @@ select { width: 100%; font: 600 16px var(--sans); padding: 12px 14px; border-rad
 <header>
   <canvas id="snow"></canvas>
   <div class="wrap">
-    <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+    <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
     <h1 id="title">What time is it in Prague?</h1>
     <div class="prog" id="prog"></div>
   </div>
@@ -140,6 +140,16 @@ select { width: 100%; font: 600 16px var(--sans); padding: 12px 14px; border-rad
   </section>
 </main>
 
+<script>
+(function () {
+  // Opened inside the trip page: the back link closes the game instead of navigating away
+  if (/[?&]embed=1/.test(location.search)) {
+    var b = document.getElementById("back"), s = document.getElementById("stag");
+    if (s) s.remove(); b.textContent = "✕ Close";
+    b.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); };
+  }
+})();
+</script>
 <script>
 (function () {
   "use strict";
