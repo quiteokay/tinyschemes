@@ -755,6 +755,22 @@
           "lng": 14.429
         },
         {
+          "src": "photos/2026-12-07-vytopna-train-arrives.mp4",
+          "thumb": "photos/thumbs/2026-12-07-vytopna-train-arrives.jpg",
+          "caption": "Lunch arrives by train at stop 22A",
+          "type": "video",
+          "lat": 50.0802,
+          "lng": 14.429
+        },
+        {
+          "src": "photos/2026-12-07-vytopna-arrivals-board.mp4",
+          "thumb": "photos/thumbs/2026-12-07-vytopna-arrivals-board.jpg",
+          "caption": "Trains running the tables, and the Arrivals board tracking each delivery",
+          "type": "video",
+          "lat": 50.0802,
+          "lng": 14.429
+        },
+        {
           "src": "photos/2026-12-07-vytopna-burgers.jpg",
           "thumb": "photos/thumbs/2026-12-07-vytopna-burgers.jpg",
           "caption": "Pulled beef burger with fermented vegetables and wasabi mayo, delivered by train",
@@ -884,19 +900,12 @@
           "emoji": "🕰️",
           "src": "staging/prague-time.html?embed=1",
           "photo": "photos/thumbs/2026-12-04-astronomical-clock.jpg"
-        },
-        {
-          "title": "Tram Dash",
-          "sub": "Dodge trams and Škodas, hop the Vltava on ice floes and swans, and make it to the market.",
-          "emoji": "🚋",
-          "src": "staging/tram-dash.html?embed=1",
-          "photo": "photos/thumbs/2026-12-07-vytopna-track-22a.jpg"
         }
       ]
     }
   ],
-  "version": "0.78.02",
-  "updated": "Dec 8, 7:56 PM",
+  "version": "0.78.03",
+  "updated": "Dec 8, 8:29 PM",
   "markets": [
     {
       "name": "Old Town Square market",
