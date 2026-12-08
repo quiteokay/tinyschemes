@@ -890,7 +890,7 @@
         }
       ],
       "quote": {
-        "text": "Když ji miluješ, není co řešit. (If you love her, there's nothing to sort out.)",
+        "text": "Když ji miluješ, není co řešit. (If you love her, nothing else matters.)",
         "by": "Kofola's slogan"
       },
       "games": [
@@ -904,8 +904,8 @@
       ]
     }
   ],
-  "version": "0.79.01",
-  "updated": "Dec 8, 10:21 PM",
+  "version": "0.80.01",
+  "updated": "Dec 8, 10:27 PM",
   "markets": [
     {
       "name": "Old Town Square market",
