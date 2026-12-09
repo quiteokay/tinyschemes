@@ -47,7 +47,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
 <body>
 <div class="wrap">
   <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
-  <div class="ttl"><h1>Tram Dash<svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="15" rx="5" fill="#c8102e"/><rect x="1" y="3" width="32" height="7" rx="5" fill="#f3e7c9"/><rect x="5" y="5" width="6" height="4" fill="#28343c"/><rect x="14" y="5" width="6" height="4" fill="#28343c"/><rect x="23" y="5" width="6" height="4" fill="#28343c"/><circle cx="8" cy="19.5" r="2" fill="#222"/><circle cx="26" cy="19.5" r="2" fill="#222"/></svg></h1><button class="snd" id="snd" type="button">Sound on</button></div>
+  <div class="ttl"><h1>Tram Dash<svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="15" rx="5" fill="#c8102e"/><rect x="1" y="3" width="32" height="7" rx="5" fill="#f3e7c9"/><rect x="5" y="5" width="6" height="4" fill="#28343c"/><rect x="14" y="5" width="6" height="4" fill="#28343c"/><rect x="23" y="5" width="6" height="4" fill="#28343c"/><circle cx="8" cy="19.5" r="2" fill="#222"/><circle cx="26" cy="19.5" r="2" fill="#222"/></svg></h1><span><button class="snd" id="pause" type="button">Pause</button> <button class="snd" id="snd" type="button">Sound on</button></span></div>
   <div class="hud"><span id="lives"></span><span>Level <span id="lvl">1</span></span><span>Score <span id="score">0</span></span></div>
   <div class="timebar"><i id="tb"></i></div>
   <div class="stage">
@@ -55,7 +55,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     <div class="msg" id="msg"></div>
     <div class="over" id="over"><div>
       <h2 id="oh">Get to the market!</h2>
-      <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans and boats, and fill all 5 gaps between the Christmas market stalls.</p>
+      <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city of our trip, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
       <p id="ob" style="opacity:.8;font-size:14px">Swipe on the board to hop (a quick tap hops forward), or use the arrow buttons below. Don't fall in the river!</p>
       <button class="btn" id="play">Play</button><br>
       <button class="btn ghost hidden" id="share">Share score</button>
@@ -96,6 +96,17 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     { row: 8, type: "road", kind: "tram", len: 3, n: 2, v: -1.25, L: 14 },
     { row: 9, type: "road", kind: "car", len: 1, n: 3, v: 1.6, L: 12 }
   ];
+  // one city per level, in trip order; then it loops
+  var THEMES = [
+    { city: "Prague", river: "Vltava", water: "#2f6f9c", tram: "#c8102e", top: "#f3e7c9", nums: ["22", "9"], cars: "Škodas", sky: ["#1d2d45", "#4d6a8a"], line: "prague" },
+    { city: "Vienna", river: "Danube", water: "#3b7f9f", tram: "#d62a2a", top: "#ffffff", nums: ["D", "1"], cars: "Fiakers", sky: ["#2a2346", "#6d5b86"], line: "vienna" },
+    { city: "Hallstatt", river: "Hallstätter See", water: "#2b6c72", tram: "#e2002a", top: "#d9dde0", nums: ["REX", "70"], cars: "tour buses", sky: ["#1f3340", "#5f7f8c"], line: "hallstatt" },
+    { city: "Salzburg", river: "Salzach", water: "#3a7a8c", tram: "#d8232a", top: "#f5f5f5", nums: ["3", "7"], cars: "cars", sky: ["#2b2a44", "#7a6a8e"], line: "salzburg" },
+    { city: "Innsbruck", river: "Inn", water: "#2f8a8a", tram: "#c41230", top: "#f2f2f2", nums: ["1", "3"], cars: "cars", sky: ["#22344d", "#6c8fb0"], line: "innsbruck" },
+    { city: "Munich", river: "Isar", water: "#3f86a6", tram: "#0a5ba9", top: "#ffffff", nums: ["19", "27"], cars: "BMWs", sky: ["#1e2a40", "#58708f"], line: "munich" }
+  ];
+  function TH() { return THEMES[(level - 1) % THEMES.length]; }
+  var SKY = 56, bonus = null, bonusWait = 6, pausedFrom = null;
   var CAR_COLORS = ["#2f7d4f", "#e0b25c", "#3d6fb0", "#f0f0f0", "#8a3ab0"];
   // ---------- sound ----------
   var AC = null, muted = false;
@@ -129,6 +140,9 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     else if (k === "tick") tone(1500, 0.04, "square", 0.04);
     else if (k === "nope") tone(200, 0.12, "square", 0.05);
     else if (k === "over") { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.28, "triangle", 0.13, 0, i * 0.16); }); }
+    else if (k === "bonus") { [880, 1109, 1319, 1760].forEach(function (f, i) { tone(f, 0.12, "triangle", 0.14, 0, i * 0.06); }); }
+    else if (k === "bonusin") tone(1760, 0.15, "sine", 0.06, 2093);
+    else if (k === "pause") tone(440, 0.08, "sine", 0.06);
     else if (k === "start") { tone(784, 0.1, "triangle", 0.12); tone(1175, 0.2, "triangle", 0.12, 0, 0.08); }
   }
   addEventListener("pointerdown", function () { ac(); }, { once: true });
@@ -139,7 +153,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   $("best").textContent = best;
 
   function resize() {
-    var w = cv.parentElement.clientWidth; T = Math.floor(w / COLS); W = T * COLS; H = T * ROWS;
+    var w = cv.parentElement.clientWidth; T = Math.floor(w / COLS); W = T * COLS; SKY = Math.round(T * 1.5); H = T * ROWS + SKY;
     var d = devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; cv.style.width = W + "px";
     ctx.setTransform(d, 0, 0, d, 0, 0);
   }
@@ -151,10 +165,11 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     for (var i = 0; i < lane.n; i++) { var x = mod(i * P + lane.v * speedMul * t + lane.row * 1.7, lane.L) - lane.len; out.push({ x: x, len: lane.len, i: i }); }
     return out;
   }
+  function bonusX() { var bl = laneAt(bonus.row), it = items(bl)[bonus.i]; return it.x + bonus.off; }
   function laneAt(row) { for (var i = 0; i < LANES.length; i++) if (LANES[i].row === row) return LANES[i]; return null; }
 
   function resetPlayer() { p = { x: 4, row: START, hop: 0, fromX: 4, fromRow: START, face: "up" }; maxRow = START; timeLeft = TIME; }
-  function newGame() { sfx("start"); level = 1; speedMul = 1; score = 0; lives = 3; filled = {}; t = 0; resetPlayer(); state = "play"; $("over").classList.add("hidden"); hud(); }
+  function newGame() { sfx("start"); bonus = null; bonusWait = 6; $("pause").textContent = "Pause"; level = 1; speedMul = 1; score = 0; lives = 3; filled = {}; t = 0; resetPlayer(); state = "play"; $("over").classList.add("hidden"); hud(); }
   var CUP = '<svg viewBox="0 0 20 22"><path d="M3 5h11v11a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#f6efe2"/><rect x="3" y="9" width="11" height="3" fill="#c8102e"/><path d="M14 8h2.5a2.5 2.5 0 0 1 0 5H14" fill="none" stroke="#f6efe2" stroke-width="2"/><ellipse cx="8.5" cy="5" rx="5.5" ry="1.6" fill="#7a1a24"/><path d="M6 3c0-1.5 1.5-1.5 1.5-3M10 3c0-1.5 1.5-1.5 1.5-3" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/></svg>';
   function hud() { var h = ""; for (var k = 0; k < 3; k++) h += CUP.replace("<svg", k < lives ? "<svg" : '<svg class="gone"'); $("lives").innerHTML = h; $("lvl").textContent = level; $("score").textContent = score; }
 
@@ -185,7 +200,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     var slot = p.row === GOAL ? Math.round(p.x) : 0; filled[slot] = true;
     score += 50 + Math.floor(timeLeft) * 2; hud(); flurry();
     if (Object.keys(filled).length === SLOTS.length) {
-      score += 100 * level; level++; speedMul = 1 + (level - 1) * 0.18; filled = {}; msg("Level " + level + "! Faster trams"); hud(); sfx("level");
+      score += 100 * level; level++; speedMul = 1 + (level - 1) * 0.18; filled = {}; bonus = null; msg("Level " + level + ": " + TH().city + "!"); hud(); sfx("level");
     } else { msg(PRIZE_MSG[SLOTS.indexOf(slot)]); sfx("goal"); }
     resetPlayer();
   }
@@ -197,16 +212,20 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     if (p.hop > 0) { p.hop = Math.max(0, p.hop - dt / 0.12); if (p.hop === 0 && p.row === GOAL) return reached(); }
     var before = Math.ceil(timeLeft); timeLeft -= dt; if (timeLeft < 5 && Math.ceil(timeLeft) < before && timeLeft > 0) sfx("tick");
     if (timeLeft <= 0) return die("Out of time!", "time");
+    // bonus trdelník riding the river now and then
+    if (!bonus) { bonusWait -= dt; if (bonusWait <= 0) { var rl = LANES.filter(function (q) { return q.type === "river"; }); var bl = rl[Math.floor(Math.random() * rl.length)]; bonus = { row: bl.row, i: Math.floor(Math.random() * bl.n), off: 0.5 + Math.random() * (bl.len - 1), life: 9 }; sfx("bonusin"); } }
+    else { bonus.life -= dt; if (bonus.life <= 0) { bonus = null; bonusWait = 8 + Math.random() * 6; } }
     var l = laneAt(p.row);
+    if (bonus && l && p.hop === 0 && p.row === bonus.row) { var bx = bonusX(); if (Math.abs(p.x + 0.5 - bx) < 0.75) { var pts = 150 * level; score += pts; hud(); msg("Bonus trdelník! +" + pts); sfx("bonus"); flurry(); bonus = null; bonusWait = 10 + Math.random() * 6; } }
     if (l && p.hop === 0) {
       var its = items(l);
       if (l.type === "road") {
-        for (var i = 0; i < its.length; i++) { var a = its[i]; if (p.x + 0.82 > a.x + 0.08 && p.x + 0.18 < a.x + a.len - 0.08) return die(l.kind === "tram" ? "Ding ding! Hit by a tram" : "Beep! Watch for Škodas", l.kind === "tram" ? "tram" : "car"); }
+        for (var i = 0; i < its.length; i++) { var a = its[i]; if (p.x + 0.82 > a.x + 0.08 && p.x + 0.18 < a.x + a.len - 0.08) return die(l.kind === "tram" ? "Ding ding! Hit by a tram" : "Beep! Watch for " + TH().cars, l.kind === "tram" ? "tram" : "car"); }
       } else {
         var on = false; for (i = 0; i < its.length; i++) { a = its[i]; if (p.x + 0.5 > a.x + 0.05 && p.x + 0.5 < a.x + a.len - 0.05) { on = true; break; } }
-        if (!on) return die("Splash! Into the Vltava", "splash");
+        if (!on) return die("Splash! Into the " + TH().river, "splash");
         p.x += l.v * speedMul * dt;
-        if (p.x < -0.5 || p.x > COLS - 0.5) return die("Swept away down the Vltava", "splash");
+        if (p.x < -0.5 || p.x > COLS - 0.5) return die("Swept away on the " + TH().river, "splash");
       }
     }
   }
@@ -274,7 +293,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
       }
     }
     // river
-    ctx.fillStyle = "#2f6f9c"; ctx.fillRect(0, T, W, T * 4);
+    ctx.fillStyle = TH().water; ctx.fillRect(0, T, W, T * 4);
     ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 2;
     for (var r = 1; r <= 4; r++) for (c = 0; c < COLS; c++) { var ox = ((t * 12 * (r % 2 ? 1 : -1)) % T + T) % T; ctx.beginPath(); ctx.moveTo(c * T + ox - T / 2, r * T + T * .55); ctx.quadraticCurveTo(c * T + ox - T / 4, r * T + T * .4, c * T + ox, r * T + T * .55); ctx.stroke(); }
     // embankment
@@ -297,11 +316,11 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   function drawItem(l, it) {
     var x = it.x * T, y = l.row * T, w = it.len * T;
     if (l.kind === "tram") {
-      rr(x + 2, y + 4, w - 4, T - 8, 8, "#c8102e");
-      rr(x + 2, y + 4, w - 4, (T - 8) * .45, 8, "#f3e7c9");
+      rr(x + 2, y + 4, w - 4, T - 8, 8, TH().tram);
+      rr(x + 2, y + 4, w - 4, (T - 8) * .45, 8, TH().top);
       ctx.fillStyle = "#28343c"; for (var k = 0; k < it.len * 2; k++) ctx.fillRect(x + 8 + k * (w - 12) / (it.len * 2), y + 8, (w - 12) / (it.len * 2) - 5, (T - 8) * .3);
       ctx.fillStyle = "#ffe08a"; var front = l.v > 0 ? x + w - 6 : x + 3; ctx.fillRect(front, y + T * .55, 3, 5);
-      ctx.fillStyle = "#fff"; ctx.font = "700 " + Math.round(T * .28) + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(l.row === 6 ? "22" : "9", x + w / 2, y + T * .68);
+      ctx.fillStyle = "#fff"; ctx.font = "700 " + Math.round(T * .28) + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(TH().nums[l.row === 6 ? 0 : 1], x + w / 2, y + T * .68);
     } else if (l.kind === "car") {
       var col = CAR_COLORS[(it.i + l.row) % CAR_COLORS.length];
       rr(x + 4, y + 8, w - 8, T - 16, 7, col);
@@ -339,12 +358,54 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y - T * .36, T * .07, 0, 7); ctx.fill();
     ctx.fillStyle = "#1d2420"; ctx.beginPath(); ctx.arc(x - T * .055, y - T * .12, 1.8, 0, 7); ctx.arc(x + T * .055, y - T * .12, 1.8, 0, 7); ctx.fill();
   }
+  function drawSky() {
+    var th = TH(), g = ctx.createLinearGradient(0, 0, 0, SKY); g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, SKY);
+    var b = SKY, s = SKY / 56, dark = "rgba(12,18,30,.88)", lit = "#ffd27a";
+    ctx.fillStyle = "rgba(255,255,255,.7)"; for (var k = 0; k < 14; k++) { ctx.fillRect((k * 53 + 17) % W, (k * 29) % (SKY * .5) + 3, 1.5, 1.5); }
+    ctx.fillStyle = dark;
+    function poly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (var q = 1; q < pts.length; q++) ctx.lineTo(pts[q][0], pts[q][1]); ctx.closePath(); ctx.fill(); }
+    function windows(x0, x1, y, n) { ctx.fillStyle = lit; for (var q = 0; q < n; q++) ctx.fillRect(x0 + (x1 - x0) * (q + .3) / n, y, 2, 3); ctx.fillStyle = dark; }
+    if (th.line === "prague") {
+      poly([[0, b], [0, b - 14 * s], [W * .15, b - 20 * s], [W * .55, b - 18 * s], [W * .7, b - 10 * s], [W * .7, b]]);
+      ctx.fillRect(W * .12, b - 30 * s, W * .36, 12 * s); windows(W * .13, W * .47, b - 26 * s, 12);
+      ctx.fillStyle = dark; poly([[W * .3, b - 50 * s], [W * .285, b - 30 * s], [W * .315, b - 30 * s]]); poly([[W * .34, b - 46 * s], [W * .327, b - 30 * s], [W * .353, b - 30 * s]]); ctx.fillRect(W * .29, b - 36 * s, W * .07, 8 * s);
+      ctx.fillRect(0, b - 8 * s, W, 3 * s); for (var a = 0; a < 9; a++) { ctx.beginPath(); ctx.arc(a * W / 8, b, W / 18, Math.PI, 0); ctx.fillRect(a * W / 8 - 2, b - 8 * s, 4, 8 * s); }
+      ctx.fillRect(W * .84, b - 30 * s, 12 * s, 30 * s); poly([[W * .84 - 2, b - 30 * s], [W * .84 + 6 * s, b - 40 * s], [W * .84 + 12 * s + 2, b - 30 * s]]);
+      ctx.fillStyle = lit; for (a = 0; a < 8; a++) { ctx.beginPath(); ctx.arc(a * W / 8 + W / 16, b - 10 * s, 1.6, 0, 7); ctx.fill(); }
+    } else if (th.line === "vienna") {
+      ctx.fillRect(0, b - 10 * s, W, 10 * s); windows(0, W, b - 7 * s, 18); ctx.fillStyle = dark;
+      ctx.fillRect(W * .3, b - 26 * s, W * .14, 26 * s); poly([[W * .3, b - 26 * s], [W * .37, b - 36 * s], [W * .44, b - 26 * s]]); poly([[W * .345, b - 26 * s], [W * .37, b - 54 * s], [W * .395, b - 26 * s]]);
+      ctx.strokeStyle = dark; ctx.lineWidth = 2; var cx = W * .76, cy = b - 26 * s, r = 20 * s; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+      for (a = 0; a < 12; a++) { var an = a * Math.PI / 6 + t * .15; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(an) * r, cy + Math.sin(an) * r); ctx.stroke(); ctx.fillStyle = lit; ctx.fillRect(cx + Math.cos(an) * r - 2, cy + Math.sin(an) * r - 2, 4, 4); ctx.fillStyle = dark; }
+      poly([[cx - 4, cy], [cx - r * .8, b], [cx + r * .8, b], [cx + 4, cy]]);
+    } else if (th.line === "hallstatt" || th.line === "innsbruck") {
+      ctx.fillStyle = "rgba(30,40,55,.9)"; poly([[0, b], [0, b - 30 * s], [W * .18, b - 52 * s], [W * .36, b - 28 * s], [W * .52, b - 48 * s], [W * .72, b - 22 * s], [W * .88, b - 44 * s], [W, b - 30 * s], [W, b]]);
+      ctx.fillStyle = "rgba(255,255,255,.85)"; poly([[W * .18, b - 52 * s], [W * .14, b - 44 * s], [W * .22, b - 44 * s]]); poly([[W * .52, b - 48 * s], [W * .48, b - 40 * s], [W * .56, b - 40 * s]]); poly([[W * .88, b - 44 * s], [W * .84, b - 37 * s], [W * .92, b - 37 * s]]);
+      ctx.fillStyle = dark;
+      if (th.line === "hallstatt") { for (a = 0; a < 9; a++) { var hx = W * .05 + a * W * .1; ctx.fillRect(hx, b - 12 * s, W * .07, 12 * s); poly([[hx - 2, b - 12 * s], [hx + W * .035, b - 18 * s], [hx + W * .07 + 2, b - 12 * s]]); windows(hx, hx + W * .07, b - 8 * s, 2); ctx.fillStyle = dark; } ctx.fillRect(W * .62, b - 30 * s, 6 * s, 30 * s); poly([[W * .62 - 1, b - 30 * s], [W * .62 + 3 * s, b - 44 * s], [W * .62 + 6 * s + 1, b - 30 * s]]); }
+      else { var cols = ["#d98c5f", "#e7c35a", "#a8c686", "#e48f8f", "#8fb3d9", "#e9d6a8"]; for (a = 0; a < 10; a++) { ctx.fillStyle = cols[a % cols.length]; ctx.globalAlpha = .75; ctx.fillRect(a * W / 10, b - (12 + (a % 3) * 3) * s, W / 10 - 2, (12 + (a % 3) * 3) * s); ctx.globalAlpha = 1; } ctx.fillStyle = "#e0b25c"; poly([[W * .45, b - 18 * s], [W * .5, b - 26 * s], [W * .55, b - 18 * s]]); }
+    } else if (th.line === "salzburg") {
+      poly([[0, b], [W * .1, b - 22 * s], [W * .35, b - 30 * s], [W * .6, b - 20 * s], [W * .75, b], ]);
+      ctx.fillRect(W * .16, b - 44 * s, W * .28, 16 * s); windows(W * .17, W * .43, b - 38 * s, 8); ctx.fillStyle = dark; ctx.fillRect(W * .26, b - 54 * s, 8 * s, 12 * s);
+      ctx.fillRect(0, b - 10 * s, W, 10 * s); windows(0, W, b - 7 * s, 16); ctx.fillStyle = dark;
+      ctx.beginPath(); ctx.arc(W * .74, b - 14 * s, 10 * s, Math.PI, 0); ctx.fill(); ctx.fillRect(W * .62, b - 30 * s, 6 * s, 20 * s); ctx.fillRect(W * .84, b - 30 * s, 6 * s, 20 * s);
+    } else {
+      ctx.fillRect(0, b - 12 * s, W, 12 * s); windows(0, W, b - 8 * s, 18); ctx.fillStyle = dark;
+      [W * .3, W * .4].forEach(function (x) { ctx.fillRect(x, b - 44 * s, 9 * s, 44 * s); ctx.beginPath(); ctx.ellipse(x + 4.5 * s, b - 46 * s, 5 * s, 7 * s, 0, 0, 7); ctx.fill(); ctx.fillRect(x + 4 * s, b - 56 * s, 1.5, 6 * s); });
+      ctx.fillRect(W * .66, b - 34 * s, 10 * s, 34 * s); poly([[W * .66, b - 34 * s], [W * .66 + 5 * s, b - 44 * s], [W * .66 + 10 * s, b - 34 * s]]); windows(W * .66, W * .66 + 10 * s, b - 28 * s, 2);
+    }
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "700 " + Math.round(T * .3) + "px Inter, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(th.city, 8, 6);
+  }
   var snow = []; for (var i = 0; i < 40; i++) snow.push({ x: Math.random(), y: Math.random(), s: .02 + Math.random() * .03, r: 1 + Math.random() * 1.5 });
   var boost = 1; function flurry() { boost = 6; }
   function draw() {
-    ctx.clearRect(0, 0, W, H); drawBG();
+    ctx.clearRect(0, 0, W, H); drawSky();
+    ctx.save(); ctx.translate(0, SKY); drawBG();
     LANES.forEach(function (l) { items(l).forEach(function (it) { drawItem(l, it); }); });
-    if (state === "play" || state === "dead") drawPlayer();
+    if (bonus) { var bx = bonusX(), by = bonus.row * T + T / 2; if (bonus.life > 2 || Math.floor(bonus.life * 6) % 2) { ctx.fillStyle = "rgba(255,230,140,.35)"; ctx.beginPath(); ctx.arc(bx * T, by, T * .42 + Math.sin(t * 6) * 2, 0, 7); ctx.fill(); icon("trdelnik", bx * T, by, T * .8); } }
+    if (state === "play" || state === "dead" || (state === "paused" && p)) drawPlayer();
+    ctx.restore();
     ctx.fillStyle = "rgba(255,255,255,.8)";
     snow.forEach(function (f) { f.y += f.s * .016 * boost; if (f.y > 1) { f.y = 0; f.x = Math.random(); } ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.r, 0, 7); ctx.fill(); });
     boost = Math.max(1, boost * .98);
@@ -370,13 +431,23 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
   });
   document.addEventListener("touchmove", function (e) { if (e.target === cv) e.preventDefault(); }, { passive: false });
-  $("play").onclick = newGame;
+  function pause() {
+    if (state !== "play" && state !== "dead") return; pausedFrom = state; state = "paused"; sfx("pause");
+    $("oh").textContent = "Paused"; $("op").textContent = "Level " + level + " · " + TH().city + " · Score " + score; $("ob").textContent = "Take a breather. The trams will wait.";
+    $("play").textContent = "Resume"; $("share").classList.add("hidden"); $("over").classList.remove("hidden"); $("pause").textContent = "Resume";
+  }
+  function resume() { state = pausedFrom || "play"; pausedFrom = null; $("over").classList.add("hidden"); $("pause").textContent = "Pause"; last = performance.now(); sfx("pause"); }
+  $("pause").onclick = function () { if (state === "paused") resume(); else pause(); };
+  document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") pause(); });
+  addEventListener("keydown", function (e) { if (e.key === "p" || e.key === "Escape") { if (state === "paused") resume(); else pause(); } });
+  $("play").onclick = function () { if (state === "paused") resume(); else newGame(); };
   $("share").onclick = function () {
     var text = "I scored " + score + " in Tram Dash, dodging Prague trams to reach the Christmas market";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
 
+  var dbg = /[?&]city=(\d)/.exec(location.search); if (dbg) level = +dbg[1];
   resize(); filled = {}; resetPlayer(); hud(); requestAnimationFrame(loop);
 })();
 </script>
