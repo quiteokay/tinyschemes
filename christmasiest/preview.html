@@ -303,7 +303,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.82.01";
+  var PAGE_VER = "0.83.01";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -347,12 +347,12 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       (x.games || []).forEach(function (g) { HUB.push({ title: g.title, sub: g.sub, photo: g.photo, tag: tag, src: g.src }); });
     });
     // each game keeps its own best score in this browser; show it on the tile
-    var BEST = { "market-stall": ["stallBest"], "tram-dash": ["tramDashBest"], "czech-idioms": ["idiomsBest", "idiomsOf"], "prague-time": ["pragueTimeBest", "pragueTimeOf"] };
+    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, hotcoco: { k: "hcg-best", of: "18" } };
     function bestOf(g) {
       try {
-        var k = g.hotcoco ? ["hcg-best"] : (BEST[(g.src || "").replace(/^.*\/|\.html.*$/g, "")] || null); if (!k) return "";
-        var v = localStorage.getItem(k[0]); if (!v || v === "0") return "";
-        var of = k[1] && localStorage.getItem(k[1]); return "Best: " + (+v).toLocaleString("en-US") + (of ? "/" + of : "");
+        var b = g.hotcoco ? BEST.hotcoco : BEST[(g.src || "").replace(/^.*\/|\.html.*$/g, "")]; if (!b) return "";
+        var v = localStorage.getItem(b.k); if (!v || v === "0") return "";
+        var of = b.of || (b.ofKey && localStorage.getItem(b.ofKey)); return "Best: " + (+v).toLocaleString("en-US") + (of ? "/" + of : "");
       } catch (e) { return ""; }
     }
     function hubBests() { if (!hubEl) return; [].forEach.call(hubEl.querySelectorAll(".gamecard"), function (b) { var s = bestOf(HUB[+b.dataset.h]), el = b.querySelector(".gc-best"); el.textContent = s; el.hidden = !s; }); }

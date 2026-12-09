@@ -61,8 +61,8 @@ def card(day, n, out):
     y_, m_, dd = day['date'].split('-')
     datef = ImageFont.truetype(SANS_B, 30)
     title = day['title']
-    games = [g['title'] for g in day.get('games', [])] + ([GAME_NAMES[day['game']]] if day.get('game') in GAME_NAMES else [])
-    bottom = H - 40 - (70 if games else 0)
+    games = [(g['title'], g.get('photo')) for g in day.get('games', [])] + ([(GAME_NAMES[day['game']], 'photos/thumbs/2026-12-04-taiyaki-softserve.jpg')] if day.get('game') in GAME_NAMES else [])
+    bottom = H - 40 - (128 if games else 0)
     for size in (64, 58, 52, 46):
         f = serif(size); lines = wrap(d, title, f, W - 80)
         if len(lines) <= 3: break
@@ -71,8 +71,23 @@ def card(day, n, out):
     d.text((40, ty - 46), f'{MON[int(m_) - 1].upper()} {int(dd)}', font=datef, fill=(255, 217, 138))
     for i, ln in enumerate(lines): d.text((40, ty + i * lh), ln, font=f, fill='white')
     if games:
-        gf = ImageFont.truetype(SANS_SB, 26)
-        x2, y2 = pill(d, (40, H - 40 - 52), '▶  Today\'s game: ' + games[0], gf, (255, 255, 255), (31, 58, 46), pad=(22, 11))
+        name, gp = games[0]
+        nf = ImageFont.truetype(SANS_B, 40); kf = ImageFont.truetype(SANS_B, 20)
+        ph = 84; px, py = 40, H - 36 - ph - 12
+        tw = max(d.textlength(name, font=nf), d.textlength("TODAY'S GAME", font=kf))
+        pw = 16 + ph + 22 + tw + 64 + 26
+        d.rounded_rectangle((px, py, px + pw, py + ph + 24), radius=26, fill=(255, 255, 255))
+        # game photo as a round icon
+        if gp and os.path.exists(f'{R}/{gp}'):
+            ic = cover(Image.open(f'{R}/{gp}'), ph, ph); m = Image.new('L', (ph, ph), 0); ImageDraw.Draw(m).ellipse((0, 0, ph - 1, ph - 1), fill=255)
+            im.paste(ic, (px + 12, py + 12), m)
+        tx = px + 12 + ph + 22
+        d.text((tx, py + 18), "TODAY'S GAME", font=kf, fill=(168, 50, 45))
+        d.text((tx, py + 42), name, font=nf, fill=(31, 58, 46))
+        # play button
+        cx, cy, r = px + pw - 26 - 26, py + (ph + 24) // 2, 26
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(168, 50, 45))
+        d.polygon([(cx - 8, cy - 13), (cx - 8, cy + 13), (cx + 14, cy)], fill=(255, 255, 255))
     im.save(out, quality=82, optimize=True, progressive=True)
 
 def esc(s): return html.escape(s, quote=True)
