@@ -907,7 +907,7 @@
       "date": "2026-12-08",
       "place": "prague",
       "title": "Last full day in Prague: Vietnamese lunch, the TV tower and beer by degrees",
-      "text": "Our last full day in Prague. A late lunch at Family Kitchen, a Vietnamese place near Jiřího z Poděbrad square: an iced coffee, a big platter of grilled meat, rice noodles and fresh herbs for wrapping and dipping, and crispy chicken over stir-fried noodles. That's two Vietnamese meals in three days, and Prague earns it: the Vietnamese community here is one of the largest in Czechia.\n\nOutside, Jiřího z Poděbrad square and its Christmas market, Plečnik's Church of the Most Sacred Heart with its giant clock-face tower, and behind it the Žižkov TV Tower, the one with David Černý's crawling babies climbing up the sides.\n\nDinner was at the Římská brewery near Náměstí Míru, starting with a flight of four. The Roman numerals on the board are Czech beer degrees, not alcohol: X, XI and XII are 10°, 11° and 12° lagers, each a little fuller than the last, and VIII is a lighter-bodied dark. Then goulash with herb bread dumplings, pickled red onion and crispy fried onions, and a double cheeseburger.\n\nOne last Czech beer at home, a Libertas APA, and that was Prague.",
+      "text": "Our last full day in Prague. A late lunch at Family Kitchen, a Vietnamese place near Jiřího z Poděbrad square: cà phê muối (salted coffee, creamy and a little salty on top), bún chả (grilled pork with rice vermicelli, a pile of fresh herbs and nước chấm for dipping), and phở xào gà giòn (stir-fried rice noodles with crispy chicken). That's two Vietnamese meals in three days, and Prague earns it: the Vietnamese community here is one of the largest in Czechia.\n\nOutside, Jiřího z Poděbrad square and its Christmas market, Plečnik's Church of the Most Sacred Heart with its giant clock-face tower, and behind it the Žižkov TV Tower, the one with David Černý's crawling babies climbing up the sides.\n\nDinner was at ŘÍMSKÁ pivovar a restaurace, a small brewpub in a Vinohrady apartment building that brews its own beer: a chalkboard menu in Czech, neighbors stopping in after work, and hardly a tourist in sight. We started with a flight of four. The Roman numerals are how Czechs label beer, in degrees: a measure of how much malt sugar the brew started with, not the alcohol. The higher the number, the fuller and stronger the beer, so X, XI and XII are a 10°, 11° and 12° lager (about 4% to 5% alcohol), and VIII is a light dark lager. Then goulash with herb bread dumplings, pickled red onion and crispy fried onions, and a sekaná burger: sekaná is Czech meatloaf, a pub classic, here sliced thick and served in a bun with cheese and pickles.",
       "stops": [
         {
           "name": "Family Kitchen",
@@ -918,27 +918,32 @@
           "name": "Jiřího z Poděbrad market",
           "lat": 50.0778,
           "lng": 14.4497
+        },
+        {
+          "name": "ŘÍMSKÁ pivovar a restaurace",
+          "lat": 50.0766566,
+          "lng": 14.4386406
         }
       ],
       "photos": [
         {
           "src": "photos/2026-12-08-family-kitchen-iced-coffee.jpg",
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-iced-coffee.jpg",
-          "caption": "Iced coffee at Family Kitchen",
+          "caption": "Cà phê muối, salted coffee",
           "lat": 50.0766,
           "lng": 14.4503
         },
         {
           "src": "photos/2026-12-08-family-kitchen-platter.jpg",
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-platter.jpg",
-          "caption": "Grilled meat, rice noodles and a pile of fresh herbs for wrapping and dipping",
+          "caption": "Bún chả: grilled pork, rice vermicelli, fresh herbs and nước chấm",
           "lat": 50.0766,
           "lng": 14.4503
         },
         {
           "src": "photos/2026-12-08-family-kitchen-noodles.jpg",
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-noodles.jpg",
-          "caption": "Crispy chicken over stir-fried noodles",
+          "caption": "Phở xào gà giòn, stir-fried rice noodles with crispy chicken",
           "lat": 50.0766,
           "lng": 14.4503
         },
@@ -966,27 +971,30 @@
         {
           "src": "photos/2026-12-08-beer-flight.jpg",
           "thumb": "photos/thumbs/2026-12-08-beer-flight.jpg",
-          "caption": "X, XI, XII and VIII: a flight by Czech beer degrees"
+          "caption": "A flight by Czech beer degrees: 10°, 11°, 12° and a dark 8°",
+          "lat": 50.0766566,
+          "lng": 14.4386406
         },
         {
           "src": "photos/2026-12-08-goulash-dumplings.jpg",
           "thumb": "photos/thumbs/2026-12-08-goulash-dumplings.jpg",
-          "caption": "Goulash with herb bread dumplings, pickled red onion and crispy onions"
+          "caption": "Goulash with herb bread dumplings, pickled red onion and crispy onions",
+          "lat": 50.0766566,
+          "lng": 14.4386406
         },
         {
           "src": "photos/2026-12-08-burger-and-goulash.jpg",
           "thumb": "photos/thumbs/2026-12-08-burger-and-goulash.jpg",
-          "caption": "Double cheeseburger, goulash behind"
+          "caption": "Sekaná (Czech meatloaf) burger, goulash behind",
+          "lat": 50.0766566,
+          "lng": 14.4386406
         },
         {
           "src": "photos/2026-12-08-brewery-selfie.jpg",
           "thumb": "photos/thumbs/2026-12-08-brewery-selfie.jpg",
-          "caption": "Satia and Anthony, last night in Prague"
-        },
-        {
-          "src": "photos/2026-12-08-libertas-apa.jpg",
-          "thumb": "photos/thumbs/2026-12-08-libertas-apa.jpg",
-          "caption": "A Libertas APA nightcap"
+          "caption": "Last night in Prague",
+          "lat": 50.0766566,
+          "lng": 14.4386406
         }
       ],
       "quote": {
@@ -1004,8 +1012,8 @@
       ]
     }
   ],
-  "version": "0.80.02",
-  "updated": "Dec 9, 9:40 AM",
+  "version": "0.80.03",
+  "updated": "Dec 9, 10:24 AM",
   "markets": [
     {
       "name": "Old Town Square market",
