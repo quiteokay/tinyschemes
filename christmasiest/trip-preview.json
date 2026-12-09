@@ -1000,13 +1000,6 @@
           "caption": "Sekaná (Czech meatloaf) burger",
           "lat": 50.0766566,
           "lng": 14.4386406
-        },
-        {
-          "src": "photos/2026-12-08-brewery-selfie.jpg",
-          "thumb": "photos/thumbs/2026-12-08-brewery-selfie.jpg",
-          "caption": "Last night in Prague",
-          "lat": 50.0766566,
-          "lng": 14.4386406
         }
       ],
       "quote": {
@@ -1025,8 +1018,8 @@
       "share": "photos/2026-12-08-zizkov-tower-square.jpg"
     }
   ],
-  "version": "0.83.01",
-  "updated": "Dec 9, 2:16 PM",
+  "version": "0.84.01",
+  "updated": "Dec 9, 2:38 PM",
   "markets": [
     {
       "name": "Old Town Square market",
