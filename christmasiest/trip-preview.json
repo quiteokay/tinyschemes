@@ -1004,7 +1004,7 @@
       "games": [
         {
           "title": "Tram Dash",
-          "sub": "Dodge trams and Škodas, hop the Vltava on ice floes and swans, and make it to the market.",
+          "sub": "Dodge trams and Škodas, ride the Vltava on ice floes and nutria, and make it from Prague to Munich.",
           "emoji": "🚋",
           "src": "staging/tram-dash.html?embed=1",
           "photo": "photos/thumbs/2026-12-08-zizkov-tower-square.jpg"
@@ -1012,8 +1012,8 @@
       ]
     }
   ],
-  "version": "0.80.15",
-  "updated": "Dec 9, 1:36 PM",
+  "version": "0.80.16",
+  "updated": "Dec 9, 1:37 PM",
   "markets": [
     {
       "name": "Old Town Square market",
