@@ -372,14 +372,24 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   function critter(kind, sx, sy, dir) {
     ctx.save(); ctx.lineCap = "round";
     if (kind === "nutria") {
-      ctx.strokeStyle = "#3b2a1e"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx - dir * T * .3, sy + 4); ctx.lineTo(sx - dir * T * .48, sy + 8); ctx.stroke();
-      ctx.fillStyle = "#6b4a33"; ctx.beginPath(); ctx.ellipse(sx - dir * T * .04, sy + 3, T * .32, T * .2, 0, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(sx + dir * T * .26, sy - T * .04, T * .15, T * .13, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = "#4a3324"; ctx.beginPath(); ctx.arc(sx + dir * T * .2, sy - T * .16, T * .05, 0, 7); ctx.fill();
-      ctx.fillStyle = "#f08a24"; ctx.fillRect(sx + dir * T * .36 - 2, sy + T * .02, 4, T * .09);
-      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(sx + dir * T * .3, sy - T * .08, 1.8, 0, 7); ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + dir * T * .38, sy - T * .02); ctx.lineTo(sx + dir * T * .5, sy - T * .06); ctx.moveTo(sx + dir * T * .38, sy); ctx.lineTo(sx + dir * T * .5, sy + T * .02); ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy + T * .2, T * .36, T * .06, 0, 0, Math.PI); ctx.stroke();
+      // round, fluffy and smiley: a friendly Vltava nutria
+      var bob = Math.sin(t * 2.2 + sx * .05) * 1.2;
+      sy += bob;
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy + T * .2, T * .34, T * .06, 0, 0, Math.PI); ctx.stroke();
+      ctx.fillStyle = "#8a6446"; ctx.beginPath(); ctx.ellipse(sx - dir * T * .06, sy + T * .06, T * .26, T * .17, 0, 0, 7); ctx.fill();
+      var hx = sx + dir * T * .16, hy = sy - T * .06;
+      ctx.beginPath(); ctx.arc(hx - T * .1, hy - T * .13, T * .055, 0, 7); ctx.arc(hx + T * .1, hy - T * .13, T * .055, 0, 7); ctx.fill();
+      ctx.fillStyle = "#e8a8a0"; ctx.beginPath(); ctx.arc(hx - T * .1, hy - T * .13, T * .028, 0, 7); ctx.arc(hx + T * .1, hy - T * .13, T * .028, 0, 7); ctx.fill();
+      ctx.fillStyle = "#9b7352"; ctx.beginPath(); ctx.arc(hx, hy, T * .17, 0, 7); ctx.fill();
+      ctx.fillStyle = "#d9b48f"; ctx.beginPath(); ctx.ellipse(hx, hy + T * .06, T * .09, T * .065, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#1d1410"; ctx.beginPath(); ctx.arc(hx - T * .065, hy - T * .03, T * .035, 0, 7); ctx.arc(hx + T * .065, hy - T * .03, T * .035, 0, 7); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(hx - T * .055, hy - T * .045, T * .013, 0, 7); ctx.arc(hx + T * .075, hy - T * .045, T * .013, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(240,140,140,.55)"; ctx.beginPath(); ctx.arc(hx - T * .11, hy + T * .03, T * .025, 0, 7); ctx.arc(hx + T * .11, hy + T * .03, T * .025, 0, 7); ctx.fill();
+      ctx.fillStyle = "#c9706a"; ctx.beginPath(); ctx.ellipse(hx, hy + T * .035, T * .025, T * .017, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#f29a3a"; ctx.fillRect(hx - T * .022, hy + T * .085, T * .02, T * .035); ctx.fillRect(hx + T * .004, hy + T * .085, T * .02, T * .035);
+      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(hx - T * .07, hy + T * .06); ctx.lineTo(hx - T * .19, hy + T * .04); ctx.moveTo(hx - T * .07, hy + T * .075); ctx.lineTo(hx - T * .19, hy + T * .09);
+      ctx.moveTo(hx + T * .07, hy + T * .06); ctx.lineTo(hx + T * .19, hy + T * .04); ctx.moveTo(hx + T * .07, hy + T * .075); ctx.lineTo(hx + T * .19, hy + T * .09); ctx.stroke();
     } else if (kind === "duck") {
       ctx.fillStyle = "#8a6a4a"; ctx.beginPath(); ctx.ellipse(sx, sy + 4, T * .32, T * .2, 0, 0, 7); ctx.fill();
       ctx.fillStyle = "#e9e2d6"; ctx.fillRect(sx - T * .1, sy + T * .1, T * .2, 3);
@@ -392,7 +402,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
       ctx.fillStyle = "#1e4d8c"; ctx.beginPath(); ctx.arc(sx, sy - T * .06, T * .13, 0, 7); ctx.fill();
       ctx.fillStyle = "#f2d2b6"; ctx.beginPath(); ctx.arc(sx, sy - T * .24, T * .08, 0, 7); ctx.fill();
       ctx.fillStyle = "#f2b630"; ctx.beginPath(); ctx.arc(sx, sy - T * .27, T * .08, Math.PI, 0); ctx.fill();
-      var a = Math.sin(t * 5 + sx) * .5; ctx.strokeStyle = "#333"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - T * .32 * Math.cos(a), sy - T * .1 + T * .2 * Math.sin(a)); ctx.lineTo(sx + T * .32 * Math.cos(a), sy - T * .1 - T * .2 * Math.sin(a)); ctx.stroke();
+      var a = Math.sin(t * 1.6 + sx * .02) * .45; ctx.strokeStyle = "#333"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - T * .32 * Math.cos(a), sy - T * .1 + T * .2 * Math.sin(a)); ctx.lineTo(sx + T * .32 * Math.cos(a), sy - T * .1 - T * .2 * Math.sin(a)); ctx.stroke();
     } else if (kind === "surfer") {
       ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx - dir * T * .3, sy + T * .1, T * .16, Math.PI, 0); ctx.stroke();
       ctx.fillStyle = "#f2b630"; ctx.beginPath(); ctx.ellipse(sx, sy + T * .14, T * .42, T * .09, 0, 0, 7); ctx.fill();
