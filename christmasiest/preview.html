@@ -74,6 +74,10 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 .ghub-sub { max-width: 720px; margin: 0 auto 14px; opacity: .8; font-size: 14px; }
 .ghub-grid { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .ghub-grid .gamecard { margin: 0; min-height: 140px; }
+.gc-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; opacity: 1 !important; }
+.gc-row .gc-go { margin-top: 0; }
+.gc-best { font: 700 14px var(--sans); color: #ffd98a; opacity: 1 !important; }
+.gc-best[hidden] { display: none; }
 .statbtn b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; }
 .leaflet-tooltip-pane { z-index: 700; }
 .mktip { font-weight: 700; font-size: 12px; padding: 2px 7px; border-radius: 999px; }
@@ -294,7 +298,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.80.11";
+  var PAGE_VER = "0.80.12";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -334,19 +338,30 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       if (x.game === "hotcoco") HUB.push({ title: "Hot Chocolate Chef", sub: "Pour, pipe, torch and top Taiyaki Bar's famous cup.", photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg", tag: tag, hotcoco: true });
       (x.games || []).forEach(function (g) { HUB.push({ title: g.title, sub: g.sub, photo: g.photo, tag: tag, src: g.src }); });
     });
+    // each game keeps its own best score in this browser; show it on the tile
+    var BEST = { "market-stall": ["stallBest"], "tram-dash": ["tramDashBest"], "czech-idioms": ["idiomsBest", "idiomsOf"], "prague-time": ["pragueTimeBest", "pragueTimeOf"] };
+    function bestOf(g) {
+      try {
+        var k = g.hotcoco ? ["hcg-best"] : (BEST[(g.src || "").replace(/^.*\/|\.html.*$/g, "")] || null); if (!k) return "";
+        var v = localStorage.getItem(k[0]); if (!v || v === "0") return "";
+        var of = k[1] && localStorage.getItem(k[1]); return "best: " + (+v).toLocaleString("en-US") + (of ? "/" + of : "");
+      } catch (e) { return ""; }
+    }
+    function hubBests() { if (!hubEl) return; [].forEach.call(hubEl.querySelectorAll(".gamecard"), function (b) { var s = bestOf(HUB[+b.dataset.h]), el = b.querySelector(".gc-best"); el.textContent = s; el.hidden = !s; }); }
+    window.addEventListener("message", function (e) { if (e.data === "closeGame") setTimeout(hubBests, 50); });
     var hubEl;
     function openHub() {
       if (!hubEl) {
         hubEl = document.createElement("div"); hubEl.className = "ghub";
         hubEl.innerHTML = '<div class="ghub-top"><h2>Games</h2><button type="button" id="ghubx">✕ Close</button></div><p class="ghub-sub" aria-hidden="true">☕ 🎄 🌭 🕰️ 🚋</p><div class="ghub-grid">' +
-          HUB.map(function (g, i) { return '<button type="button" class="gamecard" data-h="' + i + '" style="--ph:url(' + esc(g.photo || "") + ')"><span class="gc-tag">' + esc(g.tag) + '</span><b>' + esc(g.title) + "</b><span>" + esc(g.sub || "") + '</span><span class="gc-go">' + "Play" + "</span></button>"; }).join("") + "</div>";
+          HUB.map(function (g, i) { return '<button type="button" class="gamecard" data-h="' + i + '" style="--ph:url(' + esc(g.photo || "") + ')"><span class="gc-tag">' + esc(g.tag) + '</span><b>' + esc(g.title) + "</b><span>" + esc(g.sub || "") + '</span><span class="gc-row"><span class="gc-go">Play</span><span class="gc-best" hidden></span></span></button>'; }).join("") + "</div>";
         document.body.appendChild(hubEl);
         hubEl.querySelector("#ghubx").onclick = closeHub;
         [].forEach.call(hubEl.querySelectorAll(".gamecard"), function (b) {
           b.onclick = function () {
             var g = HUB[+b.dataset.h];
             if (g.src) return openGame(g.src);
-            if (g.hotcoco && window.HotChocolateGame) return HotChocolateGame.open({ photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg", gameTitle: "Hot Chocolate Chef" });
+            if (g.hotcoco && window.HotChocolateGame) return HotChocolateGame.open({ photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg", gameTitle: "Hot Chocolate Chef", onClose: hubBests });
             closeHub();
             var day = document.getElementById(g.day), det = day && day.closest("details"); if (det) det.open = true;
             var el = day && day.querySelector(g.sel); if (el) setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 120);
@@ -354,7 +369,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         });
         document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !hubEl.hidden && (!gameOv || gameOv.hidden)) closeHub(); });
       }
-      hubEl.hidden = false; hubEl.scrollTop = 0; document.documentElement.classList.add("fsopen");
+      hubBests(); hubEl.hidden = false; hubEl.scrollTop = 0; document.documentElement.classList.add("fsopen");
     }
     function closeHub() { hubEl.hidden = true; document.documentElement.classList.remove("fsopen"); }
     document.getElementById("stats").innerHTML =

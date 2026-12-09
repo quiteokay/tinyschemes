@@ -190,6 +190,7 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
   }
   function end() {
     var t = total();
+    try { if (t > (+localStorage.getItem("idiomsBest") || 0)) localStorage.setItem("idiomsBest", t); localStorage.setItem("idiomsOf", N); } catch (e) {}
     $("score").textContent = t + " / " + N;
     $("rank").textContent = t >= 10 ? "🏆 Rodilý mluvčí. You're basically a native speaker." :
       t >= 8 ? "🍺 You could order a beer and a pun." :

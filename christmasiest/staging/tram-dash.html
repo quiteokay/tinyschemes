@@ -12,7 +12,7 @@
 <style>
 :root { --bg: #1f3a2e; --ink: #fff; --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+html, body { min-height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 button { font: inherit; color: inherit; }
 .wrap { max-width: 480px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
 .topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
@@ -60,7 +60,8 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
       <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city of our trip, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
       <p id="ob" style="opacity:.8;font-size:14px"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓</span><span class="mouseonly">Use the arrow keys or the buttons below.</span> Don't fall in the river!</p>
       <button class="btn" id="play">Play</button><br>
-      <button class="btn ghost hidden" id="share">Share score</button>
+      <button class="btn ghost hidden" id="share">Share score</button><br>
+      <button class="btn ghost hidden" id="closeg">Close game</button>
     </div></div>
   </div>
   <div class="pad">
@@ -69,7 +70,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     <button class="down" data-d="down" aria-label="Down">▼</button>
     <button class="right" data-d="right" aria-label="Right">▶</button>
   </div>
-  <p class="hint"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓<br></span><span class="mouseonly">Arrow keys or buttons · P to pause · </span>Best: <span id="best">0</span></p>
+  <p class="hint"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓<br></span><span class="mouseonly">Arrow keys or buttons · P to pause · </span>best: <span id="best">0</span></p>
 </div>
 <script>
 (function () {
@@ -100,12 +101,12 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   ];
   // one city per level, in trip order; then it loops
   var THEMES = [
-    { city: "Prague", river: "Vltava", water: "#2f6f9c", tram: "#c8102e", top: "#f3e7c9", nums: ["22", "9"], cars: "Škodas", sky: ["#1d2d45", "#4d6a8a"], line: "prague" },
-    { city: "Vienna", river: "Danube", water: "#3b7f9f", tram: "#d62a2a", top: "#ffffff", nums: ["D", "1"], cars: "Fiakers", sky: ["#2a2346", "#6d5b86"], line: "vienna" },
-    { city: "Hallstatt", river: "Hallstätter See", water: "#2b6c72", tram: "#e2002a", top: "#d9dde0", nums: ["REX", "70"], cars: "tour buses", sky: ["#1f3340", "#5f7f8c"], line: "hallstatt" },
-    { city: "Salzburg", river: "Salzach", water: "#3a7a8c", tram: "#d8232a", top: "#f5f5f5", nums: ["3", "7"], cars: "cars", sky: ["#2b2a44", "#7a6a8e"], line: "salzburg" },
-    { city: "Innsbruck", river: "Inn", water: "#2f8a8a", tram: "#c41230", top: "#f2f2f2", nums: ["1", "3"], cars: "cars", sky: ["#22344d", "#6c8fb0"], line: "innsbruck" },
-    { city: "Munich", river: "Isar", water: "#3f86a6", tram: "#0a5ba9", top: "#ffffff", nums: ["19", "27"], cars: "BMWs", sky: ["#1e2a40", "#58708f"], line: "munich" }
+    { city: "Prague", critter: "nutria", boat: "wood", car: "car", tramWord: "a tram", prizes: ["trdelnik", "mug", "klobasa", "pernik", "tree"], msgs: ["Trdelník, hot off the spit!", "Svařák in a souvenir cup!", "Klobása with mustard!", "A perník heart!", "Found the big tree!"], bonus: ["trdelnik", "trdelník"], river: "Vltava", water: "#2f6f9c", tram: "#c8102e", top: "#f3e7c9", nums: ["22", "9"], cars: "Škodas", sky: ["#1d2d45", "#4d6a8a"], line: "prague" },
+    { city: "Vienna", critter: "duck", boat: "ship", car: "fiaker", tramWord: "a Bim", prizes: ["sacher", "mug", "maroni", "pernik", "tree"], msgs: ["A slice of Sachertorte!", "Punsch in a Christmas mug!", "Hot Maroni!", "A Lebkuchen heart!", "The Rathausplatz tree!"], bonus: ["sacher", "Sachertorte"], river: "Danube", water: "#3b7f9f", tram: "#d62a2a", top: "#ffffff", nums: ["D", "1"], cars: "Fiakers", sky: ["#2a2346", "#6d5b86"], line: "vienna" },
+    { city: "Hallstatt", critter: "swan", boat: "plaette", car: "bus", tramWord: "the REX train", prizes: ["salt", "mug", "fish", "pernik", "tree"], msgs: ["Hallstatt salt from the mine!", "Glühwein by the lake!", "Smoked Reinanke from the lake!", "A Lebkuchen heart!", "The lakeside tree!"], bonus: ["fish", "Reinanke"], river: "Hallstätter See", water: "#2b6c72", tram: "#e2002a", top: "#d9dde0", nums: ["REX", "70"], cars: "tour buses", sky: ["#1f3340", "#5f7f8c"], line: "hallstatt" },
+    { city: "Salzburg", critter: "duck", boat: "wood", car: "car", tramWord: "an Obus", obus: true, prizes: ["mozart", "nockerl", "bosna", "mug", "tree"], msgs: ["A Mozartkugel!", "Salzburger Nockerl!", "A Bosna with onions!", "Glühwein on Domplatz!", "The Domplatz tree!"], bonus: ["mozart", "Mozartkugel"], river: "Salzach", water: "#3a7a8c", tram: "#d8232a", top: "#f5f5f5", nums: ["3", "7"], cars: "cars", sky: ["#2b2a44", "#7a6a8e"], line: "salzburg" },
+    { city: "Innsbruck", critter: "kayak", boat: "raft", car: "ski", tramWord: "a tram", prizes: ["knodel", "kiachl", "mug", "pernik", "tree"], msgs: ["A Speckknödel!", "Kiachl, fresh from the fryer!", "Glühwein under the Golden Roof!", "A Lebkuchen heart!", "The old-town tree!"], bonus: ["kiachl", "Kiachl"], river: "Inn", water: "#2f8a8a", tram: "#c41230", top: "#f2f2f2", nums: ["1", "3"], cars: "cars", sky: ["#22344d", "#6c8fb0"], line: "innsbruck" },
+    { city: "Munich", critter: "surfer", boat: "raft", car: "bmw", tramWord: "a Tram", prizes: ["brezn", "weisswurst", "mug", "pernik", "tree"], msgs: ["A warm Brezn!", "Weißwurst before noon!", "Glühwein at Marienplatz!", "A Lebkuchenherz!", "The Marienplatz tree!"], bonus: ["brezn", "Brezn"], river: "Isar", water: "#3f86a6", tram: "#0a5ba9", top: "#ffffff", nums: ["19", "27"], cars: "BMWs", sky: ["#1e2a40", "#58708f"], line: "munich" }
   ];
   function TH() { return THEMES[(level - 1) % THEMES.length]; }
   var SKY = 56, bonus = null, bonusWait = 6, pausedFrom = null;
@@ -115,8 +116,17 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   try { muted = localStorage.getItem("tramMute") === "1"; } catch (e) {}
   function sndLabel() { $("snd").textContent = muted ? "Sound off" : "Sound on"; }
   sndLabel();
-  $("snd").onclick = function () { muted = !muted; try { localStorage.setItem("tramMute", muted ? "1" : "0"); } catch (e) {} sndLabel(); if (!muted) { ac(); sfx("hop"); } };
-  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
+  $("snd").onclick = function () { muted = !muted; try { localStorage.setItem("tramMute", muted ? "1" : "0"); } catch (e) {} sndLabel(); if (!muted) { fresh(); sfx("hop"); } };
+  function fresh() { try { if (AC) AC.close(); } catch (e) {} AC = null; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return AC; }
+  function ac() {
+    if (!AC || AC.state === "closed") fresh();
+    if (AC && AC.state !== "running") { var r = AC.resume(); if (r && r.catch) r.catch(function () {}); }
+    return AC;
+  }
+  // phones suspend or "interrupt" audio when you leave the app; wake it (or rebuild it) on the next touch
+  function revive() { if (!AC) return; if (AC.state === "running") return; var r = AC.resume(); setTimeout(function () { if (AC && AC.state !== "running") fresh(); }, 250); if (r && r.catch) r.catch(function () { fresh(); }); }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) revive(); });
+  addEventListener("pageshow", revive); addEventListener("focus", revive);
   function tone(f, d, type, vol, f2, delay) {
     var a = ac(); if (!a || muted) return; var t0 = a.currentTime + (delay || 0);
     var o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t0);
@@ -147,7 +157,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     else if (k === "pause") tone(440, 0.08, "sine", 0.06);
     else if (k === "start") { tone(784, 0.1, "triangle", 0.12); tone(1175, 0.2, "triangle", 0.12, 0, 0.08); }
   }
-  addEventListener("pointerdown", function () { ac(); }, { once: true });
+  addEventListener("pointerdown", function () { if (!muted) { if (AC && AC.state !== "running") revive(); else ac(); } }, true);
 
   var cv = $("cv"), ctx = cv.getContext("2d"), T = 40, W, H;
   var state = "menu", t = 0, level = 1, speedMul = 1, score = 0, lives = 3, best = 0, filled, p, maxRow, timeLeft, TIME = 30, deadT = 0;
@@ -203,11 +213,12 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     score += 50 + Math.floor(timeLeft) * 2; hud(); flurry();
     if (Object.keys(filled).length === SLOTS.length) {
       score += 100 * level; level++; speedMul = 1 + (level - 1) * 0.18; filled = {}; bonus = null; msg("Level " + level + ": " + TH().city + "!"); hud(); sfx("level");
-    } else { var nf = Object.keys(filled).length; msg(PRIZE_MSG[SLOTS.indexOf(slot)] + " " + nf + " of 5"); hud(); sfx("goal"); }
+    } else { var nf = Object.keys(filled).length; msg(TH().msgs[SLOTS.indexOf(slot)] + " " + nf + " of 5"); hud(); sfx("goal"); }
     resetPlayer();
   }
 
   function update(dt) {
+    if (state === "paused") return;
     t += dt;
     if (state === "dead") { deadT -= dt; if (deadT <= 0) { if (lives <= 0) return gameOver(); state = "play"; resetPlayer(); } return; }
     if (state !== "play") return;
@@ -218,11 +229,11 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     if (!bonus) { bonusWait -= dt; if (bonusWait <= 0) { var rl = LANES.filter(function (q) { return q.type === "river"; }); var bl = rl[Math.floor(Math.random() * rl.length)]; bonus = { row: bl.row, i: Math.floor(Math.random() * bl.n), off: 0.5 + Math.random() * (bl.len - 1), life: 9 }; sfx("bonusin"); } }
     else { bonus.life -= dt; if (bonus.life <= 0) { bonus = null; bonusWait = 8 + Math.random() * 6; } }
     var l = laneAt(p.row);
-    if (bonus && l && p.hop === 0 && p.row === bonus.row) { var bx = bonusX(); if (Math.abs(p.x + 0.5 - bx) < 0.75) { var pts = 150 * level; score += pts; hud(); msg("Bonus trdelník! +" + pts); sfx("bonus"); flurry(); bonus = null; bonusWait = 10 + Math.random() * 6; } }
+    if (bonus && l && p.hop === 0 && p.row === bonus.row) { var bx = bonusX(); if (Math.abs(p.x + 0.5 - bx) < 0.75) { var pts = 150 * level; score += pts; hud(); msg("Bonus " + TH().bonus[1] + "! +" + pts); sfx("bonus"); flurry(); bonus = null; bonusWait = 10 + Math.random() * 6; } }
     if (l && p.hop === 0) {
       var its = items(l);
       if (l.type === "road") {
-        for (var i = 0; i < its.length; i++) { var a = its[i]; if (p.x + 0.82 > a.x + 0.08 && p.x + 0.18 < a.x + a.len - 0.08) return die(l.kind === "tram" ? "Ding ding! Hit by a tram" : "Beep! Watch for " + TH().cars, l.kind === "tram" ? "tram" : "car"); }
+        for (var i = 0; i < its.length; i++) { var a = its[i]; if (p.x + 0.82 > a.x + 0.08 && p.x + 0.18 < a.x + a.len - 0.08) return die(l.kind === "tram" ? "Ding ding! Hit by " + TH().tramWord : "Beep! Watch for " + TH().cars, l.kind === "tram" ? "tram" : "car"); }
       } else {
         var on = false; for (i = 0; i < its.length; i++) { a = its[i]; if (p.x + 0.5 > a.x + 0.05 && p.x + 0.5 < a.x + a.len - 0.05) { on = true; break; } }
         if (!on) return die("Splash! Into the " + TH().river, "splash");
@@ -235,13 +246,11 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     state = "over"; setTimeout(function () { sfx("over"); }, 200);
     if (score > best) { best = score; try { localStorage.setItem("tramDashBest", best); } catch (e) {} $("best").textContent = best; }
     $("oh").textContent = "Konec hry!"; $("op").textContent = "You scored " + score + " points and reached level " + level + ".";
-    $("ob").textContent = score >= best && score > 0 ? "New best!" : "Best: " + best;
-    $("play").textContent = "Play again"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+    $("ob").textContent = score >= best && score > 0 ? "New best!" : "best: " + best;
+    $("play").textContent = "Play again"; $("share").classList.remove("hidden"); if (/[?&]embed=1/.test(location.search)) $("closeg").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
 
   // ---------- trip icons ----------
-  var PRIZES = ["trdelnik", "mug", "klobasa", "pernik", "tree"];
-  var PRIZE_MSG = ["Trdelník, hot off the spit!", "Svařák in a souvenir cup!", "Klobása with mustard!", "A perník heart!", "Found the big tree!"];
   function icon(kind, cx, cy, s) {
     ctx.save(); ctx.translate(cx, cy); ctx.lineCap = "round"; ctx.lineJoin = "round";
     if (kind === "mug") {
@@ -264,6 +273,52 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
       ctx.fillStyle = "#9a5a2c"; ctx.beginPath(); ctx.moveTo(0, s * .34); ctx.bezierCurveTo(-s * .5, 0, -s * .3, -s * .42, 0, -s * .16); ctx.bezierCurveTo(s * .3, -s * .42, s * .5, 0, 0, s * .34); ctx.fill();
       ctx.strokeStyle = "#fff"; ctx.lineWidth = s * .035; ctx.setLineDash([s * .05, s * .05]); ctx.beginPath(); ctx.moveTo(0, s * .25); ctx.bezierCurveTo(-s * .38, 0, -s * .24, -s * .31, 0, -s * .09); ctx.bezierCurveTo(s * .24, -s * .31, s * .38, 0, 0, s * .25); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = "#c8102e"; ctx.beginPath(); ctx.arc(0, s * .02, s * .06, 0, 7); ctx.fill();
+    } else if (kind === "sacher") {
+      ctx.fillStyle = "#3b2116"; ctx.beginPath(); ctx.moveTo(-s * .38, s * .22); ctx.lineTo(s * .38, s * .22); ctx.lineTo(s * .38, -s * .02); ctx.lineTo(-s * .3, -s * .24); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e08a3a"; ctx.fillRect(-s * .34, s * .04, s * .7, s * .04);
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s * .2, -s * .24, s * .12, 0, 7); ctx.fill();
+    } else if (kind === "maroni") {
+      ctx.fillStyle = "#e9dcc2"; ctx.beginPath(); ctx.moveTo(-s * .3, -s * .1); ctx.lineTo(s * .3, -s * .1); ctx.lineTo(s * .18, s * .36); ctx.lineTo(-s * .18, s * .36); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#6b3a1f"; [[-.14, -.18], [.04, -.24], [.18, -.14], [-.02, -.06]].forEach(function (q) { ctx.beginPath(); ctx.arc(q[0] * s, q[1] * s, s * .12, 0, 7); ctx.fill(); });
+      ctx.fillStyle = "#c9a066"; [[-.14, -.2], [.04, -.27], [.18, -.16]].forEach(function (q) { ctx.fillRect(q[0] * s - s * .03, q[1] * s, s * .06, s * .04); });
+    } else if (kind === "salt") {
+      ctx.fillStyle = "#c9b48f"; rr(-s * .3, -s * .1, s * .6, s * .44, s * .06, "#c9b48f");
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(-s * .26, -s * .1); ctx.lineTo(-s * .12, -s * .36); ctx.lineTo(s * .02, -s * .14); ctx.lineTo(s * .14, -s * .32); ctx.lineTo(s * .26, -s * .1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#7a5a33"; ctx.font = "700 " + Math.round(s * .2) + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("SALZ", 0, s * .13);
+    } else if (kind === "fish") {
+      ctx.fillStyle = "#b8873f"; ctx.beginPath(); ctx.ellipse(-s * .04, 0, s * .32, s * .14, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * .24, 0); ctx.lineTo(s * .42, -s * .14); ctx.lineTo(s * .42, s * .14); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#6b4a2f"; ctx.lineWidth = s * .05; ctx.beginPath(); ctx.moveTo(-s * .5, s * .02); ctx.lineTo(s * .3, s * .02); ctx.stroke();
+      ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(-s * .24, -s * .03, s * .03, 0, 7); ctx.fill();
+    } else if (kind === "mozart") {
+      ctx.fillStyle = "#c8c8cc"; ctx.beginPath(); ctx.arc(0, 0, s * .3, 0, 7); ctx.fill();
+      ctx.fillStyle = "#b0182b"; ctx.beginPath(); ctx.arc(0, 0, s * .3, Math.PI * .15, Math.PI * .85); ctx.fill();
+      ctx.fillStyle = "#e9e2d0"; ctx.beginPath(); ctx.arc(0, -s * .02, s * .13, 0, 7); ctx.fill();
+      ctx.fillStyle = "#6b3a1f"; ctx.beginPath(); ctx.arc(0, -s * .04, s * .07, 0, 7); ctx.fill();
+    } else if (kind === "nockerl") {
+      ctx.fillStyle = "#c7a46b"; rr(-s * .4, s * .12, s * .8, s * .14, s * .06, "#c7a46b");
+      ctx.fillStyle = "#f4e2b8"; [-.22, 0, .22].forEach(function (q) { ctx.beginPath(); ctx.moveTo(q * s - s * .16, s * .14); ctx.quadraticCurveTo(q * s, -s * .5, q * s + s * .16, s * .14); ctx.fill(); });
+      ctx.fillStyle = "#fff"; ctx.globalAlpha = .7; [-.22, 0, .22].forEach(function (q) { ctx.fillRect(q * s - s * .02, -s * .08, s * .04, s * .04); }); ctx.globalAlpha = 1;
+    } else if (kind === "bosna") {
+      rr(-s * .42, -s * .1, s * .84, s * .3, s * .14, "#d9a55a");
+      ctx.fillStyle = "#8b3a22"; rr(-s * .34, -s * .06, s * .68, s * .12, s * .06, "#8b3a22");
+      ctx.fillStyle = "#f3e8c8"; for (var o = 0; o < 6; o++) ctx.fillRect(-s * .3 + o * s * .11, -s * .1, s * .06, s * .03);
+    } else if (kind === "knodel") {
+      ctx.fillStyle = "#e8d6a8"; ctx.beginPath(); ctx.arc(0, 0, s * .28, 0, 7); ctx.fill();
+      ctx.fillStyle = "#a33b2a"; [[-.1, -.08], [.1, .02], [-.02, .12], [.12, -.12]].forEach(function (q) { ctx.fillRect(q[0] * s, q[1] * s, s * .07, s * .05); });
+      ctx.fillStyle = "#3f8a3f"; [[-.14, .06], [.04, -.16]].forEach(function (q) { ctx.fillRect(q[0] * s, q[1] * s, s * .05, s * .03); });
+    } else if (kind === "kiachl") {
+      ctx.fillStyle = "#c98a3d"; ctx.beginPath(); ctx.ellipse(0, 0, s * .38, s * .3, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#e8b868"; ctx.beginPath(); ctx.ellipse(0, -s * .02, s * .2, s * .14, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#b0182b"; ctx.beginPath(); ctx.ellipse(0, -s * .02, s * .11, s * .07, 0, 0, 7); ctx.fill();
+    } else if (kind === "brezn") {
+      ctx.strokeStyle = "#8a4a1c"; ctx.lineWidth = s * .14; ctx.beginPath(); ctx.moveTo(-s * .2, s * .28); ctx.bezierCurveTo(-s * .55, -s * .1, -s * .2, -s * .42, 0, -s * .1); ctx.bezierCurveTo(s * .2, -s * .42, s * .55, -s * .1, s * .2, s * .28); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-s * .24, s * .3); ctx.lineTo(s * .18, -s * .02); ctx.moveTo(s * .24, s * .3); ctx.lineTo(-s * .18, -s * .02); ctx.stroke();
+      ctx.fillStyle = "#fff"; [[-.3, 0], [.28, -.02], [0, -.14], [-.1, .18], [.12, .2]].forEach(function (q) { ctx.fillRect(q[0] * s, q[1] * s, s * .04, s * .04); });
+    } else if (kind === "weisswurst") {
+      ctx.fillStyle = "#f1ecdf"; ctx.strokeStyle = "#cfc6b0"; ctx.lineWidth = 1;
+      [-.1, .1].forEach(function (q) { ctx.beginPath(); ctx.ellipse(0, q * s, s * .38, s * .1, 0, 0, 7); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = "#e3b52b"; ctx.beginPath(); ctx.arc(s * .3, s * .28, s * .1, 0, 7); ctx.fill();
     } else if (kind === "tree") {
       ctx.fillStyle = "#6b4a2f"; ctx.fillRect(-s * .05, s * .22, s * .1, s * .12);
       ctx.fillStyle = "#2f6b45"; ctx.beginPath(); ctx.moveTo(0, -s * .38); ctx.lineTo(-s * .3, s * .24); ctx.lineTo(s * .3, s * .24); ctx.fill();
@@ -286,7 +341,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     for (var c = 0; c < COLS; c++) {
       if (SLOTS.indexOf(c) >= 0) {
         ctx.fillStyle = "#dfe8e4"; ctx.fillRect(c * T + 3, 3, T - 6, T - 6);
-        if (filled && filled[c]) icon(PRIZES[SLOTS.indexOf(c)], c * T + T / 2, T / 2 + 1, T * .95);
+        if (filled && filled[c]) icon(TH().prizes[SLOTS.indexOf(c)], c * T + T / 2, T / 2 + 1, T * .95);
       } else {
         ctx.fillStyle = "#6b4a2f"; ctx.fillRect(c * T + 2, T * .42, T - 4, T * .58);
         for (var s = 0; s < 4; s++) { ctx.fillStyle = s % 2 ? "#fff" : "#c8102e"; ctx.fillRect(c * T + s * T / 4, 2, T / 4, T * .42); }
@@ -314,31 +369,76 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     ctx.beginPath(); ctx.moveTo(tx, ty - T * .8); ctx.lineTo(tx - T * .3, ty - T * .1); ctx.lineTo(tx + T * .3, ty - T * .1); ctx.fill();
     ctx.fillStyle = "#e0b25c"; ctx.beginPath(); ctx.arc(tx, ty - T * .82, 3, 0, 7); ctx.fill();
   }
+  function critter(kind, sx, sy, dir) {
+    ctx.save(); ctx.lineCap = "round";
+    if (kind === "nutria") {
+      ctx.strokeStyle = "#3b2a1e"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx - dir * T * .3, sy + 4); ctx.lineTo(sx - dir * T * .48, sy + 8); ctx.stroke();
+      ctx.fillStyle = "#6b4a33"; ctx.beginPath(); ctx.ellipse(sx - dir * T * .04, sy + 3, T * .32, T * .2, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(sx + dir * T * .26, sy - T * .04, T * .15, T * .13, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#4a3324"; ctx.beginPath(); ctx.arc(sx + dir * T * .2, sy - T * .16, T * .05, 0, 7); ctx.fill();
+      ctx.fillStyle = "#f08a24"; ctx.fillRect(sx + dir * T * .36 - 2, sy + T * .02, 4, T * .09);
+      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(sx + dir * T * .3, sy - T * .08, 1.8, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + dir * T * .38, sy - T * .02); ctx.lineTo(sx + dir * T * .5, sy - T * .06); ctx.moveTo(sx + dir * T * .38, sy); ctx.lineTo(sx + dir * T * .5, sy + T * .02); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy + T * .2, T * .36, T * .06, 0, 0, Math.PI); ctx.stroke();
+    } else if (kind === "duck") {
+      ctx.fillStyle = "#8a6a4a"; ctx.beginPath(); ctx.ellipse(sx, sy + 4, T * .32, T * .2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#e9e2d6"; ctx.fillRect(sx - T * .1, sy + T * .1, T * .2, 3);
+      ctx.fillStyle = "#1f7a4a"; ctx.beginPath(); ctx.arc(sx + dir * T * .24, sy - T * .14, T * .12, 0, 7); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillRect(sx + dir * T * .2 - 4, sy - T * .04, 8, 2);
+      ctx.fillStyle = "#f2b630"; ctx.beginPath(); ctx.ellipse(sx + dir * T * .38, sy - T * .12, T * .08, T * .04, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(sx + dir * T * .27, sy - T * .17, 1.6, 0, 7); ctx.fill();
+    } else if (kind === "kayak") {
+      ctx.fillStyle = "#e0402e"; ctx.beginPath(); ctx.ellipse(sx, sy + 4, T * .45, T * .12, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#1e4d8c"; ctx.beginPath(); ctx.arc(sx, sy - T * .06, T * .13, 0, 7); ctx.fill();
+      ctx.fillStyle = "#f2d2b6"; ctx.beginPath(); ctx.arc(sx, sy - T * .24, T * .08, 0, 7); ctx.fill();
+      ctx.fillStyle = "#f2b630"; ctx.beginPath(); ctx.arc(sx, sy - T * .27, T * .08, Math.PI, 0); ctx.fill();
+      var a = Math.sin(t * 5 + sx) * .5; ctx.strokeStyle = "#333"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - T * .32 * Math.cos(a), sy - T * .1 + T * .2 * Math.sin(a)); ctx.lineTo(sx + T * .32 * Math.cos(a), sy - T * .1 - T * .2 * Math.sin(a)); ctx.stroke();
+    } else if (kind === "surfer") {
+      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx - dir * T * .3, sy + T * .1, T * .16, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = "#f2b630"; ctx.beginPath(); ctx.ellipse(sx, sy + T * .14, T * .42, T * .09, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(sx - T * .1, sy + T * .1); ctx.lineTo(sx, sy - T * .1); ctx.lineTo(sx + T * .1, sy + T * .1); ctx.moveTo(sx, sy - T * .1); ctx.lineTo(sx, sy - T * .26); ctx.moveTo(sx - T * .2, sy - T * .2); ctx.lineTo(sx + T * .2, sy - T * .2); ctx.stroke();
+      ctx.fillStyle = "#f2d2b6"; ctx.beginPath(); ctx.arc(sx, sy - T * .32, T * .07, 0, 7); ctx.fill();
+    } else {
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(sx, sy + 3, T * .42, T * .26, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sx + dir * T * .25, sy); ctx.quadraticCurveTo(sx + dir * T * .42, sy - T * .2, sx + dir * T * .3, sy - T * .3); ctx.stroke();
+      ctx.fillStyle = "#f08a24"; ctx.beginPath(); ctx.arc(sx + dir * T * .36, sy - T * .3, 3, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
   function drawItem(l, it) {
     var x = it.x * T, y = l.row * T, w = it.len * T;
     if (l.kind === "tram") {
       rr(x + 2, y + 4, w - 4, T - 8, 8, TH().tram);
       rr(x + 2, y + 4, w - 4, (T - 8) * .45, 8, TH().top);
       ctx.fillStyle = "#28343c"; for (var k = 0; k < it.len * 2; k++) ctx.fillRect(x + 8 + k * (w - 12) / (it.len * 2), y + 8, (w - 12) / (it.len * 2) - 5, (T - 8) * .3);
+      if (TH().obus) { ctx.strokeStyle = "#111"; ctx.lineWidth = 2.5; ctx.lineCap = "round"; var pb = l.v > 0 ? x + w * .35 : x + w * .65, pd = l.v > 0 ? -1 : 1; ctx.beginPath(); ctx.moveTo(pb, y + T * .42); ctx.lineTo(pb + pd * T * .95, y + T * .2); ctx.moveTo(pb, y + T * .55); ctx.lineTo(pb + pd * T * .95, y + T * .33); ctx.stroke(); }
       ctx.fillStyle = "#ffe08a"; var front = l.v > 0 ? x + w - 6 : x + 3; ctx.fillRect(front, y + T * .55, 3, 5);
       ctx.fillStyle = "#fff"; ctx.font = "700 " + Math.round(T * .28) + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(TH().nums[l.row === 6 ? 0 : 1], x + w / 2, y + T * .68);
+    } else if (l.kind === "car" && TH().car === "fiaker") {
+      var d2 = l.v > 0 ? 1 : -1, hx = x + w / 2 + d2 * T * .22, cx2 = x + w / 2 - d2 * T * .14;
+      rr(cx2 - T * .2, y + 9, T * .4, T - 18, 5, "#1b1b1b"); ctx.fillStyle = "#c8a24a"; ctx.fillRect(cx2 - T * .2, y + T * .48, T * .4, 2);
+      ctx.fillStyle = "#7a4a2a"; ctx.beginPath(); ctx.ellipse(hx, y + T / 2, T * .2, T * .1, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(hx + d2 * T * .2, y + T / 2, T * .07, T * .05, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#111"; ctx.fillRect(cx2 - T * .16, y + 5, 6, 4); ctx.fillRect(cx2 + T * .08, y + 5, 6, 4); ctx.fillRect(cx2 - T * .16, y + T - 9, 6, 4); ctx.fillRect(cx2 + T * .08, y + T - 9, 6, 4);
+    } else if (l.kind === "car" && TH().car === "bus") {
+      rr(x + 1, y + 6, w - 2, T - 12, 6, "#f2c230"); ctx.fillStyle = "rgba(20,30,40,.75)"; for (var bw = 0; bw < 3; bw++) ctx.fillRect(x + 4 + bw * (w - 8) / 3, y + 9, (w - 8) / 3 - 3, 5);
+      ctx.fillStyle = "#111"; ctx.fillRect(x + 6, y + 3, 7, 4); ctx.fillRect(x + w - 13, y + 3, 7, 4); ctx.fillRect(x + 6, y + T - 7, 7, 4); ctx.fillRect(x + w - 13, y + T - 7, 7, 4);
     } else if (l.kind === "car") {
-      var col = CAR_COLORS[(it.i + l.row) % CAR_COLORS.length];
+      var col = TH().car === "bmw" ? ["#1c1c1c", "#2b5fa8", "#e8e8e8"][(it.i + l.row) % 3] : CAR_COLORS[(it.i + l.row) % CAR_COLORS.length];
       rr(x + 4, y + 8, w - 8, T - 16, 7, col);
       ctx.fillStyle = "rgba(20,30,40,.75)"; var wx = l.v > 0 ? x + w * .55 : x + w * .18; ctx.fillRect(wx, y + 11, w * .27, T - 22);
       ctx.fillStyle = "#111"; ctx.fillRect(x + 8, y + 5, 7, 4); ctx.fillRect(x + w - 15, y + 5, 7, 4); ctx.fillRect(x + 8, y + T - 9, 7, 4); ctx.fillRect(x + w - 15, y + T - 9, 7, 4);
+      if (TH().car === "ski") { ctx.fillStyle = "#555"; ctx.fillRect(x + w * .3, y + T * .44, w * .4, 4); }
+      if (TH().car === "bmw") { var hx2 = l.v > 0 ? x + w * .82 : x + w * .18; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(hx2, y + T / 2, 4, 0, 7); ctx.fill(); ctx.fillStyle = "#2b6fd0"; ctx.beginPath(); ctx.arc(hx2, y + T / 2, 4, 0, Math.PI / 2); ctx.lineTo(hx2, y + T / 2); ctx.fill(); ctx.beginPath(); ctx.arc(hx2, y + T / 2, 4, Math.PI, Math.PI * 1.5); ctx.lineTo(hx2, y + T / 2); ctx.fill(); }
     } else if (l.kind === "floe") {
       rr(x + 2, y + 5, w - 4, T - 10, 12, "#cfe6f2"); rr(x + 4, y + 5, w - 8, T - 15, 10, "#f6fbff");
     } else if (l.kind === "boat") {
-      rr(x + 2, y + 7, w - 4, T - 14, T / 2, "#8a5a34"); rr(x + 7, y + 11, w - 14, T - 22, T / 2, "#b07a48");
-      ctx.fillStyle = "#c8102e"; ctx.fillRect(x + w / 2 - 2, y + 9, 4, T - 18);
+      var bt = TH().boat;
+      if (bt === "ship") { rr(x + 2, y + 9, w - 4, T - 16, 6, "#f4f6f8"); ctx.fillStyle = "#1e4d8c"; ctx.fillRect(x + 4, y + T * .62, w - 8, 3); rr(x + w * .25, y + 4, w * .5, T * .3, 4, "#ffffff"); ctx.fillStyle = "#28343c"; for (var k2 = 0; k2 < 4; k2++) ctx.fillRect(x + w * .28 + k2 * w * .11, y + 7, w * .07, T * .12); }
+      else if (bt === "raft") { ctx.fillStyle = "#a0723f"; for (var lg = 0; lg < 4; lg++) rr(x + 3, y + 6 + lg * (T - 12) / 4, w - 6, (T - 12) / 4 - 1, 4, lg % 2 ? "#b8864d" : "#a0723f"); ctx.fillStyle = "#3d6fb0"; ctx.beginPath(); ctx.arc(x + w * .5, y + T * .5, T * .12, 0, 7); ctx.fill(); }
+      else if (bt === "plaette") { rr(x + 2, y + 10, w - 4, T - 20, 4, "#5b3a22"); ctx.fillStyle = "#7d5534"; ctx.fillRect(x + 6, y + 13, w - 12, T - 26); ctx.fillStyle = "#3b2414"; var bowx = l.v > 0 ? x + w - 6 : x + 2; ctx.fillRect(bowx, y + 7, 4, T - 14); }
+      else { rr(x + 2, y + 7, w - 4, T - 14, T / 2, "#8a5a34"); rr(x + 7, y + 11, w - 14, T - 22, T / 2, "#b07a48"); ctx.fillStyle = "#c8102e"; ctx.fillRect(x + w / 2 - 2, y + 9, 4, T - 18); }
     } else if (l.kind === "swan") {
-      for (var s = 0; s < it.len; s++) {
-        var sx = x + s * T + T / 2, sy = y + T / 2, dir = l.v > 0 ? 1 : -1;
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(sx, sy + 3, T * .42, T * .26, 0, 0, 7); ctx.fill();
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(sx + dir * T * .25, sy); ctx.quadraticCurveTo(sx + dir * T * .42, sy - T * .2, sx + dir * T * .3, sy - T * .3); ctx.stroke();
-        ctx.fillStyle = "#f08a24"; ctx.beginPath(); ctx.arc(sx + dir * T * .36, sy - T * .3, 3, 0, 7); ctx.fill();
-      }
+      for (var s = 0; s < it.len; s++) critter(TH().critter, x + s * T + T / 2, y + T / 2, l.v > 0 ? 1 : -1);
     }
   }
   function drawPlayer() {
@@ -404,7 +504,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     ctx.clearRect(0, 0, W, H); drawSky();
     ctx.save(); ctx.translate(0, SKY); drawBG();
     LANES.forEach(function (l) { items(l).forEach(function (it) { drawItem(l, it); }); });
-    if (bonus) { var bx = bonusX(), by = bonus.row * T + T / 2; if (bonus.life > 2 || Math.floor(bonus.life * 6) % 2) { ctx.fillStyle = "rgba(255,230,140,.35)"; ctx.beginPath(); ctx.arc(bx * T, by, T * .42 + Math.sin(t * 6) * 2, 0, 7); ctx.fill(); icon("trdelnik", bx * T, by, T * .8); } }
+    if (bonus) { var bx = bonusX(), by = bonus.row * T + T / 2; if (bonus.life > 2 || Math.floor(bonus.life * 6) % 2) { ctx.fillStyle = "rgba(255,230,140,.35)"; ctx.beginPath(); ctx.arc(bx * T, by, T * .42 + Math.sin(t * 6) * 2, 0, 7); ctx.fill(); icon(TH().bonus[0], bx * T, by, T * .8); } }
     if (state === "play" || state === "dead" || (state === "paused" && p)) drawPlayer();
     ctx.restore();
     ctx.fillStyle = "rgba(255,255,255,.8)";
@@ -425,19 +525,22 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     b.addEventListener("pointerdown", function (e) { e.preventDefault(); move(b.dataset.d); });
   });
   var sx, sy;
-  cv.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; e.preventDefault(); });
-  cv.addEventListener("pointerup", function (e) {
+  // the whole screen is the controller: board, hint and empty space all take taps and swipes (buttons and links still work)
+  function ctl(e) { return !e.target.closest("button, a, .over"); }
+  document.addEventListener("pointerdown", function (e) { if (!ctl(e)) return; sx = e.clientX; sy = e.clientY; if (e.target === cv) e.preventDefault(); });
+  document.addEventListener("pointerup", function (e) {
     if (sx === undefined) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = undefined;
     if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return move("up");
     move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
   });
-  document.addEventListener("touchmove", function (e) { if (e.target === cv) e.preventDefault(); }, { passive: false });
+  document.addEventListener("touchmove", function (e) { if (!e.target.closest("a, .over")) e.preventDefault(); }, { passive: false });
   function pause() {
     if (state !== "play" && state !== "dead") return; pausedFrom = state; state = "paused"; sfx("pause");
     $("oh").textContent = "Paused"; $("op").textContent = "Level " + level + " · " + TH().city + " · Score " + score; $("ob").textContent = "Take a breather. The trams will wait.";
     $("play").textContent = "Resume"; $("share").classList.add("hidden"); $("over").classList.remove("hidden"); $("pause").textContent = "Resume";
   }
   function resume() { state = pausedFrom || "play"; pausedFrom = null; $("over").classList.add("hidden"); $("pause").textContent = "Pause"; last = performance.now(); sfx("pause"); }
+  $("closeg").onclick = function () { parent.postMessage("closeGame", location.origin); };
   $("pause").onclick = function () { if (state === "paused") resume(); else pause(); };
   document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") pause(); });
   addEventListener("keydown", function (e) { if (e.key === "p" || e.key === "Escape") { if (state === "paused") resume(); else pause(); } });

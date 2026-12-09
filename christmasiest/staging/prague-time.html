@@ -473,6 +473,7 @@ select { width: 100%; font: 600 16px var(--sans); padding: 12px 14px; border-rad
 
   function renderEnd() {
     var n = results.filter(Boolean).length, T = ROUNDS.length;
+    try { if (n > (+localStorage.getItem("pragueTimeBest") || 0)) localStorage.setItem("pragueTimeBest", n); localStorage.setItem("pragueTimeOf", T); } catch (e) {}
     $("score").textContent = n + " / " + T;
     $("rank").textContent = n === T ? "🏆 Keeper of the Orloj. You could run the Astronomical Clock yourself." :
       n >= 7 ? "🎄 Prague Time Lord. Barely any jet lag." :
