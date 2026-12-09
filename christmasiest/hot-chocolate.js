@@ -1513,11 +1513,11 @@ class Game {
     const el = document.createElement('div');
     el.className = 'hcg-overlay';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Make your own Taiyaki Bar hot chocolate');
+    el.setAttribute('aria-label', this.opts.gameTitle || 'Make your own Taiyaki Bar hot chocolate');
     el.innerHTML = `
       <div class="hcg-shell">
         <header class="hcg-top">
-          <div class="hcg-brand"><span class="hcg-kicker">Taiyaki Bar · Prague</span><span class="hcg-title">Make your own hot chocolate</span></div>
+          <div class="hcg-brand"><span class="hcg-kicker">Taiyaki Bar · Prague</span><span class="hcg-title">${this.opts.gameTitle || 'Make your own hot chocolate'}</span></div>
           <div class="hcg-tools">
             <button type="button" class="hcg-ico hcg-mute"></button>
             <button type="button" class="hcg-ico hcg-close" aria-label="Close game">${svg(UI_ICON.close)}</button>

@@ -263,7 +263,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 
 <script>if(location.search.indexOf("v=")>0)history.replaceState(null,"",location.pathname+location.hash);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="hot-chocolate.js?v=3"></script>
+<script src="hot-chocolate.js?v=4"></script>
 <script>
 (function () {
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -294,7 +294,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.80.09";
+  var PAGE_VER = "0.80.10";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -331,7 +331,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     var HUB = [];
     T.days.forEach(function (x) {
       var city = (byId[x.place] || {}).name || "", tag = (function (q) { return q.mon + " " + q.day; })(d(x.date)) + (city ? " · " + city : ""), id = "dec" + Number(x.date.slice(8));
-      if (x.game === "hotcoco") HUB.push({ title: "Make your own hot chocolate", sub: "Pour, pipe, torch and top Taiyaki Bar's famous cup.", photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg", tag: tag, hotcoco: true });
+      if (x.game === "hotcoco") HUB.push({ title: "Hot Chocolate Chef", sub: "Pour, pipe, torch and top Taiyaki Bar's famous cup.", photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg", tag: tag, hotcoco: true });
       (x.games || []).forEach(function (g) { HUB.push({ title: g.title, sub: g.sub, photo: g.photo, tag: tag, src: g.src }); });
     });
     var hubEl;
@@ -346,7 +346,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
           b.onclick = function () {
             var g = HUB[+b.dataset.h];
             if (g.src) return openGame(g.src);
-            if (g.hotcoco && window.HotChocolateGame) return HotChocolateGame.open({ photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg" });
+            if (g.hotcoco && window.HotChocolateGame) return HotChocolateGame.open({ photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg", gameTitle: "Hot Chocolate Chef" });
             closeHub();
             var day = document.getElementById(g.day), det = day && day.closest("details"); if (det) det.open = true;
             var el = day && day.querySelector(g.sel); if (el) setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 120);
@@ -469,7 +469,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var qz = el.querySelector(".quiz:not(.pgame)"); if (qz) quiz(qz, x.quiz);
       var pg = el.querySelector(".pgame"); if (pg) priceGame(pg, x.price);
       [].forEach.call(el.querySelectorAll(".gamecard"), function (b) { b.onclick = function () { openGame(x.games[+b.dataset.g].src); }; });
-      var hc = el.querySelector(".hcgame"); if (hc && window.HotChocolateGame) HotChocolateGame.mount(hc, { photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg" });
+      var hc = el.querySelector(".hcgame"); if (hc && window.HotChocolateGame) HotChocolateGame.mount(hc, { photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg", title: "Hot Chocolate Chef", gameTitle: "Hot Chocolate Chef" });
       [].forEach.call(el.querySelectorAll(".playable"), playable);
     });
     function clearOn() { [].forEach.call(document.querySelectorAll(".entry.on"), function (e) { e.classList.remove("on"); }); }
