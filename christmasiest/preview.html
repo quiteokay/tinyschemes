@@ -74,9 +74,9 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 .ghub-sub { max-width: 720px; margin: 0 auto 14px; opacity: .8; font-size: 14px; }
 .ghub-grid { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .ghub-grid .gamecard { margin: 0; min-height: 140px; }
-.gc-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; opacity: 1 !important; }
+.gc-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; width: 100%; opacity: 1 !important; }
 .gc-row .gc-go { margin-top: 0; }
-.gc-best { font: 700 14px var(--sans); color: #ffd98a; opacity: 1 !important; }
+.gc-best { margin-left: auto; text-align: right; font: 700 14px var(--sans); color: #ffd98a; opacity: 1 !important; }
 .gc-best[hidden] { display: none; }
 .statbtn b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; }
 .leaflet-tooltip-pane { z-index: 700; }
@@ -298,7 +298,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.80.14";
+  var PAGE_VER = "0.80.15";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -344,7 +344,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       try {
         var k = g.hotcoco ? ["hcg-best"] : (BEST[(g.src || "").replace(/^.*\/|\.html.*$/g, "")] || null); if (!k) return "";
         var v = localStorage.getItem(k[0]); if (!v || v === "0") return "";
-        var of = k[1] && localStorage.getItem(k[1]); return "best: " + (+v).toLocaleString("en-US") + (of ? "/" + of : "");
+        var of = k[1] && localStorage.getItem(k[1]); return "Best: " + (+v).toLocaleString("en-US") + (of ? "/" + of : "");
       } catch (e) { return ""; }
     }
     function hubBests() { if (!hubEl) return; [].forEach.call(hubEl.querySelectorAll(".gamecard"), function (b) { var s = bestOf(HUB[+b.dataset.h]), el = b.querySelector(".gc-best"); el.textContent = s; el.hidden = !s; }); }
