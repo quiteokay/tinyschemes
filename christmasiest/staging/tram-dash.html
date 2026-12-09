@@ -61,7 +61,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
       <p id="ob" style="opacity:.8;font-size:14px"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓</span><span class="mouseonly">Use the arrow keys or the buttons below.</span> Don't fall in the river!</p>
       <button class="btn" id="play">Play</button><br>
       <button class="btn ghost hidden" id="share">Share score</button><br>
-      <button class="btn ghost hidden" id="closeg">Close game</button>
+      <button class="btn ghost hidden" id="closeg">All games</button>
     </div></div>
   </div>
   <div class="pad">
@@ -540,7 +540,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     $("play").textContent = "Resume"; $("share").classList.add("hidden"); $("over").classList.remove("hidden"); $("pause").textContent = "Resume";
   }
   function resume() { state = pausedFrom || "play"; pausedFrom = null; $("over").classList.add("hidden"); $("pause").textContent = "Pause"; last = performance.now(); sfx("pause"); }
-  $("closeg").onclick = function () { parent.postMessage("closeGame", location.origin); };
+  $("closeg").onclick = function () { parent.postMessage("openGames", location.origin); };
   $("pause").onclick = function () { if (state === "paused") resume(); else pause(); };
   document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") pause(); });
   addEventListener("keydown", function (e) { if (e.key === "p" || e.key === "Escape") { if (state === "paused") resume(); else pause(); } });
