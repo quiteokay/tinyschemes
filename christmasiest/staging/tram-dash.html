@@ -29,6 +29,8 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
 .pad button:active { background: rgba(255,255,255,.3); }
 .pad .up { grid-column: 2; } .pad .left { grid-column: 1; grid-row: 2; } .pad .down { grid-column: 2; grid-row: 2; } .pad .right { grid-column: 3; grid-row: 2; }
 .hint { text-align: center; font-size: 13px; opacity: .7; margin-top: 8px; }
+.touchonly { display: none; }
+@media (pointer: coarse) { .pad, .mouseonly { display: none; } .touchonly { display: inline; } .hint { font-size: 15px; opacity: .85; margin-top: 12px; } }
 .over { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15,30,22,.82); border-radius: 14px; padding: 18px; text-align: center; }
 .over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; }
 .over p { margin: 0 0 6px; opacity: .92; }
@@ -48,7 +50,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
 <div class="wrap">
   <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <div class="ttl"><h1>Tram Dash<svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="15" rx="5" fill="#c8102e"/><rect x="1" y="3" width="32" height="7" rx="5" fill="#f3e7c9"/><rect x="5" y="5" width="6" height="4" fill="#28343c"/><rect x="14" y="5" width="6" height="4" fill="#28343c"/><rect x="23" y="5" width="6" height="4" fill="#28343c"/><circle cx="8" cy="19.5" r="2" fill="#222"/><circle cx="26" cy="19.5" r="2" fill="#222"/></svg></h1><span><button class="snd" id="pause" type="button">Pause</button> <button class="snd" id="snd" type="button">Sound on</button></span></div>
-  <div class="hud"><span id="lives"></span><span>Level <span id="lvl">1</span></span><span>Score <span id="score">0</span></span></div>
+  <div class="hud"><span id="lives"></span><span>Level <span id="lvl">1</span> · <span id="stalls">0</span>/5 stalls</span><span>Score <span id="score">0</span></span></div>
   <div class="timebar"><i id="tb"></i></div>
   <div class="stage">
     <canvas id="cv"></canvas>
@@ -56,7 +58,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     <div class="over" id="over"><div>
       <h2 id="oh">Get to the market!</h2>
       <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city of our trip, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
-      <p id="ob" style="opacity:.8;font-size:14px">Swipe on the board to hop (a quick tap hops forward), or use the arrow buttons below. Don't fall in the river!</p>
+      <p id="ob" style="opacity:.8;font-size:14px"><span class="touchonly">Tap to jump forward. Swipe to go left, right or back.</span><span class="mouseonly">Use the arrow keys or the buttons below.</span> Don't fall in the river!</p>
       <button class="btn" id="play">Play</button><br>
       <button class="btn ghost hidden" id="share">Share score</button>
     </div></div>
@@ -67,7 +69,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     <button class="down" data-d="down" aria-label="Down">▼</button>
     <button class="right" data-d="right" aria-label="Right">▶</button>
   </div>
-  <p class="hint">Swipe the board or tap the arrows · Best: <span id="best">0</span></p>
+  <p class="hint"><span class="touchonly">Tap to jump forward. Swipe to go left, right or back.<br></span><span class="mouseonly">Arrow keys or buttons · P to pause · </span>Best: <span id="best">0</span></p>
 </div>
 <script>
 (function () {
@@ -171,7 +173,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
   function resetPlayer() { p = { x: 4, row: START, hop: 0, fromX: 4, fromRow: START, face: "up" }; maxRow = START; timeLeft = TIME; }
   function newGame() { sfx("start"); bonus = null; bonusWait = 6; $("pause").textContent = "Pause"; level = 1; speedMul = 1; score = 0; lives = 3; filled = {}; t = 0; resetPlayer(); state = "play"; $("over").classList.add("hidden"); hud(); }
   var CUP = '<svg viewBox="0 0 20 22"><path d="M3 5h11v11a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#f6efe2"/><rect x="3" y="9" width="11" height="3" fill="#c8102e"/><path d="M14 8h2.5a2.5 2.5 0 0 1 0 5H14" fill="none" stroke="#f6efe2" stroke-width="2"/><ellipse cx="8.5" cy="5" rx="5.5" ry="1.6" fill="#7a1a24"/><path d="M6 3c0-1.5 1.5-1.5 1.5-3M10 3c0-1.5 1.5-1.5 1.5-3" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/></svg>';
-  function hud() { var h = ""; for (var k = 0; k < 3; k++) h += CUP.replace("<svg", k < lives ? "<svg" : '<svg class="gone"'); $("lives").innerHTML = h; $("lvl").textContent = level; $("score").textContent = score; }
+  function hud() { var h = ""; for (var k = 0; k < 3; k++) h += CUP.replace("<svg", k < lives ? "<svg" : '<svg class="gone"'); $("lives").innerHTML = h; $("lvl").textContent = level; $("stalls").textContent = filled ? Object.keys(filled).length : 0; $("score").textContent = score; }
 
   var mt; function msg(s) { $("msg").textContent = s; $("msg").classList.add("on"); clearTimeout(mt); mt = setTimeout(function () { $("msg").classList.remove("on"); }, 1200); }
 
@@ -201,7 +203,7 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
     score += 50 + Math.floor(timeLeft) * 2; hud(); flurry();
     if (Object.keys(filled).length === SLOTS.length) {
       score += 100 * level; level++; speedMul = 1 + (level - 1) * 0.18; filled = {}; bonus = null; msg("Level " + level + ": " + TH().city + "!"); hud(); sfx("level");
-    } else { msg(PRIZE_MSG[SLOTS.indexOf(slot)]); sfx("goal"); }
+    } else { var nf = Object.keys(filled).length; msg(PRIZE_MSG[SLOTS.indexOf(slot)] + " " + nf + " of 5"); hud(); sfx("goal"); }
     resetPlayer();
   }
 
@@ -285,7 +287,6 @@ canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; b
       if (SLOTS.indexOf(c) >= 0) {
         ctx.fillStyle = "#dfe8e4"; ctx.fillRect(c * T + 3, 3, T - 6, T - 6);
         if (filled && filled[c]) icon(PRIZES[SLOTS.indexOf(c)], c * T + T / 2, T / 2 + 1, T * .95);
-        else { ctx.globalAlpha = .22; icon(PRIZES[SLOTS.indexOf(c)], c * T + T / 2, T / 2 + 1, T * .8); ctx.globalAlpha = 1; }
       } else {
         ctx.fillStyle = "#6b4a2f"; ctx.fillRect(c * T + 2, T * .42, T - 4, T * .58);
         for (var s = 0; s < 4; s++) { ctx.fillStyle = s % 2 ? "#fff" : "#c8102e"; ctx.fillRect(c * T + s * T / 4, 2, T / 4, T * .42); }
