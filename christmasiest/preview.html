@@ -65,6 +65,14 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 8vw, 68
 .gameov iframe { width: 100%; height: 100%; border: 0; display: block; }
 .statbtn { all: unset; cursor: pointer; font-size: 13px; opacity: .85; border-bottom: 1px dashed currentColor; padding-bottom: 2px; }
 .statbtn span { opacity: .75; }
+.ghub { position: fixed; inset: 0; z-index: 4900; background: #1f3a2e; color: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.ghub[hidden] { display: none; }
+.ghub-top { display: flex; align-items: center; justify-content: space-between; max-width: 720px; margin: 0 auto 6px; }
+.ghub-top h2 { font: 700 28px/1.1 var(--serif); margin: 0; }
+.ghub-top button { all: unset; cursor: pointer; font: 600 15px var(--sans); padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.ghub-sub { max-width: 720px; margin: 0 auto 14px; opacity: .8; font-size: 14px; }
+.ghub-grid { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.ghub-grid .gamecard { margin: 0; min-height: 140px; }
 .statbtn b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; }
 .leaflet-tooltip-pane { z-index: 700; }
 .mktip { font-weight: 700; font-size: 12px; padding: 2px 7px; border-radius: 999px; }
@@ -285,7 +293,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.80.05";
+  var PAGE_VER = "0.80.06";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -318,10 +326,43 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     var nDays = Math.round((end - start) / 864e5) + 1;
     var nPhotos = T.days.reduce(function (a, x) { return a + x.photos.length + (x.spin ? 1 : 0); }, 0);
     var MK = T.markets || [], nMarkets = MK.length || T.days.reduce(function (a, x) { return a + (x.markets || 0); }, 0);
+    // Every game posted so far, oldest first, for the "games" stat
+    var HUB = [];
+    T.days.forEach(function (x) {
+      var city = (byId[x.place] || {}).name || "", tag = (function (q) { return q.mon + " " + q.day; })(d(x.date)) + (city ? " · " + city : ""), id = "dec" + Number(x.date.slice(8));
+      if (x.quiz) HUB.push({ title: "Guessing game", sub: x.quiz.q, photo: x.quiz.photo, tag: tag, day: id, sel: ".quiz:not(.pgame)" });
+      if (x.game === "hotcoco") HUB.push({ title: "Make your own hot chocolate", sub: "Pour, pipe, torch and top Taiyaki Bar's famous cup.", photo: "photos/thumbs/2026-12-04-taiyaki-softserve.jpg", tag: tag, day: id, sel: ".hcgame" });
+      if (x.price) HUB.push({ title: "Guess the cost", sub: x.price.q, photo: x.price.photo, tag: tag, day: id, sel: ".pgame" });
+      (x.games || []).forEach(function (g) { HUB.push({ title: g.title, sub: g.sub, photo: g.photo, tag: tag, src: g.src }); });
+    });
+    var hubEl;
+    function openHub() {
+      if (!hubEl) {
+        hubEl = document.createElement("div"); hubEl.className = "ghub";
+        hubEl.innerHTML = '<div class="ghub-top"><h2>Games</h2><button type="button" id="ghubx">✕ Close</button></div><p class="ghub-sub">Every game from the trip so far, oldest first. A new one comes with most days.</p><div class="ghub-grid">' +
+          HUB.map(function (g, i) { return '<button type="button" class="gamecard" data-h="' + i + '" style="--ph:url(' + esc(g.photo || "") + ')"><span class="gc-tag">' + esc(g.tag) + '</span><b>' + esc(g.title) + "</b><span>" + esc(g.sub || "") + '</span><span class="gc-go">' + (g.src ? "Play" : "Go to the game") + "</span></button>"; }).join("") + "</div>";
+        document.body.appendChild(hubEl);
+        hubEl.querySelector("#ghubx").onclick = closeHub;
+        [].forEach.call(hubEl.querySelectorAll(".gamecard"), function (b) {
+          b.onclick = function () {
+            var g = HUB[+b.dataset.h];
+            if (g.src) return openGame(g.src);
+            closeHub();
+            var day = document.getElementById(g.day), det = day && day.closest("details"); if (det) det.open = true;
+            var el = day && day.querySelector(g.sel); if (el) setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 120);
+          };
+        });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !hubEl.hidden && (!gameOv || gameOv.hidden)) closeHub(); });
+      }
+      hubEl.hidden = false; hubEl.scrollTop = 0; document.documentElement.classList.add("fsopen");
+    }
+    function closeHub() { hubEl.hidden = true; document.documentElement.classList.remove("fsopen"); }
     document.getElementById("stats").innerHTML =
       "<div><b>" + nDays + "</b>" + (nDays === 1 ? "day" : "days") + "</div><div><b>" + visited.length + "</b>" + (visited.length === 1 ? "city" : "cities") + "</div>" +
       (nMarkets ? '<button type="button" class="statbtn" id="mkbtn"><b>' + nMarkets + "</b>Christmas markets</button>" : "") +
+      (HUB.length ? '<button type="button" class="statbtn" id="gmbtn"><b>' + HUB.length + "</b>" + (HUB.length === 1 ? "game" : "games") + "</button>" : "") +
       (nPhotos ? "<div><b>" + nPhotos + "</b>" + (nPhotos === 1 ? "photo" : "photos & videos") + "</div>" : "");
+    var gmb = document.getElementById("gmbtn"); if (gmb) gmb.onclick = openHub;
 
     // Map
     var map = L.map("map", { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
@@ -559,7 +600,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     }
     gameOv.querySelector("iframe").src = src + (src.indexOf("?") < 0 ? "?" : "&") + "v=" + (window.TRIPVER || Date.now()); gameOv.hidden = false; document.documentElement.classList.add("fsopen");
   }
-  function closeGame() { if (!gameOv) return; gameOv.hidden = true; gameOv.querySelector("iframe").src = "about:blank"; document.documentElement.classList.remove("fsopen"); }
+  function closeGame() { if (!gameOv) return; gameOv.hidden = true; gameOv.querySelector("iframe").src = "about:blank"; var hub = document.querySelector(".ghub"); if (!hub || hub.hidden) document.documentElement.classList.remove("fsopen"); }
 
   function priceGame(box, Q) {
     var res = box.querySelector(".qres"), bs = box.querySelectorAll(".qopts button");
