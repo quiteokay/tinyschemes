@@ -10,3 +10,6 @@ import re
 h='christmasiest/index.html'; s=open(h).read()
 s=re.sub(r'var PAGE_VER = "[^"]*";', 'var PAGE_VER = "'+T['version']+'";', s)
 open(h,'w').write(s)
+
+# refresh the per-day WhatsApp share pages and preview images
+import subprocess; subprocess.run(['python3', '-I', 'christmasiest/make_share.py'], check=False)

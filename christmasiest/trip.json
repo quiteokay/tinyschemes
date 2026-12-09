@@ -283,7 +283,8 @@
           ]
         ]
       },
-      "game": "hotcoco"
+      "game": "hotcoco",
+      "share": "photos/2026-12-04-old-town-tree-tyn.jpg"
     },
     {
       "date": "2026-12-05",
@@ -473,7 +474,8 @@
           "src": "staging/market-stall.html?embed=1",
           "photo": "photos/thumbs/2026-12-05-kampa-market-above.jpg"
         }
-      ]
+      ],
+      "share": "photos/2026-12-05-castle-bridge-night.jpg"
     },
     {
       "date": "2026-12-06",
@@ -705,7 +707,8 @@
           "src": "staging/czech-idioms.html?embed=1",
           "photo": "photos/thumbs/2026-12-06-lada-window.jpg"
         }
-      ]
+      ],
+      "share": "photos/2026-12-06-castle-view.jpg"
     },
     {
       "date": "2026-12-07",
@@ -909,7 +912,8 @@
           "src": "staging/prague-time.html?embed=1",
           "photo": "photos/thumbs/2026-12-04-astronomical-clock.jpg"
         }
-      ]
+      ],
+      "share": "photos/2026-12-07-municipal-house.jpg"
     },
     {
       "date": "2026-12-08",
@@ -1017,11 +1021,12 @@
           "src": "staging/tram-dash.html?embed=1",
           "photo": "photos/thumbs/2026-12-08-zizkov-tower-square.jpg"
         }
-      ]
+      ],
+      "share": "photos/2026-12-08-zizkov-tower-square.jpg"
     }
   ],
-  "version": "0.81",
-  "updated": "Dec 9, 1:44 PM",
+  "version": "0.82",
+  "updated": "Dec 9, 1:55 PM",
   "markets": [
     {
       "name": "Old Town Square market",
