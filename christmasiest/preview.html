@@ -298,7 +298,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.80.16";
+  var PAGE_VER = "0.80.17";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -322,12 +322,15 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   function render(T) {
     var byId = {}; T.places.forEach(function (p) { byId[p.id] = p; });
     var visited = []; T.days.forEach(function (x) { if (visited.indexOf(x.place) < 0) visited.push(x.place); });
-    var last = T.days[T.days.length - 1], cur = byId[last.place];
+    // "now" can run ahead of the photos: we may be in a new city before its first day is posted
+    var NOW = T.now && byId[T.now.place] ? T.now : null;
+    if (NOW && visited.indexOf(NOW.place) < 0) visited.push(NOW.place);
+    var last = T.days[T.days.length - 1], cur = NOW ? byId[NOW.place] : byId[last.place];
     document.getElementById("who").textContent = T.who;
     if (T.version) window.TRIPVER = T.version; document.getElementById("ver").textContent = "· Staging v" + T.version + (T.updated ? " · " + T.updated : "");
     document.getElementById("now").lastElementChild.textContent = "Now in " + cur.name + " " + cur.flag;
 
-    var start = new Date(T.days[0].date), end = new Date(last.date);
+    var start = new Date(T.days[0].date), end = new Date(NOW && NOW.since > last.date ? NOW.since : last.date);
     var nDays = Math.round((end - start) / 864e5) + 1;
     var nPhotos = T.days.reduce(function (a, x) { return a + x.photos.length + (x.spin ? 1 : 0); }, 0);
     var MK = T.markets || [], nMarkets = MK.length || T.days.reduce(function (a, x) { return a + (x.markets || 0); }, 0);
@@ -451,7 +454,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var p = byId[x.place];
       if (x.place !== lastPlace) {
         var nxt = T.days.slice(idx).filter(function (y) { return y.place !== x.place; })[0];
-        var a = d(x.date), b = nxt ? d(nxt.date) : null;
+        var a = d(x.date), b = nxt ? d(nxt.date) : (NOW && NOW.place !== x.place ? d(NOW.since) : null);
         var span = a.mon + " " + a.day + " – " + (b ? (b.mon === a.mon ? "" : b.mon + " ") + b.day : "now");
         var h = document.createElement("div"); h.className = "chapter";
         h.innerHTML = "<h3>" + p.flag + " " + esc(p.name) + "</h3><span>" + span + "" + "</span>";
