@@ -957,7 +957,7 @@
         {
           "src": "photos/2026-12-08-zizkov-tower-square.jpg",
           "thumb": "photos/thumbs/2026-12-08-zizkov-tower-square.jpg",
-          "caption": "The Žižkov TV Tower over Jiřího z Poděbrad square",
+          "caption": "The Žižkov TV Tower. See if you can spot the crawling babies.",
           "lat": 50.0778,
           "lng": 14.4497
         },
@@ -985,7 +985,7 @@
         {
           "src": "photos/2026-12-08-burger-and-goulash.jpg",
           "thumb": "photos/thumbs/2026-12-08-burger-and-goulash.jpg",
-          "caption": "Sekaná (Czech meatloaf) burger, goulash behind",
+          "caption": "Sekaná (Czech meatloaf) burger",
           "lat": 50.0766566,
           "lng": 14.4386406
         },
@@ -1012,8 +1012,8 @@
       ]
     }
   ],
-  "version": "0.80.04",
-  "updated": "Dec 9, 11:48 AM",
+  "version": "0.80.05",
+  "updated": "Dec 9, 11:55 AM",
   "markets": [
     {
       "name": "Old Town Square market",
