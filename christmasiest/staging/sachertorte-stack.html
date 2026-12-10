@@ -33,7 +33,7 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; c
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Sachertorte Stack</h1>
   <p class="sub">Tap to drop each layer of chocolate sponge. Whatever hangs over the edge gets sliced off.</p>
   <div class="stage">
@@ -42,15 +42,20 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; c
       <h2 id="oh">Ready to bake?</h2>
       <p id="op">Build the tallest Sachertorte in Vienna. Line up a layer perfectly for a ✨ Perfekt! bonus.</p>
       <button class="btn" id="play">Start baking 🍫</button><br>
-      <button class="btn ghost hidden" id="share">Share my cake</button>
+      <button class="btn ghost hidden" id="share">Share my cake</button><br>
+      <button class="btn ghost hidden" id="allg">All games</button>
     </div></div>
   </div>
-  <p class="foot">Best: <b id="best">0</b> layers</p>
+  <p class="foot">best: <b id="best">0</b> layers</p>
 </div>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  // opened inside the trip page: close instead of navigating away, and offer the games list at the end
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var cv = $("cv"), ctx = cv.getContext("2d"), W = 360, H = 540, LH = 22, BASEW = 200;
   var stack, cur, falling, cam, camT, state = "menu", perfectRun, score, best = 0, popups, glaze = 0, flash = 0;
   try { best = +localStorage.getItem("sacherBest") || 0; } catch (e) {} $("best").textContent = best;
@@ -97,7 +102,7 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; c
       $("op").textContent = score >= 30 ? "🏆 Hotel-worthy. Serve it with a mountain of Schlagobers." :
         score >= 20 ? "☕ Magnificent. Pairs perfectly with a Melange." :
         score >= 10 ? "🍫 A respectable Torte." : "🥄 More of a pancake, really.";
-      $("play").textContent = "Bake another"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+      $("play").textContent = "Bake another"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
     }, 1400);
   }
   var AC; function chime(f) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = "triangle"; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .3); } catch (e) {} }

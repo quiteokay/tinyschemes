@@ -1025,10 +1025,130 @@
       ],
       "share": "photos/2026-12-08-zizkov-tower-square.jpg",
       "lede": "Our last full day in Prague: a Vietnamese lunch near the Žižkov TV Tower, one more Christmas market, and dinner at a tiny neighborhood brewpub."
+    },
+    {
+      "date": "2026-12-09",
+      "place": "vienna",
+      "title": "Snow, a railjet and hello, Vienna",
+      "lede": "Goodbye, Prague. Hello, Vienna. Snow on the rooftops in the morning, four hours on the railjet through white fields, a tram across town, and a big bowl of noodles at Laolao.",
+      "stops": [
+        {
+          "name": "Praha-Holešovice",
+          "lat": 50.1099,
+          "lng": 14.4398
+        },
+        {
+          "name": "Laolao",
+          "lat": 48.19629,
+          "lng": 16.34064
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-09-snow-over-vinohrady.mp4",
+          "thumb": "photos/thumbs/2026-12-09-snow-over-vinohrady.jpg",
+          "caption": "Snow over Vinohrady on our last morning",
+          "story": "Big flakes falling over the rooftops while we packed.",
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-09-holesovice-departures.jpg",
+          "thumb": "photos/thumbs/2026-12-09-holesovice-departures.jpg",
+          "caption": "Praha-Holešovice, with its own Christmas tree",
+          "story": "Ours on the board: RJ 251 to Wien Hbf at 10:36.",
+          "lat": 50.1099,
+          "lng": 14.4398
+        },
+        {
+          "src": "photos/2026-12-09-seats-31-33.jpg",
+          "thumb": "photos/thumbs/2026-12-09-seats-31-33.jpg",
+          "caption": "Seats 31 and 33, Praha-Holešovice to Wien Hbf",
+          "lat": 49.8811,
+          "lng": 16.4694
+        },
+        {
+          "src": "photos/2026-12-09-dining-car-menu.jpg",
+          "thumb": "photos/thumbs/2026-12-09-dining-car-menu.jpg",
+          "caption": "The dining car's menu",
+          "story": "Bramborová polévka s houbami: potato, mushroom and root vegetable soup, 7.90 € or 182 Kč.",
+          "lat": 49.9993,
+          "lng": 16.3045
+        },
+        {
+          "src": "photos/2026-12-09-soup-with-a-view.jpg",
+          "thumb": "photos/thumbs/2026-12-09-soup-with-a-view.jpg",
+          "caption": "Soup with a view",
+          "story": "Snow most of the way through Bohemia and Moravia."
+        },
+        {
+          "src": "photos/2026-12-09-snowy-moravia.jpg",
+          "thumb": "photos/thumbs/2026-12-09-snowy-moravia.jpg",
+          "caption": "Snowy fields in South Moravia, near the Austrian border",
+          "lat": 48.9221,
+          "lng": 16.6748
+        },
+        {
+          "src": "photos/2026-12-09-danube-crossing.jpg",
+          "thumb": "photos/thumbs/2026-12-09-danube-crossing.jpg",
+          "caption": "Crossing the Danube into Vienna",
+          "lat": 48.2007,
+          "lng": 16.4425
+        },
+        {
+          "src": "photos/2026-12-09-maria-vom-siege.jpg",
+          "thumb": "photos/thumbs/2026-12-09-maria-vom-siege.jpg",
+          "caption": "Maria vom Siege, seen from the tram",
+          "story": "A neo-Gothic church with a big green dome on the Gürtel, on the way to our first stop in Vienna.",
+          "lat": 48.1928,
+          "lng": 16.3388
+        },
+        {
+          "src": "photos/2026-12-09-ambulance-tram-tracks.mp4",
+          "thumb": "photos/thumbs/2026-12-09-ambulance-tram-tracks.jpg",
+          "caption": "Make way: an ambulance running down the tram tracks",
+          "lat": 48.1879,
+          "lng": 16.3429,
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-09-lobby-mondnacht.jpg",
+          "thumb": "photos/thumbs/2026-12-09-lobby-mondnacht.jpg",
+          "caption": "A poem on the lobby wall",
+          "story": "“Es war, als hätt’ der Himmel…” is the first line of Eichendorff’s Mondnacht: “It was as if the sky had quietly kissed the earth.”"
+        },
+        {
+          "src": "photos/2026-12-09-laolao-noodles.jpg",
+          "thumb": "photos/thumbs/2026-12-09-laolao-noodles.jpg",
+          "caption": "Stir-fried noodles at Laolao",
+          "lat": 48.19629,
+          "lng": 16.34064
+        },
+        {
+          "src": "photos/2026-12-09-laolao-beef-soup.jpg",
+          "thumb": "photos/thumbs/2026-12-09-laolao-beef-soup.jpg",
+          "caption": "Beef noodle soup at Laolao",
+          "lat": 48.19629,
+          "lng": 16.34064
+        }
+      ],
+      "quote": {
+        "text": "Es war, als hätt’ der Himmel die Erde still geküsst. (It was as if the sky had quietly kissed the earth.)",
+        "by": "Joseph von Eichendorff, “Mondnacht”"
+      },
+      "games": [
+        {
+          "title": "Sachertorte Stack",
+          "sub": "Drop each layer of chocolate sponge and build the tallest Sachertorte in Vienna.",
+          "src": "staging/sachertorte-stack.html?embed=1",
+          "photo": "photos/thumbs/2026-12-09-danube-crossing.jpg"
+        }
+      ],
+      "share": "photos/2026-12-09-danube-crossing.jpg",
+      "text": "Goodbye, Prague. Hello, Vienna. Snow on the rooftops in the morning, four hours on the railjet through white fields, a tram across town, and a big bowl of noodles at Laolao."
     }
   ],
-  "version": "0.84.02",
-  "updated": "Dec 10, 7:55 PM",
+  "version": "0.84.03",
+  "updated": "Dec 10, 8:01 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -1097,9 +1217,5 @@
         "2026-12-08"
       ]
     }
-  ],
-  "now": {
-    "place": "vienna",
-    "since": "2026-12-09"
-  }
+  ]
 }
