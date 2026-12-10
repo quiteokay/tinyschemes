@@ -137,7 +137,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .psimg .play span { width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; font-size: 22px; padding-left: 4px; box-sizing: border-box; }
 .ps figcaption { margin-top: 8px; font-size: .95em; line-height: 1.45; }
 .ps figcaption b { display: block; font-weight: 700; }
-.ps .pst { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; opacity: .88; }
+.ps .pst { display: -webkit-box; -webkit-line-clamp: 10; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; opacity: .88; }
 .ps.open .pst { display: block; -webkit-line-clamp: unset; }
 .ps .more { all: unset; cursor: pointer; font: 600 13px var(--sans); color: #a8322d; margin-top: 3px; display: inline-block; }
 .ps .more[hidden] { display: none; }
@@ -243,7 +243,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 .lb.nocap .lbtext { opacity: 0; pointer-events: none; }
 #lbcap, #lbstory { text-align: left; }
 #lbcap { font-weight: 600; }
-#lbstory { color: #ddd; font-size: 14px; line-height: 1.45; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; text-align: left; }
+#lbstory { color: #ddd; font-size: 14px; line-height: 1.45; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 10; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; text-align: left; }
 #lbstory.open { display: block; -webkit-line-clamp: unset; }
 #lbstory:empty { display: none; }
 .lb.zoomed .lbtext, .lb.zoomed .prev, .lb.zoomed .next { opacity: 0; pointer-events: none; }
@@ -327,7 +327,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.84.04";
+  var PAGE_VER = "0.84.05";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {

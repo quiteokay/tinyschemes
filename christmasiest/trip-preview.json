@@ -1060,25 +1060,10 @@
           "lng": 14.4398
         },
         {
-          "src": "photos/2026-12-09-seats-31-33.jpg",
-          "thumb": "photos/thumbs/2026-12-09-seats-31-33.jpg",
-          "caption": "Seats 31 and 33, Praha-Holešovice to Wien Hbf",
-          "lat": 49.8811,
-          "lng": 16.4694
-        },
-        {
-          "src": "photos/2026-12-09-dining-car-menu.jpg",
-          "thumb": "photos/thumbs/2026-12-09-dining-car-menu.jpg",
-          "caption": "The dining car's menu",
-          "story": "Bramborová polévka s houbami: potato, mushroom and root vegetable soup, 7.90 € or 182 Kč.",
-          "lat": 49.9993,
-          "lng": 16.3045
-        },
-        {
           "src": "photos/2026-12-09-soup-with-a-view.jpg",
           "thumb": "photos/thumbs/2026-12-09-soup-with-a-view.jpg",
-          "caption": "Soup with a view",
-          "story": "Snow most of the way through Bohemia and Moravia."
+          "caption": "Potato and mushroom soup with a view",
+          "story": "From the dining car: bramborová polévka s houbami, a Czech potato soup with mushrooms and root vegetables (7.90 € or 182 Kč). Snow most of the way through Bohemia and Moravia."
         },
         {
           "src": "photos/2026-12-09-snowy-moravia.jpg",
@@ -1147,8 +1132,8 @@
       "text": "Goodbye, Prague. Hello, Vienna. Snow on the rooftops in the morning, four hours on the railjet through white fields, a tram across town, and a big bowl of noodles at Laolao."
     }
   ],
-  "version": "0.84.04",
-  "updated": "Dec 11, 12:36 AM",
+  "version": "0.84.05",
+  "updated": "Dec 11, 12:42 AM",
   "markets": [
     {
       "name": "Old Town Square market",
