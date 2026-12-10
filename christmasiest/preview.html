@@ -126,9 +126,9 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .stops a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 3px 10px; border-radius: 999px; background: rgba(31,58,46,.08); color: var(--pine); }
 /* story view: the photos carry the words */
 .lede { font-size: 1.06em; }
-.vtog { display: inline-flex; gap: 2px; margin: 14px 0 2px; padding: 3px; border-radius: 999px; background: rgba(31,58,46,.08); }
-.vtog button { all: unset; cursor: pointer; font: 600 13px var(--sans); padding: 5px 12px; border-radius: 999px; color: var(--ink, #1f3a2e); opacity: .7; }
-.vtog button.on { background: #fff; opacity: 1; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.vtog { display: inline-flex; gap: 2px; margin: 14px 0 2px; padding: 3px; border-radius: 999px; background: var(--line); }
+.vtog button { all: unset; cursor: pointer; font: 600 13px var(--sans); padding: 5px 12px; border-radius: 999px; color: var(--muted); }
+.vtog button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .pstory { margin-top: 12px; display: grid; gap: 22px; }
 .ps { margin: 0; }
 .psimg { all: unset; display: block; position: relative; cursor: zoom-in; width: 100%; border-radius: 12px; overflow: hidden; background: rgba(31,58,46,.08); }
@@ -327,7 +327,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.84.03";
+  var PAGE_VER = "0.84.04";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
