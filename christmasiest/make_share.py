@@ -105,7 +105,7 @@ for n, day in enumerate(T['days'], 1):
     card(day, n, f'{R}/d/{did}.jpg')
     y_, m_, dd = day['date'].split('-')
     t = f"{MON[int(m_) - 1]} {int(dd)} · {day['title']}"
-    desc = first_sentence(day.get('text', ''))
+    desc = day.get('lede') or first_sentence(day.get('text', ''))
     img = f'{BASE}d/{did}.jpg?v={v}'
     url = f'{BASE}d/{did}/'
     os.makedirs(f'{R}/d/{did}', exist_ok=True)

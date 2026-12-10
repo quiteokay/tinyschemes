@@ -943,21 +943,24 @@
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-iced-coffee.jpg",
           "caption": "Cà phê muối, salted coffee",
           "lat": 50.0766,
-          "lng": 14.4503
+          "lng": 14.4503,
+          "story": "A late lunch at Family Kitchen, a Vietnamese place near Jiřího z Poděbrad square. Cà phê muối is Vietnamese coffee under a cap of lightly salted cream: creamy, sweet and a little salty on top."
         },
         {
           "src": "photos/2026-12-08-family-kitchen-platter.jpg",
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-platter.jpg",
-          "caption": "Bún chả: grilled pork, rice vermicelli, fresh herbs and nước chấm",
+          "caption": "Bún chả",
           "lat": 50.0766,
-          "lng": 14.4503
+          "lng": 14.4503,
+          "story": "Grilled pork with rice vermicelli, a pile of fresh herbs and nước chấm for dipping. That's two Vietnamese meals in three days, and Prague earns it: the Vietnamese community here is one of the largest in Czechia."
         },
         {
           "src": "photos/2026-12-08-family-kitchen-noodles.jpg",
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-noodles.jpg",
-          "caption": "Phở xào tôm đậu phụ, stir-fried rice noodles with shrimp and tofu",
+          "caption": "Phở xào tôm đậu phụ",
           "lat": 50.0766,
-          "lng": 14.4503
+          "lng": 14.4503,
+          "story": "Stir-fried rice noodles with shrimp and crispy tofu."
         },
         {
           "src": "photos/2026-12-08-family-kitchen-tree.jpg",
@@ -971,35 +974,40 @@
           "thumb": "photos/thumbs/2026-12-08-zizkov-tower-square.jpg",
           "caption": "The Žižkov TV Tower. See if you can spot the crawling babies.",
           "lat": 50.0778,
-          "lng": 14.4497
+          "lng": 14.4497,
+          "story": "David Černý's giant bronze babies climb up its sides. It rises over Jiřího z Poděbrad square and its little Christmas market."
         },
         {
           "src": "photos/2026-12-08-plecnik-church.jpg",
           "thumb": "photos/thumbs/2026-12-08-plecnik-church.jpg",
-          "caption": "Plečnik's Church of the Most Sacred Heart and the TV Tower",
+          "caption": "Plečnik's Church of the Most Sacred Heart",
           "lat": 50.0776,
-          "lng": 14.4505
+          "lng": 14.4505,
+          "story": "Its tower is basically one giant clock face, with the TV Tower peeking out behind it."
         },
         {
           "src": "photos/2026-12-08-beer-flight.jpg",
           "thumb": "photos/thumbs/2026-12-08-beer-flight.jpg",
-          "caption": "A flight by Czech beer degrees: 10°, 11°, 12° and a dark 8°",
+          "caption": "A flight by Czech beer degrees",
           "lat": 50.0766566,
-          "lng": 14.4386406
+          "lng": 14.4386406,
+          "story": "Dinner was at ŘÍMSKÁ pivovar a restaurace, a small brewpub in a Vinohrady apartment building that brews its own beer: a chalkboard menu in Czech, neighbors stopping in after work, and hardly a tourist in sight. The Roman numerals are how Czechs label beer, in degrees: a measure of how much malt sugar the brew started with, not the alcohol. The higher the number, the fuller and stronger the beer, so X, XI and XII are a 10°, 11° and 12° lager (about 4% to 5% alcohol), and VIII is a light dark lager."
         },
         {
           "src": "photos/2026-12-08-goulash-dumplings.jpg",
           "thumb": "photos/thumbs/2026-12-08-goulash-dumplings.jpg",
-          "caption": "Goulash with herb bread dumplings, pickled red onion and crispy onions",
+          "caption": "Goulash with herb bread dumplings",
           "lat": 50.0766566,
-          "lng": 14.4386406
+          "lng": 14.4386406,
+          "story": "Topped with pickled red onion and crispy fried onions."
         },
         {
           "src": "photos/2026-12-08-burger-and-goulash.jpg",
           "thumb": "photos/thumbs/2026-12-08-burger-and-goulash.jpg",
           "caption": "Sekaná (Czech meatloaf) burger",
           "lat": 50.0766566,
-          "lng": 14.4386406
+          "lng": 14.4386406,
+          "story": "Sekaná is a Czech pub classic: meatloaf sliced thick, here served in a bun with cheese and pickles."
         }
       ],
       "quote": {
@@ -1015,11 +1023,12 @@
           "photo": "photos/thumbs/2026-12-05-vintage-tram.jpg"
         }
       ],
-      "share": "photos/2026-12-08-zizkov-tower-square.jpg"
+      "share": "photos/2026-12-08-zizkov-tower-square.jpg",
+      "lede": "Our last full day in Prague: a Vietnamese lunch near the Žižkov TV Tower, one more Christmas market, and dinner at a tiny neighborhood brewpub."
     }
   ],
-  "version": "0.84.01",
-  "updated": "Dec 9, 2:38 PM",
+  "version": "0.84.02",
+  "updated": "Dec 10, 7:55 PM",
   "markets": [
     {
       "name": "Old Town Square market",
