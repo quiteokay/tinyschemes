@@ -1063,7 +1063,7 @@
           "src": "photos/2026-12-09-soup-with-a-view.jpg",
           "thumb": "photos/thumbs/2026-12-09-soup-with-a-view.jpg",
           "caption": "Potato and mushroom soup with a view",
-          "story": "From the dining car: bramborová polévka s houbami, a Czech potato soup with mushrooms and root vegetables (7.90 € or 182 Kč). Snow most of the way through Bohemia and Moravia."
+          "story": "From the dining car: bramborová polévka s houbami, a Czech potato soup with mushrooms and root vegetables. Snow most of the way through Bohemia and Moravia."
         },
         {
           "src": "photos/2026-12-09-snowy-moravia.jpg",
@@ -1132,8 +1132,8 @@
       "text": "Goodbye, Prague. Hello, Vienna. Snow on the rooftops in the morning, four hours on the railjet through white fields, a tram across town, and a big bowl of noodles at Laolao."
     }
   ],
-  "version": "0.84.05",
-  "updated": "Dec 11, 12:42 AM",
+  "version": "0.84.06",
+  "updated": "Dec 11, 12:51 AM",
   "markets": [
     {
       "name": "Old Town Square market",
