@@ -11,3 +11,6 @@ h = 'christmasiest/preview.html'; s = open(h).read()
 s = re.sub(r'var PAGE_VER = "[^"]*";', 'var PAGE_VER = "' + P['version'] + '";', s)
 open(h, 'w').write(s)
 print('staging', P['version'], P['updated'])
+
+import subprocess as _sp
+_sp.run(["python3", "christmasiest/make_share.py", "--preview"], check=False)

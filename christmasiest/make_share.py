@@ -3,7 +3,11 @@
 import json, os, html, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 R = 'christmasiest'
-T = json.load(open(f'{R}/trip.json'))
+import sys
+PREV = '--preview' in sys.argv  # staging: trip-preview.json -> d-preview/, opens preview.html
+T = json.load(open(f'{R}/trip-preview.json' if PREV else f'{R}/trip.json'))
+D = 'd-preview' if PREV else 'd'
+PAGE = '../../preview.html' if PREV else '../../'
 BASE = 'https://tinyschemes.com/christmasiest/'
 SERIF = f'{R}/tools/Fraunces.ttf'
 SANS_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
@@ -98,18 +102,18 @@ def first_sentence(text, n=170):
     s = m.group(1) if m else t[:n].rsplit(' ', 1)[0] + '…'
     return s
 
-os.makedirs(f'{R}/d', exist_ok=True)
+os.makedirs(f'{R}/{D}', exist_ok=True)
 v = T.get('version', '')
 for n, day in enumerate(T['days'], 1):
     did = 'dec' + str(int(day['date'][8:]))
-    card(day, n, f'{R}/d/{did}.jpg')
+    card(day, n, f'{R}/{D}/{did}.jpg')
     y_, m_, dd = day['date'].split('-')
     t = f"{MON[int(m_) - 1]} {int(dd)} · {day['title']}"
     desc = day.get('lede') or first_sentence(day.get('text', ''))
-    img = f'{BASE}d/{did}.jpg?v={v}'
-    url = f'{BASE}d/{did}/'
-    os.makedirs(f'{R}/d/{did}', exist_ok=True)
-    open(f'{R}/d/{did}/index.html', 'w').write(f'''<!DOCTYPE html>
+    img = f'{BASE}{D}/{did}.jpg?v={v}'
+    url = f'{BASE}{D}/{did}/'
+    os.makedirs(f'{R}/{D}/{did}', exist_ok=True)
+    open(f'{R}/{D}/{did}/index.html', 'w').write(f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
@@ -123,12 +127,13 @@ for n, day in enumerate(T['days'], 1):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{esc(t)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0; url=../../#{did}">
+<meta http-equiv="refresh" content="0; url={PAGE}#{did}">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
 <style>body{{margin:0;background:#1f3a2e;color:#fff;font:16px/1.4 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}}a{{color:#ffd98a}}</style>
-</head><body><p>Opening <a href="../../#{did}">{esc(t)}</a>…</p>
-<script>location.replace("../../#{did}");</script>
+</head><body><p>Opening <a href="{PAGE}#{did}">{esc(t)}</a>…</p>
+<script>location.replace("{PAGE}#{did}");</script>
 </body></html>
 ''')
-import shutil; shutil.copyfile(f"{R}/d/dec{int(T['days'][-1]['date'][8:])}.jpg", f'{R}/og.jpg')
-print('share pages:', ', '.join(f'{BASE}d/dec{int(x["date"][8:])}/' for x in T['days'][-2:]))
+import shutil
+if not PREV: shutil.copyfile(f"{R}/d/dec{int(T['days'][-1]['date'][8:])}.jpg", f'{R}/og.jpg')
+print('share pages:', ', '.join(f'{BASE}{D}/dec{int(x["date"][8:])}/' for x in T['days'][-2:]))
