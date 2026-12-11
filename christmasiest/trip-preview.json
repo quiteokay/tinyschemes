@@ -1135,8 +1135,8 @@
       "date": "2026-12-10",
       "place": "vienna",
       "title": "Spittelberg, Kaiserschmarrn and a giant hot dog",
-      "lede": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote and Käsespätzle, a wander through Neubau's shops to a giant hot-dog mural, and a late Roman pizza at Sette after work.",
-      "text": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote and Käsespätzle, a wander through Neubau's shops to a giant hot-dog mural, and a late Roman pizza at Sette after work.",
+      "lede": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote and potato noodles with bacon, a wander through Neubau's shops to a giant hot-dog mural, and a late Roman pizza at Sette after work.",
+      "text": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote and potato noodles with bacon, a wander through Neubau's shops to a giant hot-dog mural, and a late Roman pizza at Sette after work.",
       "stops": [
         {
           "name": "Spittelberg Christmas market",
@@ -1171,8 +1171,8 @@
           "thumb": "photos/thumbs/2026-12-10-candy-stall.jpg",
           "caption": "Chocolate-dipped fruit, candy canes and cotton candy",
           "story": "Schoko-Früchte: buy two, get one free.",
-          "lat": 48.203,
-          "lng": 16.3546
+          "lat": 48.20299,
+          "lng": 16.35463
         },
         {
           "src": "photos/2026-12-10-kaiserschmarrn-plum.jpg",
@@ -1197,10 +1197,17 @@
           "lng": 16.35458
         },
         {
+          "src": "photos/2026-12-10-seventh-heaven.jpg",
+          "thumb": "photos/thumbs/2026-12-10-seventh-heaven.jpg",
+          "caption": "Im Siebten Himmel: seventh heaven, in the 7th district",
+          "lat": 48.20365,
+          "lng": 16.35463
+        },
+        {
           "src": "photos/2026-12-10-kasespatzle.jpg",
           "thumb": "photos/thumbs/2026-12-10-kasespatzle.jpg",
-          "caption": "Käsespätzle with crispy onions",
-          "story": "Austria's answer to mac and cheese: little egg noodles in melted cheese, topped with fried onions and chives.",
+          "caption": "Hütten-Schupfnudeln with crispy onions",
+          "story": "Traditional Austrian potato noodles in a cream sauce with bacon, fried onions and chives.",
           "lat": 48.20398,
           "lng": 16.35557
         },
@@ -1252,8 +1259,8 @@
       "share": "photos/2026-12-10-hot-dog-mural.jpg"
     }
   ],
-  "version": "0.91.05",
-  "updated": "Dec 12, 12:50 AM",
+  "version": "0.92.01",
+  "updated": "Dec 12, 12:58 AM",
   "markets": [
     {
       "name": "Old Town Square market",
