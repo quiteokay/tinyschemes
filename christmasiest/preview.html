@@ -327,7 +327,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.84.08";
+  var PAGE_VER = "0.84.09";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -462,13 +462,15 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     chip("Whole trip", "");
     visited.forEach(function (id) { chip(byId[id].flag + " " + byId[id].name, id); });
     function press(id) { [].forEach.call(leg.children, function (b) { b.setAttribute("aria-pressed", b.dataset.id === (id || "") ? "true" : "false"); }); }
-    function showAll() { stopLayer.clearLayers(); clearOn(); press(""); map.flyToBounds(allBounds, { duration: .8 }); }
+    function showAll() { focused = null; if (window.__pins) window.__pins(); stopLayer.clearLayers(); clearOn(); press(""); map.flyToBounds(allBounds, { duration: .8 }); }
     // travel days list stops/photos from the city we left (e.g. Praha-Holešovice on the Vienna day): keep only ones near this city
     function near(q, id) { var c = byId[id]; return Math.abs(q.lat - c.lat) < 0.35 && Math.abs(q.lng - c.lng) < 0.5; }
+    var focused = null;
     function focusCity(id) {
-      press(id); clearOn(); stopLayer.clearLayers();
-      var s = []; T.days.forEach(function (x) { if (x.place === id) s = s.concat(x.stops.filter(function (q) { return near(q, id); })); });
-      if (s.length) { addStops(s); map.flyToBounds(L.latLngBounds(s.map(function (q) { return [q.lat, q.lng]; })).pad(0.6), { duration: .8, maxZoom: 14 }); }
+      focused = id; press(id); clearOn(); stopLayer.clearLayers();
+      var s = [], pp = []; T.days.forEach(function (x) { if (x.place === id) { s = s.concat(x.stops.filter(function (q) { return near(q, id); })); pp = pp.concat(x.photos.filter(function (q) { return q.lat != null && near(q, id); })); } });
+      if (s.length) addStops(s);
+      if (s.length + pp.length) { map.flyToBounds(L.latLngBounds(s.concat(pp).map(function (q) { return [q.lat, q.lng]; })).pad(0.15), { duration: .8, maxZoom: 14 }); }
       else map.flyTo([byId[id].lat, byId[id].lng], 11, { duration: .8 });
     }
     function addStops(s) {
@@ -565,10 +567,10 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         html: '<div class="pstack"><img src="' + esc(ph[0].thumb || ph[0].src) + '" alt=""><span>' + ph.length + "</span></div>" }) })
         .on("click", function () { focusCity(id); }).addTo(stackLayer);
     });
-    function pins() { var z = map.getZoom() >= 13;
+    function pins() { var z = map.getZoom() >= 13 || (focused && map.getZoom() >= 11);
       if (z) { if (!map.hasLayer(pinLayer)) pinLayer.addTo(map); if (map.hasLayer(stackLayer)) map.removeLayer(stackLayer); }
       else { if (map.hasLayer(pinLayer)) map.removeLayer(pinLayer); if (!map.hasLayer(stackLayer)) stackLayer.addTo(map); } }
-    map.on("zoomend", pins); pins();
+    map.on("zoomend", pins); pins(); window.__pins = pins;
 
     // Lightbox
     var lb = document.getElementById("lb"), cur_n = 0;
