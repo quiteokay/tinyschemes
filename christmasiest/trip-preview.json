@@ -1192,8 +1192,7 @@
         {
           "src": "photos/2026-12-10-star-shop.jpg",
           "thumb": "photos/thumbs/2026-12-10-star-shop.jpg",
-          "caption": "A Christmas shop full of paper stars",
-          "story": "Red and white stars hanging from the ceiling, under a glass chandelier.",
+          "caption": "Satia browses a Christmas shop full of paper stars",
           "lat": 48.20362,
           "lng": 16.35458
         },
@@ -1216,7 +1215,7 @@
         {
           "src": "photos/2026-12-10-glove-shop.jpg",
           "thumb": "photos/thumbs/2026-12-10-glove-shop.jpg",
-          "caption": "G. Budweiser, gloves and umbrellas",
+          "caption": "This is not the Budweiser you know",
           "story": "A shop in Neubau that sells nothing but gloves and umbrellas.",
           "lat": 48.20194,
           "lng": 16.34918
@@ -1233,7 +1232,7 @@
           "src": "photos/2026-12-10-sette-pizza.jpg",
           "thumb": "photos/thumbs/2026-12-10-sette-pizza.jpg",
           "caption": "Cotto alla Brace at Sette",
-          "story": "A late dinner after work at Sette, a Roman pizzeria in Neubau. The pizza is baked twice for extra crunch and topped with grilled ham and an apricot reduction. Satia did the cutting with the pizza scissors they bring to the table.",
+          "story": "A late dinner after work at Sette, a Roman pizzeria in Neubau. The pizza is baked twice for extra crunch and topped with grilled ham and an apricot reduction. Satia did the cutting with the provided pizza scissors.",
           "lat": 48.19763,
           "lng": 16.34384
         }
@@ -1253,8 +1252,8 @@
       "share": "photos/2026-12-10-hot-dog-mural.jpg"
     }
   ],
-  "version": "0.91.02",
-  "updated": "Dec 12, 12:38 AM",
+  "version": "0.91.03",
+  "updated": "Dec 12, 12:44 AM",
   "markets": [
     {
       "name": "Old Town Square market",
