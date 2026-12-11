@@ -114,12 +114,14 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; c
     ctx.fillStyle = "#e7902f"; ctx.fillRect(x, y, w, 4); // apricot jam
     ctx.fillStyle = "rgba(255,255,255,.06)"; for (var k = 6; k < w - 4; k += 11) ctx.fillRect(x + k, y + 9 + ((k * 7) % 7), 2, 2);
   }
-  function draw() {
+  var lastT = 0, k = 1; // k = frames' worth of time since last draw (1 at 60 fps), so speed is the same on 60 Hz and 120 Hz screens
+  function draw(now) {
+    now = now || performance.now(); k = lastT ? Math.min(3, (now - lastT) / (1000 / 60)) : 1; lastT = now;
     ctx.clearRect(0, 0, W, H);
     // wallpaper
     ctx.fillStyle = "#f4e8d4"; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "rgba(160,110,60,.10)"; for (var s = 0; s < W; s += 28) ctx.fillRect(s, 0, 12, H);
-    cam += (camT - cam) * .12;
+    cam += (camT - cam) * (1 - Math.pow(.88, k));
     ctx.save(); ctx.translate(0, cam);
     // plate
     var py = baseY(0) + LH;
@@ -129,26 +131,26 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; c
     stack.forEach(function (l, i) { layer(l.x, baseY(i), l.w, i); });
     // glaze on top at game over
     if (state === "glaze" || state === "over") {
-      glaze = Math.min(1, glaze + .02);
+      glaze = Math.min(1, glaze + .02 * k);
       var tl = stack[stack.length - 1], ty = baseY(stack.length - 1);
       ctx.fillStyle = "#2a140b"; ctx.fillRect(tl.x - 2, ty - 6, tl.w + 4, 8);
       for (var d = 0; d < tl.w; d += 14) { var len = (8 + ((d * 13) % 17)) * glaze; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(tl.x + d, ty, 8, len + 4, 4) : ctx.rect(tl.x + d, ty, 8, len + 4); ctx.fill(); }
       ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.arc(tl.x + tl.w / 2, ty - 10, 10 * glaze, 0, 7); ctx.arc(tl.x + tl.w / 2 - 8, ty - 6, 7 * glaze, 0, 7); ctx.arc(tl.x + tl.w / 2 + 8, ty - 6, 7 * glaze, 0, 7); ctx.fill();
     }
     if (state === "play") {
-      cur.x += cur.dir * cur.sp;
+      cur.x += cur.dir * cur.sp * k;
       if (cur.x + cur.w > W + cur.w * .4) cur.dir = -1; if (cur.x < -cur.w * .4) cur.dir = 1;
       layer(cur.x, baseY(stack.length), cur.w, stack.length);
     }
     falling.forEach(function (f) {
-      f.vy += .5; f.rot += f.vr; var y = baseY(f.i) + (f.dy = (f.dy || 0) + f.vy);
+      f.vy += .5 * k; f.rot += f.vr * k; var y = baseY(f.i) + (f.dy = (f.dy || 0) + f.vy * k);
       ctx.save(); ctx.translate(f.x + f.w / 2, y + LH / 2); ctx.rotate(f.rot); layer(-f.w / 2, -LH / 2, f.w, f.i); ctx.restore();
     });
     falling = falling.filter(function (f) { return f.dy < H + 200; });
-    popups.forEach(function (p) { p.life -= .015; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = "#a8322d"; ctx.font = "700 18px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(p.t, W / 2, baseY(p.y) - 14 - (1 - p.life) * 30); ctx.globalAlpha = 1; });
+    popups.forEach(function (p) { p.life -= .015 * k; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = "#a8322d"; ctx.font = "700 18px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(p.t, W / 2, baseY(p.y) - 14 - (1 - p.life) * 30); ctx.globalAlpha = 1; });
     popups = popups.filter(function (p) { return p.life > 0; });
     ctx.restore();
-    if (flash > 0) { ctx.fillStyle = "rgba(255,240,200," + flash * .35 + ")"; ctx.fillRect(0, 0, W, H); flash -= .06; }
+    if (flash > 0) { ctx.fillStyle = "rgba(255,240,200," + flash * .35 + ")"; ctx.fillRect(0, 0, W, H); flash -= .06 * k; }
     // score
     ctx.fillStyle = "#3a1f14"; ctx.font = "700 40px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(score || 0, W / 2, 52);
     requestAnimationFrame(draw);
