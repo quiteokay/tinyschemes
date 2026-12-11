@@ -77,7 +77,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   // Difficulty depends on score and stops increasing at 120 points.
   // Re-tuned after real play: the first curve was far too easy for a person (150+ with no trouble).
   // Roughly 2-3x the icicle pressure of v1, still capped at 120 points.
-  var P = { int0: .62, int1: .40, ice0: .20, ice1: .30, gold: .06, speed: .6, iceV: 2.5, aim0: .1, aim1: .45, spread: 70 };
+  var P = { int0: .62, int1: .40, ice0: .20, ice1: .30, gold: .06, speed: .6, iceV: 2.5, aim0: .1, aim1: .45, spread: 70, half: 22 };
   function diffAt(sc) { return Math.min(1, sc / 120); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function makeWorld(W, H) { return { W: W, H: H, GROUND: H - 34, px: W / 2, tx: W / 2, items: [], score: 0, dead: false, t: 0, spawnT: .8, id: 0 }; }
@@ -86,7 +86,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     var sc = (1 + P.speed * d) * (w.H / 540), x;
     if (ice && rnd() < lerp(P.aim0, P.aim1, d)) x = w.px + (rnd() - .5) * P.spread; else x = 20 + rnd() * (w.W - 40);
     x = Math.max(16, Math.min(w.W - 16, x));
-    w.items.push({ id: w.id++, kind: kind, x: x, cx: x, y: -20, vy: (ice ? P.iceV : 1.2 + rnd() * .8) * sc, sway: rnd() * 6, rot: rnd() * 6, r: kind === "gold" ? 11 : 6 + rnd() * 4 });
+    w.items.push({ id: w.id++, kind: kind, x: x, cx: x, y: ice ? -50 : -20, vy: (ice ? P.iceV : 1.2 + rnd() * .8) * sc, sway: rnd() * 6, rot: rnd() * 6, r: kind === "gold" ? 11 : 6 + rnd() * 4 });
   }
   function stepWorld(w, k, rnd) {
     var ev = [];
@@ -98,7 +98,10 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
       if (w.dead) return;
       it.y += it.vy * k; it.rot += .02 * k; it.cx = it.x + Math.sin(it.y * .02 + it.sway) * (it.kind === "ice" ? 0 : 14);
       var dx = it.cx - w.px, dy = it.y - my;
-      if (!it.gone && Math.abs(dy) < 18 && Math.abs(dx) < (it.kind === "ice" ? 22 : 22)) {
+      // icicles: deadly if the tip reaches anywhere on the head; flakes: only count if they land on the tongue
+      var hitIce = it.kind === "ice" && Math.abs(it.y + 20 - (w.HY || my)) < 14 && Math.abs(dx) < (w.HALF || P.half);
+      var hitFlake = it.kind !== "ice" && Math.abs(dy) < 18 && Math.abs(dx) < 22;
+      if (!it.gone && (hitIce || hitFlake)) {
         it.gone = true;
         if (it.kind === "ice") { w.dead = true; ev.push({ t: "hit", x: it.cx, y: my }); }
         else { var v = it.kind === "gold" ? 5 : 1; w.score += v; ev.push({ t: "catch", v: v, x: it.cx, y: my, gold: it.kind === "gold" }); }
@@ -110,7 +113,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   }
   /*ENDSIM*/
   var world = null;
-  function newGame() { world = makeWorld(W, H); world.MY = mouthY(); world.LAND = H + 20; world.px = world.tx = px = tx = W / 2; items = world.items; pops = []; score = 0; hurt = 0; depth = 0; state = "play"; $("over").classList.add("hidden"); hud(); }
+  function newGame() { world = makeWorld(W, H); world.MY = mouthY(); world.HY = headTopY(); world.HALF = charSize() * HEADW / 2 - 4; world.LAND = H + 20; world.px = world.tx = px = tx = W / 2; items = world.items; pops = []; score = 0; hurt = 0; depth = 0; state = "play"; $("over").classList.add("hidden"); hud(); }
   function hud() { $("score").textContent = score; $("best2").textContent = best; }
   var AC; function blip(f, d, type) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var a = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(f * 1.5, a + d); g.gain.setValueAtTime(.1, a); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + d + .02); } catch (e) {} }
 
@@ -183,63 +186,71 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     for (var k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r); ctx.moveTo(0, -r * .55); ctx.lineTo(-r * .3, -r * .8); ctx.moveTo(0, -r * .55); ctx.lineTo(r * .3, -r * .8); ctx.stroke(); }
     ctx.restore();
   }
-  function icicle(x, y) {
-    var g = ctx.createLinearGradient(x - 9, 0, x + 9, 0); g.addColorStop(0, "#a8d8ff"); g.addColorStop(.45, "#f4fbff"); g.addColorStop(1, "#7fb6e6");
-    ctx.fillStyle = g; ctx.strokeStyle = "#3d6f9e"; ctx.lineWidth = 1.6; ctx.lineJoin = "round";
-    ctx.beginPath(); ctx.moveTo(x - 10, y - 24); ctx.quadraticCurveTo(x, y - 28, x + 10, y - 24); ctx.lineTo(x + 4, y + 2); ctx.lineTo(x, y + 18); ctx.lineTo(x - 4, y + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(x - 3.5, y - 12, 1.6, 8, 0, 0, 7); ctx.fill();
+  function icicle(x, y) { // y is the tip
+    var g = ctx.createLinearGradient(x - 11, 0, x + 11, 0); g.addColorStop(0, "#9fd2ff"); g.addColorStop(.45, "#f7fcff"); g.addColorStop(1, "#6fa9de");
+    ctx.fillStyle = "rgba(170,220,255,.25)"; ctx.beginPath(); ctx.ellipse(x, y - 14, 18, 40, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.strokeStyle = "#2f5f8f"; ctx.lineWidth = 1.8; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(x - 12, y - 48); ctx.quadraticCurveTo(x, y - 54, x + 12, y - 48); ctx.lineTo(x + 6, y - 20); ctx.lineTo(x + 3, y + 2); ctx.lineTo(x, y + 20); ctx.lineTo(x - 3, y + 2); ctx.lineTo(x - 6, y - 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.ellipse(x - 4, y - 26, 1.8, 14, 0, 0, 7); ctx.fill();
   }
+
   // ---------- characters ----------
   var KID = { mx: .5, my: .42 };
-  function charSize() { return Math.round(Math.min(W * .56, 220)); }
+  function charSize() { return Math.round(Math.min(W * .36, 150)); }
   function charTop() { var S = charSize(); return H - S * .97; }
-  function mouthY() { return charTop() + KID.my * charSize(); }
-  // The kid is drawn in profile with the head tipped back, so the tongue points up at the sky.
-  var NECK = { x: .58, y: .6 }, TILT = -52 * Math.PI / 180;
-  function drawKid(c, left, top, S, ext, ouch) {
-    var u = function (v) { return v * S; }, O = "#1b1b2a", lw = Math.max(1.6, S * .018);
-    c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = O; c.lineWidth = lw;
-    c.save(); c.translate(left, top);
-    // coat and scarf
-    c.fillStyle = "#c8102e"; c.beginPath(); c.moveTo(u(.1), u(1.02)); c.quadraticCurveTo(u(.12), u(.68), u(.52), u(.64)); c.quadraticCurveTo(u(.9), u(.66), u(.94), u(1.02)); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = "#f2cf5b"; [.82, .92].forEach(function (yy) { c.beginPath(); c.arc(u(.6), u(yy), u(.018), 0, 7); c.fill(); });
-    // head, rotated back around the neck
-    c.save(); c.translate(u(NECK.x), u(NECK.y)); c.rotate(TILT);
-    c.fillStyle = "#e9bf9f"; c.beginPath(); c.roundRect ? c.roundRect(u(-.06), u(-.06), u(.12), u(.1), u(.03)) : c.rect(u(-.06), u(-.06), u(.12), u(.1)); c.fill(); c.stroke();
-    c.fillStyle = "#f6d3b8"; c.beginPath(); c.arc(0, u(-.2), u(.19), 0, 7); c.fill(); c.stroke();
-    c.beginPath(); c.arc(u(.185), u(-.215), u(.035), -1.2, 1.4); c.fill(); c.stroke(); // nose
-    c.fillStyle = "#f6d3b8"; c.beginPath(); c.ellipse(u(-.075), u(-.13), u(.03), u(.04), .4, 0, 7); c.fill(); c.stroke(); // ear
-    // beanie on the back of the head, cuff along its edge
-    var a1 = Math.PI, a2 = Math.PI * 1.72, R = u(.205), hy = u(-.2);
-    var p1 = [R * Math.cos(a1), hy + R * Math.sin(a1)], p2 = [R * Math.cos(a2), hy + R * Math.sin(a2)];
-    var pa = Math.PI * 1.36; c.fillStyle = "#fff"; c.beginPath(); c.arc(u(.25) * Math.cos(pa), hy + u(.25) * Math.sin(pa), u(.055), 0, 7); c.fill(); c.stroke();
-    c.fillStyle = "#2f6b45"; c.beginPath(); c.arc(0, hy, R, a1, a2); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = "rgba(0,0,0,.22)"; for (var r = 1; r < 6; r++) { var aa = a1 + (a2 - a1) * r / 6; c.beginPath(); c.moveTo(R * .96 * Math.cos(aa), hy + R * .96 * Math.sin(aa)); c.lineTo(R * .55 * Math.cos(aa), hy + R * .55 * Math.sin(aa)); c.stroke(); } c.strokeStyle = O;
-    c.save(); c.translate((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2); c.rotate(Math.atan2(p2[1] - p1[1], p2[0] - p1[0]));
-    var cl = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) + u(.03); c.fillStyle = "#efe9dc"; c.beginPath(); c.roundRect ? c.roundRect(-cl / 2, u(-.03), cl, u(.06), u(.03)) : c.rect(-cl / 2, u(-.03), cl, u(.06)); c.fill(); c.stroke(); c.restore();
-    // cheek, eye, mouth and tongue
-    c.fillStyle = "rgba(240,130,120,.5)"; c.beginPath(); c.ellipse(u(.08), u(-.13), u(.04), u(.028), 0, 0, 7); c.fill();
-    if (ouch) { c.beginPath(); c.moveTo(u(.07), u(-.28)); c.lineTo(u(.13), u(-.23)); c.moveTo(u(.13), u(-.28)); c.lineTo(u(.07), u(-.23)); c.stroke(); }
-    else { c.fillStyle = "#fff"; c.beginPath(); c.ellipse(u(.1), u(-.255), u(.035), u(.03), 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = O; c.beginPath(); c.arc(u(.115), u(-.255), u(.017), 0, 7); c.fill(); }
-    c.beginPath(); c.moveTo(u(.05), u(-.3)); c.quadraticCurveTo(u(.1), u(-.33), u(.15), u(-.31)); c.stroke(); // eyebrow
-    c.fillStyle = "#4a1020"; c.beginPath(); c.ellipse(u(.165), u(-.12), u(.04), u(.03), .3, 0, 7); c.fill(); c.stroke();
-    var L = u(.11 + ext * .05), tw = u(.045);
-    var g = c.createLinearGradient(0, u(-.12) - tw, 0, u(-.12) + tw); g.addColorStop(0, "#d8465f"); g.addColorStop(.5, "#ff8fa3"); g.addColorStop(1, "#e2506a");
-    c.fillStyle = g; c.strokeStyle = "#2a0d16"; c.lineWidth = Math.max(1.4, lw * .9);
-    c.beginPath(); c.moveTo(u(.16), u(-.12) - tw); c.lineTo(u(.16) + L - tw, u(-.12) - tw); c.arc(u(.16) + L - tw, u(-.12), tw, -Math.PI / 2, Math.PI / 2, false); c.lineTo(u(.16), u(-.12) + tw); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = "rgba(150,30,60,.55)"; c.lineWidth = Math.max(1, lw * .5); c.beginPath(); c.moveTo(u(.18), u(-.12)); c.lineTo(u(.16) + L - tw * 1.2, u(-.12)); c.stroke();
-    c.restore(); c.restore();
+  function mouthY() { return charTop() + .3 * charSize(); }  // tip of the tongue
+  function headTopY() { return charTop() + .32 * charSize(); }
+  // The kid faces us. During play he tips his head right back: eyes out of sight, mouth and tongue up.
+  // His body is exactly as wide as his head, so it's clear: an icicle anywhere on that column hits his head.
+  var HEADW = .5; // head (and body) width as a fraction of the box
+  function drawKid(c, left, top, S, ext, ouch, back) {
+    var u = function (v) { return v * S; }, O = "#1b1b2a", lw = Math.max(1.6, S * .022);
+    c.save(); c.translate(left, top); c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = O; c.lineWidth = lw;
+    // body: same width as the head
+    c.fillStyle = "#c8102e"; c.beginPath(); c.roundRect ? c.roundRect(u(.25), u(.64), u(.5), u(.42), [u(.1), u(.1), 0, 0]) : c.rect(u(.25), u(.64), u(.5), u(.42)); c.fill(); c.stroke();
+    c.fillStyle = "#f2cf5b"; [.84, .94].forEach(function (yy) { c.beginPath(); c.arc(u(.5), u(yy), u(.02), 0, 7); c.fill(); });
+    c.fillStyle = "#2f7d4f"; c.beginPath(); c.roundRect ? c.roundRect(u(.25), u(.62), u(.5), u(.09), u(.04)) : c.rect(u(.25), u(.62), u(.5), u(.09)); c.fill(); c.stroke();
+    c.fillStyle = "#f2cf5b"; c.fillRect(u(.36), u(.63), u(.03), u(.07)); c.fillRect(u(.6), u(.63), u(.03), u(.07));
+    if (!back) {
+      // facing the camera, smiling
+      c.fillStyle = "#f6d3b8"; c.beginPath(); c.arc(u(.26), u(.48), u(.045), 0, 7); c.arc(u(.74), u(.48), u(.045), 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(u(.5), u(.46), u(.25), u(.22), 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = "rgba(240,130,120,.45)"; c.beginPath(); c.ellipse(u(.36), u(.52), u(.045), u(.028), 0, 0, 7); c.ellipse(u(.64), u(.52), u(.045), u(.028), 0, 0, 7); c.fill();
+      [[.41, .45], [.59, .45]].forEach(function (e) { c.fillStyle = O; c.beginPath(); c.ellipse(u(e[0]), u(e[1]), u(.026), u(.034), 0, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(u(e[0] + .008), u(e[1] - .012), u(.009), 0, 7); c.fill(); });
+      c.beginPath(); c.moveTo(u(.43), u(.55)); c.quadraticCurveTo(u(.5), u(.6), u(.57), u(.55)); c.stroke();
+      c.fillStyle = "#2f6b45"; c.beginPath(); c.moveTo(u(.25), u(.37)); c.quadraticCurveTo(u(.25), u(.12), u(.5), u(.12)); c.quadraticCurveTo(u(.75), u(.12), u(.75), u(.37)); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#efe9dc"; c.beginPath(); c.roundRect ? c.roundRect(u(.23), u(.32), u(.54), u(.08), u(.04)) : c.rect(u(.23), u(.32), u(.54), u(.08)); c.fill(); c.stroke();
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(u(.5), u(.1), u(.06), 0, 7); c.fill(); c.stroke();
+    } else {
+      // head tipped back: we see under the chin, the open mouth, and the tongue pointing at the sky
+      c.fillStyle = "#2f6b45"; c.beginPath(); c.ellipse(u(.5), u(.36), u(.22), u(.09), 0, Math.PI, 0); c.fill(); c.stroke(); // beanie peeking over the back
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(u(.5), u(.26), u(.045), 0, 7); c.fill(); c.stroke();
+      c.fillStyle = "#f6d3b8"; c.beginPath(); c.arc(u(.26), u(.47), u(.04), 0, 7); c.arc(u(.74), u(.47), u(.04), 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(u(.5), u(.47), u(.25), u(.17), 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = "rgba(200,120,95,.28)"; c.beginPath(); c.ellipse(u(.5), u(.55), u(.2), u(.08), 0, 0, 7); c.fill(); // shadow under the jaw
+      c.strokeStyle = "rgba(150,80,60,.45)"; c.beginPath(); c.moveTo(u(.34), u(.53)); c.quadraticCurveTo(u(.5), u(.6), u(.66), u(.53)); c.stroke(); c.strokeStyle = O;
+      c.fillStyle = "rgba(240,130,120,.45)"; c.beginPath(); c.ellipse(u(.33), u(.46), u(.04), u(.025), 0, 0, 7); c.ellipse(u(.67), u(.46), u(.04), u(.025), 0, 0, 7); c.fill();
+      // wide open mouth
+      c.fillStyle = "#4a1020"; c.beginPath(); c.ellipse(u(.5), u(.42), u(.085), u(.055), 0, 0, 7); c.fill(); c.stroke();
+      if (ouch) { c.fillStyle = "#fff"; c.font = "700 " + Math.round(u(.12)) + "px Inter, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; }
+      // tongue up
+      var tx = u(.5), ty = u(.43), tw = u(.075), L = u(.13 + ext * .05);
+      var g = c.createLinearGradient(tx - tw / 2, 0, tx + tw / 2, 0); g.addColorStop(0, "#e2506a"); g.addColorStop(.5, "#ff8fa3"); g.addColorStop(1, "#d8465f");
+      c.fillStyle = g; c.strokeStyle = "#2a0d16"; c.beginPath(); c.moveTo(tx - tw / 2, ty); c.lineTo(tx - tw / 2, ty - L + tw / 2); c.arc(tx, ty - L + tw / 2, tw / 2, Math.PI, 0, false); c.lineTo(tx + tw / 2, ty); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = "rgba(150,30,60,.55)"; c.lineWidth = lw * .5; c.beginPath(); c.moveTo(tx, ty - u(.01)); c.lineTo(tx, ty - L + tw * .6); c.stroke();
+      c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.ellipse(tx - tw * .2, ty - L * .55, tw * .08, L * .18, 0, 0, 7); c.fill();
+    }
+    c.restore();
   }
-  // where the tip of the tongue ends up after the head tilt (fractions of the box)
-  (function () { var x = .16 + .11, y = -.12; KID.mx = NECK.x + x * Math.cos(TILT) - y * Math.sin(TILT); KID.my = NECK.y + x * Math.sin(TILT) + y * Math.cos(TILT); })();
   function drawChar(x) {
-    var S = charSize(), top = charTop(), sh = hurt > 0 ? Math.sin(hurt * 40) * 4 : 0, left = x - KID.mx * S + sh;
-    var gl = ctx.createRadialGradient(left + S / 2, H - S * .35, S * .1, left + S / 2, H - S * .35, S * .9); gl.addColorStop(0, "rgba(255,214,150,.22)"); gl.addColorStop(1, "rgba(255,214,150,0)");
-    ctx.fillStyle = gl; ctx.fillRect(left - S * .5, H - S * 1.4, S * 2, S * 1.4);
-    ctx.fillStyle = "rgba(40,50,100,.18)"; ctx.beginPath(); ctx.ellipse(left + S / 2, H - 4, S * .48, S * .07, 0, 0, 7); ctx.fill();
-    drawKid(ctx, left, top, S, chomp, hurt > 0);
-    if (hurt > 0) { var rg = ctx.createRadialGradient(left + S / 2, top + S * .45, S * .05, left + S / 2, top + S * .45, S * .45); rg.addColorStop(0, "rgba(255,70,90," + Math.min(.45, hurt * .6) + ")"); rg.addColorStop(1, "rgba(255,70,90,0)"); ctx.fillStyle = rg; ctx.fillRect(left, top, S, S); }
+    var S = charSize(), top = charTop(), sh = hurt > 0 ? Math.sin(hurt * 40) * 4 : 0, left = x - .5 * S + sh;
+    var gl = ctx.createRadialGradient(x, H - S * .35, S * .1, x, H - S * .35, S * 1.1); gl.addColorStop(0, "rgba(255,214,150,.22)"); gl.addColorStop(1, "rgba(255,214,150,0)");
+    ctx.fillStyle = gl; ctx.fillRect(x - S * 1.2, H - S * 1.6, S * 2.4, S * 1.6);
+    ctx.fillStyle = "rgba(40,50,100,.18)"; ctx.beginPath(); ctx.ellipse(x, H - 4, S * .32, S * .06, 0, 0, 7); ctx.fill();
+    drawKid(ctx, left, top, S, chomp, hurt > 0, state === "play" || (state === "over" && hurt > 0));
+    if (hurt > 0) { var rg = ctx.createRadialGradient(x, top + S * .45, S * .05, x, top + S * .45, S * .4); rg.addColorStop(0, "rgba(255,70,90," + Math.min(.45, hurt * .6) + ")"); rg.addColorStop(1, "rgba(255,70,90,0)"); ctx.fillStyle = rg; ctx.fillRect(left, top, S, S); }
   }
+
   var lastF = performance.now();
   function frame(now) {
     now = now || performance.now(); var k = Math.min(3, (now - lastF) / (1000 / 60)); lastF = now;
