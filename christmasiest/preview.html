@@ -327,7 +327,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.91.04";
+  var PAGE_VER = "0.91.05";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -385,11 +385,14 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       if (e.data === "closeGame") setTimeout(hubBests, 50);
       if (e.data === "openGames") { closeGame(); openHub(); }
     });
+    // one emoji per game for the panel's subtitle, in the order the games were posted
+    var ICON = { hotcoco: "☕", "market-stall": "🎄", "czech-idioms": "🌭", "prague-time": "🕰️", "tram-dash": "🚋", "sachertorte-stack": "🍰", "ankeruhr-says": "🔔", "schnitzel-smash": "🥩", "tongue-out": "❄️", "kaffeehaus": "🫖", "waltz-time": "💃", "schonbrunn-maze": "🌿", "snowball-fight": "⛄", "orloj-says": "⏰", "word-search": "🔎", "postcard": "💌" };
+    function gameIcon(g) { return ICON[g.hotcoco ? "hotcoco" : (g.src || "").replace(/^.*\/|\.html.*$/g, "")] || "🎮"; }
     var hubEl;
     function openHub() {
       if (!hubEl) {
         hubEl = document.createElement("div"); hubEl.className = "ghub";
-        hubEl.innerHTML = '<div class="ghub-top"><h2>Games</h2><button type="button" id="ghubx">✕ Close</button></div><p class="ghub-sub" aria-hidden="true">☕ 🎄 🌭 🕰️ 🚋</p><div class="ghub-grid">' +
+        hubEl.innerHTML = '<div class="ghub-top"><h2>Games</h2><button type="button" id="ghubx">✕ Close</button></div><p class="ghub-sub" aria-hidden="true">' + HUB.map(gameIcon).join(" ") + '</p><div class="ghub-grid">' +
           HUB.map(function (g, i) { return '<button type="button" class="gamecard" data-h="' + i + '" style="--ph:url(' + esc(g.photo || "") + ')"><span class="gc-tag">' + esc(g.tag) + '</span><b>' + esc(g.title) + "</b><span>" + esc(g.sub || "") + '</span><span class="gc-row"><span class="gc-go">Play</span><span class="gc-best" hidden></span></span></button>'; }).join("") + "</div>";
         document.body.appendChild(hubEl);
         hubEl.querySelector("#ghubx").onclick = closeHub;
