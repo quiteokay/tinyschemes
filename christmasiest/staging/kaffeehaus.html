@@ -24,7 +24,7 @@ header .wrap, main { max-width: 560px; margin: 0 auto; }
 h1 { font: 700 clamp(28px, 7vw, 38px)/1.05 var(--serif); margin: 10px 0 0; font-style: italic; }
 .hud { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 700; font-size: 15px; }
 .timebar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: 8px; overflow: hidden; }
-.timebar i { display: block; height: 100%; width: 100%; background: #e0b25c; }
+.timebar i { display: block; height: 100%; width: 0; background: #e0b25c; transition: width .4s; }
 main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
 .menu { list-style: none; padding: 0; margin: 8px 0 0; }
@@ -57,6 +57,15 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
 .stats b { display: block; font: 700 22px var(--serif); color: var(--ink); }
 .modal { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.5); display: grid; place-items: center; padding: 16px; }
 .modal .card { max-width: 480px; width: 100%; max-height: 85vh; overflow: auto; }
+.badge { display: inline-block; font: 700 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; background: #ffe7b0; color: #6a4500; }
+.badge.recall { background: #d8ecdf; color: #1e5a38; } .badge.review { background: #dfe3f4; color: #34407a; }
+.recipe { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #fff3d6; color: #4a3200; border: 1px dashed #d9b46a; }
+.recipe small { display: block; font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.recipe b { display: block; font: 700 18px var(--serif); }
+.recipe span { display: block; font-weight: 700; }
+.recipe em { display: block; font-size: 13.5px; opacity: .8; }
+.recipe.memory { background: #eef4f0; color: #1e3a2c; border-color: #9cc4ab; }
+@media (prefers-color-scheme: dark) { .recipe { background: #3a2c14; color: #f6e2b8; border-color: #8a6a2c; } .recipe.memory { background: #1d2c24; color: #cfe8d8; border-color: #3f6b52; } }
 .hidden { display: none !important; }
 .muted { color: var(--muted); font-size: 14px; }
 </style>
@@ -65,25 +74,29 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
 <header><div class="wrap">
   <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
   <h1>Café Kaffeehaus</h1>
-  <div class="hud"><span>☕ <span id="served">0</span> served</span><span>⏱ <span id="time">120</span>s</span><span>💶 <span id="tips">0</span> tips</span></div>
+  <div class="hud"><span>☕ Drink <span id="dn">1</span>/11</span><span id="mode"></span><span>💶 <span id="tips">0</span> tips</span></div>
   <div class="timebar"><i id="tb"></i></div>
 </div></header>
 <main>
   <section id="start" class="card">
-    <p style="margin:0 0 6px;font-size:17px">Welcome to your shift as Herr Ober (head waiter). Viennese guests are very particular about their coffee. Study the menu, then make each order exactly right.</p>
-    <p class="muted" style="margin:0">⏱ 2 minutes · 💶 +10 per perfect coffee · wrong coffee costs 5 seconds · you can peek at the menu, but the clock keeps ticking</p>
-    <ul class="menu" id="menu1"></ul>
+    <p style="margin:0 0 8px;font-size:17px">Welcome to your shift as Herr Ober (head waiter). Viennese guests are very particular about their coffee, and there are a lot of coffees to learn.</p>
+    <p style="margin:0 0 4px">📜 <b>New drink:</b> you make it once with the recipe card in front of you.</p>
+    <p style="margin:0 0 4px">🧠 <b>From memory:</b> then the same guest orders it again, and this time there's no card.</p>
+    <p style="margin:0 0 4px">🔁 <b>Regulars:</b> later, old favourites come back to check you still remember them.</p>
+    <p class="muted" style="margin:8px 0 0">Drinks start simple and get fancier. No clock, so take your time. 💶 +5 with the card, +10 from memory. Stuck? You can peek, but it halves the tip.</p>
     <button class="btn" id="go">Open the café ☕</button>
   </section>
 
   <section id="game" class="hidden">
     <div class="card">
+      <div class="badge" id="badge"></div>
       <div class="order"><div class="face" id="face">🧐</div><div><p id="say"></p><h2 id="want"></h2></div></div>
+      <div class="recipe" id="recipe"></div>
       <div class="bar">
         <div class="glass" id="glass"></div>
         <div class="ings" id="ings"></div>
       </div>
-      <div class="actions"><button class="btn ghost" id="peek">📜 Menu</button><button class="btn ghost" id="dump">🗑️</button><button class="btn" id="serve">Serve ☕</button></div>
+      <div class="actions"><button class="btn ghost" id="peek">👀 Peek</button><button class="btn ghost" id="dump">🗑️</button><button class="btn" id="serve">Serve ☕</button></div>
       <div class="fb" id="fb"></div>
     </div>
   </section>
@@ -92,12 +105,13 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
     <p class="muted" style="margin:0">Feierabend! (Closing time)</p>
     <div class="big" id="final"></div>
     <p style="margin:0;font-size:17px" id="rank"></p>
-    <div class="stats"><div><b id="sS"></b>served</div><div><b id="sA"></b>accuracy</div><div><b id="sB"></b>best tips</div></div>
+    <div class="stats"><div><b id="sS"></b>from memory</div><div><b id="sA"></b>first try</div><div><b id="sB"></b>best tips</div></div>
+    <p class="muted" style="margin:14px 0 4px">Your Kaffeehaus cheat sheet:</p>
+    <ul class="menu" id="menu"></ul>
     <button class="btn" id="again">Another shift ☕</button>
     <button class="btn ghost" id="share">Share my tips</button>
   </section>
 </main>
-<div class="modal hidden" id="modal"><div class="card"><b style="font:700 20px var(--serif)">Speisekarte (menu)</b><ul class="menu" id="menu2"></ul><button class="btn" id="close">Back to the bar</button></div></div>
 <script>
 (function () {
   "use strict";
@@ -108,13 +122,13 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
     whp: { n: "Whipped cream", c: "#ffffff", h: 22 }, rum: { n: "Rum", c: "#a0522d", h: 9 }, ora: { n: "Orange liqueur", c: "#f08a24", h: 9 },
     cld: { n: "Cold coffee", c: "#4a2a18", h: 30 }, ice: { n: "Vanilla ice cream", c: "#fff3d1", h: 24 }
   };
-  var ORDER_KEYS = ["esp", "dbl", "wat", "crm", "mlk", "fom", "whp", "rum", "ora", "cld", "ice"];
+  // Easiest first; each new drink adds at most one new idea.
   var DRINKS = [
     ["Kleiner Schwarzer", ["esp"], "A single espresso. Short and black."],
-    ["Großer Schwarzer", ["dbl"], "A double espresso."],
-    ["Kleiner Brauner", ["esp", "crm"], "Espresso with a splash of cream."],
-    ["Großer Brauner", ["dbl", "crm"], "Double espresso with a splash of cream."],
     ["Verlängerter", ["esp", "wat"], "Espresso “lengthened” with hot water."],
+    ["Kleiner Brauner", ["esp", "crm"], "Espresso with a splash of cream."],
+    ["Großer Schwarzer", ["dbl"], "A double espresso."],
+    ["Großer Brauner", ["dbl", "crm"], "Double espresso with a splash of cream."],
     ["Melange", ["esp", "mlk", "fom"], "Vienna's favourite: espresso, steamed milk and milk foam."],
     ["Einspänner", ["dbl", "whp"], "Double espresso in a glass, crowned with whipped cream."],
     ["Franziskaner", ["esp", "mlk", "whp"], "Like a Melange, but whipped cream instead of foam."],
@@ -122,15 +136,25 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
     ["Maria Theresia", ["esp", "ora", "whp"], "Espresso with orange liqueur and whipped cream."],
     ["Wiener Eiskaffee", ["cld", "ice", "whp"], "Cold coffee, vanilla ice cream and whipped cream."]
   ];
+  var ORDER_KEYS = ["esp", "dbl", "wat", "crm", "mlk", "fom", "whp", "rum", "ora", "cld", "ice"];
   var FACES = ["🧐", "👵", "👴", "🎩", "🧔", "👩‍🦳", "🤵", "👒", "🧑‍🎨", "👨‍🎤"];
-  var SAYS = ["Grüß Gott. I'll have a…", "Herr Ober! One…", "Servus! A…", "Bitte schön, a…", "Guten Morgen. Bring me a…", "For me, a…"];
-  var menuHtml = DRINKS.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[2] + "</span></li>"; }).join("");
-  $("menu1").innerHTML = menuHtml; $("menu2").innerHTML = menuHtml;
-  $("ings").innerHTML = ORDER_KEYS.map(function (k) { return '<button class="ing" data-k="' + k + '"><i style="background:' + ING[k].c + '"></i>' + ING[k].n + '</button>'; }).join("");
+  var SAYS = { learn: ["I'd like to try a…", "What's a… ? I'll have one!", "Something new for me: a…"], recall: ["That was lovely. Another…, bitte!", "Wunderbar! One more…", "Same again: a…"], review: ["Grüß Gott. My usual…", "Herr Ober! One…", "Servus! A…", "Bitte schön, a…"] };
+  var plan, step, cur, cup, tips, firstTry, recallOK, recallTotal, peeked, mistakes, best = 0, busy = false;
+  try { best = +localStorage.getItem("kaffeeBest2") || 0; } catch (e) {}
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-  var TIME = 120, timeLeft, tips, served, wrong, cup, cur, last, running = false, best = 0, lastIdx = -1;
-  try { best = +localStorage.getItem("kaffeeBest") || 0; } catch (e) {}
-
+  function makePlan() { // learn → recall for each drink, with a regular dropping by from drink 3 on
+    var p = [];
+    DRINKS.forEach(function (d, i) {
+      p.push({ i: i, mode: "learn" }); p.push({ i: i, mode: "recall" });
+      if (i >= 2) { var j = Math.floor(Math.random() * i); p.push({ i: j, mode: "review" }); }
+    });
+    return p;
+  }
+  function unlocked(upto) { // ingredients used by drinks learned so far
+    var set = {}; for (var k = 0; k <= upto; k++) DRINKS[k][1].forEach(function (x) { set[x] = 1; });
+    return ORDER_KEYS.filter(function (k) { return set[k]; });
+  }
   function glass() {
     var y = 176, s = '<svg viewBox="0 0 130 190" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="gc"><path d="M18 20 L28 178 Q65 186 102 178 L112 20 Z"/></clipPath></defs>';
     s += '<ellipse cx="65" cy="182" rx="56" ry="7" fill="#c9b9a3"/><g clip-path="url(#gc)">';
@@ -153,54 +177,68 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
     $("glass").innerHTML = glass();
     Array.prototype.forEach.call(document.querySelectorAll(".ing"), function (b) { b.classList.toggle("on", cup.indexOf(b.dataset.k) >= 0); });
   }
+  function recipeHTML(d) { return '<small>📜 Recipe card</small><b>' + d[0] + '</b><span>' + d[1].map(function (k) { return ING[k].n; }).join(" + ") + '</span><em>' + d[2] + '</em>'; }
+  function order() {
+    cur = plan[step]; cup = []; peeked = false; mistakes = 0; busy = false;
+    var d = DRINKS[cur.i], maxLearned = 0; for (var k = 0; k <= step; k++) if (plan[k].mode === "learn") maxLearned = plan[k].i;
+    $("dn").textContent = maxLearned + 1;
+    $("tb").style.width = (step / plan.length * 100) + "%";
+    var label = { learn: "📜 New drink", recall: "🧠 From memory", review: "🔁 A regular" }[cur.mode];
+    $("badge").textContent = label; $("badge").className = "badge " + cur.mode; $("mode").textContent = label;
+    if (cur.mode !== "recall") $("face").textContent = pick(FACES);
+    $("say").textContent = pick(SAYS[cur.mode]); $("want").textContent = d[0];
+    if (cur.mode === "learn") { $("recipe").innerHTML = recipeHTML(d); $("recipe").className = "recipe"; $("peek").classList.add("hidden"); }
+    else { $("recipe").innerHTML = '<small>🧠 No card this time</small><span>What goes in a ' + d[0] + '?</span>'; $("recipe").className = "recipe memory"; $("peek").classList.remove("hidden"); }
+    var keys = unlocked(Math.max(cur.i, maxLearned));
+    var extra = ORDER_KEYS.filter(function (k) { return keys.indexOf(k) < 0; }).sort(function () { return Math.random() - .5; }).slice(0, 2); // a couple of decoys
+    keys = ORDER_KEYS.filter(function (k) { return keys.indexOf(k) >= 0 || extra.indexOf(k) >= 0; });
+    $("ings").innerHTML = keys.map(function (k) { return '<button class="ing" data-k="' + k + '"><i style="background:' + ING[k].c + '"></i>' + ING[k].n + '</button>'; }).join("");
+    draw();
+  }
   $("ings").addEventListener("click", function (e) {
-    var b = e.target.closest(".ing"); if (!b || !running) return; var k = b.dataset.k, i = cup.indexOf(k);
+    var b = e.target.closest(".ing"); if (!b || busy) return; var k = b.dataset.k, i = cup.indexOf(k);
     if (i >= 0) cup.splice(i, 1); else cup.push(k); draw();
   });
-  function newOrder() {
-    var i; do { i = Math.floor(Math.random() * DRINKS.length); } while (i === lastIdx); lastIdx = i;
-    cur = DRINKS[i]; cup = [];
-    $("face").textContent = FACES[Math.floor(Math.random() * FACES.length)];
-    $("say").textContent = SAYS[Math.floor(Math.random() * SAYS.length)]; $("want").textContent = cur[0]; draw();
-  }
-  var fbT; function fb(s, c) { $("fb").innerHTML = s; $("fb").className = "fb " + c; clearTimeout(fbT); fbT = setTimeout(function () { $("fb").textContent = ""; }, 2600); }
+  $("peek").onclick = function () { peeked = true; $("recipe").innerHTML = recipeHTML(DRINKS[cur.i]); $("recipe").className = "recipe"; $("peek").classList.add("hidden"); };
+  var fbT; function fb(s, c) { $("fb").innerHTML = s; $("fb").className = "fb " + c; clearTimeout(fbT); fbT = setTimeout(function () { $("fb").textContent = ""; }, 3200); }
   function anim(c) { var f = $("face"); f.classList.remove("bounce", "shake"); void f.offsetWidth; f.classList.add(c); }
   $("serve").onclick = function () {
-    if (!running) return;
-    var want = cur[1].slice().sort().join(), got = cup.slice().sort().join();
+    if (busy) return;
+    var d = DRINKS[cur.i], want = d[1].slice().sort().join(), got = cup.slice().sort().join();
+    if (!cup.length) return fb("The glass is empty! Tap the ingredients first.", "bad");
     if (want === got) {
-      tips += 10; served++; $("face").textContent = "😌"; anim("bounce");
-      fb(["Wunderbar! +10 💶", "Perfekt! +10 💶", "Sehr gut! +10 💶"][Math.floor(Math.random() * 3)], "good");
-      hud(); setTimeout(function () { if (running) newOrder(); }, 500);
+      var t = cur.mode === "learn" ? 5 : 10; if (peeked) t = 5; if (mistakes) t = Math.max(2, t - 3 * mistakes);
+      tips += t; if (!mistakes) firstTry++;
+      if (cur.mode !== "learn") { recallTotal++; if (!peeked && !mistakes) recallOK++; }
+      $("tips").textContent = tips; $("face").textContent = "😌"; anim("bounce");
+      fb((cur.mode === "learn" ? "Perfekt! Now remember it… " : "Wunderbar! ") + "+" + t + " 💶", "good");
+      busy = true; step++;
+      setTimeout(function () { if (step >= plan.length) end(); else order(); }, 1100);
     } else {
-      wrong++; timeLeft = Math.max(0, timeLeft - 5); $("face").textContent = "😤"; anim("shake");
-      fb("Na geh! A " + cur[0] + " is " + cur[1].map(function (k) { return ING[k].n.toLowerCase(); }).join(" + ") + ". (−5s)", "bad");
+      mistakes++; $("face").textContent = "😤"; anim("shake");
+      fb("Na geh! A " + d[0] + " is " + d[1].map(function (k) { return ING[k].n.toLowerCase(); }).join(" + ") + ". Try again.", "bad");
       cup = []; draw();
     }
   };
-  $("dump").onclick = function () { cup = []; draw(); };
-  $("peek").onclick = function () { $("modal").classList.remove("hidden"); };
-  $("close").onclick = function () { $("modal").classList.add("hidden"); };
-  $("modal").onclick = function (e) { if (e.target === $("modal")) $("modal").classList.add("hidden"); };
-  function hud() { $("served").textContent = served; $("tips").textContent = tips; $("time").textContent = Math.ceil(timeLeft); $("tb").style.width = (timeLeft / TIME * 100) + "%"; $("tb").style.background = timeLeft < 20 ? "#ff8a80" : "#e0b25c"; }
-  function loop(now) { if (!running) return; timeLeft -= (now - last) / 1000; last = now; if (timeLeft <= 0) { timeLeft = 0; hud(); return end(); } hud(); requestAnimationFrame(loop); }
+  $("dump").onclick = function () { if (!busy) { cup = []; draw(); } };
   function start() {
-    timeLeft = TIME; tips = 0; served = 0; wrong = 0; running = true;
+    plan = makePlan(); step = 0; tips = 0; firstTry = 0; recallOK = 0; recallTotal = 0; $("tips").textContent = 0;
     $("start").classList.add("hidden"); $("end").classList.add("hidden"); $("game").classList.remove("hidden");
-    newOrder(); hud(); last = performance.now(); requestAnimationFrame(loop); scrollTo(0, 0);
+    order(); scrollTo(0, 0);
   }
   function end() {
-    running = false; $("modal").classList.add("hidden");
-    if (tips > best) { best = tips; try { localStorage.setItem("kaffeeBest", best); } catch (e) {} }
+    if (tips > best) { best = tips; try { localStorage.setItem("kaffeeBest2", best); } catch (e) {} }
+    $("tb").style.width = "100%";
     $("final").textContent = tips + " € in tips";
-    $("rank").textContent = tips >= 200 ? "🏆 Legendary Herr Ober. Café Central wants to hire you." : tips >= 130 ? "☕ A true Viennese waiter. Grumpy but perfect." : tips >= 70 ? "🥐 Good shift. Have a Kipferl." : "🙈 The guests will be writing letters to the newspaper.";
-    var acc = served + wrong ? Math.round(served / (served + wrong) * 100) : 0;
-    $("sS").textContent = served; $("sA").textContent = acc + "%"; $("sB").textContent = best + " €";
+    var pct = recallTotal ? Math.round(recallOK / recallTotal * 100) : 0;
+    $("rank").textContent = pct >= 90 ? "🏆 Legendary Herr Ober. Café Central wants to hire you." : pct >= 70 ? "☕ A true Viennese waiter. Grumpy but perfect." : pct >= 45 ? "🥐 Good shift. Have a Kipferl." : "🙈 The regulars will be writing letters to the newspaper.";
+    $("sS").textContent = recallOK + "/" + recallTotal; $("sA").textContent = firstTry + "/" + plan.length; $("sB").textContent = best + " €";
+    $("menu").innerHTML = DRINKS.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[1].map(function (k) { return ING[k].n; }).join(" + ") + "</span></li>"; }).join("");
     $("game").classList.add("hidden"); $("end").classList.remove("hidden"); scrollTo(0, 0);
   }
   $("go").onclick = start; $("again").onclick = start;
   $("share").onclick = function () {
-    var text = "I earned " + tips + " € in tips as a Viennese waiter in Café Kaffeehaus ☕🎩";
+    var text = "I earned " + tips + " € in tips learning all 11 Viennese coffees in Café Kaffeehaus ☕🎩";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
