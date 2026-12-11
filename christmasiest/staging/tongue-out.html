@@ -74,11 +74,11 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   bg = []; for (var i = 0; i < 90; i++) bg.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, s: .02 + Math.random() * .04, w: Math.random() * 6 });
 
   /*SIM*/
-  // Difficulty depends on score and stops increasing at 120 points.
+  // Difficulty depends on score and tops out at 70 points (P.ramp).
   // Re-tuned after real play: the first curve was far too easy for a person (150+ with no trouble).
   // Roughly 2-3x the icicle pressure of v1, still capped at 120 points.
-  var P = { int0: .62, int1: .40, ice0: .20, ice1: .30, gold: .06, speed: .6, iceV: 2.5, aim0: .1, aim1: .45, spread: 70, half: 22 };
-  function diffAt(sc) { return Math.min(1, sc / 120); }
+  var P = { int0: .62, int1: .38, ice0: .20, ice1: .32, gold: .06, speed: .6, iceV: 2.5, iceFast: .6, aim0: .1, aim1: .5, spread: 70, half: 22, pair0: 0, pair1: .45, ramp: 70 };
+  function diffAt(sc) { return Math.min(1, sc / P.ramp); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function makeWorld(W, H) { return { W: W, H: H, GROUND: H - 34, px: W / 2, tx: W / 2, items: [], score: 0, dead: false, t: 0, spawnT: .8, id: 0 }; }
   function spawnItem(w, rnd) {
@@ -86,7 +86,14 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     var sc = (1 + P.speed * d) * (w.H / 540), x;
     if (ice && rnd() < lerp(P.aim0, P.aim1, d)) x = w.px + (rnd() - .5) * P.spread; else x = 20 + rnd() * (w.W - 40);
     x = Math.max(16, Math.min(w.W - 16, x));
-    w.items.push({ id: w.id++, kind: kind, x: x, cx: x, y: ice ? -50 : -20, vy: (ice ? P.iceV : 1.2 + rnd() * .8) * sc, sway: rnd() * 6, rot: rnd() * 6, r: kind === "gold" ? 11 : 6 + rnd() * 4 });
+    var vy = (ice ? P.iceV * (1 + P.iceFast * d) : 1.2 + rnd() * .8) * sc;
+    w.items.push({ id: w.id++, kind: kind, x: x, cx: x, y: ice ? -50 : -20, vy: vy, sway: rnd() * 6, rot: rnd() * 6, r: kind === "gold" ? 11 : 6 + rnd() * 4 });
+    // later on, icicles can come down in pairs with a gap you have to squeeze through
+    if (ice && rnd() < lerp(P.pair0, P.pair1, d)) {
+      var gap = (P.half * 2 + 40 + rnd() * 30) * (rnd() < .5 ? -1 : 1), x2 = x + gap;
+      if (x2 < 16 || x2 > w.W - 16) x2 = x - gap;
+      w.items.push({ id: w.id++, kind: "ice", x: x2, cx: x2, y: -50, vy: vy, sway: 0, rot: 0, r: 8 });
+    }
   }
   function stepWorld(w, k, rnd) {
     var ev = [];
@@ -188,7 +195,6 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   }
   function icicle(x, y) { // y is the tip
     var g = ctx.createLinearGradient(x - 11, 0, x + 11, 0); g.addColorStop(0, "#9fd2ff"); g.addColorStop(.45, "#f7fcff"); g.addColorStop(1, "#6fa9de");
-    ctx.fillStyle = "rgba(170,220,255,.25)"; ctx.beginPath(); ctx.ellipse(x, y - 14, 18, 40, 0, 0, 7); ctx.fill();
     ctx.fillStyle = g; ctx.strokeStyle = "#2f5f8f"; ctx.lineWidth = 1.8; ctx.lineJoin = "round";
     ctx.beginPath(); ctx.moveTo(x - 12, y - 48); ctx.quadraticCurveTo(x, y - 54, x + 12, y - 48); ctx.lineTo(x + 6, y - 20); ctx.lineTo(x + 3, y + 2); ctx.lineTo(x, y + 20); ctx.lineTo(x - 3, y + 2); ctx.lineTo(x - 6, y - 20); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.ellipse(x - 4, y - 26, 1.8, 14, 0, 0, 7); ctx.fill();
@@ -223,8 +229,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
       c.fillStyle = "#fff"; c.beginPath(); c.arc(u(.5), u(.1), u(.06), 0, 7); c.fill(); c.stroke();
     } else {
       // head tipped back: we see under the chin, the open mouth, and the tongue pointing at the sky
-      c.fillStyle = "#2f6b45"; c.beginPath(); c.ellipse(u(.5), u(.36), u(.22), u(.09), 0, Math.PI, 0); c.fill(); c.stroke(); // beanie peeking over the back
-      c.fillStyle = "#fff"; c.beginPath(); c.arc(u(.5), u(.26), u(.045), 0, 7); c.fill(); c.stroke();
+      c.fillStyle = "#2f6b45"; c.beginPath(); c.ellipse(u(.5), u(.37), u(.25), u(.06), 0, Math.PI, 0); c.fill(); c.stroke(); // beanie rim just showing behind the head (no pompom, so the tongue stands alone)
       c.fillStyle = "#f6d3b8"; c.beginPath(); c.arc(u(.26), u(.47), u(.04), 0, 7); c.arc(u(.74), u(.47), u(.04), 0, 7); c.fill(); c.stroke();
       c.beginPath(); c.ellipse(u(.5), u(.47), u(.25), u(.17), 0, 0, 7); c.fill(); c.stroke();
       c.fillStyle = "rgba(200,120,95,.28)"; c.beginPath(); c.ellipse(u(.5), u(.55), u(.2), u(.08), 0, 0, 7); c.fill(); // shadow under the jaw
