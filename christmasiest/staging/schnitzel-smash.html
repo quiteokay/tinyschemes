@@ -72,7 +72,7 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
 <body>
 <div class="flag"></div>
 <header><div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Schnitzel Smash</h1>
   <div class="hud"><span>Schnitzel <span id="sn">1</span>/3</span><span>⭐ <span id="score">0</span></span></div>
 </div></header>
@@ -130,13 +130,17 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
     <ul class="list" id="elist"></ul>
     <button class="btn" id="again">Cook again 🔥</button>
     <button class="btn ghost" id="share">Share my score</button>
-    <p class="muted" style="text-align:center;margin:10px 0 0">Best: <b id="best">0</b> ⭐</p>
+    <button class="btn ghost hidden" id="allg">All games</button>
+    <p class="muted" style="text-align:center;margin:10px 0 0">best: <b id="best">0</b> ⭐</p>
   </section>
 </main>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; $("allg").classList.remove("hidden"); }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var n = 0, total = 0, best = 0, results = [], cur, th, ptimer, pend, coats, fryV, fryRaf, side, fLast;
   try { best = +localStorage.getItem("schnitzelBest") || 0; } catch (e) {}
   var DIFF = [{ ptime: 6, fry: .32 }, { ptime: 5, fry: .42 }, { ptime: 4.2, fry: .55 }];

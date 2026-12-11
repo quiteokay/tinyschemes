@@ -1130,10 +1130,101 @@
       ],
       "share": "photos/2026-12-09-danube-crossing.jpg",
       "text": "Goodbye, Prague. Hello, Vienna. Snow on the rooftops in the morning, four hours on the railjet through white fields, a tram across town, and a big bowl of noodles at Laolao."
+    },
+    {
+      "date": "2026-12-10",
+      "place": "vienna",
+      "title": "Spittelberg, Kaiserschmarrn and a giant hot dog",
+      "lede": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote, a giant hot-dog mural on the walk back, and a late Roman pizza at Sette after work.",
+      "text": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote, a giant hot-dog mural on the walk back, and a late Roman pizza at Sette after work.",
+      "stops": [
+        {
+          "name": "Spittelberg Christmas market",
+          "lat": 48.2027,
+          "lng": 16.3547
+        },
+        {
+          "name": "Sette",
+          "lat": 48.19763,
+          "lng": 16.34384
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-10-spittelberg-lane.jpg",
+          "thumb": "photos/thumbs/2026-12-10-spittelberg-lane.jpg",
+          "caption": "The Spittelberg Christmas market",
+          "story": "Stalls tucked into the narrow old lanes of Spittelberg, in the 7th district, under strings of orange stars.",
+          "lat": 48.2024,
+          "lng": 16.35449
+        },
+        {
+          "src": "photos/2026-12-10-spittelberg-stall.jpg",
+          "thumb": "photos/thumbs/2026-12-10-spittelberg-stall.jpg",
+          "caption": "Wooden huts and pine garlands all along the lanes",
+          "story": "Crafts, punch and food share the cobblestones. It's one of Vienna's cosiest markets.",
+          "lat": 48.20245,
+          "lng": 16.35441
+        },
+        {
+          "src": "photos/2026-12-10-kaiserschmarrn.jpg",
+          "thumb": "photos/thumbs/2026-12-10-kaiserschmarrn.jpg",
+          "caption": "Kaiserschmarrn, with plum compote",
+          "story": "A torn, fluffy pancake with raisins, said to be named after Emperor Franz Joseph. This stall spells it Kaiser*innen Schmarrn, a gender-inclusive pun. We had ours mit Zwetschkenröster, the classic stewed-plum topping.",
+          "lat": 48.20355,
+          "lng": 16.35461
+        },
+        {
+          "src": "photos/2026-12-10-candy-stall.mp4",
+          "thumb": "photos/thumbs/2026-12-10-candy-stall.jpg",
+          "caption": "Chocolate-dipped fruit, candy canes and cotton candy",
+          "story": "Schoko-Früchte: buy two, get one free.",
+          "type": "video",
+          "lat": 48.203,
+          "lng": 16.3546
+        },
+        {
+          "src": "photos/2026-12-10-hot-dog-mural.jpg",
+          "thumb": "photos/thumbs/2026-12-10-hot-dog-mural.jpg",
+          "caption": "A hot dog, deconstructed",
+          "story": "Spotted on the walk back: a whole wall of sausages, pickles and mustard bursting out of a bun. We couldn't find out who painted it. Does anyone know?",
+          "lat": 48.19879,
+          "lng": 16.3471
+        },
+        {
+          "src": "photos/2026-12-10-stiegl-zwickl.jpg",
+          "thumb": "photos/thumbs/2026-12-10-stiegl-zwickl.jpg",
+          "caption": "Stiegl-Paracelsus Bio-Zwickl",
+          "story": "A cloudy, unfiltered organic lager from Salzburg's Stiegl brewery, brewed with an old local wheat.",
+          "lat": 48.19763,
+          "lng": 16.34384
+        },
+        {
+          "src": "photos/2026-12-10-sette-pizza.jpg",
+          "thumb": "photos/thumbs/2026-12-10-sette-pizza.jpg",
+          "caption": "Cotto alla Brace at Sette",
+          "story": "A late dinner after work at Sette, a Roman pizzeria in Neubau. The pizza is baked twice for extra crunch, topped with grilled ham and an apricot reduction, and cut at the table with scissors.",
+          "lat": 48.19763,
+          "lng": 16.34384
+        }
+      ],
+      "quote": {
+        "text": "Wien bleibt Wien. (Vienna stays Vienna.)",
+        "by": "Johann Schrammel, march, 1887"
+      },
+      "games": [
+        {
+          "title": "Schnitzel Smash",
+          "sub": "Pound the veal, bread it in the right order and fry it golden. Three schnitzels, 900 points.",
+          "src": "staging/schnitzel-smash.html?embed=1",
+          "photo": "photos/thumbs/2026-12-10-spittelberg-stall.jpg"
+        }
+      ],
+      "share": "photos/2026-12-10-hot-dog-mural.jpg"
     }
   ],
-  "version": "0.85.01",
-  "updated": "Dec 11, 1:14 AM",
+  "version": "0.85.03",
+  "updated": "Dec 11, 11:16 PM",
   "markets": [
     {
       "name": "Old Town Square market",
