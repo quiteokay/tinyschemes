@@ -943,21 +943,24 @@
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-iced-coffee.jpg",
           "caption": "Cà phê muối, salted coffee",
           "lat": 50.0766,
-          "lng": 14.4503
+          "lng": 14.4503,
+          "story": "A late lunch at Family Kitchen, a Vietnamese place near Jiřího z Poděbrad square. Cà phê muối is Vietnamese coffee under a cap of lightly salted cream: creamy, sweet and a little salty on top."
         },
         {
           "src": "photos/2026-12-08-family-kitchen-platter.jpg",
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-platter.jpg",
-          "caption": "Bún chả: grilled pork, rice vermicelli, fresh herbs and nước chấm",
+          "caption": "Bún chả",
           "lat": 50.0766,
-          "lng": 14.4503
+          "lng": 14.4503,
+          "story": "Grilled pork with rice vermicelli, a pile of fresh herbs and nước chấm for dipping. That's two Vietnamese meals in three days, and Prague earns it: the Vietnamese community here is one of the largest in Czechia."
         },
         {
           "src": "photos/2026-12-08-family-kitchen-noodles.jpg",
           "thumb": "photos/thumbs/2026-12-08-family-kitchen-noodles.jpg",
-          "caption": "Phở xào tôm đậu phụ, stir-fried rice noodles with shrimp and tofu",
+          "caption": "Phở xào tôm đậu phụ",
           "lat": 50.0766,
-          "lng": 14.4503
+          "lng": 14.4503,
+          "story": "Stir-fried rice noodles with shrimp and crispy tofu."
         },
         {
           "src": "photos/2026-12-08-family-kitchen-tree.jpg",
@@ -971,35 +974,40 @@
           "thumb": "photos/thumbs/2026-12-08-zizkov-tower-square.jpg",
           "caption": "The Žižkov TV Tower. See if you can spot the crawling babies.",
           "lat": 50.0778,
-          "lng": 14.4497
+          "lng": 14.4497,
+          "story": "David Černý's giant bronze babies climb up its sides. It rises over Jiřího z Poděbrad square and its little Christmas market."
         },
         {
           "src": "photos/2026-12-08-plecnik-church.jpg",
           "thumb": "photos/thumbs/2026-12-08-plecnik-church.jpg",
-          "caption": "Plečnik's Church of the Most Sacred Heart and the TV Tower",
+          "caption": "Plečnik's Church of the Most Sacred Heart",
           "lat": 50.0776,
-          "lng": 14.4505
+          "lng": 14.4505,
+          "story": "Its tower is basically one giant clock face, with the TV Tower peeking out behind it."
         },
         {
           "src": "photos/2026-12-08-beer-flight.jpg",
           "thumb": "photos/thumbs/2026-12-08-beer-flight.jpg",
-          "caption": "A flight by Czech beer degrees: 10°, 11°, 12° and a dark 8°",
+          "caption": "A flight by Czech beer degrees",
           "lat": 50.0766566,
-          "lng": 14.4386406
+          "lng": 14.4386406,
+          "story": "Dinner was at ŘÍMSKÁ pivovar a restaurace, a small brewpub in a Vinohrady apartment building that brews its own beer: a chalkboard menu in Czech, neighbors stopping in after work, and hardly a tourist in sight. The Roman numerals are how Czechs label beer, in degrees: a measure of how much malt sugar the brew started with, not the alcohol. The higher the number, the fuller and stronger the beer, so X, XI and XII are a 10°, 11° and 12° lager (about 4% to 5% alcohol), and VIII is a light dark lager."
         },
         {
           "src": "photos/2026-12-08-goulash-dumplings.jpg",
           "thumb": "photos/thumbs/2026-12-08-goulash-dumplings.jpg",
-          "caption": "Goulash with herb bread dumplings, pickled red onion and crispy onions",
+          "caption": "Goulash with herb bread dumplings",
           "lat": 50.0766566,
-          "lng": 14.4386406
+          "lng": 14.4386406,
+          "story": "Topped with pickled red onion and crispy fried onions."
         },
         {
           "src": "photos/2026-12-08-burger-and-goulash.jpg",
           "thumb": "photos/thumbs/2026-12-08-burger-and-goulash.jpg",
           "caption": "Sekaná (Czech meatloaf) burger",
           "lat": 50.0766566,
-          "lng": 14.4386406
+          "lng": 14.4386406,
+          "story": "Sekaná is a Czech pub classic: meatloaf sliced thick, here served in a bun with cheese and pickles."
         }
       ],
       "quote": {
@@ -1015,11 +1023,117 @@
           "photo": "photos/thumbs/2026-12-05-vintage-tram.jpg"
         }
       ],
-      "share": "photos/2026-12-08-zizkov-tower-square.jpg"
+      "share": "photos/2026-12-08-zizkov-tower-square.jpg",
+      "lede": "Our last full day in Prague: a Vietnamese lunch near the Žižkov TV Tower, one more Christmas market, and dinner at a tiny neighborhood brewpub."
+    },
+    {
+      "date": "2026-12-09",
+      "place": "vienna",
+      "title": "Snow, a railjet and hello, Vienna",
+      "lede": "Goodbye, Prague. Hello, Vienna. Snow on the rooftops in the morning, four hours on the railjet through white fields, a tram across town, and a big bowl of noodles at Laolao.",
+      "stops": [
+        {
+          "name": "Praha-Holešovice",
+          "lat": 50.1099,
+          "lng": 14.4398
+        },
+        {
+          "name": "Laolao",
+          "lat": 48.19629,
+          "lng": 16.34064
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-09-snow-over-vinohrady.mp4",
+          "thumb": "photos/thumbs/2026-12-09-snow-over-vinohrady.jpg",
+          "caption": "Snow over Vinohrady on our last morning",
+          "story": "Big flakes falling over the rooftops while we packed.",
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-09-holesovice-departures.jpg",
+          "thumb": "photos/thumbs/2026-12-09-holesovice-departures.jpg",
+          "caption": "Praha-Holešovice, with its own Christmas tree",
+          "story": "Ours on the board: RJ 251 to Wien Hbf at 10:36.",
+          "lat": 50.1099,
+          "lng": 14.4398
+        },
+        {
+          "src": "photos/2026-12-09-soup-with-a-view.jpg",
+          "thumb": "photos/thumbs/2026-12-09-soup-with-a-view.jpg",
+          "caption": "Potato and mushroom soup with a view",
+          "story": "From the dining car: bramborová polévka s houbami, a Czech potato soup with mushrooms and root vegetables. Snow most of the way through Bohemia and Moravia."
+        },
+        {
+          "src": "photos/2026-12-09-snowy-moravia.jpg",
+          "thumb": "photos/thumbs/2026-12-09-snowy-moravia.jpg",
+          "caption": "Snowy fields in South Moravia, near the Austrian border",
+          "lat": 48.9221,
+          "lng": 16.6748
+        },
+        {
+          "src": "photos/2026-12-09-danube-crossing.jpg",
+          "thumb": "photos/thumbs/2026-12-09-danube-crossing.jpg",
+          "caption": "Crossing the Danube into Vienna",
+          "lat": 48.2007,
+          "lng": 16.4425
+        },
+        {
+          "src": "photos/2026-12-09-maria-vom-siege.jpg",
+          "thumb": "photos/thumbs/2026-12-09-maria-vom-siege.jpg",
+          "caption": "Maria vom Siege, seen from the tram",
+          "story": "A neo-Gothic church with a big green dome on the Gürtel, on the way to our first stop in Vienna.",
+          "lat": 48.1928,
+          "lng": 16.3388
+        },
+        {
+          "src": "photos/2026-12-09-ambulance-tram-tracks.mp4",
+          "thumb": "photos/thumbs/2026-12-09-ambulance-tram-tracks.jpg",
+          "caption": "Make way: an ambulance running down the tram tracks",
+          "lat": 48.1879,
+          "lng": 16.3429,
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-09-lobby-mondnacht.jpg",
+          "thumb": "photos/thumbs/2026-12-09-lobby-mondnacht.jpg",
+          "caption": "A poem on the lobby wall",
+          "story": "“Es war, als hätt’ der Himmel…” is the first line of Eichendorff’s Mondnacht: “It was as if the sky had quietly kissed the earth.”"
+        },
+        {
+          "src": "photos/2026-12-09-laolao-noodles.jpg",
+          "thumb": "photos/thumbs/2026-12-09-laolao-noodles.jpg",
+          "caption": "Stir-fried noodles at Laolao",
+          "lat": 48.19629,
+          "lng": 16.34064
+        },
+        {
+          "src": "photos/2026-12-09-laolao-beef-soup.jpg",
+          "thumb": "photos/thumbs/2026-12-09-laolao-beef-soup.jpg",
+          "caption": "Beef noodle soup at Laolao",
+          "lat": 48.19629,
+          "lng": 16.34064
+        }
+      ],
+      "quote": {
+        "text": "Es war, als hätt’ der Himmel die Erde still geküsst. (It was as if the sky had quietly kissed the earth.)",
+        "by": "Joseph von Eichendorff, “Mondnacht”"
+      },
+      "games": [
+        {
+          "title": "Sachertorte Stack",
+          "sub": "Drop each layer of chocolate sponge and build the tallest Sachertorte in Vienna.",
+          "src": "staging/sachertorte-stack.html?embed=1",
+          "photo": "photos/thumbs/2026-12-09-danube-crossing.jpg"
+        }
+      ],
+      "share": "photos/2026-12-09-danube-crossing.jpg",
+      "text": "Goodbye, Prague. Hello, Vienna. Snow on the rooftops in the morning, four hours on the railjet through white fields, a tram across town, and a big bowl of noodles at Laolao."
     }
   ],
-  "version": "0.84",
-  "updated": "Dec 9, 2:38 PM",
+  "version": "0.85",
+  "updated": "Dec 11, 1:14 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -1088,9 +1202,5 @@
         "2026-12-08"
       ]
     }
-  ],
-  "now": {
-    "place": "vienna",
-    "since": "2026-12-09"
-  }
+  ]
 }
