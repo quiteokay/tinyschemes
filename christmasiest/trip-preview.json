@@ -1135,8 +1135,8 @@
       "date": "2026-12-10",
       "place": "vienna",
       "title": "Spittelberg, Kaiserschmarrn and a giant hot dog",
-      "lede": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote, a giant hot-dog mural on the walk back, and a late Roman pizza at Sette after work.",
-      "text": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote, a giant hot-dog mural on the walk back, and a late Roman pizza at Sette after work.",
+      "lede": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote and Käsespätzle, a wander through Neubau's shops to a giant hot-dog mural, and a late Roman pizza at Sette after work.",
+      "text": "A slow Vienna day: the Spittelberg Christmas market in the afternoon, Kaiserschmarrn with plum compote and Käsespätzle, a wander through Neubau's shops to a giant hot-dog mural, and a late Roman pizza at Sette after work.",
       "stops": [
         {
           "name": "Spittelberg Christmas market",
@@ -1167,21 +1167,59 @@
           "lng": 16.35441
         },
         {
-          "src": "photos/2026-12-10-kaiserschmarrn.jpg",
-          "thumb": "photos/thumbs/2026-12-10-kaiserschmarrn.jpg",
-          "caption": "Kaiserschmarrn, with plum compote",
-          "story": "A torn, fluffy pancake with raisins, said to be named after Emperor Franz Joseph. This stall spells it Kaiser*innen Schmarrn, a gender-inclusive pun. We had ours mit Zwetschkenröster, the classic stewed-plum topping.",
-          "lat": 48.20355,
-          "lng": 16.35461
-        },
-        {
-          "src": "photos/2026-12-10-candy-stall.mp4",
+          "src": "photos/2026-12-10-candy-stall.jpg",
           "thumb": "photos/thumbs/2026-12-10-candy-stall.jpg",
           "caption": "Chocolate-dipped fruit, candy canes and cotton candy",
           "story": "Schoko-Früchte: buy two, get one free.",
-          "type": "video",
           "lat": 48.203,
           "lng": 16.3546
+        },
+        {
+          "src": "photos/2026-12-10-kaiserschmarrn-plum.jpg",
+          "thumb": "photos/thumbs/2026-12-10-kaiserschmarrn-plum.jpg",
+          "caption": "Kaiserschmarrn, with plum compote",
+          "story": "A torn, fluffy pancake with raisins and powdered sugar, said to be named after Emperor Franz Joseph, with Zwetschkenröster, the classic stewed-plum topping. The stall's menu spelled it Kaiser*innen Schmarrn, a gender-inclusive pun.",
+          "lat": 48.2036,
+          "lng": 16.35459
+        },
+        {
+          "src": "photos/2026-12-10-spatzle-stall.jpg",
+          "thumb": "photos/thumbs/2026-12-10-spatzle-stall.jpg",
+          "caption": "Käsespätzle, Kaiserschmarrn and hot punch on the board",
+          "lat": 48.20358,
+          "lng": 16.35471
+        },
+        {
+          "src": "photos/2026-12-10-star-shop.jpg",
+          "thumb": "photos/thumbs/2026-12-10-star-shop.jpg",
+          "caption": "A Christmas shop full of paper stars",
+          "story": "Red and white stars hanging from the ceiling, under a glass chandelier.",
+          "lat": 48.20362,
+          "lng": 16.35458
+        },
+        {
+          "src": "photos/2026-12-10-kasespatzle.jpg",
+          "thumb": "photos/thumbs/2026-12-10-kasespatzle.jpg",
+          "caption": "Käsespätzle with crispy onions",
+          "story": "Austria's answer to mac and cheese: little egg noodles in melted cheese, topped with fried onions and chives.",
+          "lat": 48.20398,
+          "lng": 16.35557
+        },
+        {
+          "src": "photos/2026-12-10-the-coffee-window.jpg",
+          "thumb": "photos/thumbs/2026-12-10-the-coffee-window.jpg",
+          "caption": "Snowy trees and herons painted on a café window",
+          "story": "On the walk through Neubau.",
+          "lat": 48.2034,
+          "lng": 16.34904
+        },
+        {
+          "src": "photos/2026-12-10-glove-shop.jpg",
+          "thumb": "photos/thumbs/2026-12-10-glove-shop.jpg",
+          "caption": "G. Budweiser, gloves and umbrellas",
+          "story": "A shop in Neubau that sells nothing but gloves and umbrellas.",
+          "lat": 48.20194,
+          "lng": 16.34918
         },
         {
           "src": "photos/2026-12-10-hot-dog-mural.jpg",
@@ -1192,18 +1230,10 @@
           "lng": 16.3471
         },
         {
-          "src": "photos/2026-12-10-stiegl-zwickl.jpg",
-          "thumb": "photos/thumbs/2026-12-10-stiegl-zwickl.jpg",
-          "caption": "Stiegl-Paracelsus Bio-Zwickl",
-          "story": "A cloudy, unfiltered organic lager from Salzburg's Stiegl brewery, brewed with an old local wheat.",
-          "lat": 48.19763,
-          "lng": 16.34384
-        },
-        {
           "src": "photos/2026-12-10-sette-pizza.jpg",
           "thumb": "photos/thumbs/2026-12-10-sette-pizza.jpg",
           "caption": "Cotto alla Brace at Sette",
-          "story": "A late dinner after work at Sette, a Roman pizzeria in Neubau. The pizza is baked twice for extra crunch, topped with grilled ham and an apricot reduction, and cut at the table with scissors.",
+          "story": "A late dinner after work at Sette, a Roman pizzeria in Neubau. The pizza is baked twice for extra crunch and topped with grilled ham and an apricot reduction. Satia did the cutting with the pizza scissors they bring to the table.",
           "lat": 48.19763,
           "lng": 16.34384
         }
@@ -1223,8 +1253,8 @@
       "share": "photos/2026-12-10-hot-dog-mural.jpg"
     }
   ],
-  "version": "0.85.03",
-  "updated": "Dec 11, 11:16 PM",
+  "version": "0.88.01",
+  "updated": "Dec 11, 11:38 PM",
   "markets": [
     {
       "name": "Old Town Square market",
