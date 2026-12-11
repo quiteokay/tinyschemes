@@ -1252,8 +1252,8 @@
       "share": "photos/2026-12-10-hot-dog-mural.jpg"
     }
   ],
-  "version": "0.91.03",
-  "updated": "Dec 12, 12:44 AM",
+  "version": "0.91.04",
+  "updated": "Dec 12, 12:48 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -1320,6 +1320,14 @@
       "lng": 14.4497,
       "dates": [
         "2026-12-08"
+      ]
+    },
+    {
+      "name": "Spittelberg market",
+      "lat": 48.2027,
+      "lng": 16.3547,
+      "dates": [
+        "2026-12-10"
       ]
     }
   ]
