@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1e3a33">
+<title>Ankeruhr Says (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #e2c06a; --verd: #2f6a5c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #1e3a33; color: #fff; font: 16px/1.45 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 32px/1.05 var(--serif); margin: 10px 0 2px; color: var(--gold); }
+.sub { margin: 0 0 12px; opacity: .85; font-size: 15px; }
+/* the clock bridge between two buildings */
+.bridge { position: relative; height: 128px; margin-bottom: 12px; }
+.bldg { position: absolute; top: 0; bottom: 0; width: 18%; background: repeating-linear-gradient(#d9cbb0 0 18px, #cdbd9f 18px 20px); border-radius: 4px; }
+.bldg.l { left: 0; } .bldg.r { right: 0; }
+.bldg::after { content: ""; position: absolute; left: 22%; right: 22%; top: 18px; height: 26px; background: #3a4c55; border-radius: 10px 10px 2px 2px; box-shadow: 0 46px 0 #3a4c55; }
+.span { position: absolute; left: 17%; right: 17%; top: 18px; height: 92px; background: linear-gradient(#3c7a6a, var(--verd)); border: 3px solid var(--gold); border-radius: 12px 12px 50% 50% / 12px 12px 30% 30%; box-shadow: inset 0 0 0 3px #1e3a33; }
+.span::before, .span::after { content: ""; position: absolute; top: 14px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, var(--gold)); }
+.span::before { left: 12px; } .span::after { right: 12px; }
+.face { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle, #2a2f45 0 52%, var(--gold) 53% 58%, #b8913e 59% 64%, var(--gold) 65% 70%, transparent 71%); display: grid; place-items: center; }
+.face .ray { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(226,192,106,.9) 0 3deg, transparent 3deg 30deg); -webkit-mask: radial-gradient(circle, transparent 0 66%, #000 67% 71%, transparent 72%); mask: radial-gradient(circle, transparent 0 66%, #000 67% 71%, transparent 72%); }
+.face .hand { position: absolute; left: 50%; top: 50%; width: 4px; height: 34px; margin-left: -2px; background: var(--gold); border-radius: 2px; transform-origin: 50% 0; transform: rotate(180deg); transition: transform .5s; }
+.face b { position: relative; font: 700 26px var(--serif); color: #fff; text-shadow: 0 1px 4px #000; }
+.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fig { position: relative; border: 0; padding: 0; border-radius: 18px; background: #173029; box-shadow: inset 0 0 0 3px #b8913e, inset 0 0 0 6px #173029, inset 0 0 0 7px rgba(226,192,106,.5); cursor: pointer; overflow: hidden; aspect-ratio: 1 / .92; transition: background .15s, transform .1s; }
+.fig:active { transform: scale(.97); }
+.fig .art { position: absolute; inset: 8% 14% 20%; display: grid; place-items: center; opacity: .32; filter: grayscale(.6); transition: opacity .12s, transform .12s, filter .12s; }
+.fig .art svg { height: 100%; width: auto; }
+.fig .nm { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; font: 700 12.5px var(--sans); letter-spacing: .06em; color: var(--gold); opacity: .55; }
+.fig.lit { background: radial-gradient(circle at 50% 42%, #fff3c4, var(--c) 78%); }
+.fig.lit .art { opacity: 1; filter: none; transform: translateY(-3px) scale(1.04); }
+.fig.lit .nm { color: #1e2a26; opacity: .9; }
+.fig[data-i="0"] { --c: #b9a0d6; } .fig[data-i="1"] { --c: #e2766f; } .fig[data-i="2"] { --c: #8fc4e8; } .fig[data-i="3"] { --c: #e0b25c; }
+.status { text-align: center; font: 700 20px var(--serif); margin: 16px 0 4px; min-height: 28px; }
+.meta { display: flex; justify-content: center; gap: 22px; opacity: .85; font-size: 15px; }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 15px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #2a1d00; margin-top: 14px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.note { font-size: 13px; opacity: .65; text-align: center; margin-top: 14px; }
+.noon { animation: noon .5s 2 alternate; }
+@keyframes noon { to { filter: brightness(1.5); } }
+.oops { animation: oops .4s; }
+@keyframes oops { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Ankeruhr Says</h1>
+  <p class="sub">On Vienna's Hoher Markt, a golden clock spans a bridge between two buildings. Historical figures glide across it through the day. Watch the order they appear in, then repeat it.</p>
+  <div class="bridge" id="bridge">
+    <div class="bldg l"></div><div class="bldg r"></div>
+    <div class="span"></div>
+    <div class="face"><span class="ray"></span><span class="hand" id="hand"></span><b id="lvl">0</b></div>
+  </div>
+  <div class="figs" id="figs"></div>
+  <div class="status" id="status">Ready when you are</div>
+  <div class="meta"><span>Best: <b id="best">0</b></span></div>
+  <button class="btn" id="go">Wind the clock 🔔</button>
+  <button class="btn ghost hidden" id="share">Share my score</button>
+  <p class="note">🔊 Sound on for the glockenspiel. Every 5 rounds it's <b>Mittag</b> (noon), when all the figures parade together, just like the real clock.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var SK = "#f2d2b6", INK = "#1d2420";
+  function svg(b) { return '<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + b + '</svg>'; }
+  var FIGS = [
+    { name: "Marcus Aurelius", f: 783.99, art: svg(
+      '<path d="M12 100 Q14 66 40 62 Q66 66 68 100Z" fill="#f4efe3"/><path d="M22 66 Q40 84 60 100 L48 100 Q34 82 18 72Z" fill="#7a4a9e"/>' +
+      '<circle cx="40" cy="38" r="18" fill="' + SK + '"/><path d="M24 42 Q26 62 40 64 Q54 62 56 42 Q50 52 40 52 Q30 52 24 42Z" fill="#8a6a4a"/>' +
+      '<path d="M23 34 Q24 18 40 18 Q56 18 57 34 Q52 26 40 26 Q28 26 23 34Z" fill="#8a6a4a"/>' +
+      '<g fill="#3d8257">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { var a = Math.PI * (1.05 + k * .15), x = 40 + 20 * Math.cos(a), y = 34 + 14 * Math.sin(a); return '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="5" ry="2.6" transform="rotate(' + (k * 26 - 70) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>'; }).join("") + '</g>' +
+      '<circle cx="34" cy="38" r="2" fill="' + INK + '"/><circle cx="46" cy="38" r="2" fill="' + INK + '"/>') },
+    { name: "Charlemagne", f: 987.77, art: svg(
+      '<path d="M8 100 Q10 64 40 60 Q70 64 72 100Z" fill="#a8322d"/><path d="M8 100 Q10 70 26 64 L30 100Z" fill="#fff"/><path d="M72 100 Q70 70 54 64 L50 100Z" fill="#fff"/>' +
+      '<circle cx="18" cy="84" r="1.6" fill="' + INK + '"/><circle cx="62" cy="88" r="1.6" fill="' + INK + '"/>' +
+      '<circle cx="40" cy="38" r="17" fill="' + SK + '"/><path d="M23 40 Q22 76 40 80 Q58 76 57 40 Q50 52 40 52 Q30 52 23 40Z" fill="#f4f1ea" stroke="#ddd6c9"/>' +
+      '<path d="M34 50 q6 4 12 0" stroke="#c9bfae" stroke-width="2" fill="none"/>' +
+      '<path d="M24 26 L24 12 L31 20 L40 8 L49 20 L56 12 L56 26Z" fill="#e2c06a" stroke="#a87b1d" stroke-width="1.5"/><circle cx="40" cy="18" r="2.5" fill="#a8322d"/><circle cx="30" cy="22" r="1.8" fill="#3d6fb0"/><circle cx="50" cy="22" r="1.8" fill="#3d6fb0"/>' +
+      '<circle cx="34" cy="38" r="2" fill="' + INK + '"/><circle cx="46" cy="38" r="2" fill="' + INK + '"/>') },
+    { name: "Maria Theresa", f: 1174.66, art: svg(
+      '<path d="M6 100 Q10 66 40 62 Q70 66 74 100Z" fill="#8fb4dc"/><path d="M28 64 Q40 74 52 64 L50 70 Q40 80 30 70Z" fill="#fff"/>' +
+      '<path d="M40 66 L40 100" stroke="#e2c06a" stroke-width="3"/>' +
+      '<path d="M20 42 Q16 18 40 14 Q64 18 60 42 Q62 56 54 60 L26 60 Q18 56 20 42Z" fill="#c9b9a6"/>' +
+      '<circle cx="40" cy="40" r="16" fill="#f6dccb"/><circle cx="31" cy="46" r="3.5" fill="#f0a6a0" opacity=".7"/><circle cx="49" cy="46" r="3.5" fill="#f0a6a0" opacity=".7"/>' +
+      '<path d="M26 26 Q40 14 54 26 Q48 22 40 22 Q32 22 26 26Z" fill="#b5a593"/>' +
+      '<path d="M30 16 L33 8 L37 14 L40 6 L43 14 L47 8 L50 16Z" fill="#e2c06a" stroke="#a87b1d" stroke-width="1.2"/>' +
+      '<circle cx="34" cy="40" r="2" fill="' + INK + '"/><circle cx="46" cy="40" r="2" fill="' + INK + '"/><path d="M36 49 q4 3 8 0" stroke="#a8322d" stroke-width="2" fill="none" stroke-linecap="round"/>') },
+    { name: "Joseph Haydn", f: 1567.98, art: svg(
+      '<path d="M10 100 Q12 66 40 62 Q68 66 70 100Z" fill="#2f4a7a"/><path d="M34 62 L40 78 L46 62Z" fill="#fff"/><path d="M36 64 Q40 72 44 64" fill="#fff" stroke="#ddd"/>' +
+      '<circle cx="40" cy="38" r="17" fill="' + SK + '"/>' +
+      '<path d="M22 36 Q20 16 40 16 Q60 16 58 36 Q54 24 40 24 Q26 24 22 36Z" fill="#f4f1ea"/>' +
+      '<rect x="16" y="32" width="9" height="7" rx="3.5" fill="#f4f1ea" stroke="#ddd6c9"/><rect x="16" y="41" width="9" height="7" rx="3.5" fill="#f4f1ea" stroke="#ddd6c9"/>' +
+      '<rect x="55" y="32" width="9" height="7" rx="3.5" fill="#f4f1ea" stroke="#ddd6c9"/><rect x="55" y="41" width="9" height="7" rx="3.5" fill="#f4f1ea" stroke="#ddd6c9"/>' +
+      '<circle cx="34" cy="38" r="2" fill="' + INK + '"/><circle cx="46" cy="38" r="2" fill="' + INK + '"/><path d="M35 47 q5 4 10 0" stroke="#7a2a1a" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<g fill="#e2c06a"><ellipse cx="66" cy="18" rx="3.5" ry="2.6"/><rect x="68.5" y="6" width="1.6" height="12"/><ellipse cx="72" cy="28" rx="3" ry="2.2"/><rect x="74" y="18" width="1.4" height="10"/></g>') }
+  ];
+  $("figs").innerHTML = FIGS.map(function (a, i) {
+    return '<button class="fig" data-i="' + i + '" aria-label="' + a.name + '"><span class="art">' + a.art + '</span><span class="nm">' + a.name + '</span></button>';
+  }).join("");
+  var tiles = Array.prototype.slice.call(document.querySelectorAll(".fig"));
+
+  var AC = null;
+  function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
+  function glock(f, dur, vol, at) { // glockenspiel: bright fundamental plus a high partial
+    var ac = audio(); if (!ac) return; var t = ac.currentTime + (at || 0);
+    [[1, 1], [2.76, .35], [5.4, .12]].forEach(function (p) {
+      var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f * p[0];
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime((vol || .22) * p[1], t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + (dur || .9) / p[0] * 1.5);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + (dur || .9) + .05);
+    });
+  }
+  function oje() { var ac = audio(); if (!ac) return; [196, 233.08, 277.18].forEach(function (f) { var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.04, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 1.2); }); }
+  function fanfare() { [783.99, 987.77, 1174.66, 1567.98, 1174.66, 1567.98].forEach(function (f, k) { glock(f, .7, .2, k * .13); }); }
+
+  var seq = [], pos = 0, accepting = false, best = 0, round = 0, timers = [];
+  try { best = +localStorage.getItem("ankeruhrBest") || 0; } catch (e) {} $("best").textContent = best;
+  function light(i, ms) { var w = tiles[i]; w.classList.add("lit"); glock(FIGS[i].f); timers.push(setTimeout(function () { w.classList.remove("lit"); }, ms)); }
+  function setRound(n) { round = n; $("lvl").textContent = n; $("hand").style.transform = "rotate(" + (180 + n * 30) + "deg)"; }
+  function playSeq(delay) {
+    accepting = false; $("status").textContent = "Watch the parade… 👀";
+    var gap = Math.max(260, 650 - seq.length * 30), on = gap * .7, d0 = delay || 700;
+    seq.forEach(function (i, k) { timers.push(setTimeout(function () { light(i, on); }, d0 + k * gap)); });
+    timers.push(setTimeout(function () { accepting = true; pos = 0; $("status").textContent = "Your turn! (" + seq.length + ")"; }, d0 + seq.length * gap));
+  }
+  function next() {
+    seq.push(Math.floor(Math.random() * 4)); setRound(seq.length - 1);
+    if (round > 0 && round % 5 === 0) { // Mittag: everyone parades
+      $("status").textContent = "Mittag! The noon parade 🎶"; fanfare();
+      tiles.forEach(function (t, k) { timers.push(setTimeout(function () { t.classList.add("lit"); setTimeout(function () { t.classList.remove("lit"); }, 380); }, 150 + k * 160)); });
+      $("bridge").classList.remove("noon"); void $("bridge").offsetWidth; $("bridge").classList.add("noon");
+      return playSeq(1700);
+    }
+    playSeq();
+  }
+  function start() { audio(); timers.forEach(clearTimeout); timers = []; seq = []; setRound(0); $("go").classList.add("hidden"); $("share").classList.add("hidden"); next(); }
+  function fail() {
+    accepting = false; var score = seq.length - 1;
+    $("figs").classList.remove("oops"); void $("figs").offsetWidth; $("figs").classList.add("oops"); oje();
+    var want = seq[pos]; tiles[want].classList.add("lit"); timers.push(setTimeout(function () { tiles[want].classList.remove("lit"); }, 900));
+    if (score > best) { best = score; try { localStorage.setItem("ankeruhrBest", best); } catch (e) {} $("best").textContent = best; }
+    $("status").textContent = "Oje! It was " + FIGS[want].name + ". You remembered " + score + (score === 1 ? " round." : " rounds.");
+    $("go").textContent = "Try again 🔔"; $("go").classList.remove("hidden"); $("share").classList.remove("hidden");
+  }
+  tiles.forEach(function (w, i) {
+    w.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); if (!accepting) return;
+      light(i, 220);
+      if (i !== seq[pos]) return fail();
+      pos++;
+      if (pos === seq.length) { accepting = false; $("status").textContent = ["Wunderbar! ✨", "Perfekt! 🔔", "Sehr gut! ✨"][Math.floor(Math.random() * 3)]; timers.push(setTimeout(next, 700)); }
+    });
+  });
+  $("go").onclick = start;
+  $("share").onclick = function () {
+    var text = "I followed Vienna's Anker Clock parade for " + (seq.length - 1) + " rounds in Ankeruhr Says 🔔🎶";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+})();
+</script>
+</body>
+</html>
