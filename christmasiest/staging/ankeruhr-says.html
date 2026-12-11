@@ -56,7 +56,7 @@ h1 { font: 700 32px/1.05 var(--serif); margin: 10px 0 2px; color: var(--gold); }
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Ankeruhr Says</h1>
   <p class="sub">On Vienna's Hoher Markt, a golden clock spans a bridge between two buildings. Historical figures glide across it through the day. Watch the order they appear in, then repeat it.</p>
   <div class="bridge" id="bridge">
@@ -66,9 +66,10 @@ h1 { font: 700 32px/1.05 var(--serif); margin: 10px 0 2px; color: var(--gold); }
   </div>
   <div class="figs" id="figs"></div>
   <div class="status" id="status">Ready when you are</div>
-  <div class="meta"><span>Best: <b id="best">0</b></span></div>
+  <div class="meta"><span>best: <b id="best">0</b></span></div>
   <button class="btn" id="go">Wind the clock 🔔</button>
   <button class="btn ghost hidden" id="share">Share my score</button>
+  <button class="btn ghost hidden" id="allg">All games</button>
   <p class="note">🔊 Sound on for the glockenspiel. Every 5 rounds it's <b>Mittag</b> (noon), when all the figures parade together, just like the real clock.</p>
 </div>
 <script>
@@ -126,6 +127,9 @@ h1 { font: 700 32px/1.05 var(--serif); margin: 10px 0 2px; color: var(--gold); }
   function oje() { var ac = audio(); if (!ac) return; [196, 233.08, 277.18].forEach(function (f) { var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.04, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 1.2); }); }
   function fanfare() { [783.99, 987.77, 1174.66, 1567.98, 1174.66, 1567.98].forEach(function (f, k) { glock(f, .7, .2, k * .13); }); }
 
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var seq = [], pos = 0, accepting = false, best = 0, round = 0, timers = [];
   try { best = +localStorage.getItem("ankeruhrBest") || 0; } catch (e) {} $("best").textContent = best;
   function light(i, ms) { var w = tiles[i]; w.classList.add("lit"); glock(FIGS[i].f); timers.push(setTimeout(function () { w.classList.remove("lit"); }, ms)); }
@@ -146,14 +150,14 @@ h1 { font: 700 32px/1.05 var(--serif); margin: 10px 0 2px; color: var(--gold); }
     }
     playSeq();
   }
-  function start() { audio(); timers.forEach(clearTimeout); timers = []; seq = []; setRound(0); $("go").classList.add("hidden"); $("share").classList.add("hidden"); next(); }
+  function start() { audio(); timers.forEach(clearTimeout); timers = []; seq = []; setRound(0); $("go").classList.add("hidden"); $("share").classList.add("hidden"); $("allg").classList.add("hidden"); next(); }
   function fail() {
     accepting = false; var score = seq.length - 1;
     $("figs").classList.remove("oops"); void $("figs").offsetWidth; $("figs").classList.add("oops"); oje();
     var want = seq[pos]; tiles[want].classList.add("lit"); timers.push(setTimeout(function () { tiles[want].classList.remove("lit"); }, 900));
     if (score > best) { best = score; try { localStorage.setItem("ankeruhrBest", best); } catch (e) {} $("best").textContent = best; }
     $("status").textContent = "Oje! It was " + FIGS[want].name + ". You remembered " + score + (score === 1 ? " round." : " rounds.");
-    $("go").textContent = "Try again 🔔"; $("go").classList.remove("hidden"); $("share").classList.remove("hidden");
+    $("go").textContent = "Try again 🔔"; $("go").classList.remove("hidden"); $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden");
   }
   tiles.forEach(function (w, i) {
     w.addEventListener("pointerdown", function (e) {
