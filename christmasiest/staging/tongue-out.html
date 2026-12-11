@@ -35,10 +35,6 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
 .say.playing { background: rgba(255,231,176,.25); }
 .say.big.playing { background: none; color: #ffe7b0; }
 .words { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
-.pick { display: flex; gap: 8px; justify-content: center; margin: 12px 0 2px; }
-.who { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 8px 4px 6px; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
-.who.on { border-color: #ffe7b0; background: rgba(255,231,176,.16); }
-.who .av { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; background: radial-gradient(circle at 50% 35%, #4a5a9a, #262c5c); }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -53,11 +49,6 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
       <button class="say big" id="sayTitle" data-cz="První sníh!">🔊 <span id="czTitle">První sníh!</span></button><h2 id="oh" class="hidden"></h2>
       <p id="op">That's Czech for “first snow”. It's finally snowing over Prague. Catch the flakes on your tongue, but one icicle from the rooftops and it's over!</p>
       <p id="ob" style="opacity:.75;font-size:14px">Drag anywhere to move. ✨ Sparkly flakes are worth 5.</p>
-      <div class="pick" id="pick">
-        <button class="who" data-c="kid"><img class="av" id="kidAv" alt="">Kid</button>
-        <button class="who" data-c="anthony"><img class="av" src="img/anthony.webp" alt="">Anthony</button>
-        <button class="who" data-c="satia"><img class="av" src="img/satia.webp" alt="">Satia</button>
-      </div>
       <button class="btn" id="play">Stick your tongue out 👅</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button>
     </div></div>
@@ -199,68 +190,56 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(x - 3.5, y - 12, 1.6, 8, 0, 0, 7); ctx.fill();
   }
   // ---------- characters ----------
-  // mx/my = where the mouth is in each portrait (fractions of the image)
-  var CHARS = { kid: null, anthony: { src: "img/anthony.webp", mx: .455, my: .56, name: "Anthony" }, satia: { src: "img/satia.webp", mx: .625, my: .557, name: "Satia" } };
-  Object.keys(CHARS).forEach(function (k) { if (CHARS[k]) { CHARS[k].img = new Image(); CHARS[k].img.src = CHARS[k].src; } });
-  var KID = { mx: .5, my: .585 };
-  var who = "kid"; try { who = localStorage.getItem("tongueWho") || "kid"; } catch (e) {} if (!(who in CHARS)) who = "kid";
-  function markPick() { Array.prototype.forEach.call(document.querySelectorAll(".who"), function (b) { b.classList.toggle("on", b.dataset.c === who); }); }
-  Array.prototype.forEach.call(document.querySelectorAll(".who"), function (b) { b.onclick = function () { who = b.dataset.c; try { localStorage.setItem("tongueWho", who); } catch (e) {} markPick(); }; });
-  markPick();
-  function charSize() { return Math.round(Math.min(W * .46, 190)); }
+  var KID = { mx: .5, my: .42 };
+  function charSize() { return Math.round(Math.min(W * .56, 220)); }
   function charTop() { var S = charSize(); return H - S * .97; }
-  function mouthY() { var c = CHARS[who] || KID; return charTop() + c.my * charSize(); }
-  function tongue(c, x, y, s, ext) {
-    var L = s * (.95 + ext * .7);
-    c.fillStyle = "#4a1020"; c.beginPath(); c.ellipse(x, y, s * .66, s * .26, 0, 0, 7); c.fill();
-    var g = c.createLinearGradient(x - s / 2, 0, x + s / 2, 0); g.addColorStop(0, "#e2506a"); g.addColorStop(.5, "#ff8fa3"); g.addColorStop(1, "#d8465f");
-    c.fillStyle = g; c.strokeStyle = "#2a0d16"; c.lineWidth = Math.max(1.4, s * .13); c.lineJoin = "round";
-    c.beginPath(); c.moveTo(x - s / 2, y); c.lineTo(x - s / 2, y + L - s / 2); c.arc(x, y + L - s / 2, s / 2, Math.PI, 0, true); c.lineTo(x + s / 2, y); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = "rgba(150,30,60,.55)"; c.lineWidth = Math.max(1, s * .08); c.beginPath(); c.moveTo(x, y + s * .15); c.lineTo(x, y + L - s * .45); c.stroke();
-    c.fillStyle = "rgba(255,255,255,.45)"; c.beginPath(); c.ellipse(x - s * .22, y + L * .45, s * .07, L * .2, 0, 0, 7); c.fill();
-  }
+  function mouthY() { return charTop() + KID.my * charSize(); }
+  // The kid is drawn in profile with the head tipped back, so the tongue points up at the sky.
+  var NECK = { x: .58, y: .6 }, TILT = -52 * Math.PI / 180;
   function drawKid(c, left, top, S, ext, ouch) {
     var u = function (v) { return v * S; }, O = "#1b1b2a", lw = Math.max(1.6, S * .018);
     c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = O; c.lineWidth = lw;
     c.save(); c.translate(left, top);
-    // coat
-    c.fillStyle = "#c8102e"; c.beginPath(); c.moveTo(u(.06), u(1.02)); c.quadraticCurveTo(u(.08), u(.74), u(.5), u(.72)); c.quadraticCurveTo(u(.92), u(.74), u(.94), u(1.02)); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.moveTo(u(.5), u(.8)); c.lineTo(u(.5), u(1)); c.stroke(); c.strokeStyle = O;
-    c.fillStyle = "#f2cf5b"; [.86, .95].forEach(function (yy) { c.beginPath(); c.arc(u(.55), u(yy), u(.018), 0, 7); c.fill(); });
-    // head
-    c.fillStyle = "#f6d3b8"; c.beginPath(); c.arc(u(.27), u(.52), u(.05), 0, 7); c.arc(u(.73), u(.52), u(.05), 0, 7); c.fill(); c.stroke();
-    c.beginPath(); c.ellipse(u(.5), u(.5), u(.235), u(.24), 0, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = "rgba(240,130,120,.45)"; c.beginPath(); c.ellipse(u(.36), u(.58), u(.05), u(.032), 0, 0, 7); c.ellipse(u(.64), u(.58), u(.05), u(.032), 0, 0, 7); c.fill();
-    // eyes looking up
-    if (ouch) { c.lineWidth = lw * 1.2; [[.41, .47], [.59, .47]].forEach(function (e) { c.beginPath(); c.moveTo(u(e[0] - .03), u(e[1] - .03)); c.lineTo(u(e[0] + .03), u(e[1] + .03)); c.moveTo(u(e[0] + .03), u(e[1] - .03)); c.lineTo(u(e[0] - .03), u(e[1] + .03)); c.stroke(); }); c.lineWidth = lw; }
-    else [[.41, .47], [.59, .47]].forEach(function (e) { c.fillStyle = O; c.beginPath(); c.ellipse(u(e[0]), u(e[1]), u(.028), u(.036), 0, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(u(e[0] + .008), u(e[1] - .014), u(.01), 0, 7); c.fill(); });
-    c.beginPath(); c.moveTo(u(.36), u(.4)); c.quadraticCurveTo(u(.41), u(.37), u(.46), u(.39)); c.moveTo(u(.54), u(.39)); c.quadraticCurveTo(u(.59), u(.37), u(.64), u(.4)); c.stroke();
-    // beanie
-    c.fillStyle = "#2f6b45"; c.beginPath(); c.moveTo(u(.25), u(.37)); c.quadraticCurveTo(u(.25), u(.12), u(.5), u(.12)); c.quadraticCurveTo(u(.75), u(.12), u(.75), u(.37)); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = "rgba(0,0,0,.22)"; for (var r = -3; r <= 3; r++) { c.beginPath(); c.moveTo(u(.5 + r * .06), u(.34)); c.quadraticCurveTo(u(.5 + r * .055), u(.24), u(.5 + r * .035), u(.15 + Math.abs(r) * .02)); c.stroke(); } c.strokeStyle = O;
-    c.fillStyle = "#efe9dc"; c.beginPath(); c.roundRect ? c.roundRect(u(.22), u(.32), u(.56), u(.085), u(.04)) : c.rect(u(.22), u(.32), u(.56), u(.085)); c.fill(); c.stroke();
-    c.fillStyle = "#fff"; c.beginPath(); c.arc(u(.5), u(.105), u(.065), 0, 7); c.fill(); c.stroke();
-    // scarf
-    c.fillStyle = "#2f7d4f"; c.beginPath(); c.moveTo(u(.3), u(.7)); c.quadraticCurveTo(u(.5), u(.8), u(.7), u(.7)); c.lineTo(u(.71), u(.79)); c.quadraticCurveTo(u(.5), u(.89), u(.29), u(.79)); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.roundRect ? c.roundRect(u(.6), u(.78), u(.09), u(.2), u(.02)) : c.rect(u(.6), u(.78), u(.09), u(.2)); c.fill(); c.stroke();
-    c.fillStyle = "#f2cf5b"; c.fillRect(u(.6) + lw / 2, u(.86), u(.09) - lw, u(.025)); c.fillRect(u(.6) + lw / 2, u(.92), u(.09) - lw, u(.025));
-    c.restore();
-    tongue(c, left + KID.mx * S, top + KID.my * S, S * .09, ext);
+    // coat and scarf
+    c.fillStyle = "#c8102e"; c.beginPath(); c.moveTo(u(.1), u(1.02)); c.quadraticCurveTo(u(.12), u(.68), u(.52), u(.64)); c.quadraticCurveTo(u(.9), u(.66), u(.94), u(1.02)); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = "#f2cf5b"; [.82, .92].forEach(function (yy) { c.beginPath(); c.arc(u(.6), u(yy), u(.018), 0, 7); c.fill(); });
+    // head, rotated back around the neck
+    c.save(); c.translate(u(NECK.x), u(NECK.y)); c.rotate(TILT);
+    c.fillStyle = "#e9bf9f"; c.beginPath(); c.roundRect ? c.roundRect(u(-.06), u(-.06), u(.12), u(.1), u(.03)) : c.rect(u(-.06), u(-.06), u(.12), u(.1)); c.fill(); c.stroke();
+    c.fillStyle = "#f6d3b8"; c.beginPath(); c.arc(0, u(-.2), u(.19), 0, 7); c.fill(); c.stroke();
+    c.beginPath(); c.arc(u(.185), u(-.215), u(.035), -1.2, 1.4); c.fill(); c.stroke(); // nose
+    c.fillStyle = "#f6d3b8"; c.beginPath(); c.ellipse(u(-.075), u(-.13), u(.03), u(.04), .4, 0, 7); c.fill(); c.stroke(); // ear
+    // beanie on the back of the head, cuff along its edge
+    var a1 = Math.PI, a2 = Math.PI * 1.72, R = u(.205), hy = u(-.2);
+    var p1 = [R * Math.cos(a1), hy + R * Math.sin(a1)], p2 = [R * Math.cos(a2), hy + R * Math.sin(a2)];
+    var pa = Math.PI * 1.36; c.fillStyle = "#fff"; c.beginPath(); c.arc(u(.25) * Math.cos(pa), hy + u(.25) * Math.sin(pa), u(.055), 0, 7); c.fill(); c.stroke();
+    c.fillStyle = "#2f6b45"; c.beginPath(); c.arc(0, hy, R, a1, a2); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = "rgba(0,0,0,.22)"; for (var r = 1; r < 6; r++) { var aa = a1 + (a2 - a1) * r / 6; c.beginPath(); c.moveTo(R * .96 * Math.cos(aa), hy + R * .96 * Math.sin(aa)); c.lineTo(R * .55 * Math.cos(aa), hy + R * .55 * Math.sin(aa)); c.stroke(); } c.strokeStyle = O;
+    c.save(); c.translate((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2); c.rotate(Math.atan2(p2[1] - p1[1], p2[0] - p1[0]));
+    var cl = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) + u(.03); c.fillStyle = "#efe9dc"; c.beginPath(); c.roundRect ? c.roundRect(-cl / 2, u(-.03), cl, u(.06), u(.03)) : c.rect(-cl / 2, u(-.03), cl, u(.06)); c.fill(); c.stroke(); c.restore();
+    // cheek, eye, mouth and tongue
+    c.fillStyle = "rgba(240,130,120,.5)"; c.beginPath(); c.ellipse(u(.08), u(-.13), u(.04), u(.028), 0, 0, 7); c.fill();
+    if (ouch) { c.beginPath(); c.moveTo(u(.07), u(-.28)); c.lineTo(u(.13), u(-.23)); c.moveTo(u(.13), u(-.28)); c.lineTo(u(.07), u(-.23)); c.stroke(); }
+    else { c.fillStyle = "#fff"; c.beginPath(); c.ellipse(u(.1), u(-.255), u(.035), u(.03), 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = O; c.beginPath(); c.arc(u(.115), u(-.255), u(.017), 0, 7); c.fill(); }
+    c.beginPath(); c.moveTo(u(.05), u(-.3)); c.quadraticCurveTo(u(.1), u(-.33), u(.15), u(-.31)); c.stroke(); // eyebrow
+    c.fillStyle = "#4a1020"; c.beginPath(); c.ellipse(u(.165), u(-.12), u(.04), u(.03), .3, 0, 7); c.fill(); c.stroke();
+    var L = u(.11 + ext * .05), tw = u(.045);
+    var g = c.createLinearGradient(0, u(-.12) - tw, 0, u(-.12) + tw); g.addColorStop(0, "#d8465f"); g.addColorStop(.5, "#ff8fa3"); g.addColorStop(1, "#e2506a");
+    c.fillStyle = g; c.strokeStyle = "#2a0d16"; c.lineWidth = Math.max(1.4, lw * .9);
+    c.beginPath(); c.moveTo(u(.16), u(-.12) - tw); c.lineTo(u(.16) + L - tw, u(-.12) - tw); c.arc(u(.16) + L - tw, u(-.12), tw, -Math.PI / 2, Math.PI / 2, false); c.lineTo(u(.16), u(-.12) + tw); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = "rgba(150,30,60,.55)"; c.lineWidth = Math.max(1, lw * .5); c.beginPath(); c.moveTo(u(.18), u(-.12)); c.lineTo(u(.16) + L - tw * 1.2, u(-.12)); c.stroke();
+    c.restore(); c.restore();
   }
+  // where the tip of the tongue ends up after the head tilt (fractions of the box)
+  (function () { var x = .16 + .11, y = -.12; KID.mx = NECK.x + x * Math.cos(TILT) - y * Math.sin(TILT); KID.my = NECK.y + x * Math.sin(TILT) + y * Math.cos(TILT); })();
   function drawChar(x) {
-    var S = charSize(), top = charTop(), sh = hurt > 0 ? Math.sin(hurt * 40) * 4 : 0, c = CHARS[who] || KID, left = x - c.mx * S + sh;
-    // warm glow behind the character and a soft shadow on the snow
+    var S = charSize(), top = charTop(), sh = hurt > 0 ? Math.sin(hurt * 40) * 4 : 0, left = x - KID.mx * S + sh;
     var gl = ctx.createRadialGradient(left + S / 2, H - S * .35, S * .1, left + S / 2, H - S * .35, S * .9); gl.addColorStop(0, "rgba(255,214,150,.22)"); gl.addColorStop(1, "rgba(255,214,150,0)");
     ctx.fillStyle = gl; ctx.fillRect(left - S * .5, H - S * 1.4, S * 2, S * 1.4);
     ctx.fillStyle = "rgba(40,50,100,.18)"; ctx.beginPath(); ctx.ellipse(left + S / 2, H - 4, S * .48, S * .07, 0, 0, 7); ctx.fill();
-    if (CHARS[who]) {
-      if (c.img.complete && c.img.naturalWidth) ctx.drawImage(c.img, left, top, S, S);
-      tongue(ctx, left + c.mx * S, top + c.my * S, S * .082, chomp);
-    } else drawKid(ctx, left, top, S, chomp, hurt > 0);
-    if (hurt > 0) { var rg = ctx.createRadialGradient(left + c.mx * S, top + S * .45, S * .05, left + c.mx * S, top + S * .45, S * .45); rg.addColorStop(0, "rgba(255,70,90," + Math.min(.45, hurt * .6) + ")"); rg.addColorStop(1, "rgba(255,70,90,0)"); ctx.fillStyle = rg; ctx.fillRect(left, top, S, S); }
+    drawKid(ctx, left, top, S, chomp, hurt > 0);
+    if (hurt > 0) { var rg = ctx.createRadialGradient(left + S / 2, top + S * .45, S * .05, left + S / 2, top + S * .45, S * .45); rg.addColorStop(0, "rgba(255,70,90," + Math.min(.45, hurt * .6) + ")"); rg.addColorStop(1, "rgba(255,70,90,0)"); ctx.fillStyle = rg; ctx.fillRect(left, top, S, S); }
   }
-  // picker avatar for the kid
-  (function () { var c2 = document.createElement("canvas"), d = 2; c2.width = 116 * d; c2.height = 116 * d; var x = c2.getContext("2d"); x.scale(d, d); drawKid(x, 8, 10, 100, .2, false); $("kidAv").src = c2.toDataURL(); })();
   var lastF = performance.now();
   function frame(now) {
     now = now || performance.now(); var k = Math.min(3, (now - lastF) / (1000 / 60)); lastF = now;
@@ -281,13 +260,13 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
         else if (e.t === "hit") { hurt = .8; blip(160, .3, "square"); pops.push({ x: e.x, y: e.y - 40, t: "Ouch! Rampouch!", c: "#ff9a8a", life: 1.4 }); gameOver(); }
       });
     } else hurt = Math.max(0, hurt - k / 60);
-    if (items) items.forEach(function (it) { if (it.kind === "ice") icicle(it.cx || it.x, it.y); else flake(it.cx || it.x, it.y, it.r, it.rot, it.kind === "gold"); });
     drawChar(px);
     // snow drift in front of the character's shoulders
     ctx.fillStyle = "#f4f7ff"; ctx.beginPath(); ctx.moveTo(0, H);
     for (var x = 0; x <= W; x += 16) ctx.lineTo(x, H - 14 - depth * .5 - Math.sin(x * .045) * 4 - Math.sin(x * .013 + 1) * 4);
     ctx.lineTo(W, H); ctx.fill();
     ctx.fillStyle = "rgba(160,180,230,.35)"; ctx.fillRect(0, H - 3, W, 3);
+    if (items) items.forEach(function (it) { if (it.kind === "ice") icicle(it.cx || it.x, it.y); else flake(it.cx || it.x, it.y, it.r, it.rot, it.kind === "gold"); });
     if (pops) { pops.forEach(function (p) { p.life -= .02 * k; p.y -= .8 * k; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.font = "700 20px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(20,20,50,.5)"; ctx.strokeText(p.t, p.x, p.y); ctx.fillText(p.t, p.x, p.y); ctx.globalAlpha = 1; }); pops = pops.filter(function (p) { return p.life > 0; }); }
     requestAnimationFrame(frame);
   }
@@ -327,7 +306,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   }
   Array.prototype.forEach.call(document.querySelectorAll(".say"), function (b) { b.addEventListener("click", function () { speak(b); }); });
   $("share").onclick = function () {
-    var text = (CHARS[who] ? CHARS[who].name + " caught " : "I caught ") + score + " snowflakes on " + (CHARS[who] ? (who === "satia" ? "her" : "his") : "my") + " tongue in Prague's first snow ❄️👅";
+    var text = "I caught " + score + " snowflakes on my tongue in Prague's first snow ❄️👅";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
