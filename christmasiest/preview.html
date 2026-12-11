@@ -123,7 +123,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .entry p { margin: 0; }
 .entry p.tx + p.tx { margin-top: .75em; }
 .stops { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.stops a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 3px 10px; border-radius: 999px; background: rgba(31,58,46,.08); color: var(--pine); }
+.stops a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 3px 10px; border-radius: 999px; background: var(--line); color: var(--pine); }
 /* story view: the photos carry the words */
 .lede { font-size: 1.06em; }
 .vtog { display: inline-flex; gap: 2px; margin: 14px 0 2px; padding: 3px; border-radius: 999px; background: var(--line); }
@@ -131,7 +131,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .vtog button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .pstory { margin-top: 12px; display: grid; gap: 22px; }
 .ps { margin: 0; }
-.psimg { all: unset; display: block; position: relative; cursor: zoom-in; width: 100%; border-radius: 12px; overflow: hidden; background: rgba(31,58,46,.08); }
+.psimg { all: unset; display: block; position: relative; cursor: zoom-in; width: 100%; border-radius: 12px; overflow: hidden; background: var(--line); }
 .psimg img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: cover; }
 .psimg .play { position: absolute; inset: 0; display: grid; place-items: center; }
 .psimg .play span { width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; font-size: 22px; padding-left: 4px; box-sizing: border-box; }
@@ -327,7 +327,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.91.01";
+  var PAGE_VER = "0.91.02";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
