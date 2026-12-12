@@ -69,7 +69,7 @@ canvas { display: block; width: 100%; border-radius: 16px; touch-action: none; c
   }
   function spawn() {
     var top = stack[stack.length - 1], fromLeft = stack.length % 2 === 0;
-    var sp = Math.min(5.5, 1.9 + stack.length * 0.12) * (W / 360);
+    var sp = Math.min(5.5, 1.9 + stack.length * 0.072) * (W / 360); // a little faster every layer, reaching top speed at layer 50
     cur = { x: fromLeft ? -top.w * .6 : W - top.w * .4, w: top.w, dir: fromLeft ? 1 : -1, sp: sp };
   }
   function drop() {
