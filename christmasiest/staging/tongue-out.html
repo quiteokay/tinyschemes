@@ -47,7 +47,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     <canvas id="cv"></canvas>
     <div class="over" id="over"><div>
       <button class="say big" id="sayTitle" data-cz="První sníh!">🔊 <span id="czTitle">První sníh!</span></button><h2 id="oh" class="hidden"></h2>
-      <p id="op">That's Czech for “first snow”. It's finally snowing over Prague. Catch the flakes on your tongue, but one icicle from the rooftops and it's over!</p>
+      <p id="op">That's Czech for “first snow”. It's finally snowing over Prague. Catch the flakes on your tongue, but one icicle from the rooftops (or a gift from a passing pigeon) and it's over!</p>
       <p id="ob" style="opacity:.75;font-size:14px">Drag anywhere to move. ✨ Sparkly flakes are worth 5.</p>
       <button class="btn" id="play">Stick your tongue out 👅</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button>
@@ -61,6 +61,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   var $ = function (id) { return document.getElementById(id); };
   var cv = $("cv"), ctx = cv.getContext("2d"), W, H, GROUND;
   var bgc = null;
+  var splats = [], lastDeath = "ice";
   var state = "menu", px, tx, items, bg, pops, score = 0, hurt, best = 0, chomp = 0, depth = 0;
   try { best = +localStorage.getItem("tongueBest") || 0; } catch (e) {} $("best").textContent = best; $("best2").textContent = best;
   function resize() {
@@ -74,53 +75,68 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   bg = []; for (var i = 0; i < 90; i++) bg.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, s: .02 + Math.random() * .04, w: Math.random() * 6 });
 
   /*SIM*/
-  // Difficulty depends on score and tops out at 70 points (P.ramp).
-  // Re-tuned after real play: the first curve was far too easy for a person (150+ with no trouble).
-  // Roughly 2-3x the icicle pressure of v1, still capped at 120 points.
-  var P = { int0: .62, int1: .38, ice0: .20, ice1: .32, gold: .06, speed: .6, iceV: 2.5, iceFast: .6, aim0: .1, aim1: .5, spread: 70, half: 22, pair0: 0, pair1: .45, ramp: 70 };
+  // Difficulty rises with score. Icicle odds and aiming top out at P.ramp points, but speed and
+  // spawn rate keep climbing after that, so it never stops getting harder. From P.bird0 points a
+  // pigeon flies across the sky and drops poop that arcs down, carried along by the bird's speed.
+  var P = { int0: .62, int1: .38, ice0: .20, ice1: .32, gold: .06, speed: .6, iceV: 2.5, iceFast: .6, aim0: .1, aim1: .5, spread: 70, half: 22, pair0: 0, pair1: .45, ramp: 70,
+            after: 100, afterSpeed: .35, afterRate: .5, bird0: 20, bird1: 90, birdRate0: .12, birdRate1: .45, drop0: 1.2, drop1: .55, grav: .085 };
   function diffAt(sc) { return Math.min(1, sc / P.ramp); }
+  function beyond(sc) { return Math.max(0, sc - P.ramp) / P.after; } // keeps growing forever
   function lerp(a, b, t) { return a + (b - a) * t; }
-  function makeWorld(W, H) { return { W: W, H: H, GROUND: H - 34, px: W / 2, tx: W / 2, items: [], score: 0, dead: false, t: 0, spawnT: .8, id: 0 }; }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function makeWorld(W, H) { return { W: W, H: H, GROUND: H - 34, px: W / 2, tx: W / 2, items: [], score: 0, dead: false, t: 0, spawnT: .8, id: 0, bird: null, birdT: 3 }; }
   function spawnItem(w, rnd) {
-    var d = diffAt(w.score), ice = rnd() < lerp(P.ice0, P.ice1, d), kind = ice ? "ice" : rnd() < P.gold ? "gold" : "flake";
+    var d = diffAt(w.score), e = beyond(w.score), ice = rnd() < lerp(P.ice0, P.ice1, d), kind = ice ? "ice" : rnd() < P.gold ? "gold" : "flake";
     var sc = (1 + P.speed * d) * (w.H / 540), x;
-    if (ice && rnd() < lerp(P.aim0, P.aim1, d)) x = w.px + (rnd() - .5) * P.spread; else x = 20 + rnd() * (w.W - 40);
+    if (ice && rnd() < Math.min(.75, lerp(P.aim0, P.aim1, d) + .15 * e)) x = w.px + (rnd() - .5) * P.spread; else x = 20 + rnd() * (w.W - 40);
     x = Math.max(16, Math.min(w.W - 16, x));
-    var vy = (ice ? P.iceV * (1 + P.iceFast * d) : 1.2 + rnd() * .8) * sc;
+    var vy = (ice ? P.iceV * (1 + P.iceFast * d) * (1 + P.afterSpeed * e) : 1.2 + rnd() * .8) * sc;
     w.items.push({ id: w.id++, kind: kind, x: x, cx: x, y: ice ? -50 : -20, vy: vy, sway: rnd() * 6, rot: rnd() * 6, r: kind === "gold" ? 11 : 6 + rnd() * 4 });
-    // later on, icicles can come down in pairs with a gap you have to squeeze through
-    if (ice && rnd() < lerp(P.pair0, P.pair1, d)) {
+    // icicles can come down in pairs with a gap you have to squeeze through
+    if (ice && rnd() < Math.min(.8, lerp(P.pair0, P.pair1, d) + .2 * e)) {
       var gap = (P.half * 2 + 40 + rnd() * 30) * (rnd() < .5 ? -1 : 1), x2 = x + gap;
       if (x2 < 16 || x2 > w.W - 16) x2 = x - gap;
       w.items.push({ id: w.id++, kind: "ice", x: x2, cx: x2, y: -50, vy: vy, sway: 0, rot: 0, r: 8 });
     }
   }
   function stepWorld(w, k, rnd) {
-    var ev = [];
+    var ev = [], sc = w.H / 540;
     w.t += k / 60; w.spawnT -= k / 60;
-    if (w.spawnT <= 0) { spawnItem(w, rnd); w.spawnT = lerp(P.int0, P.int1, diffAt(w.score)); }
+    if (w.spawnT <= 0) { spawnItem(w, rnd); w.spawnT = Math.max(.16, lerp(P.int0, P.int1, diffAt(w.score)) / (1 + P.afterRate * beyond(w.score))); }
+    // the pigeon
+    var bd = clamp01((w.score - P.bird0) / (P.bird1 - P.bird0));
+    if (w.score >= P.bird0) {
+      if (!w.bird) { w.birdT -= k / 60; if (w.birdT <= 0) { var dir = rnd() < .5 ? 1 : -1; w.bird = { x: dir > 0 ? -30 : w.W + 30, y: w.H * (.16 + rnd() * .08), vx: dir * (2 + rnd() * 1.2 + bd) * sc, drop: .5 + rnd() * .5 }; } }
+      else {
+        var b = w.bird; b.x += b.vx * k; b.drop -= k / 60;
+        if (b.drop <= 0 && b.x > 10 && b.x < w.W - 10) { b.drop = lerp(P.drop0, P.drop1, bd) * (.8 + rnd() * .4); w.items.push({ id: w.id++, kind: "poop", x: b.x - Math.sign(b.vx) * 12, cx: b.x, y: b.y + 6, vx: b.vx * .9, vy: .3 * sc, g: P.grav * sc, r: 6 }); ev.push({ t: "drop" }); }
+        if (b.x < -40 || b.x > w.W + 40) { w.bird = null; w.birdT = 1 / Math.max(.05, lerp(P.birdRate0, P.birdRate1, bd) * (1 + beyond(w.score))) * (.6 + rnd() * .8); }
+      }
+    }
     w.px += (w.tx - w.px) * Math.min(1, .25 * k);
-    var my = w.MY || (w.GROUND - 10);
+    var my = w.MY || (w.GROUND - 10), hy = w.HY || my, half = w.HALF || P.half;
     w.items.forEach(function (it) {
       if (w.dead) return;
-      it.y += it.vy * k; it.rot += .02 * k; it.cx = it.x + Math.sin(it.y * .02 + it.sway) * (it.kind === "ice" ? 0 : 14);
+      if (it.kind === "poop") { it.vy += it.g * k; it.y += it.vy * k; it.x += it.vx * k; it.cx = it.x; }
+      else { it.y += it.vy * k; it.rot += .02 * k; it.cx = it.x + Math.sin(it.y * .02 + it.sway) * (it.kind === "ice" ? 0 : 14); }
       var dx = it.cx - w.px, dy = it.y - my;
-      // icicles: deadly if the tip reaches anywhere on the head; flakes: only count if they land on the tongue
-      var hitIce = it.kind === "ice" && Math.abs(it.y + 20 - (w.HY || my)) < 14 && Math.abs(dx) < (w.HALF || P.half);
-      var hitFlake = it.kind !== "ice" && Math.abs(dy) < 18 && Math.abs(dx) < 22;
-      if (!it.gone && (hitIce || hitFlake)) {
+      // icicles and poop: deadly anywhere on the head; flakes: only count if they land on the tongue
+      var hitIce = it.kind === "ice" && Math.abs(it.y + 20 - hy) < 14 && Math.abs(dx) < half;
+      var hitPoop = it.kind === "poop" && Math.abs(it.y - hy) < 12 + it.vy && Math.abs(dx) < half + 4;
+      var hitFlake = (it.kind === "flake" || it.kind === "gold") && Math.abs(dy) < 18 && Math.abs(dx) < 22;
+      if (!it.gone && (hitIce || hitPoop || hitFlake)) {
         it.gone = true;
-        if (it.kind === "ice") { w.dead = true; ev.push({ t: "hit", x: it.cx, y: my }); }
+        if (hitIce || hitPoop) { w.dead = true; ev.push({ t: "hit", x: it.cx, y: my, poop: hitPoop }); }
         else { var v = it.kind === "gold" ? 5 : 1; w.score += v; ev.push({ t: "catch", v: v, x: it.cx, y: my, gold: it.kind === "gold" }); }
       }
-      if (!it.gone && it.y > (w.LAND || w.GROUND + 10)) { it.gone = true; if (it.kind !== "ice") ev.push({ t: "land" }); }
+      if (!it.gone && (it.y > (w.LAND || w.GROUND + 10) || it.x < -40 || it.x > w.W + 40)) { it.gone = true; if (it.kind === "flake" || it.kind === "gold") ev.push({ t: "land" }); if (it.kind === "poop") ev.push({ t: "splat", x: it.x }); }
     });
     w.items = w.items.filter(function (it) { return !it.gone; });
     return ev;
   }
   /*ENDSIM*/
   var world = null;
-  function newGame() { world = makeWorld(W, H); world.MY = mouthY(); world.HY = headTopY(); world.HALF = charSize() * HEADW / 2 - 4; world.LAND = H + 20; world.px = world.tx = px = tx = W / 2; items = world.items; pops = []; score = 0; hurt = 0; depth = 0; state = "play"; $("over").classList.add("hidden"); hud(); }
+  function newGame() { splats = []; world = makeWorld(W, H); world.MY = mouthY(); world.HY = headTopY(); world.HALF = charSize() * HEADW / 2 - 4; world.LAND = H + 20; world.px = world.tx = px = tx = W / 2; items = world.items; pops = []; score = 0; hurt = 0; depth = 0; state = "play"; $("over").classList.add("hidden"); hud(); }
   function hud() { $("score").textContent = score; $("best2").textContent = best; }
   var AC; function blip(f, d, type) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var a = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(f * 1.5, a + d); g.gain.setValueAtTime(.1, a); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + d + .02); } catch (e) {} }
 
@@ -191,6 +207,26 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, r * 2, 0, 7); ctx.fill();
     ctx.rotate(rot); ctx.strokeStyle = gold ? "#ffe39a" : "#fff"; ctx.lineWidth = gold ? 2.4 : 1.8; ctx.lineCap = "round";
     for (var k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r); ctx.moveTo(0, -r * .55); ctx.lineTo(-r * .3, -r * .8); ctx.moveTo(0, -r * .55); ctx.lineTo(r * .3, -r * .8); ctx.stroke(); }
+    ctx.restore();
+  }
+  function pigeon(b, t) {
+    var dir = b.vx > 0 ? 1 : -1, flap = Math.sin(t * 18) ;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.scale(dir * 1.3, 1.3); ctx.lineJoin = "round"; ctx.strokeStyle = "#1b1b2a"; ctx.lineWidth = 1.8;
+    ctx.fillStyle = "#8a8f9e"; ctx.beginPath(); ctx.moveTo(-22, -2); ctx.lineTo(-32, -6); ctx.lineTo(-30, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); // tail
+    ctx.fillStyle = "#a9aebb"; ctx.beginPath(); ctx.ellipse(-4, 0, 20, 11, 0, 0, 7); ctx.fill(); ctx.stroke(); // body
+    ctx.fillStyle = "#6f8f8a"; ctx.beginPath(); ctx.ellipse(10, -4, 7, 6, 0, 0, 7); ctx.fill(); // green-sheen neck
+    ctx.fillStyle = "#9aa0ae"; ctx.beginPath(); ctx.arc(16, -8, 7.5, 0, 7); ctx.fill(); ctx.stroke(); // head
+    ctx.fillStyle = "#e0a040"; ctx.beginPath(); ctx.moveTo(22, -9); ctx.lineTo(29, -7); ctx.lineTo(22, -5); ctx.closePath(); ctx.fill(); ctx.stroke(); // beak
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(18, -10, 2.4, 0, 7); ctx.fill(); ctx.fillStyle = "#e05030"; ctx.beginPath(); ctx.arc(18.5, -10, 1.2, 0, 7); ctx.fill();
+    ctx.fillStyle = "#8a8f9e"; ctx.beginPath(); ctx.moveTo(-10, -4); ctx.quadraticCurveTo(-2, -4 - 22 * flap, 8, -4); ctx.closePath(); ctx.fill(); ctx.stroke(); // wing
+    ctx.strokeStyle = "rgba(30,30,50,.6)"; ctx.beginPath(); ctx.moveTo(-6, -2 - 10 * flap); ctx.lineTo(0, -3 - 14 * flap); ctx.stroke();
+    ctx.restore();
+  }
+  function poop(it) {
+    ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(Math.atan2(it.vy, it.vx) - Math.PI / 2);
+    ctx.fillStyle = "#f4f2ea"; ctx.strokeStyle = "#5a5a4a"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 6, 8, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#7a7a5a"; ctx.beginPath(); ctx.ellipse(1, 2, 2.6, 3.2, 0, 0, 7); ctx.fill();
     ctx.restore();
   }
   function icicle(x, y) { // y is the tip
@@ -273,7 +309,9 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
       ev.forEach(function (e) {
         if (e.t === "catch") { chomp = 1; blip(e.gold ? 900 : 600, .1); pops.push({ x: e.x, y: e.y - 40, t: "+" + e.v, c: e.gold ? "#ffe9a0" : "#fff", life: 1 }); hud(); }
         else if (e.t === "land") depth = Math.min(24, depth + .05);
-        else if (e.t === "hit") { hurt = .8; blip(160, .3, "square"); pops.push({ x: e.x, y: e.y - 40, t: "Ouch! Rampouch!", c: "#ff9a8a", life: 1.4 }); gameOver(); }
+        else if (e.t === "splat") splats.push({ x: e.x, life: 1 });
+        else if (e.t === "drop") blip(220, .08, "triangle");
+        else if (e.t === "hit") { hurt = .8; blip(160, .3, "square"); pops.push({ x: e.x, y: e.y - 40, t: e.poop ? "Splat! Pigeon poop!" : "Ouch! Rampouch!", c: "#ff9a8a", life: 1.4 }); lastDeath = e.poop ? "poop" : "ice"; gameOver(); }
       });
     } else hurt = Math.max(0, hurt - k / 60);
     drawChar(px);
@@ -282,7 +320,9 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     for (var x = 0; x <= W; x += 16) ctx.lineTo(x, H - 14 - depth * .5 - Math.sin(x * .045) * 4 - Math.sin(x * .013 + 1) * 4);
     ctx.lineTo(W, H); ctx.fill();
     ctx.fillStyle = "rgba(160,180,230,.35)"; ctx.fillRect(0, H - 3, W, 3);
-    if (items) items.forEach(function (it) { if (it.kind === "ice") icicle(it.cx || it.x, it.y); else flake(it.cx || it.x, it.y, it.r, it.rot, it.kind === "gold"); });
+    if (world && world.bird) pigeon(world.bird, now / 1000);
+    if (splats) { splats.forEach(function (sp) { sp.life -= .01 * k; ctx.globalAlpha = Math.max(0, sp.life); ctx.fillStyle = "#f4f2ea"; ctx.beginPath(); ctx.ellipse(sp.x, H - 12, 9, 3.5, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }); splats = splats.filter(function (sp) { return sp.life > 0; }); }
+    if (items) items.forEach(function (it) { if (it.kind === "poop") return poop(it); if (it.kind === "ice") icicle(it.cx || it.x, it.y); else flake(it.cx || it.x, it.y, it.r, it.rot, it.kind === "gold"); });
     if (pops) { pops.forEach(function (p) { p.life -= .02 * k; p.y -= .8 * k; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.font = "700 20px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(20,20,50,.5)"; ctx.strokeText(p.t, p.x, p.y); ctx.fillText(p.t, p.x, p.y); ctx.globalAlpha = 1; }); pops = pops.filter(function (p) { return p.life > 0; }); }
     requestAnimationFrame(frame);
   }
@@ -291,7 +331,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     if (score > best) { best = score; try { localStorage.setItem("tongueBest", best); } catch (e) {} $("best").textContent = best; }
     $("czTitle").textContent = "Konec hry!"; $("sayTitle").dataset.cz = "Konec hry!";
     $("oh").textContent = score + (score === 1 ? " snowflake" : " snowflakes"); $("oh").classList.remove("hidden");
-    $("op").textContent = "That's Czech for “game over”. " + (score >= 120 ? "🏆 A legend of the Prague snow. Hardly anyone gets this far." : score >= 90 ? "❄️ Brrr-illiant. Your tongue may be frozen." : score >= 60 ? "⛄ Very good. Most people don't get this far." : score >= 30 ? "🧤 A good first snow." : "🧊 The rampouch got you. Try again!");
+    $("op").textContent = "That's Czech for “game over”. " + (score >= 120 ? "🏆 A legend of the Prague snow. Hardly anyone gets this far." : score >= 90 ? "❄️ Brrr-illiant. Your tongue may be frozen." : score >= 60 ? "⛄ Very good. Most people don't get this far." : score >= 30 ? "🧤 A good first snow." : (lastDeath === "poop" ? "🐦 A pigeon got you. Try again!" : "🧊 The rampouch got you. Try again!"));
     $("ob").textContent = "Best: " + best; hud();
     $("play").textContent = "Again!"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
