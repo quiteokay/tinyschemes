@@ -123,7 +123,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .entry p { margin: 0; }
 .entry p.tx + p.tx { margin-top: .75em; }
 .stops { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.stops a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 3px 10px; border-radius: 999px; background: rgba(31,58,46,.08); color: var(--pine); }
+.stops a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 3px 10px; border-radius: 999px; background: var(--line); color: var(--pine); }
 /* story view: the photos carry the words */
 .lede { font-size: 1.06em; }
 .vtog { display: inline-flex; gap: 2px; margin: 14px 0 2px; padding: 3px; border-radius: 999px; background: var(--line); }
@@ -131,7 +131,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .vtog button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .pstory { margin-top: 12px; display: grid; gap: 22px; }
 .ps { margin: 0; }
-.psimg { all: unset; display: block; position: relative; cursor: zoom-in; width: 100%; border-radius: 12px; overflow: hidden; background: rgba(31,58,46,.08); }
+.psimg { all: unset; display: block; position: relative; cursor: zoom-in; width: 100%; border-radius: 12px; overflow: hidden; background: var(--line); }
 .psimg img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: cover; }
 .psimg .play { position: absolute; inset: 0; display: grid; place-items: center; }
 .psimg .play span { width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; font-size: 22px; padding-left: 4px; box-sizing: border-box; }
@@ -327,7 +327,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.92";
+  var PAGE_VER = "0.93";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -371,7 +371,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       (x.games || []).forEach(function (g) { HUB.push({ title: g.title, sub: g.sub, photo: g.photo, tag: tag, src: g.src }); });
     });
     // each game keeps its own best score in this browser; show it on the tile
-    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, "sachertorte-stack": { k: "sacherBest", of: "∞" }, hotcoco: { k: "hcg-best", of: "18" } };
+    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, "sachertorte-stack": { k: "sacherBest", of: "∞" }, "schnitzel-smash": { k: "schnitzelBest", of: "900" }, "ankeruhr-says": { k: "ankeruhrBest", of: "∞" }, hotcoco: { k: "hcg-best", of: "18" } };
     function bestOf(g) {
       try {
         var b = g.hotcoco ? BEST.hotcoco : BEST[(g.src || "").replace(/^.*\/|\.html.*$/g, "")]; if (!b) return "";
@@ -385,11 +385,14 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       if (e.data === "closeGame") setTimeout(hubBests, 50);
       if (e.data === "openGames") { closeGame(); openHub(); }
     });
+    // one emoji per game for the panel's subtitle, in the order the games were posted
+    var ICON = { hotcoco: "☕", "market-stall": "🎄", "czech-idioms": "🌭", "prague-time": "🕰️", "tram-dash": "🚋", "sachertorte-stack": "🍰", "ankeruhr-says": "🔔", "schnitzel-smash": "🥩", "tongue-out": "❄️", "kaffeehaus": "🫖", "waltz-time": "💃", "schonbrunn-maze": "🌿", "snowball-fight": "⛄", "orloj-says": "⏰", "word-search": "🔎", "postcard": "💌" };
+    function gameIcon(g) { return ICON[g.hotcoco ? "hotcoco" : (g.src || "").replace(/^.*\/|\.html.*$/g, "")] || "🎮"; }
     var hubEl;
     function openHub() {
       if (!hubEl) {
         hubEl = document.createElement("div"); hubEl.className = "ghub";
-        hubEl.innerHTML = '<div class="ghub-top"><h2>Games</h2><button type="button" id="ghubx">✕ Close</button></div><p class="ghub-sub" aria-hidden="true">☕ 🎄 🌭 🕰️ 🚋</p><div class="ghub-grid">' +
+        hubEl.innerHTML = '<div class="ghub-top"><h2>Games</h2><button type="button" id="ghubx">✕ Close</button></div><p class="ghub-sub" aria-hidden="true">' + HUB.map(gameIcon).join(" ") + '</p><div class="ghub-grid">' +
           HUB.map(function (g, i) { return '<button type="button" class="gamecard" data-h="' + i + '" style="--ph:url(' + esc(g.photo || "") + ')"><span class="gc-tag">' + esc(g.tag) + '</span><b>' + esc(g.title) + "</b><span>" + esc(g.sub || "") + '</span><span class="gc-row"><span class="gc-go">Play</span><span class="gc-best" hidden></span></span></button>'; }).join("") + "</div>";
         document.body.appendChild(hubEl);
         hubEl.querySelector("#ghubx").onclick = closeHub;
