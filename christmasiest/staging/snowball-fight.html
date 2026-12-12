@@ -71,6 +71,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 .legend div { position: relative; }
 .legend .cnt { position: absolute; top: -7px; right: -5px; font-style: normal; font-weight: 800; font-size: 13px; color: #fff; background: #1d2420; border-radius: 999px; padding: 2px 7px; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .legend div.no .cnt { background: #a8322d; }
+.combo-tip { margin: 8px 0 12px; font-size: 13px; line-height: 1.35; color: #4a544e; }
 .lgh { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #4a544e; }
 .btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: #1f3a2e; color: #fff; margin-top: 12px; }
 .btn.ghost { background: transparent; color: #1d2420; border: 1px solid #d9d2c5; }
@@ -98,6 +99,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
     <div data-a="thrower"><span>About to throw: <b>+20</b>, hit them first!</span></div><div data-a="santa"><span>Rare Santa <b>+50</b></span></div>
     <div data-a="granny" class="no"><span>Oma <b>−25</b></span></div><div data-a="cat" class="no"><span>Cat <b>−15</b></span></div>
   </div>
+  <p class="combo-tip">🎯 Good hits in a row build a combo: ×2, ×3… up to <b>×5</b> points. A miss, Oma, the cat or getting hit resets it to ×1.</p>
   <button class="btn" id="play">Let's throw! ❄️</button>
   <button class="btn ghost hidden" id="share">Share my score</button>
   <button class="btn ghost hidden" id="allg">All games</button>
