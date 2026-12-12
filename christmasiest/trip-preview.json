@@ -1159,14 +1159,6 @@
           "lng": 16.35449
         },
         {
-          "src": "photos/2026-12-10-spittelberg-stall.jpg",
-          "thumb": "photos/thumbs/2026-12-10-spittelberg-stall.jpg",
-          "caption": "Wooden huts and pine garlands all along the lanes",
-          "story": "Crafts, punch and food share the cobblestones. It's one of Vienna's cosiest markets.",
-          "lat": 48.20245,
-          "lng": 16.35441
-        },
-        {
           "src": "photos/2026-12-10-candy-stall.jpg",
           "thumb": "photos/thumbs/2026-12-10-candy-stall.jpg",
           "caption": "Chocolate-dipped fruit, candy canes and cotton candy",
@@ -1253,14 +1245,14 @@
           "title": "Ankeruhr Says",
           "sub": "Watch the golden clock's figures parade across the bridge, then repeat the order. Every 5 rounds it's Mittag.",
           "src": "staging/ankeruhr-says.html?embed=1",
-          "photo": "photos/thumbs/2026-12-10-spittelberg-stall.jpg"
+          "photo": "photos/thumbs/2026-12-10-candy-stall.jpg"
         }
       ],
       "share": "photos/2026-12-10-hot-dog-mural.jpg"
     }
   ],
-  "version": "0.92.01",
-  "updated": "Dec 12, 12:58 AM",
+  "version": "0.92.02",
+  "updated": "Dec 12, 1:33 AM",
   "markets": [
     {
       "name": "Old Town Square market",
