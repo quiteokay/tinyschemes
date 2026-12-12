@@ -1254,8 +1254,8 @@
       "date": "2026-12-11",
       "place": "vienna",
       "title": "Pancakes, the Golden Cabbage and Art Advent",
-      "lede": "A late checkout, then one long loop on foot: pancakes by Stephansdom, down Kärntner Straße to the Secession and the Naschmarkt, the Art Advent market at the Karlskirche, back up the Graben under its chandeliers, and Asian-fusion burgers to end the day.",
-      "text": "A late checkout, then one long loop on foot: pancakes by Stephansdom, down Kärntner Straße to the Secession and the Naschmarkt, the Art Advent market at the Karlskirche, back up the Graben under its chandeliers, and Asian-fusion burgers to end the day.",
+      "lede": "We slept in, then ate pancakes that didn't survive the trip to our table. After that came gnomes, kangaroo jokes, a golden cabbage, a lot of glowing reindeer, and burgers a minute from our door. Vienna, you're spoiling us.",
+      "text": "We slept in, then ate pancakes that didn't survive the trip to our table. After that came gnomes, kangaroo jokes, a golden cabbage, a lot of glowing reindeer, and burgers a minute from our door. Vienna, you're spoiling us.",
       "stops": [
         {
           "name": "Mae Aurel Stephansplatz",
@@ -1275,10 +1275,10 @@
       ],
       "photos": [
         {
-          "src": "photos/2026-12-11-mae-aurel-pancakes.jpg",
-          "thumb": "photos/thumbs/2026-12-11-mae-aurel-pancakes.jpg",
-          "caption": "Pancakes at Mae Aurel, by the cathedral",
-          "story": "One stack with berries and one with bacon and syrup, a block from Stephansdom.",
+          "src": "photos/2026-12-11-pancakes-duo.jpg",
+          "thumb": "photos/thumbs/2026-12-11-pancakes-duo.jpg",
+          "caption": "Pancakes at Mae Aurel",
+          "story": "The berry stack's pistachio cream was sliding off one side. Our waiter must have taken the corner a little too fast. The bacon stack arrived fully intact.",
           "lat": 48.20853,
           "lng": 16.37489
         },
@@ -1293,17 +1293,18 @@
         {
           "src": "photos/2026-12-11-roof-eagle.jpg",
           "thumb": "photos/thumbs/2026-12-11-roof-eagle.jpg",
-          "caption": "The Habsburg double-headed eagle, in roof tiles",
-          "story": "Look up from the south side of the square to see it.",
+          "caption": "The double-headed eagle, in roof tiles",
+          "story": "Even the roof is showing off: the Habsburg eagle, done in glazed tiles.",
           "lat": 48.20855,
           "lng": 16.37433
         },
         {
           "src": "photos/2026-12-11-stephansplatz-stall.jpg",
           "thumb": "photos/thumbs/2026-12-11-stephansplatz-stall.jpg",
-          "caption": "Decorations made from natural materials at the Stephansplatz market",
+          "caption": "We have a gnome problem",
           "lat": 48.20816,
-          "lng": 16.3728
+          "lng": 16.3728,
+          "story": "This stall is a fraction of the gnomes we've seen in Vienna, but they're the cutest so far."
         },
         {
           "src": "photos/2026-12-11-kangaroo-shirts.jpg",
@@ -1314,26 +1315,25 @@
           "lng": 16.37135
         },
         {
+          "src": "photos/2026-12-11-opera-tree-selfie.jpg",
+          "thumb": "photos/thumbs/2026-12-11-opera-tree-selfie.jpg",
+          "caption": "Bundled up by a giant tree near the Opera",
+          "lat": 48.20325,
+          "lng": 16.37013
+        },
+        {
           "src": "photos/2026-12-11-secession.jpg",
           "thumb": "photos/thumbs/2026-12-11-secession.jpg",
           "caption": "The Secession's Golden Cabbage",
-          "story": "Built in 1898 for Klimt's breakaway artists. Locals call the gilded laurel dome the Golden Cabbage.",
+          "story": "Built in 1898 for Klimt's breakaway artists, and nicknamed for its gilded laurel dome. Over the door: “Der Zeit ihre Kunst, der Kunst ihre Freiheit” (To every age its art, to art its freedom).",
           "lat": 48.19975,
           "lng": 16.36596
-        },
-        {
-          "src": "photos/2026-12-11-secession-motto.jpg",
-          "thumb": "photos/thumbs/2026-12-11-secession-motto.jpg",
-          "caption": "Der Zeit ihre Kunst, der Kunst ihre Freiheit",
-          "story": "To every age its art, to art its freedom: the Secession's motto over the door.",
-          "lat": 48.19977,
-          "lng": 16.3659
         },
         {
           "src": "photos/2026-12-11-naschmarkt.jpg",
           "thumb": "photos/thumbs/2026-12-11-naschmarkt.jpg",
           "caption": "Christmas at the Naschmarkt",
-          "story": "Vienna's biggest market, about 1.5 km of food stalls along the Wien River.",
+          "story": "Vienna's biggest market, though not its biggest Christmas market. It's mostly food stalls all year, but it still dressed up for the holidays.",
           "lat": 48.19978,
           "lng": 16.36556
         },
@@ -1366,6 +1366,20 @@
           "caption": "Satia in the fallen leaves of Resselpark",
           "lat": 48.19968,
           "lng": 16.37226
+        },
+        {
+          "src": "photos/2026-12-11-reindeer-pair-selfie.jpg",
+          "thumb": "photos/thumbs/2026-12-11-reindeer-pair-selfie.jpg",
+          "caption": "Two glowing reindeer and two cold tourists",
+          "lat": 48.20635,
+          "lng": 16.37092
+        },
+        {
+          "src": "photos/2026-12-11-reindeer-selfie.jpg",
+          "thumb": "photos/thumbs/2026-12-11-reindeer-selfie.jpg",
+          "caption": "This one wanted a close-up",
+          "lat": 48.20646,
+          "lng": 16.37081
         },
         {
           "src": "photos/2026-12-11-graben-chandeliers.jpg",
@@ -1404,9 +1418,18 @@
           "lng": 16.37282
         },
         {
+          "src": "photos/2026-12-11-polar-bears.mp4",
+          "thumb": "photos/thumbs/2026-12-11-polar-bears.jpg",
+          "caption": "Polar bears napping in a bedding shop window",
+          "type": "video",
+          "lat": 48.2094,
+          "lng": 16.3722
+        },
+        {
           "src": "photos/2026-12-11-elaya-piano-room.jpg",
           "thumb": "photos/thumbs/2026-12-11-elaya-piano-room.jpg",
-          "caption": "Our room at elaya, with a piano-key headboard"
+          "caption": "Our room came with a piano-key headboard",
+          "story": "Sweet dreams in C major."
         },
         {
           "src": "photos/2026-12-11-window-view.mp4",
@@ -1438,8 +1461,8 @@
       "share": "photos/2026-12-11-karlskirche-market.jpg"
     }
   ],
-  "version": "0.96.01",
-  "updated": "Dec 12, 9:53 PM",
+  "version": "0.96.02",
+  "updated": "Dec 12, 10:25 PM",
   "markets": [
     {
       "name": "Old Town Square market",
