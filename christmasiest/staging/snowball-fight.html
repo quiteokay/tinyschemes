@@ -56,7 +56,9 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 .splat svg { width: 100%; height: 100%; }
 .msg { text-align: center; font-weight: 700; min-height: 24px; margin-top: 8px; }
 .over { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(20,30,45,.7); padding: 20px; }
-.over .box { background: #fffdf8; border-radius: 20px; padding: 22px; max-width: 380px; text-align: center; }
+.over .box { position: relative; background: #fffdf8; border-radius: 20px; padding: 22px; max-width: 380px; text-align: center; }
+.over .box h2 { padding: 0 30px; }
+.boxx { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #efe9de; color: #1d2420; font-size: 20px; line-height: 36px; cursor: pointer; }
 .over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: #a8322d; }
 .over p { margin: 0 0 6px; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; margin: 12px 0 4px; font-size: 14px; }
@@ -90,7 +92,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   <div class="msg" id="msg"></div>
 </div>
 <div class="splat" id="splat"><svg viewBox="0 0 100 160" preserveAspectRatio="none"><g fill="#fff" opacity=".93"><circle cx="40" cy="70" r="26"/><circle cx="62" cy="58" r="18"/><circle cx="30" cy="96" r="15"/><circle cx="70" cy="90" r="20"/><circle cx="52" cy="42" r="10"/><circle cx="16" cy="60" r="8"/><circle cx="86" cy="70" r="7"/><circle cx="50" cy="118" r="9"/><circle cx="20" cy="30" r="5"/><circle cx="84" cy="118" r="5"/></g></svg></div>
-<div class="over" id="over"><div class="box">
+<div class="over" id="over"><div class="box"><button type="button" class="boxx" id="boxx" aria-label="Close">×</button>
   <h2 id="oh">Snow day in Vienna!</h2>
   <p id="op">The first proper snow has fallen on Vienna, and the whole Gasse is out for a snowball fight. Tap a window to throw. Hit your friends, not the neighbours!</p>
   <p class="lgh" id="lgh">✓ Hit these &nbsp;·&nbsp; ✗ Not these</p>
@@ -111,6 +113,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = /[?&]embed=1/.test(location.search);
   if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("boxx").onclick = function () { if (EMBED) parent.postMessage("closeGame", location.origin); else location.href = "../"; };
   $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var TYPES = {
     kid: { pts: 10, life: 1650, w: 34, say: ["Got 'em!", "Bullseye!", "Treffer! (Hit!)"] },
@@ -175,7 +178,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 
   function pickType() { var tot = 0, k; for (k in TYPES) tot += TYPES[k].w; var r = Math.random() * tot; for (k in TYPES) { r -= TYPES[k].w; if (r < 0) return k; } return "kid"; }
   function spawn() {
-    var free = spots.filter(function (s) { return !s.occ; }); if (!free.length) return;
+    var now = performance.now(), free = spots.filter(function (s) { return !s.occ && !(s.rest > now); }); if (!free.length) return;
     var s = free[Math.floor(Math.random() * free.length)], type = pickType(), T = TYPES[type];
     var speed = Math.max(.75, 1 - (60 - timeLeft) / 150); // targets stay up a bit less as the round goes on, but never under 75%
     s.occ = { type: type }; s.who.innerHTML = ART[type]; s.el.classList.add("up");
@@ -185,7 +188,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
       hide(s);
     }, T.life * speed);
   }
-  function hide(s) { s.el.classList.remove("up"); s.occ = null; clearTimeout(s.timer); setTimeout(function () { if (!s.occ) s.who.innerHTML = ""; }, 180); }
+  function hide(s) { s.el.classList.remove("up"); s.occ = null; clearTimeout(s.timer); s.rest = performance.now() + 650; setTimeout(function () { if (!s.occ) s.who.innerHTML = ""; }, 180); }
   function hitMe() {
     if (!running) return;
     $("splat").classList.add("on"); setTimeout(function () { $("splat").classList.remove("on"); }, 900);
@@ -217,7 +220,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
     if (T.pts > 0) { combo = Math.min(5, combo + 1); say(T.say[Math.floor(Math.random() * T.say.length)] + " +" + pts, "#2f7d4f"); }
     else { combo = 1; say(T.say[Math.floor(Math.random() * T.say.length)] + " " + pts, "#a8322d"); }
     s.fx.textContent = (pts > 0 ? "+" : "") + pts; s.fx.style.color = pts > 0 ? "#fff" : "#ffb3ad"; s.fx.classList.remove("on"); void s.fx.offsetWidth; s.fx.classList.add("on");
-    s.who.insertAdjacentHTML("beforeend", SPLAT); s.occ = null; clearTimeout(s.timer); setTimeout(function () { hide(s); }, 220);
+    s.who.insertAdjacentHTML("beforeend", SPLAT); s.occ = null; s.rest = performance.now() + 900; clearTimeout(s.timer); setTimeout(function () { hide(s); }, 220);
     hud();
   }
   function hud() { $("score").textContent = score; $("combo").textContent = "x" + combo; $("time").textContent = Math.ceil(timeLeft); $("tb").style.width = (timeLeft / 60 * 100) + "%"; $("tb").style.background = timeLeft < 10 ? "#a8322d" : "#2f7d4f"; }
