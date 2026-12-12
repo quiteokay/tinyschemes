@@ -1408,7 +1408,7 @@
         {
           "src": "photos/2026-12-11-piano-headboard.jpg",
           "thumb": "photos/thumbs/2026-12-11-piano-headboard.jpg",
-          "caption": "Our room came with a piano-key headboard",
+          "caption": "Our room came with some piano keys",
           "story": "Sweet dreams in C major."
         },
         {
@@ -1441,8 +1441,8 @@
       "share": "photos/2026-12-11-karlskirche-market.jpg"
     }
   ],
-  "version": "0.97.04",
-  "updated": "Dec 12, 11:18 PM",
+  "version": "0.97.05",
+  "updated": "Dec 12, 11:21 PM",
   "markets": [
     {
       "name": "Old Town Square market",

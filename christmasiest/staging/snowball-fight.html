@@ -66,6 +66,8 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 .legend div.no { background: #f7dcdc; }
 .legend div span::before { content: "✓ "; color: #2f7a45; font-weight: 700; }
 .legend div.no span::before { content: "✗ "; color: #b3261e; }
+.over.cool { pointer-events: none; }
+.over.cool .btn { opacity: .45; }
 .lgh { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #4a544e; }
 .btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: #1f3a2e; color: #fff; margin-top: 12px; }
 .btn.ghost { background: transparent; color: #1d2420; border: 1px solid #d9d2c5; }
@@ -230,6 +232,8 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
     $("oh").textContent = score + " points";
     $("op").textContent = score >= 600 ? "Champion of the Stephansplatz snowball fight!" : score >= 350 ? "Deadly aim. The whole street fears you." : score >= 150 ? "A solid snow day." : "Cold hands, huh? Try again.";
     $("play").textContent = "Another round ❄️"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
+    // ignore taps for a moment so a last throw doesn't hit a button by accident
+    $("over").classList.add("cool"); setTimeout(function () { $("over").classList.remove("cool"); }, 1500);
   }
   $("play").onclick = start;
   $("share").onclick = function () {
