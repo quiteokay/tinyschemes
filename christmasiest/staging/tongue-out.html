@@ -83,6 +83,13 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   function diffAt(sc) { return Math.min(1, sc / P.ramp); }
   function beyond(sc) { return Math.max(0, sc - P.ramp) / P.after; } // keeps growing forever
   function lerp(a, b, t) { return a + (b - a) * t; }
+  // y of the top edge of the head (or tongue) at horizontal offset dx from the head's centre; null = misses the head
+  function headSurface(h, dx) {
+    if (Math.abs(dx) >= h.rx) return null;
+    var y = h.cy - h.ry * Math.sqrt(1 - (dx * dx) / (h.rx * h.rx));
+    if (Math.abs(dx) < h.tw) y = Math.min(y, h.ty);
+    return y;
+  }
   function clamp01(v) { return Math.max(0, Math.min(1, v)); }
   function makeWorld(W, H) { return { W: W, H: H, GROUND: H - 34, px: W / 2, tx: W / 2, items: [], score: 0, dead: false, t: 0, spawnT: .8, id: 0, bird: null, birdT: 3 }; }
   function spawnItem(w, rnd) {
@@ -121,8 +128,15 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
       else { it.y += it.vy * k; it.rot += .02 * k; it.cx = it.x + Math.sin(it.y * .02 + it.sway) * (it.kind === "ice" ? 0 : 14); }
       var dx = it.cx - w.px, dy = it.y - my;
       // icicles and poop: deadly anywhere on the head; flakes: only count if they land on the tongue
-      var hitIce = it.kind === "ice" && Math.abs(it.y + 20 - hy) < 14 && Math.abs(dx) < half;
-      var hitPoop = it.kind === "poop" && Math.abs(it.y - hy) < 12 + it.vy && Math.abs(dx) < half + 4;
+      var hitIce, hitPoop;
+      if (w.HEAD) { // exact head outline: an icicle dies only when its tip actually reaches the drawn head or tongue
+        var surf = headSurface(w.HEAD, dx), tip = it.y + 20, pb = it.y + 6;
+        hitIce = it.kind === "ice" && surf !== null && tip >= surf && tip <= surf + 30 + it.vy * k;
+        hitPoop = it.kind === "poop" && headSurface(w.HEAD, dx * .85) !== null && pb >= headSurface(w.HEAD, dx * .85) && pb <= headSurface(w.HEAD, dx * .85) + 30 + it.vy * k;
+      } else {
+        hitIce = it.kind === "ice" && Math.abs(it.y + 20 - hy) < 14 && Math.abs(dx) < half;
+        hitPoop = it.kind === "poop" && Math.abs(it.y - hy) < 12 + it.vy && Math.abs(dx) < half + 4;
+      }
       var hitFlake = (it.kind === "flake" || it.kind === "gold") && Math.abs(dy) < 18 && Math.abs(dx) < 22;
       if (!it.gone && (hitIce || hitPoop || hitFlake)) {
         it.gone = true;
@@ -136,7 +150,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   }
   /*ENDSIM*/
   var world = null;
-  function newGame() { splats = []; world = makeWorld(W, H); world.MY = mouthY(); world.HY = headTopY(); world.HALF = charSize() * HEADW / 2 - 4; world.LAND = H + 20; world.px = world.tx = px = tx = W / 2; items = world.items; pops = []; score = 0; hurt = 0; depth = 0; state = "play"; $("over").classList.add("hidden"); hud(); }
+  function newGame() { splats = []; world = makeWorld(W, H); world.MY = mouthY(); world.HY = headTopY(); world.HALF = charSize() * HEADW / 2 - 4; world.HEAD = headShape(); world.LAND = H + 20; world.px = world.tx = px = tx = W / 2; items = world.items; pops = []; score = 0; hurt = 0; depth = 0; state = "play"; $("over").classList.add("hidden"); hud(); }
   function hud() { $("score").textContent = score; $("best2").textContent = best; }
   var AC; function blip(f, d, type) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var a = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(f * 1.5, a + d); g.gain.setValueAtTime(.1, a); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + d + .02); } catch (e) {} }
 
@@ -242,6 +256,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   function charTop() { var S = charSize(); return H - S * .97; }
   function mouthY() { return charTop() + .3 * charSize(); }  // tip of the tongue
   function headTopY() { return charTop() + .32 * charSize(); }
+  function headShape() { var S = charSize(), t = charTop(); return { cy: t + .47 * S, rx: .25 * S + 1, ry: .17 * S + 1, tw: .045 * S, ty: t + (.43 - .13) * S }; } // matches drawKid's tipped-back head and tongue
   // The kid faces us. During play he tips his head right back: eyes out of sight, mouth and tongue up.
   // His body is exactly as wide as his head, so it's clear: an icicle anywhere on that column hits his head.
   var HEADW = .5; // head (and body) width as a fraction of the box
