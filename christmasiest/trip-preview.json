@@ -1355,16 +1355,9 @@
           "lng": 16.37226
         },
         {
-          "src": "photos/2026-12-11-reindeer-pair-selfie.jpg",
-          "thumb": "photos/thumbs/2026-12-11-reindeer-pair-selfie.jpg",
-          "caption": "Two glowing reindeer and two cold tourists",
-          "lat": 48.20635,
-          "lng": 16.37092
-        },
-        {
           "src": "photos/2026-12-11-reindeer-selfie.jpg",
           "thumb": "photos/thumbs/2026-12-11-reindeer-selfie.jpg",
-          "caption": "This one wanted a close-up",
+          "caption": "Three glowing reindeer, two cold tourists, and a partridge...",
           "lat": 48.20646,
           "lng": 16.37081
         },
@@ -1405,16 +1398,16 @@
           "lng": 16.37282
         },
         {
-          "src": "photos/2026-12-11-polar-bears.mp4",
-          "thumb": "photos/thumbs/2026-12-11-polar-bears.jpg",
+          "src": "photos/2026-12-11-polar-bears-v2.mp4",
+          "thumb": "photos/thumbs/2026-12-11-polar-bears-v2.jpg",
           "caption": "Polar bears thinking about napping",
           "type": "video",
           "lat": 48.2094,
           "lng": 16.3722
         },
         {
-          "src": "photos/2026-12-11-elaya-piano-room.jpg",
-          "thumb": "photos/thumbs/2026-12-11-elaya-piano-room.jpg",
+          "src": "photos/2026-12-11-piano-headboard.jpg",
+          "thumb": "photos/thumbs/2026-12-11-piano-headboard.jpg",
           "caption": "Our room came with a piano-key headboard",
           "story": "Sweet dreams in C major."
         },
@@ -1448,8 +1441,8 @@
       "share": "photos/2026-12-11-karlskirche-market.jpg"
     }
   ],
-  "version": "0.97.02",
-  "updated": "Dec 12, 10:49 PM",
+  "version": "0.97.03",
+  "updated": "Dec 12, 11:12 PM",
   "markets": [
     {
       "name": "Old Town Square market",
