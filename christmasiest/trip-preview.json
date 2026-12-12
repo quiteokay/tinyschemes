@@ -1337,7 +1337,8 @@
           "thumb": "photos/thumbs/2026-12-11-art-advent-mugs.jpg",
           "caption": "Mugs at Art Advent",
           "lat": 48.19859,
-          "lng": 16.37151
+          "lng": 16.37151,
+          "story": "Each Christmas market has its own mug design, and you pay a €5 deposit for it. We imagine 99% of them end up as souvenirs."
         },
         {
           "src": "photos/2026-12-11-fly-it-like-you-stole-it.jpg",
@@ -1441,8 +1442,8 @@
       "share": "photos/2026-12-11-karlskirche-market.jpg"
     }
   ],
-  "version": "0.97.05",
-  "updated": "Dec 12, 11:21 PM",
+  "version": "0.97.06",
+  "updated": "Dec 12, 11:28 PM",
   "markets": [
     {
       "name": "Old Town Square market",
