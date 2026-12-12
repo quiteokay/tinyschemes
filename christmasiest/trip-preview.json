@@ -1433,7 +1433,7 @@
       "games": [
         {
           "title": "Snowball Fight",
-          "sub": "Tap a window to throw. Hit your friends and the snowmen, beat the throwers to it, and leave Babička and the cat alone.",
+          "sub": "Tap a window to throw. Hit your friends and the snowmen, beat the throwers to it, and leave Oma and the cat alone.",
           "src": "staging/snowball-fight.html?embed=1",
           "photo": "photos/thumbs/2026-12-11-art-advent-mugs.jpg"
         }
@@ -1441,8 +1441,8 @@
       "share": "photos/2026-12-11-karlskirche-market.jpg"
     }
   ],
-  "version": "0.97.03",
-  "updated": "Dec 12, 11:12 PM",
+  "version": "0.97.04",
+  "updated": "Dec 12, 11:18 PM",
   "markets": [
     {
       "name": "Old Town Square market",

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta name="theme-color" content="#1f3a2e">
-<title>Snowball Fight in Old Town (staging)</title>
+<title>Snowball Fight in Vienna (staging)</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -62,6 +62,11 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; margin: 12px 0 4px; font-size: 14px; }
 .legend div { background: #f3eee5; border-radius: 10px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; line-height: 1.2; }
 .legend svg { width: 34px; height: 34px; flex: none; }
+.legend div { background: #e4f0e2; }
+.legend div.no { background: #f7dcdc; }
+.legend div span::before { content: "✓ "; color: #2f7a45; font-weight: 700; }
+.legend div.no span::before { content: "✗ "; color: #b3261e; }
+.lgh { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #4a544e; }
 .btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: #1f3a2e; color: #fff; margin-top: 12px; }
 .btn.ghost { background: transparent; color: #1d2420; border: 1px solid #d9d2c5; }
 .hidden { display: none !important; }
@@ -73,19 +78,20 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   <h1>Snowball Fight</h1>
   <div class="hud"><span>⭐ <span id="score">0</span></span><span>🎯 <span id="combo">x1</span></span><span>⏱ <span id="time">60</span>s</span></div>
   <div class="timebar"><i id="tb"></i></div>
-  <div class="house"><div class="sign">U SNĚHULÁKA · 1726</div><div class="grid" id="wins"></div></div>
+  <div class="house"><div class="sign">ZUM SCHNEEMANN · 1726</div><div class="grid" id="wins"></div></div>
   <div class="house base"><div class="street" id="street"></div></div>
   <div class="ground"></div>
   <div class="msg" id="msg"></div>
 </div>
 <div class="splat" id="splat"><svg viewBox="0 0 100 160" preserveAspectRatio="none"><g fill="#fff" opacity=".93"><circle cx="40" cy="70" r="26"/><circle cx="62" cy="58" r="18"/><circle cx="30" cy="96" r="15"/><circle cx="70" cy="90" r="20"/><circle cx="52" cy="42" r="10"/><circle cx="16" cy="60" r="8"/><circle cx="86" cy="70" r="7"/><circle cx="50" cy="118" r="9"/><circle cx="20" cy="30" r="5"/><circle cx="84" cy="118" r="5"/></g></svg></div>
 <div class="over" id="over"><div class="box">
-  <h2 id="oh">Snow day in Old Town!</h2>
-  <p id="op">The first proper snow has fallen on Prague, and the whole street is out for a snowball fight. Tap a window to throw. Hit your friends, not the neighbours!</p>
+  <h2 id="oh">Snow day in Vienna!</h2>
+  <p id="op">The first proper snow has fallen on Vienna, and the whole Gasse is out for a snowball fight. Tap a window to throw. Hit your friends, not the neighbours!</p>
+  <p class="lgh" id="lgh">✓ Hit these &nbsp;·&nbsp; ✗ Not these</p>
   <div class="legend" id="legend">
     <div data-a="kid"><span>Kid <b>+10</b></span></div><div data-a="snowman"><span>Snowman <b>+5</b></span></div>
     <div data-a="thrower"><span>About to throw: <b>+20</b>, hit them first!</span></div><div data-a="santa"><span>Rare Santa <b>+50</b></span></div>
-    <div data-a="granny"><span>Babička <b>−25</b></span></div><div data-a="cat"><span>Cat <b>−15</b></span></div>
+    <div data-a="granny" class="no"><span>Oma <b>−25</b></span></div><div data-a="cat" class="no"><span>Cat <b>−15</b></span></div>
   </div>
   <button class="btn" id="play">Let's throw! ❄️</button>
   <button class="btn ghost hidden" id="share">Share my score</button>
@@ -100,12 +106,12 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
   $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var TYPES = {
-    kid: { pts: 10, life: 1300, w: 34, say: ["Got 'em!", "Bullseye!", "Zásah! (Hit!)"] },
+    kid: { pts: 10, life: 1300, w: 34, say: ["Got 'em!", "Bullseye!", "Treffer! (Hit!)"] },
     thrower: { pts: 20, life: 1250, w: 14, warn: true, say: ["Got 'em first!", "Too quick for them!"] },
     snowman: { pts: 5, life: 2000, w: 14, say: ["Poor Mr Snowman.", "Off with his hat!"] },
     santa: { pts: 50, life: 900, w: 3, say: ["You got Santa!"] },
-    granny: { pts: -25, life: 1500, w: 15, say: ["Neee! Not babička!", "She'll tell your mother!"] },
-    cat: { pts: -15, life: 1300, w: 10, say: ["Mňau! Leave the cat alone!"] }
+    granny: { pts: -25, life: 1500, w: 15, say: ["Na geh! Not Oma!", "She'll tell your mother!"] },
+    cat: { pts: -15, life: 1300, w: 10, say: ["Miau! Leave the cat alone!"] }
   };
 
   var SK = "#f2d2b6", INK = "#1d2420";
@@ -222,12 +228,12 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
     running = false; spots.forEach(hide);
     if (score > best) { best = score; try { localStorage.setItem("snowballBest", best); } catch (e) {} $("best").textContent = best; }
     $("oh").textContent = score + " points";
-    $("op").textContent = score >= 600 ? "Champion of the Old Town Square snowball fight!" : score >= 350 ? "Deadly aim. The whole street fears you." : score >= 150 ? "A solid snow day." : "Cold hands, huh? Try again.";
-    $("legend").classList.add("hidden"); $("play").textContent = "Another round ❄️"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
+    $("op").textContent = score >= 600 ? "Champion of the Stephansplatz snowball fight!" : score >= 350 ? "Deadly aim. The whole street fears you." : score >= 150 ? "A solid snow day." : "Cold hands, huh? Try again.";
+    $("play").textContent = "Another round ❄️"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
   $("play").onclick = start;
   $("share").onclick = function () {
-    var text = "I scored " + score + " in a snowball fight in Prague's Old Town ☃️❄️ (and only hit babička a little)";
+    var text = "I scored " + score + " in a snowball fight in Vienna ☃️❄️ (and only hit Oma a little)";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
