@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f3a2e">
+<title>Find the Gnomes (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; --red: #c8102e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #14241c; color: #fff; font: 16px/1.45 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 720px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
+.sub { margin: 0 0 12px; opacity: .85; font-size: 15px; }
+/* level picker */
+.levels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lvl { position: relative; border: 0; padding: 0; border-radius: 16px; overflow: hidden; cursor: pointer; aspect-ratio: 4 / 3; background: #223; text-align: left; }
+.lvl img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+.lvl:active img { transform: scale(1.04); }
+.lvl .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 8px; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+.lvl .cap b { display: block; font: 700 16px/1.15 var(--serif); }
+.lvl .cap span { font-size: 12px; opacity: .9; }
+.lvl .diff { position: absolute; top: 8px; left: 8px; font: 700 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.92); color: #1d2420; }
+.lvl .diff.expert { background: var(--red); color: #fff; }
+.lvl .best { position: absolute; top: 8px; right: 8px; font: 700 11px var(--sans); padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.6); }
+/* game */
+.hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.hud .found { font: 700 18px var(--serif); }
+.hud .found b { color: var(--gold); }
+.hud .time { font-weight: 700; font-variant-numeric: tabular-nums; opacity: .9; }
+.tools { display: flex; gap: 6px; }
+.tools button { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); border-radius: 12px; padding: 7px 11px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.view { position: relative; overflow: hidden; border-radius: 16px; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.world img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.gnome { position: absolute; pointer-events: none; transform: translate(-50%, -88%); filter: saturate(.8) brightness(.93); opacity: .94; }
+.gnome svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ring { position: absolute; pointer-events: none; border: 3px solid var(--gold); border-radius: 50%; box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 14px rgba(242,207,91,.8); transform: translate(-50%, -50%) scale(.2); opacity: 0; transition: transform .35s cubic-bezier(.2,1.5,.4,1), opacity .2s; }
+.ring.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.ring::after { content: "✓"; position: absolute; right: -10%; top: -14%; width: 38%; aspect-ratio: 1; border-radius: 50%; background: var(--gold); color: #1d2420; font-weight: 800; display: grid; place-items: center; font-size: 60%; }
+.hintring { position: absolute; pointer-events: none; border: 3px dashed #fff; border-radius: 50%; transform: translate(-50%, -50%); animation: hint 1.2s ease-in-out 3; opacity: 0; }
+@keyframes hint { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+.miss { position: absolute; pointer-events: none; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); animation: miss .5s forwards; }
+@keyframes miss { to { transform: scale(2); opacity: 0; } }
+.tray { display: flex; gap: 4px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+.tray i { width: 26px; height: 30px; opacity: .25; transition: opacity .3s, transform .3s; }
+.tray i.got { opacity: 1; transform: scale(1.1); }
+.tray i svg { width: 100%; height: 100%; }
+.help { text-align: center; font-size: 13px; opacity: .7; margin-top: 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: #1f3a2e; border: 1px solid rgba(242,207,91,.5); color: #fff; padding: 9px 16px; border-radius: 999px; font-weight: 700; opacity: 0; transition: .25s; pointer-events: none; z-index: 30; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.win { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(10,20,14,.7); padding: 20px; }
+.win .box { max-width: 360px; width: 100%; text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(31,58,46,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(242,207,91,.4); }
+.win h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 6px; color: var(--gold); }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1d2420; margin-top: 10px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+
+  <section id="menu">
+    <h1>Find the Gnomes</h1>
+    <p class="sub">Ten little gnomes have sneaked into our Vienna photos. Pinch to zoom, drag to look around, and tap a gnome when you spot it. They hide somewhere new every game.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="hud">
+      <div class="found"><b id="nf">0</b> / 10 gnomes</div>
+      <div class="time" id="time">0:00</div>
+      <div class="tools"><button id="hint" title="Hint (+15 seconds)">💡 Hint</button><button id="quit" title="Back to the photos">✕</button></div>
+    </div>
+    <div class="view" id="view"><div class="world" id="world"><img id="photo" alt=""></div></div>
+    <div class="tray" id="tray"></div>
+    <p class="help">Pinch or double-tap to zoom · drag to look around · tap a gnome</p>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<div class="win hidden" id="win"><div class="box">
+  <h2>All 10 found!</h2>
+  <p id="wtext" style="margin:0 0 4px"></p>
+  <p id="wbest" style="margin:0;opacity:.8;font-size:14px"></p>
+  <button class="btn" id="again">Play again (new hiding spots)</button>
+  <button class="btn ghost" id="other">Pick another photo</button>
+  <button class="btn ghost" id="share">Share my time</button>
+</div></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var SCENES = [
+    { id: "karlskirche", src: "../photos/2026-12-11-karlskirche-market.jpg", name: "Karlskirche market", note: "Big sky, lots of stalls", diff: "Easy", size: .034, top: .3 },
+    { id: "graben", src: "../photos/2026-12-11-graben-chandeliers.jpg", name: "The Graben", note: "Crowds under the chandeliers", diff: "Medium", size: .028, top: .25 },
+    { id: "spittelberg", src: "../photos/2026-12-10-spittelberg-lane.jpg", name: "Spittelberg lane", note: "Stars, stalls and shoppers", diff: "Medium", size: .036, top: .2 },
+    { id: "gnomestall", src: "../photos/2026-12-11-gnomes.jpg", name: "The gnome stall", note: "Ours are hiding among the real ones", diff: "Expert", size: .04, top: 0 }
+  ];
+  var HATS = ["#c8102e", "#1f6fd1", "#2f8a4f", "#7a3fb0", "#e07a1f", "#d4a017"];
+  function gnomeSVG(hat, coat, flip) {
+    return '<svg viewBox="0 0 40 56" xmlns="http://www.w3.org/2000/svg"' + (flip ? ' style="transform:scaleX(-1)"' : '') + '>' +
+      '<ellipse cx="20" cy="54" rx="13" ry="2.5" fill="rgba(0,0,0,.3)"/>' +
+      '<path d="M8 54 Q8 38 20 36 Q32 38 32 54Z" fill="' + coat + '" stroke="#1b1b2a" stroke-width="1.6"/>' +
+      '<rect x="12" y="50" width="6" height="5" rx="2" fill="#5a3a22" stroke="#1b1b2a" stroke-width="1.2"/><rect x="22" y="50" width="6" height="5" rx="2" fill="#5a3a22" stroke="#1b1b2a" stroke-width="1.2"/>' +
+      '<path d="M10 30 Q20 52 30 30 Q26 34 20 34 Q14 34 10 30Z" fill="#fff" stroke="#1b1b2a" stroke-width="1.6"/>' +
+      '<circle cx="20" cy="29" r="4.2" fill="#f2a58e" stroke="#1b1b2a" stroke-width="1.4"/>' +
+      '<circle cx="16" cy="25.5" r="1.3" fill="#1b1b2a"/><circle cx="24" cy="25.5" r="1.3" fill="#1b1b2a"/>' +
+      '<path d="M8 25 Q12 2 30 3 Q24 10 32 25 Z" fill="' + hat + '" stroke="#1b1b2a" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<rect x="7" y="23" width="26" height="4" rx="2" fill="#fff" stroke="#1b1b2a" stroke-width="1.2"/>' +
+      '<circle cx="30.5" cy="3.5" r="2.6" fill="#fff" stroke="#1b1b2a" stroke-width="1.2"/></svg>';
+  }
+  var best = {}; try { best = JSON.parse(localStorage.getItem("gnomeBest") || "{}"); } catch (e) {}
+  function fmt(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  function drawLevels() {
+    $("levels").innerHTML = SCENES.map(function (sc, i) {
+      return '<button class="lvl" data-i="' + i + '"><img src="' + sc.src + '" alt="" loading="lazy"><span class="diff' + (sc.diff === "Expert" ? " expert" : "") + '">' + sc.diff + '</span>' +
+        (best[sc.id] ? '<span class="best">Best ' + fmt(best[sc.id]) + '</span>' : '') + '<span class="cap"><b>' + sc.name + '</b><span>' + sc.note + '</span></span></button>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".lvl"), function (b) { b.onclick = function () { start(+b.dataset.i); }; });
+  }
+  drawLevels();
+
+  // ---------- game state ----------
+  var scene, gnomes, found, t0, timer, penalty, IW, IH, view = $("view"), world = $("world"), img = $("photo");
+  var VW, VH, s = 1, minS = 1, tx = 0, ty = 0;
+  function layout() {
+    VW = view.clientWidth;
+    var maxH = Math.max(260, innerHeight - view.getBoundingClientRect().top - 90);
+    VH = Math.round(Math.min(maxH, VW * 1.3));
+    view.style.height = VH + "px";
+    minS = Math.max(VW / IW, VH / IH); // cover the viewport
+    world.style.width = IW + "px"; world.style.height = IH + "px";
+    s = Math.max(s, minS); clampPan(); apply();
+  }
+  function clampPan() { tx = Math.min(0, Math.max(VW - IW * s, tx)); ty = Math.min(0, Math.max(VH - IH * s, ty)); }
+  function apply() { world.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")"; }
+  function zoomAt(cx, cy, ns) {
+    ns = Math.max(minS, Math.min(minS * 6, ns));
+    var wx = (cx - tx) / s, wy = (cy - ty) / s; s = ns; tx = cx - wx * s; ty = cy - wy * s; clampPan(); apply();
+  }
+  function placeGnomes() {
+    gnomes = []; var tries = 0, gw = IW * scene.size;
+    while (gnomes.length < 10 && tries++ < 2000) {
+      var x = gw + Math.random() * (IW - 2 * gw), y = IH * scene.top + gw * 1.4 + Math.random() * (IH * (1 - scene.top) - gw * 1.6);
+      if (gnomes.some(function (g) { return Math.hypot(g.x - x, g.y - y) < gw * 3.2; })) continue;
+      var size = gw * (.8 + Math.random() * .45);
+      gnomes.push({ x: x, y: y, w: size, hat: HATS[Math.floor(Math.random() * HATS.length)], coat: ["#3a6ea5", "#6b4a2f", "#2f6b45", "#8a2f2f", "#555c6b"][Math.floor(Math.random() * 5)], flip: Math.random() < .5, found: false });
+    }
+    Array.prototype.forEach.call(world.querySelectorAll(".gnome,.ring,.hintring,.miss"), function (n) { n.remove(); });
+    gnomes.forEach(function (g) {
+      var d = document.createElement("div"); d.className = "gnome"; d.style.left = g.x + "px"; d.style.top = g.y + "px"; d.style.width = g.w + "px"; d.innerHTML = gnomeSVG(g.hat, g.coat, g.flip); world.appendChild(d);
+      var r = document.createElement("div"); r.className = "ring"; var rs = g.w * 1.9; r.style.left = g.x + "px"; r.style.top = (g.y - g.w * .55) + "px"; r.style.width = rs + "px"; r.style.height = rs + "px"; world.appendChild(r); g.ring = r;
+    });
+    $("tray").innerHTML = gnomes.map(function (g) { return '<i>' + gnomeSVG(g.hat, g.coat, false) + '</i>'; }).join("");
+  }
+  function start(i) {
+    scene = SCENES[i]; found = 0; penalty = 0; $("nf").textContent = 0;
+    $("menu").classList.add("hidden"); $("game").classList.remove("hidden"); $("win").classList.add("hidden");
+    img.onload = function () {
+      IW = img.naturalWidth; IH = img.naturalHeight; s = 0; tx = 0; ty = 0; layout(); s = minS; tx = (VW - IW * s) / 2; ty = (VH - IH * s) / 2; clampPan(); apply();
+      placeGnomes(); t0 = performance.now(); clearInterval(timer); timer = setInterval(tick, 250); tick();
+    };
+    img.src = scene.src; if (img.complete && img.naturalWidth) img.onload();
+    scrollTo(0, 0);
+  }
+  function elapsed() { return (performance.now() - t0) / 1000 + penalty; }
+  function tick() { $("time").textContent = fmt(elapsed()); }
+  var tt; function toast(m) { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { $("toast").classList.remove("on"); }, 1400); }
+  var AC; function ding(f) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime; [1, 1.5].forEach(function (m, k) { var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(.0001, t + k * .08); g.gain.exponentialRampToValueAtTime(.15, t + k * .08 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + k * .08 + .35); o.connect(g); g.connect(AC.destination); o.start(t + k * .08); o.stop(t + k * .08 + .4); }); } catch (e) {} }
+  var CHEERS = ["Gotcha!", "Found one!", "Hallo, little gnome!", "Erwischt! (Caught!)", "There you are!", "Sharp eyes!"];
+  function tapAt(cx, cy) {
+    var wx = (cx - tx) / s, wy = (cy - ty) / s, hitR = function (g) { return Math.max(g.w * .75, 22 / s); };
+    var g = gnomes.filter(function (q) { return !q.found && Math.hypot(q.x - wx, (q.y - q.w * .55) - wy) < hitR(q); })[0];
+    if (g) {
+      g.found = true; found++; g.ring.classList.add("on"); $("nf").textContent = found;
+      $("tray").children[gnomes.indexOf(g)].classList.add("got"); ding(660 + found * 40);
+      toast(found === 10 ? "That's all ten! 🎉" : CHEERS[Math.floor(Math.random() * CHEERS.length)] + " " + found + "/10");
+      if (found === 10) setTimeout(win, 700);
+    } else {
+      var m = document.createElement("div"); m.className = "miss"; m.style.left = wx + "px"; m.style.top = wy + "px"; m.style.transform = "scale(" + 1 / s + ")"; world.appendChild(m); setTimeout(function () { m.remove(); }, 600);
+    }
+  }
+  function win() {
+    clearInterval(timer); var t = elapsed(), isBest = !best[scene.id] || t < best[scene.id];
+    if (isBest) { best[scene.id] = t; try { localStorage.setItem("gnomeBest", JSON.stringify(best)); } catch (e) {} }
+    $("wtext").textContent = "You found every gnome at " + scene.name + " in " + fmt(t) + (penalty ? " (including " + penalty + "s of hints)." : ".");
+    $("wbest").textContent = isBest ? "🏆 New best for this photo!" : "Best: " + fmt(best[scene.id]);
+    $("win").classList.remove("hidden");
+  }
+  $("hint").onclick = function () {
+    var left = gnomes.filter(function (g) { return !g.found; }); if (!left.length) return;
+    var g = left[Math.floor(Math.random() * left.length)], h = document.createElement("div"), r = Math.max(IW, IH) * .12;
+    // a loose circle near (not exactly on) the gnome
+    var ox = (Math.random() - .5) * r * .6, oy = (Math.random() - .5) * r * .6;
+    h.className = "hintring"; h.style.left = (g.x + ox) + "px"; h.style.top = (g.y + oy) + "px"; h.style.width = r * 2 + "px"; h.style.height = r * 2 + "px"; h.style.borderWidth = (3 / s) + "px";
+    world.appendChild(h); setTimeout(function () { h.remove(); }, 3800);
+    penalty += 15; tick(); toast("Somewhere in that circle… (+15s)");
+  };
+  function back() { clearInterval(timer); $("win").classList.add("hidden"); $("game").classList.add("hidden"); $("menu").classList.remove("hidden"); drawLevels(); }
+  $("quit").onclick = back; $("other").onclick = back;
+  $("again").onclick = function () { start(SCENES.indexOf(scene)); };
+  $("share").onclick = function () {
+    var text = "I found all 10 gnomes hiding at " + scene.name + " in " + fmt(best[scene.id] && $("wbest").textContent.indexOf("New best") >= 0 ? best[scene.id] : elapsed()) + " 🔍🎅";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+
+  // ---------- pan / pinch / tap ----------
+  var pts = {}, start0 = null, pinch0 = null, lastTap = 0, lastP = null;
+  function local(e) { var r = view.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  view.addEventListener("pointerdown", function (e) {
+    view.setPointerCapture(e.pointerId); pts[e.pointerId] = local(e);
+    var ids = Object.keys(pts);
+    if (ids.length === 1) start0 = { p: local(e), tx: tx, ty: ty, t: Date.now(), moved: false };
+    if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), s: s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, tx: tx, ty: ty }; if (start0) start0.moved = true; }
+  });
+  view.addEventListener("pointermove", function (e) {
+    if (!pts[e.pointerId]) return; pts[e.pointerId] = local(e); var ids = Object.keys(pts);
+    if (ids.length >= 2 && pinch0) {
+      var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      var ns = Math.max(minS, Math.min(minS * 6, pinch0.s * d / pinch0.d)), wx = (pinch0.mx - pinch0.tx) / pinch0.s, wy = (pinch0.my - pinch0.ty) / pinch0.s;
+      s = ns; tx = mx - wx * s; ty = my - wy * s; clampPan(); apply();
+    } else if (start0) {
+      var p = pts[e.pointerId], dx = p.x - start0.p.x, dy = p.y - start0.p.y;
+      if (Math.hypot(dx, dy) > 8) start0.moved = true;
+      if (start0.moved) { tx = start0.tx + dx; ty = start0.ty + dy; clampPan(); apply(); }
+    }
+  });
+  function up(e) {
+    var p = pts[e.pointerId]; delete pts[e.pointerId];
+    if (Object.keys(pts).length < 2) pinch0 = null;
+    if (start0 && !start0.moved && Object.keys(pts).length === 0 && Date.now() - start0.t < 450 && p) {
+      var now = Date.now();
+      if (now - lastTap < 300 && lastP && Math.hypot(p.x - lastP.x, p.y - lastP.y) < 30) { zoomAt(p.x, p.y, s * 2.2); lastTap = 0; }
+      else { lastTap = now; lastP = p; tapAt(p.x, p.y); }
+    }
+    if (Object.keys(pts).length === 0) start0 = null;
+  }
+  view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+  view.addEventListener("wheel", function (e) { e.preventDefault(); var p = local(e); zoomAt(p.x, p.y, s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+  document.addEventListener("touchmove", function (e) { if (e.target.closest && e.target.closest(".view")) e.preventDefault(); }, { passive: false });
+  addEventListener("resize", function () { if (IW) layout(); });
+})();
+</script>
+</body>
+</html>
