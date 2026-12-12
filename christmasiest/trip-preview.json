@@ -1249,10 +1249,197 @@
         }
       ],
       "share": "photos/2026-12-10-hot-dog-mural.jpg"
+    },
+    {
+      "date": "2026-12-11",
+      "place": "vienna",
+      "title": "Pancakes, the Golden Cabbage and Art Advent",
+      "lede": "A late checkout, then one long loop on foot: pancakes by Stephansdom, down Kärntner Straße to the Secession and the Naschmarkt, the Art Advent market at the Karlskirche, back up the Graben under its chandeliers, and Asian-fusion burgers to end the day.",
+      "text": "A late checkout, then one long loop on foot: pancakes by Stephansdom, down Kärntner Straße to the Secession and the Naschmarkt, the Art Advent market at the Karlskirche, back up the Graben under its chandeliers, and Asian-fusion burgers to end the day.",
+      "stops": [
+        {
+          "name": "Mae Aurel Stephansplatz",
+          "lat": 48.20846,
+          "lng": 16.3748
+        },
+        {
+          "name": "Art Advent, Karlsplatz",
+          "lat": 48.1988,
+          "lng": 16.3714
+        },
+        {
+          "name": "Shiso Burger",
+          "lat": 48.21087,
+          "lng": 16.37249
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-11-mae-aurel-pancakes.jpg",
+          "thumb": "photos/thumbs/2026-12-11-mae-aurel-pancakes.jpg",
+          "caption": "Pancakes at Mae Aurel, by the cathedral",
+          "story": "One stack with berries and one with bacon and syrup, a block from Stephansdom.",
+          "lat": 48.20853,
+          "lng": 16.37489
+        },
+        {
+          "src": "photos/2026-12-11-stephansdom.jpg",
+          "thumb": "photos/thumbs/2026-12-11-stephansdom.jpg",
+          "caption": "Stephansdom and its zigzag roof",
+          "story": "The cathedral roof is covered in about 230,000 glazed tiles.",
+          "lat": 48.20856,
+          "lng": 16.37433
+        },
+        {
+          "src": "photos/2026-12-11-roof-eagle.jpg",
+          "thumb": "photos/thumbs/2026-12-11-roof-eagle.jpg",
+          "caption": "The Habsburg double-headed eagle, in roof tiles",
+          "story": "Look up from the south side of the square to see it.",
+          "lat": 48.20855,
+          "lng": 16.37433
+        },
+        {
+          "src": "photos/2026-12-11-stephansplatz-stall.jpg",
+          "thumb": "photos/thumbs/2026-12-11-stephansplatz-stall.jpg",
+          "caption": "Decorations made from natural materials at the Stephansplatz market",
+          "lat": 48.20816,
+          "lng": 16.3728
+        },
+        {
+          "src": "photos/2026-12-11-kangaroo-shirts.jpg",
+          "thumb": "photos/thumbs/2026-12-11-kangaroo-shirts.jpg",
+          "caption": "No kangaroos in Austria",
+          "story": "Vienna's favorite souvenir joke, on every shirt rack along Kärntner Straße.",
+          "lat": 48.20609,
+          "lng": 16.37135
+        },
+        {
+          "src": "photos/2026-12-11-secession.jpg",
+          "thumb": "photos/thumbs/2026-12-11-secession.jpg",
+          "caption": "The Secession's Golden Cabbage",
+          "story": "Built in 1898 for Klimt's breakaway artists. Locals call the gilded laurel dome the Golden Cabbage.",
+          "lat": 48.19975,
+          "lng": 16.36596
+        },
+        {
+          "src": "photos/2026-12-11-secession-motto.jpg",
+          "thumb": "photos/thumbs/2026-12-11-secession-motto.jpg",
+          "caption": "Der Zeit ihre Kunst, der Kunst ihre Freiheit",
+          "story": "To every age its art, to art its freedom: the Secession's motto over the door.",
+          "lat": 48.19977,
+          "lng": 16.3659
+        },
+        {
+          "src": "photos/2026-12-11-naschmarkt.jpg",
+          "thumb": "photos/thumbs/2026-12-11-naschmarkt.jpg",
+          "caption": "Christmas at the Naschmarkt",
+          "story": "Vienna's biggest market, about 1.5 km of food stalls along the Wien River.",
+          "lat": 48.19978,
+          "lng": 16.36556
+        },
+        {
+          "src": "photos/2026-12-11-karlskirche-market.jpg",
+          "thumb": "photos/thumbs/2026-12-11-karlskirche-market.jpg",
+          "caption": "The Karlskirche and the Art Advent market",
+          "story": "Stalls of art and crafts in front of the green-domed baroque church.",
+          "lat": 48.19883,
+          "lng": 16.37091
+        },
+        {
+          "src": "photos/2026-12-11-art-advent-mugs.jpg",
+          "thumb": "photos/thumbs/2026-12-11-art-advent-mugs.jpg",
+          "caption": "Mugs at Art Advent",
+          "lat": 48.19859,
+          "lng": 16.37151
+        },
+        {
+          "src": "photos/2026-12-11-fly-it-like-you-stole-it.jpg",
+          "thumb": "photos/thumbs/2026-12-11-fly-it-like-you-stole-it.jpg",
+          "caption": "Fly it like you stole it",
+          "story": "Aviator gifts at the Luftstriegler stall.",
+          "lat": 48.19882,
+          "lng": 16.37174
+        },
+        {
+          "src": "photos/2026-12-11-resselpark-leaves.jpg",
+          "thumb": "photos/thumbs/2026-12-11-resselpark-leaves.jpg",
+          "caption": "Satia in the fallen leaves of Resselpark",
+          "lat": 48.19968,
+          "lng": 16.37226
+        },
+        {
+          "src": "photos/2026-12-11-graben-chandeliers.jpg",
+          "thumb": "photos/thumbs/2026-12-11-graben-chandeliers.jpg",
+          "caption": "The Graben's giant chandeliers",
+          "story": "Each Advent the Graben is lit by huge chandeliers hung over the street.",
+          "lat": 48.20809,
+          "lng": 16.37116
+        },
+        {
+          "src": "photos/2026-12-11-painted-mcdonalds.jpg",
+          "thumb": "photos/thumbs/2026-12-11-painted-mcdonalds.jpg",
+          "caption": "Even the McDonald's gets a painted palace",
+          "lat": 48.2081,
+          "lng": 16.37115
+        },
+        {
+          "src": "photos/2026-12-11-stephansplatz-dusk.jpg",
+          "thumb": "photos/thumbs/2026-12-11-stephansplatz-dusk.jpg",
+          "caption": "Stephansplatz market at dusk",
+          "lat": 48.20842,
+          "lng": 16.37205
+        },
+        {
+          "src": "photos/2026-12-11-gnomes.jpg",
+          "thumb": "photos/thumbs/2026-12-11-gnomes.jpg",
+          "caption": "Gnomes, gnomes, gnomes",
+          "lat": 48.20818,
+          "lng": 16.37291
+        },
+        {
+          "src": "photos/2026-12-11-lichthaeuschen.jpg",
+          "thumb": "photos/thumbs/2026-12-11-lichthaeuschen.jpg",
+          "caption": "Wiener Lichthäuschen: little glowing houses",
+          "lat": 48.20816,
+          "lng": 16.37282
+        },
+        {
+          "src": "photos/2026-12-11-elaya-piano-room.jpg",
+          "thumb": "photos/thumbs/2026-12-11-elaya-piano-room.jpg",
+          "caption": "Our room at elaya, with a piano-key headboard"
+        },
+        {
+          "src": "photos/2026-12-11-window-view.mp4",
+          "thumb": "photos/thumbs/2026-12-11-window-view.jpg",
+          "caption": "The view from our window: Stephansdom's spire over the rooftops",
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-11-shiso-burger.jpg",
+          "thumb": "photos/thumbs/2026-12-11-shiso-burger.jpg",
+          "caption": "Shiso Burger and sweet potato fries",
+          "story": "Asian-fusion burgers on Hoher Markt, a minute from the hotel.",
+          "lat": 48.21093,
+          "lng": 16.37262
+        }
+      ],
+      "quote": {
+        "text": "Wien, Wien, nur du allein. (Vienna, Vienna, only you alone.)",
+        "by": "Rudolf Sieczyński, song, 1912"
+      },
+      "games": [
+        {
+          "title": "Kaffeehaus",
+          "sub": "Learn each Viennese coffee from the recipe card, then make the orders from memory. Earn tips for every cup you get right.",
+          "src": "staging/kaffeehaus.html?embed=1",
+          "photo": "photos/thumbs/2026-12-11-art-advent-mugs.jpg"
+        }
+      ],
+      "share": "photos/2026-12-11-karlskirche-market.jpg"
     }
   ],
-  "version": "0.94.01",
-  "updated": "Dec 12, 1:56 AM",
+  "version": "0.96.01",
+  "updated": "Dec 12, 9:53 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -1327,6 +1514,22 @@
       "lng": 16.3547,
       "dates": [
         "2026-12-10"
+      ]
+    },
+    {
+      "name": "Stephansplatz market",
+      "lat": 48.2083,
+      "lng": 16.373,
+      "dates": [
+        "2026-12-11"
+      ]
+    },
+    {
+      "name": "Art Advent, Karlsplatz",
+      "lat": 48.1988,
+      "lng": 16.3714,
+      "dates": [
+        "2026-12-11"
       ]
     }
   ]

@@ -72,7 +72,7 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
 </head>
 <body>
 <header><div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Café Kaffeehaus</h1>
   <div class="hud"><span>☕ Drink <span id="dn">1</span>/11</span><span id="mode"></span><span>💶 <span id="tips">0</span> tips</span></div>
   <div class="timebar"><i id="tb"></i></div>
@@ -110,12 +110,16 @@ main { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(36px + env(
     <ul class="menu" id="menu"></ul>
     <button class="btn" id="again">Another shift ☕</button>
     <button class="btn ghost" id="share">Share my tips</button>
+    <button class="btn ghost hidden" id="allg">All games</button>
   </section>
 </main>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; $("allg").classList.remove("hidden"); }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var ING = {
     esp: { n: "Espresso", c: "#3b1f12", h: 16 }, dbl: { n: "Double espresso", c: "#2e170d", h: 28 }, wat: { n: "Hot water", c: "#7a4a2c", h: 26 },
     crm: { n: "Splash of cream", c: "#d9b48a", h: 7 }, mlk: { n: "Steamed milk", c: "#e6cfae", h: 30 }, fom: { n: "Milk foam", c: "#fbf5ea", h: 16 },
