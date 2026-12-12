@@ -69,7 +69,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Snowball Fight</h1>
   <div class="hud"><span>⭐ <span id="score">0</span></span><span>🎯 <span id="combo">x1</span></span><span>⏱ <span id="time">60</span>s</span></div>
   <div class="timebar"><i id="tb"></i></div>
@@ -89,12 +89,16 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   </div>
   <button class="btn" id="play">Let's throw! ❄️</button>
   <button class="btn ghost hidden" id="share">Share my score</button>
-  <p style="font-size:13px;color:#66706a;margin:10px 0 0">Best: <b id="best">0</b></p>
+  <button class="btn ghost hidden" id="allg">All games</button>
+  <p style="font-size:13px;color:#66706a;margin:10px 0 0">best: <b id="best">0</b></p>
 </div></div>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var TYPES = {
     kid: { pts: 10, life: 1300, w: 34, say: ["Got 'em!", "Bullseye!", "Zásah! (Hit!)"] },
     thrower: { pts: 20, life: 1250, w: 14, warn: true, say: ["Got 'em first!", "Too quick for them!"] },
@@ -219,7 +223,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
     if (score > best) { best = score; try { localStorage.setItem("snowballBest", best); } catch (e) {} $("best").textContent = best; }
     $("oh").textContent = score + " points";
     $("op").textContent = score >= 600 ? "Champion of the Old Town Square snowball fight!" : score >= 350 ? "Deadly aim. The whole street fears you." : score >= 150 ? "A solid snow day." : "Cold hands, huh? Try again.";
-    $("legend").classList.add("hidden"); $("play").textContent = "Another round ❄️"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+    $("legend").classList.add("hidden"); $("play").textContent = "Another round ❄️"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
   $("play").onclick = start;
   $("share").onclick = function () {

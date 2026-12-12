@@ -1254,14 +1254,9 @@
       "date": "2026-12-11",
       "place": "vienna",
       "title": "Pancakes, the Golden Cabbage and Art Advent",
-      "lede": "We slept in, then ate pancakes that didn't survive the trip to our table. After that came gnomes, kangaroo jokes, a golden cabbage, a lot of glowing reindeer, and burgers a minute from our door. Vienna, you're spoiling us.",
-      "text": "We slept in, then ate pancakes that didn't survive the trip to our table. After that came gnomes, kangaroo jokes, a golden cabbage, a lot of glowing reindeer, and burgers a minute from our door. Vienna, you're spoiling us.",
+      "lede": "We slept in, then set off on foot: gnomes, kangaroo jokes, a golden cabbage, a lot of glowing reindeer, and burgers a minute from our door. Vienna, you're spoiling us.",
+      "text": "We slept in, then set off on foot: gnomes, kangaroo jokes, a golden cabbage, a lot of glowing reindeer, and burgers a minute from our door. Vienna, you're spoiling us.",
       "stops": [
-        {
-          "name": "Mae Aurel Stephansplatz",
-          "lat": 48.20846,
-          "lng": 16.3748
-        },
         {
           "name": "Art Advent, Karlsplatz",
           "lat": 48.1988,
@@ -1275,14 +1270,6 @@
       ],
       "photos": [
         {
-          "src": "photos/2026-12-11-pancakes-duo.jpg",
-          "thumb": "photos/thumbs/2026-12-11-pancakes-duo.jpg",
-          "caption": "Pancakes at Mae Aurel",
-          "story": "The berry stack's pistachio cream was sliding off one side. Our waiter must have taken the corner a little too fast. The bacon stack arrived fully intact.",
-          "lat": 48.20853,
-          "lng": 16.37489
-        },
-        {
           "src": "photos/2026-12-11-stephansdom.jpg",
           "thumb": "photos/thumbs/2026-12-11-stephansdom.jpg",
           "caption": "Stephansdom and its zigzag roof",
@@ -1293,18 +1280,18 @@
         {
           "src": "photos/2026-12-11-roof-eagle.jpg",
           "thumb": "photos/thumbs/2026-12-11-roof-eagle.jpg",
-          "caption": "The double-headed eagle, in roof tiles",
-          "story": "Even the roof is showing off: the Habsburg eagle, done in glazed tiles.",
+          "caption": "Two eagles: one for Vienna, one for Austria",
+          "story": "They went onto the roof in 1950, after the cathedral was rebuilt from its 1945 fire. Look closely: Austria's eagle faces the wrong way, apparently just to make the pair symmetrical.",
           "lat": 48.20855,
           "lng": 16.37433
         },
         {
           "src": "photos/2026-12-11-stephansplatz-stall.jpg",
           "thumb": "photos/thumbs/2026-12-11-stephansplatz-stall.jpg",
-          "caption": "We have a gnome problem",
+          "caption": "Gnomes",
           "lat": 48.20816,
           "lng": 16.3728,
-          "story": "This stall is a fraction of the gnomes we've seen in Vienna, but they're the cutest so far."
+          "story": "This stall is a fraction of the gnomes we've seen in Vienna."
         },
         {
           "src": "photos/2026-12-11-kangaroo-shirts.jpg",
@@ -1317,7 +1304,7 @@
         {
           "src": "photos/2026-12-11-opera-tree-selfie.jpg",
           "thumb": "photos/thumbs/2026-12-11-opera-tree-selfie.jpg",
-          "caption": "Bundled up by a giant tree near the Opera",
+          "caption": "Probably prettier at night",
           "lat": 48.20325,
           "lng": 16.37013
         },
@@ -1333,7 +1320,7 @@
           "src": "photos/2026-12-11-naschmarkt.jpg",
           "thumb": "photos/thumbs/2026-12-11-naschmarkt.jpg",
           "caption": "Christmas at the Naschmarkt",
-          "story": "Vienna's biggest market, though not its biggest Christmas market. It's mostly food stalls all year, but it still dressed up for the holidays.",
+          "story": "Vienna's biggest market, though not a Christmas market. It's mostly food stalls all year, but it still dressed up for the holidays.",
           "lat": 48.19978,
           "lng": 16.36556
         },
@@ -1420,7 +1407,7 @@
         {
           "src": "photos/2026-12-11-polar-bears.mp4",
           "thumb": "photos/thumbs/2026-12-11-polar-bears.jpg",
-          "caption": "Polar bears napping in a bedding shop window",
+          "caption": "Polar bears thinking about napping",
           "type": "video",
           "lat": 48.2094,
           "lng": 16.3722
@@ -1452,17 +1439,17 @@
       },
       "games": [
         {
-          "title": "Kaffeehaus",
-          "sub": "Learn each Viennese coffee from the recipe card, then make the orders from memory. Earn tips for every cup you get right.",
-          "src": "staging/kaffeehaus.html?embed=1",
+          "title": "Snowball Fight",
+          "sub": "Tap a window to throw. Hit your friends and the snowmen, beat the throwers to it, and leave Babička and the cat alone.",
+          "src": "staging/snowball-fight.html?embed=1",
           "photo": "photos/thumbs/2026-12-11-art-advent-mugs.jpg"
         }
       ],
       "share": "photos/2026-12-11-karlskirche-market.jpg"
     }
   ],
-  "version": "0.96.02",
-  "updated": "Dec 12, 10:25 PM",
+  "version": "0.97.01",
+  "updated": "Dec 12, 10:47 PM",
   "markets": [
     {
       "name": "Old Town Square market",
