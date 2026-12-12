@@ -132,7 +132,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .pstory { margin-top: 12px; display: grid; gap: 22px; }
 .ps { margin: 0; }
 .psimg { all: unset; display: block; position: relative; cursor: zoom-in; width: 100%; border-radius: 12px; overflow: hidden; background: var(--line); }
-.psimg img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: cover; }
+.psimg img { display: block; width: 100%; height: auto; }
 .psimg .play { position: absolute; inset: 0; display: grid; place-items: center; }
 .psimg .play span { width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; font-size: 22px; padding-left: 4px; box-sizing: border-box; }
 .ps figcaption { margin-top: 8px; font-size: .95em; line-height: 1.45; }
@@ -327,7 +327,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "0.97";
+  var PAGE_VER = "0.98";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -371,11 +371,12 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       (x.games || []).forEach(function (g) { HUB.push({ title: g.title, sub: g.sub, photo: g.photo, tag: tag, src: g.src }); });
     });
     // each game keeps its own best score in this browser; show it on the tile
-    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, "sachertorte-stack": { k: "sacherBest", of: "∞" }, "schnitzel-smash": { k: "schnitzelBest", of: "900" }, "ankeruhr-says": { k: "ankeruhrBest", of: "∞" }, hotcoco: { k: "hcg-best", of: "18" } };
+    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, "sachertorte-stack": { k: "sacherBest", of: "∞" }, "schnitzel-smash": { k: "schnitzelBest", of: "900" }, "ankeruhr-says": { k: "ankeruhrBest", of: "∞" }, kaffeehaus: { k: "kaffeeBest2", unit: "€" }, "snowball-fight": { k: "snowballBest", of: "∞" }, hotcoco: { k: "hcg-best", of: "18" } };
     function bestOf(g) {
       try {
         var b = g.hotcoco ? BEST.hotcoco : BEST[(g.src || "").replace(/^.*\/|\.html.*$/g, "")]; if (!b) return "";
         var v = localStorage.getItem(b.k); if (!v || v === "0") return "";
+        if (b.unit) return "Best: " + b.unit + (+v).toLocaleString("en-US") + " tips";
         var of = b.of || (b.ofKey && localStorage.getItem(b.ofKey)); return "Best: " + (+v).toLocaleString("en-US") + (of ? "/" + of : "");
       } catch (e) { return ""; }
     }
