@@ -108,12 +108,12 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
   $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var TYPES = {
-    kid: { pts: 10, life: 1300, w: 34, say: ["Got 'em!", "Bullseye!", "Treffer! (Hit!)"] },
-    thrower: { pts: 20, life: 1250, w: 14, warn: true, say: ["Got 'em first!", "Too quick for them!"] },
-    snowman: { pts: 5, life: 2000, w: 14, say: ["Poor Mr Snowman.", "Off with his hat!"] },
-    santa: { pts: 50, life: 900, w: 3, say: ["You got Santa!"] },
-    granny: { pts: -25, life: 1500, w: 15, say: ["Na geh! Not Oma!", "She'll tell your mother!"] },
-    cat: { pts: -15, life: 1300, w: 10, say: ["Miau! Leave the cat alone!"] }
+    kid: { pts: 10, life: 1650, w: 34, say: ["Got 'em!", "Bullseye!", "Treffer! (Hit!)"] },
+    thrower: { pts: 20, life: 1500, w: 14, warn: true, say: ["Got 'em first!", "Too quick for them!"] },
+    snowman: { pts: 5, life: 2200, w: 14, say: ["Poor Mr Snowman.", "Off with his hat!"] },
+    santa: { pts: 50, life: 1500, w: 3, say: ["You got Santa!"] },
+    granny: { pts: -25, life: 1650, w: 15, say: ["Na geh! Not Oma!", "She'll tell your mother!"] },
+    cat: { pts: -15, life: 1450, w: 10, say: ["Miau! Leave the cat alone!"] }
   };
 
   var SK = "#f2d2b6", INK = "#1d2420";
@@ -172,7 +172,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   function spawn() {
     var free = spots.filter(function (s) { return !s.occ; }); if (!free.length) return;
     var s = free[Math.floor(Math.random() * free.length)], type = pickType(), T = TYPES[type];
-    var speed = Math.max(.6, 1 - (60 - timeLeft) / 110);
+    var speed = Math.max(.75, 1 - (60 - timeLeft) / 150); // targets stay up a bit less as the round goes on, but never under 75%
     s.occ = { type: type }; s.who.innerHTML = ART[type]; s.el.classList.add("up");
     s.timer = setTimeout(function () {
       if (!s.occ) return;
