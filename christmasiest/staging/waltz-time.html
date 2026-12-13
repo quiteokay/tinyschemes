@@ -70,7 +70,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       <button class="btn ghost hidden" id="share">Share my score</button><br>
       <button class="btn ghost hidden" id="allg">All games</button>
       <p class="bestl">best: <b id="bestv">0</b> of <b id="maxv">…</b></p>
-      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 5 · piano keys</p>
+      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 6 · piano keys</p>
     </div></div>
   </div>
   <div class="piano" id="piano"></div>
@@ -79,6 +79,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
   var EMBED = /[?&]embed=1/.test(location.search);
   if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
   $("boxx").onclick = function () { if (EMBED) parent.postMessage("closeGame", location.origin); else location.href = "../"; };
@@ -95,7 +96,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   var AC = null, t0 = 0, notes = [], beats = [], running = false, score = 0, combo = 0, maxCombo = 0, hits = 0, total = 0, best = 0, fx = [], judge = null, laneGlow = KEYS.map(function () { return 0; }), held = {}, maxScore = 0;
   var LEAD = 1.9; // seconds a note takes to fall to the ring
   try { best = +localStorage.getItem("waltzBest3") || 0; } catch (e) {}
-  $("bestv").textContent = best;
+  $("bestv").textContent = fmt(best);
   var bgc = document.createElement("canvas"), bx = bgc.getContext("2d");
 
   function kx(i) { return X0 + KEYS[i].u * WW; }
@@ -211,7 +212,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   }
   // ---------- play ----------
   function setJudge(text, color) { judge = { text: text, color: color, life: 1 }; }
-  function hud() { $("score").textContent = score; $("combo").textContent = combo; }
+  function hud() { $("score").textContent = fmt(score); $("combo").textContent = combo; }
   function press(l) {
     var p = keyEls[l]; p.classList.add("down"); held[l] = true;
     laneGlow[l] = 1;
@@ -329,11 +330,11 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     running = false;
     var acc = total ? Math.round(hits / total * 100) : 0;
     if (score > best) { best = score; try { localStorage.setItem("waltzBest3", best); } catch (e) {} }
-    $("oh").textContent = score + " points";
+    $("oh").textContent = fmt(score) + " points";
     $("op").textContent = acc >= 90 ? "Strauss himself would ask you to dance." : acc >= 70 ? "Ready for the Opera Ball." : acc >= 45 ? "A few stepped-on toes, but charming." : "Maybe start with the polka.";
     $("ox").textContent = "";
-    $("sA").textContent = acc + "%"; $("sC").textContent = maxCombo; $("sB").textContent = best; $("stats").classList.remove("hidden");
-    $("play").textContent = "Dance again"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("bestv").textContent = best; $("over").classList.remove("hidden");
+    $("sA").textContent = acc + "%"; $("sC").textContent = maxCombo; $("sB").textContent = fmt(best); $("stats").classList.remove("hidden");
+    $("play").textContent = "Dance again"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("bestv").textContent = fmt(best); $("over").classList.remove("hidden");
     $("over").classList.add("cool"); setTimeout(function () { $("over").classList.remove("cool"); }, 1500);
   }
   var ptrKey = {};
@@ -350,7 +351,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   build(); $("maxv").textContent = maxScore.toLocaleString("en-US");
   $("play").onclick = start;
   $("share").onclick = function () {
-    var text = "I scored " + score + " playing the Blue Danube in Waltz Time 💃🕺🎻";
+    var text = "I scored " + fmt(score) + " of " + fmt(maxScore) + " playing the Blue Danube in Waltz Time 💃🕺🎻";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
