@@ -173,6 +173,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .pstack img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; }
 .pstack span { position: absolute; top: -9px; right: -9px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #a8322d; color: #fff; font: 700 12px/22px Inter, system-ui; text-align: center; }
 .ppin { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.35); background: #ccc; cursor: pointer; }
+.ppin-s { width: 30px !important; height: 30px !important; }
 .ppin img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb video { max-width: 100vw; max-height: 100vh; max-height: 100dvh; background: #000; }
 .cvwrap { position: relative; }
@@ -335,7 +336,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "1.10.06";
+  var PAGE_VER = "1.10.07";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -432,7 +433,14 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, detectRetina: true, attribution: "Tiles © Esri" }).addTo(map);
     var route = visited.map(function (id) { return byId[id]; });
     var pts = route.map(function (p) { return [p.lat, p.lng]; });
-    L.polyline(pts, { color: "#a8322d", weight: 3, dashArray: "6 8", opacity: .9 }).addTo(map);
+    // the train route we actually took between each pair of cities (falls back to a straight line)
+    var RAIL = T.rail || {};
+    for (var ri = 1; ri < route.length; ri++) {
+      var leg = RAIL[route[ri - 1].id + "-" + route[ri].id], fwd = !!leg;
+      if (!leg) { leg = RAIL[route[ri].id + "-" + route[ri - 1].id]; if (leg) leg = leg.slice().reverse(); }
+      var line = leg ? leg.map(function (q) { return [q[1], q[0]]; }) : [pts[ri - 1], pts[ri]];
+      L.polyline(line, { color: "#a8322d", weight: 3, dashArray: "6 8", opacity: .9 }).addTo(map);
+    }
     var cityMarkers = {};
     route.forEach(function (p, i) {
       var isNow = p === cur;
@@ -579,6 +587,12 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       L.marker([c.lat, c.lng], { zIndexOffset: 1000, icon: L.divIcon({ className: "", iconSize: [56, 56], iconAnchor: [28, 62],
         html: '<div class="pstack"><img src="' + esc((ph.filter(function (q) { return q.cover; })[0] || ph[0]).thumb || (ph.filter(function (q) { return q.cover; })[0] || ph[0]).src) + '" alt=""><span>' + ph.length + "</span></div>" }) })
         .on("click", function () { focusCity(id); }).addTo(stackLayer);
+    });
+    // photos taken between cities (from the train) get their own small pins along the route
+    photoList.forEach(function (ph, n) {
+      if (ph.lat == null || visited.some(function (id) { return near(ph, id); })) return;
+      L.marker([ph.lat, ph.lng], { icon: L.divIcon({ className: "", html: '<div class="ppin ppin-s"><img src="' + esc(ph.thumb || ph.src) + '" alt=""></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), title: ph.caption })
+        .on("click", function () { window.__show(n); }).addTo(stackLayer);
     });
     function pins() { var z = map.getZoom() >= 13 || (focused && map.getZoom() >= 11);
       if (z) { if (!map.hasLayer(pinLayer)) pinLayer.addTo(map); if (map.hasLayer(stackLayer)) map.removeLayer(stackLayer); }
