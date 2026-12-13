@@ -17,6 +17,14 @@
       "flag": "🇦🇹",
       "lat": 48.2082,
       "lng": 16.3738
+    },
+    {
+      "id": "hallstatt",
+      "name": "Hallstatt",
+      "country": "Austria",
+      "flag": "🇦🇹",
+      "lat": 47.5622,
+      "lng": 13.6493
     }
   ],
   "days": [
@@ -1791,8 +1799,8 @@
       "share": "photos/2026-12-12-rathaus-tree-v2.jpg"
     }
   ],
-  "version": "1.08.01",
-  "updated": "Dec 13, 9:11 PM",
+  "version": "1.09.01",
+  "updated": "Dec 13, 9:25 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -1933,5 +1941,9 @@
         "2026-12-12"
       ]
     }
-  ]
+  ],
+  "now": {
+    "place": "hallstatt",
+    "since": "2026-12-13"
+  }
 }

@@ -133,6 +133,14 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .ps { margin: 0; }
 .psimg { all: unset; display: block; position: relative; cursor: zoom-in; width: 100%; border-radius: 12px; overflow: hidden; background: var(--line); }
 .psimg img { display: block; width: 100%; height: auto; }
+/* Live Photos: a short silent loop laid over the still, played only while on screen */
+.photos button .loopv, .psimg .loopv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s; pointer-events: none; }
+.photos button .loopv.on, .psimg .loopv.on { opacity: 1; }
+.lbloops { position: fixed; pointer-events: none; z-index: 1; }
+.lbloops video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .45s; }
+.lbloops video.on { opacity: 1; }
+.lb.zoomed .lbloops, .lb.moving .lbloops { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .loopv, .lbloops { display: none; } }
 .psimg .play { position: absolute; inset: 0; display: grid; place-items: center; }
 .psimg .play span { width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; font-size: 22px; padding-left: 4px; box-sizing: border-box; }
 .ps figcaption { margin-top: 8px; font-size: .95em; line-height: 1.45; }
@@ -266,7 +274,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   <div class="wrap">
     <p class="kicker" id="who">Satia &amp; Anthony</p>
     <h1>The Christmasiest Trip</h1>
-    <p class="sub">A December of Christmas markets across Central Europe. Here's what we've been up to so far…</p>
+    <p class="sub">A December of Christmas markets across Česko, Österreich, and Deutschland. Here's what we've been up to so far…</p>
     <div class="now" id="now"><span class="dot"></span><span>Now in …</span></div><a class="scrollcue" href="#timeline">See our days <span>↓</span></a>
     <div class="stats" id="stats"></div>
   </div>
@@ -289,7 +297,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   <button class="x" id="lbx" aria-label="Close">×</button>
   <button class="prev" id="lbp" aria-label="Previous photo">‹</button>
   <div class="lbend" id="lbend" hidden><div class="lbend-tree">🎄</div><b>Fin… for now</b><p>That's every photo so far. More coming as the markets keep calling.</p><span>Love, Satia &amp; Anthony</span><button type="button" id="lbendx">Back to the trip</button><button type="button" id="lbendtop">See them again from the start</button></div>
-  <img id="lbimg" alt=""><video id="lbvid" controls playsinline preload="metadata" hidden></video>
+  <img id="lbimg" alt=""><div class="lbloops" id="lbloops" hidden><video class="lbl" muted playsinline preload="auto"></video></div><video id="lbvid" controls playsinline preload="metadata" hidden></video>
   <div class="lbtext"><p id="lbcap"></p><p id="lbstory"></p><p id="lbhint" style="color:#aaa;font-size:12px;margin-top:6px">Tap the photo to hide the text · pinch to zoom · swipe for more</p></div>
   <button class="next" id="lbn" aria-label="Next photo">›</button>
 </div>
@@ -327,7 +335,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "1.08";
+  var PAGE_VER = "1.09";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -371,7 +379,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       (x.games || []).forEach(function (g) { HUB.push({ title: g.title, sub: g.sub, photo: g.photo, tag: tag, src: g.src }); });
     });
     // each game keeps its own best score in this browser; show it on the tile
-    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, "sachertorte-stack": { k: "sacherBest", of: "∞" }, "schnitzel-smash": { k: "schnitzelBest", of: "900" }, "ankeruhr-says": { k: "ankeruhrBest", of: "∞" }, kaffeehaus: { k: "kaffeeBest2", unit: "€" }, "snowball-fight": { k: "snowballBest", of: "∞" }, hotcoco: { k: "hcg-best", of: "18" } };
+    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, "sachertorte-stack": { k: "sacherBest", of: "∞" }, "schnitzel-smash": { k: "schnitzelBest", of: "900" }, "ankeruhr-says": { k: "ankeruhrBest", of: "∞" }, kaffeehaus: { k: "kaffeeBest2", unit: "€" }, "snowball-fight": { k: "snowballBest", of: "∞" }, "waltz-time": { k: "waltzBest3", of: "20,000" }, hotcoco: { k: "hcg-best", of: "18" } };
     function bestOf(g) {
       try {
         var b = g.hotcoco ? BEST.hotcoco : BEST[(g.src || "").replace(/^.*\/|\.html.*$/g, "")]; if (!b) return "";
@@ -500,13 +508,13 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var dd = d(x.date), el = document.createElement("article"); el.className = "day"; el.id = "dec" + Number(x.date.slice(8));
       var photos = x.photos.map(function (ph) {
         var n = photoList.push(ph) - 1;
-        return '<button type="button" data-n="' + n + '" aria-label="' + esc(ph.caption) + '"><img loading="lazy" src="' + esc(ph.thumb || ph.src) + '" alt="' + esc(ph.caption) + '">' + (ph.type === "video" ? '<span class="play"><span>▶</span></span>' : "") + "</button>";
+        return '<button type="button" data-n="' + n + '" aria-label="' + esc(ph.caption) + '"><img loading="lazy" src="' + esc(ph.thumb || ph.src) + '" alt="' + esc(ph.caption) + '">' + (ph.loop && ph.type !== "video" ? '<video class="loopv" muted playsinline preload="none" data-src="' + esc(ph.loop) + '" aria-hidden="true"></video>' : "") + (ph.type === "video" ? '<span class="play"><span>▶</span></span>' : "") + "</button>";
       }).join("");
       // story days: a short intro, then the photos run down the page with their own words underneath
       var story = !!x.lede, sn = photoList.length - x.photos.length;
       var storyHtml = story ? '<div class="vtog" role="group" aria-label="Photo view"><button type="button" data-view="story">Story</button><button type="button" data-view="grid">Grid</button></div><div class="pstory">' + x.photos.map(function (ph, i) {
         var n = sn + i;
-        return '<figure class="ps"><button type="button" class="psimg" data-n="' + n + '" aria-label="' + esc(ph.caption) + '"><img loading="lazy" decoding="async" src="' + esc(ph.type === "video" ? (ph.thumb || "") : ph.src) + '" alt="' + esc(ph.caption) + '">' + (ph.type === "video" ? '<span class="play"><span>▶</span></span>' : "") + '</button><figcaption><b>' + esc(ph.caption) + "</b>" + (ph.story ? '<span class="pst">' + esc(ph.story) + '</span><button type="button" class="more" hidden>more</button>' : "") + "</figcaption></figure>";
+        return '<figure class="ps"><button type="button" class="psimg" data-n="' + n + '" aria-label="' + esc(ph.caption) + '"><img loading="lazy" decoding="async" src="' + esc(ph.type === "video" ? (ph.thumb || "") : ph.src) + '" alt="' + esc(ph.caption) + '">' + (ph.loop && ph.type !== "video" ? '<video class="loopv" muted playsinline preload="none" data-src="' + esc(ph.loop) + '" aria-hidden="true"></video>' : "") + (ph.type === "video" ? '<span class="play"><span>▶</span></span>' : "") + '</button><figcaption><b>' + esc(ph.caption) + "</b>" + (ph.story ? '<span class="pst">' + esc(ph.story) + '</span><button type="button" class="more" hidden>more</button>' : "") + "</figcaption></figure>";
       }).join("") + "</div>" : "";
       el.innerHTML = '<div class="date"><b>' + dd.day + "</b><span>" + dd.mon + '</span></div><div class="entry" tabindex="0"><h4>' + esc(x.title) + "</h4>" + (story ? '<p class="tx lede">' + esc(x.lede) + "</p>" : String(x.text).split(/\n\s*\n/).map(function (q) { return '<p class="tx">' + esc(q) + "</p>"; }).join("")) +
         (x.stops.length ? '<div class="stops">' + x.stops.map(function (s) { return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + " " + p.name) + '" target="_blank" rel="noopener">📍 ' + esc(s.name) + "</a>"; }).join("") + "</div>" : "") +
@@ -584,6 +592,20 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     function zReset(anim) { zs = 1; zx = 0; zy = 0; zApply(anim); }
     // zoom to scale s, keeping the screen point (px, py) still
     function zTo(s, px, py, anim) { s = Math.max(1, Math.min(5, s)); var cx = px - innerWidth / 2, cy = py - innerHeight / 2; zx = cx - (cx - zx) * s / zs; zy = cy - (cy - zy) * s / zs; zs = s; if (zs <= 1.01) { zs = 1; zx = zy = 0; } zClamp(); zApply(anim); }
+    // live photos in full screen: a looping video laid exactly over the still, hidden while zoomed or swiping
+    var lbL = document.getElementById("lbloops"), lbLoopT = null;
+    function lbFit() { var r = document.getElementById("lbimg").getBoundingClientRect(); lbL.style.left = r.left + "px"; lbL.style.top = r.top + "px"; lbL.style.width = r.width + "px"; lbL.style.height = r.height + "px"; }
+    function lbLoopStop() { clearTimeout(lbLoopT); lbL.hidden = true; Array.prototype.forEach.call(lbL.querySelectorAll("video"), function (x) { x.pause(); x.classList.remove("on"); x.style.zIndex = ""; x._handing = false; }); }
+    function lbLoopStart(src) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.__twinLoop) return;
+      var v = lbL.querySelector("video.lbl"), im = document.getElementById("lbimg");
+      if (!v._twin) { v.dataset.src = src; window.__twinLoop(v); }
+      if (v.dataset.src !== src || v.src.indexOf(src) < 0) { v.dataset.src = src; v.src = v._twin.src = src; }
+      v._active = v; v.currentTime = 0;
+      function go() { lbFit(); lbL.hidden = false; v.play().catch(function () {}); }
+      if (im.complete && im.naturalWidth) lbLoopT = setTimeout(go, 60); else im.addEventListener("load", function once() { im.removeEventListener("load", once); lbLoopT = setTimeout(go, 60); });
+    }
+    addEventListener("resize", function () { if (!lbL.hidden) lbFit(); });
     function show(n) { zReset(false);
       var im = document.getElementById("lbimg"), vd = document.getElementById("lbvid"), en = document.getElementById("lbend"); vd.pause();
       // past the last photo: a little "fin, for now" card instead of looping back to the start
@@ -593,10 +615,41 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       cur_n = Math.max(0, n); var ph = photoList[cur_n];
       if (ph.type === "video") { im.hidden = true; vd.hidden = false; vd.poster = ph.thumb || ""; vd.src = ph.src; vd.play().catch(function () {}); }
       else { vd.hidden = true; vd.removeAttribute("src"); im.hidden = false; im.src = ph.src; im.alt = ph.caption; }
+      lbLoopStop(); if (ph.loop && ph.type !== "video") lbLoopStart(ph.loop);
       document.getElementById("lbcap").textContent = ph.caption; var lst = document.getElementById("lbstory"); lst.textContent = ph.story || ""; lst.classList.remove("open");
       document.getElementById("lbp").hidden = cur_n === 0; document.getElementById("lbn").hidden = false; lb.hidden = false; document.documentElement.classList.add("fsopen"); }
     tl.addEventListener("click", function (e) { var b = e.target.closest(".photos button, .psimg"); if (b) show(+b.dataset.n); });
-    function closeLb() { zReset(false); lb.hidden = true; document.getElementById("lbvid").pause(); if (!document.querySelector(".fs")) document.documentElement.classList.remove("fsopen"); }
+    (function liveLoops() {
+      if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Each loop gets a twin video. Just before one copy ends, the twin starts from the beginning and fades in on top,
+      // so the end crossfades straight into the start (no flash of the still photo).
+      window.__twinLoop = setup;
+      function setup(v) {
+        var w = v.cloneNode(false); w.removeAttribute("data-io"); v.parentNode.insertBefore(w, v.nextSibling);
+        v.src = w.src = v.dataset.src; w.preload = "auto";
+        v._twin = w; w._twin = v; v._root = w._root = v; v._active = v;
+        [v, w].forEach(function (x) {
+          x.addEventListener("playing", function () { x.classList.add("on"); });
+          x.addEventListener("timeupdate", function () {
+            if (v._active !== x || x._handing || !x.duration || x.currentTime < x.duration - .5) return;
+            x._handing = true; var t = x._twin;
+            t.style.zIndex = 2; x.style.zIndex = 1; t.currentTime = 0;
+            t.play().catch(function () {}); v._active = t;
+          });
+          x.addEventListener("ended", function () { x._handing = false; x.classList.remove("on"); });
+        });
+      }
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) { if (!v._twin) setup(v); v._active.play().catch(function () {}); }
+          else { v.pause(); if (v._twin) v._twin.pause(); }
+        });
+      }, { threshold: .5 });
+      function scan() { Array.prototype.forEach.call(tl.querySelectorAll(".loopv[data-src]:not([data-io])"), function (v) { if (v._root && v._root !== v) return; v.setAttribute("data-io", ""); io.observe(v); }); }
+      scan(); new MutationObserver(scan).observe(tl, { childList: true, subtree: true });
+    })();
+    function closeLb() { lbLoopStop(); zReset(false); lb.hidden = true; document.getElementById("lbvid").pause(); if (!document.querySelector(".fs")) document.documentElement.classList.remove("fsopen"); }
     window.__show = show;
     document.getElementById("lbx").onclick = closeLb;
     document.getElementById("lbendx").onclick = closeLb;
@@ -610,6 +663,8 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     im0 = document.getElementById("lbimg"); im0.addEventListener("click", function () { if (Date.now() - lastTouch < 800) return; clearTimeout(capT); capT = setTimeout(function () { lb.classList.toggle("nocap"); }, 260); });
     var sx = null, sy = 0, swiped = false, im0 = document.getElementById("lbimg"), pinch = null, pan = null, lastTap = 0, lastTouch = 0, sw = im0;
     function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    lb.addEventListener("touchstart", function () { lb.classList.add("moving"); }, { passive: true });
+    lb.addEventListener("touchend", function () { setTimeout(function () { lb.classList.remove("moving"); if (!lbL.hidden) lbFit(); }, 350); }, { passive: true });
     lb.addEventListener("touchstart", function (e) {
       lastTouch = Date.now();
       sw = lb.classList.contains("atend") ? document.getElementById("lbend") : im0.hidden ? document.getElementById("lbvid") : im0;

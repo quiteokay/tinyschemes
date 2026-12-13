@@ -17,6 +17,14 @@
       "flag": "🇦🇹",
       "lat": 48.2082,
       "lng": 16.3738
+    },
+    {
+      "id": "hallstatt",
+      "name": "Hallstatt",
+      "country": "Austria",
+      "flag": "🇦🇹",
+      "lat": 47.5622,
+      "lng": 13.6493
     }
   ],
   "days": [
@@ -1440,10 +1448,359 @@
         }
       ],
       "share": "photos/2026-12-11-karlskirche-market.jpg"
+    },
+    {
+      "date": "2026-12-12",
+      "place": "vienna",
+      "title": "A clock, a waltz and seven Christmas markets",
+      "lede": "Our last full day in Vienna. We caught the Anker Clock's noon parade, followed the canal's street art to Hundertwasser's wobbly house, then went market-hopping after dark: six more Christmas markets, a couple waltzing in lights, and red heart trees.",
+      "text": "Our last full day in Vienna. We caught the Anker Clock's noon parade, followed the canal's street art to Hundertwasser's wobbly house, then went market-hopping after dark: six more Christmas markets, a couple waltzing in lights, and red heart trees.",
+      "stops": [
+        {
+          "name": "Anker Clock",
+          "lat": 48.21046,
+          "lng": 16.37329
+        },
+        {
+          "name": "Hundertwasserhaus",
+          "lat": 48.20766,
+          "lng": 16.39432
+        },
+        {
+          "name": "Belvedere Christmas market",
+          "lat": 48.1897,
+          "lng": 16.3815
+        },
+        {
+          "name": "Wiener Christkindlmarkt, Rathausplatz",
+          "lat": 48.2104,
+          "lng": 16.3592
+        },
+        {
+          "name": "Lanz Lamian",
+          "lat": 48.2109,
+          "lng": 16.3729
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-12-anker-clock-parade.mp4",
+          "thumb": "photos/thumbs/2026-12-12-anker-clock-parade.jpg",
+          "caption": "The Anker Clock's noon parade",
+          "story": "At noon all twelve figures cross the bridge to music. Look familiar? Some of them were in Thursday's game, \"Ankeruhr Says.\" The full 11-minute video was sped up to fit in 1 minute, so ignore the hyper-speed camera shake.",
+          "type": "video",
+          "lat": 48.21046,
+          "lng": 16.37329
+        },
+        {
+          "src": "photos/2026-12-12-anker-crowd.jpg",
+          "thumb": "photos/thumbs/2026-12-12-anker-crowd.jpg",
+          "caption": "Half of Vienna came to watch too",
+          "lat": 48.21058,
+          "lng": 16.37322
+        },
+        {
+          "src": "photos/2026-12-12-satia-waving-v2.mp4",
+          "thumb": "photos/thumbs/2026-12-12-satia-waving-v2.jpg",
+          "caption": "Spot Satia waving from our window, ten floors up",
+          "type": "video"
+        },
+        {
+          "src": "photos/2026-12-12-fiaker-santa-hats-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-fiaker-santa-hats-v2.jpg",
+          "caption": "Even the Fiaker horses wear Santa hats",
+          "loop": "photos/2026-12-12-fiaker-santa-hats-loop.mp4",
+          "lat": 48.20962,
+          "lng": 16.37177
+        },
+        {
+          "src": "photos/2026-12-12-carrot-ginger-bread-bowl-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-carrot-ginger-bread-bowl-v2.jpg",
+          "caption": "Carrot ginger soup in a bread bowl",
+          "story": "You eat the bowl too.",
+          "lat": 48.20833,
+          "lng": 16.37249
+        },
+        {
+          "src": "photos/2026-12-12-canal-duck-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-canal-duck-v2.jpg",
+          "caption": "A rubber duck on the Danube Canal",
+          "story": "The canal walls are a legal graffiti zone, so the art changes all the time.",
+          "lat": 48.21202,
+          "lng": 16.37833
+        },
+        {
+          "src": "photos/2026-12-12-canal-rooster-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-canal-rooster-v2.jpg",
+          "caption": "Cock-a-doodle-doo",
+          "lat": 48.21202,
+          "lng": 16.37835
+        },
+        {
+          "src": "photos/2026-12-12-motto-am-fluss.jpg",
+          "thumb": "photos/thumbs/2026-12-12-motto-am-fluss.jpg",
+          "caption": "Snack break by the Danube Canal",
+          "story": "Motto am Fluss on the Danube Canal makes a fine backdrop for eating something out of a paper bag.",
+          "lat": 48.21213,
+          "lng": 16.37814
+        },
+        {
+          "src": "photos/2026-12-12-hundertwasserhaus-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-hundertwasserhaus-v2.jpg",
+          "caption": "The Hundertwasserhaus",
+          "story": "Hundertwasser hated straight lines, so the floors wobble and trees grow out of the windows.",
+          "lat": 48.20761,
+          "lng": 16.3942
+        },
+        {
+          "src": "photos/2026-12-12-hundertwasser-village-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-hundertwasser-village-v2.jpg",
+          "caption": "Hundertwasser Village",
+          "lat": 48.20774,
+          "lng": 16.39419
+        },
+        {
+          "src": "photos/2026-12-12-hundertwasser-towers.jpg",
+          "thumb": "photos/thumbs/2026-12-12-hundertwasser-towers.jpg",
+          "caption": "Skyscrapers that refuse to stand up straight",
+          "story": "Another Hundertwasser print: not a straight line in sight.",
+          "lat": 48.20789,
+          "lng": 16.39421
+        },
+        {
+          "src": "photos/2026-12-12-hundertwasser-print-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-hundertwasser-print-v2.jpg",
+          "caption": "More Hundertwasser, framed",
+          "lat": 48.20792,
+          "lng": 16.39416
+        },
+        {
+          "src": "photos/2026-12-12-cupcakes-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-cupcakes-v2.jpg",
+          "caption": "Giant Cupcake Candles",
+          "lat": 48.20795,
+          "lng": 16.39422
+        },
+        {
+          "src": "photos/2026-12-12-hundertwasser-tree-tenants.jpg",
+          "thumb": "photos/thumbs/2026-12-12-hundertwasser-tree-tenants.jpg",
+          "caption": "Trees living on the balconies",
+          "story": "Hundertwasser invited trees to move in as \"tree tenants\". They've been growing out of the walls ever since.",
+          "lat": 48.20735,
+          "lng": 16.39378
+        },
+        {
+          "src": "photos/2026-12-12-belvedere-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-belvedere-v2.jpg",
+          "caption": "The Belvedere",
+          "story": "A Baroque palace built in the early 1700s as the summer residence of Prince Eugene of Savoy, Austria's great general (not a king, though he lived like one). The Upper Belvedere was finished in 1723 and is now an art museum, home to Klimt's The Kiss.",
+          "lat": 48.18982,
+          "lng": 16.38124
+        },
+        {
+          "src": "photos/2026-12-12-chocolate-tools-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-chocolate-tools-v2.jpg",
+          "caption": "Chocolate tools",
+          "story": "Anthony ate one of the Schlüssel (keys) seen in the bottom middle.",
+          "lat": 48.18963,
+          "lng": 16.38151
+        },
+        {
+          "src": "photos/2026-12-12-kaiserliche-suende.jpg",
+          "thumb": "photos/thumbs/2026-12-12-kaiserliche-suende.jpg",
+          "caption": "Expectation: a \"Little Imperial Sin\"",
+          "story": "A waffle cup filled with eggnog liqueur and topped with whipped cream. Reality is in the next photo.",
+          "lat": 48.18968,
+          "lng": 16.38148
+        },
+        {
+          "src": "photos/2026-12-12-belvedere-punsch-selfie-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-belvedere-punsch-selfie-v2.jpg",
+          "caption": "Reality: a thimble-sized Imperial Sin",
+          "lat": 48.18972,
+          "lng": 16.38152
+        },
+        {
+          "src": "photos/2026-12-12-waltzing-light-couple-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-waltzing-light-couple-v2.jpg",
+          "caption": "A couple waltzing in lights at Schwarzenbergplatz",
+          "story": "They inspired today's game, Waltz Time.",
+          "lat": 48.19896,
+          "lng": 16.37626
+        },
+        {
+          "src": "photos/2026-12-12-tiny-christmas-houses.jpg",
+          "thumb": "photos/thumbs/2026-12-12-tiny-christmas-houses.jpg",
+          "caption": "A tiny Christmas village, cigar shop included",
+          "lat": 48.19888,
+          "lng": 16.37613
+        },
+        {
+          "src": "photos/2026-12-12-mtp-ornaments-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-mtp-ornaments-v2.jpg",
+          "caption": "Ornaments at Maria-Theresien-Platz",
+          "lat": 48.20436,
+          "lng": 16.36046
+        },
+        {
+          "src": "photos/2026-12-12-mtp-punsch-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-mtp-punsch-v2.jpg",
+          "caption": "A Christmas mug for the collection",
+          "lat": 48.20427,
+          "lng": 16.36042
+        },
+        {
+          "src": "photos/2026-12-12-parliament.jpg",
+          "thumb": "photos/thumbs/2026-12-12-parliament.jpg",
+          "caption": "The Austrian Parliament, all lit up",
+          "story": "Built in the 1870s and 80s to look like a Greek temple, with Pallas Athena, goddess of wisdom, standing guard out front. Spot the little Christmas tree between the columns.",
+          "lat": 48.2079,
+          "lng": 16.35977
+        },
+        {
+          "src": "photos/2026-12-12-parliament-athena-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-parliament-athena-v2.jpg",
+          "caption": "Pallas Athena outside Parliament",
+          "lat": 48.20789,
+          "lng": 16.35978
+        },
+        {
+          "src": "photos/2026-12-12-heidi-zoepfe-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-heidi-zoepfe-v2.jpg",
+          "caption": "Heidi Zöpfe",
+          "story": "Zöpfe are braids. These ones are bread.",
+          "lat": 48.21032,
+          "lng": 16.35833
+        },
+        {
+          "src": "photos/2026-12-12-rathaus-tree-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-rathaus-tree-v2.jpg",
+          "caption": "The Rathaus and its Christmas tree",
+          "lat": 48.2108,
+          "lng": 16.35869
+        },
+        {
+          "src": "photos/2026-12-12-strudel-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-strudel-v2.jpg",
+          "caption": "Sour cherry strudel by the slab = Satia's breakfast",
+          "lat": 48.21081,
+          "lng": 16.35864
+        },
+        {
+          "src": "photos/2026-12-12-reindeer-carousel-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-reindeer-carousel-v2.jpg",
+          "caption": "Concerned kid on a reindeer carousel",
+          "lat": 48.21144,
+          "lng": 16.35916
+        },
+        {
+          "src": "photos/2026-12-12-bear-band-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-bear-band-v2.jpg",
+          "caption": "The bear band",
+          "loop": "photos/2026-12-12-bear-band-loop.mp4",
+          "lat": 48.21167,
+          "lng": 16.35951
+        },
+        {
+          "src": "photos/2026-12-12-rathauspark-lights-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-rathauspark-lights-v2.jpg",
+          "caption": "Red and blue trees in the Rathauspark",
+          "lat": 48.21133,
+          "lng": 16.36003
+        },
+        {
+          "src": "photos/2026-12-12-heart-lights.jpg",
+          "thumb": "photos/thumbs/2026-12-12-heart-lights.jpg",
+          "caption": "Hearts hanging in the Rathauspark trees",
+          "lat": 48.21129,
+          "lng": 16.36002
+        },
+        {
+          "src": "photos/2026-12-12-heart-trees-selfie-2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-heart-trees-selfie-2.jpg",
+          "caption": "Under the heart trees",
+          "lat": 48.21127,
+          "lng": 16.36
+        },
+        {
+          "src": "photos/2026-12-12-rathaus-tree-2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-rathaus-tree-2.jpg",
+          "caption": "The Rathaus tree again, because once wasn't enough",
+          "lat": 48.2105,
+          "lng": 16.35907
+        },
+        {
+          "src": "photos/2026-12-12-ornament-wall.jpg",
+          "thumb": "photos/thumbs/2026-12-12-ornament-wall.jpg",
+          "caption": "A whole wall of glass baubles",
+          "lat": 48.21048,
+          "lng": 16.3594
+        },
+        {
+          "src": "photos/2026-12-12-arch-selfies.jpg",
+          "thumb": "photos/thumbs/2026-12-12-arch-selfies.jpg",
+          "caption": "Everyone wants the arch in their selfie",
+          "lat": 48.21044,
+          "lng": 16.36059
+        },
+        {
+          "src": "photos/2026-12-12-christkindlmarkt-arch-v3.jpg",
+          "thumb": "photos/thumbs/2026-12-12-christkindlmarkt-arch-v3.jpg",
+          "caption": "The Wiener Christkindlmarkt",
+          "story": "Vienna's biggest Christmas market, in front of City Hall.",
+          "lat": 48.21063,
+          "lng": 16.36108
+        },
+        {
+          "src": "photos/2026-12-12-freyung-houses-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-freyung-houses-v2.jpg",
+          "caption": "Little wobbly incense houses at Freyung",
+          "lat": 48.21186,
+          "lng": 16.36554,
+          "story": "Very Hundertwasser: no straight lines anywhere. Put an incense cone inside and the smoke puffs out the chimney."
+        },
+        {
+          "src": "photos/2026-12-12-am-hof-cheese-cows-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-am-hof-cheese-cows-v2.jpg",
+          "caption": "Unser Herz schlägt für Käse",
+          "story": "Our hearts beat for cheese, say the dancing cows at Am Hof.",
+          "lat": 48.21104,
+          "lng": 16.36791
+        },
+        {
+          "src": "photos/2026-12-12-hongshao-lamian-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-12-hongshao-lamian-v2.jpg",
+          "caption": "Hand-pulled noodles at Lanz Lamian",
+          "story": "Anthony had the spicy Hongshao Lamian, a braised-beef noodle soup. Satia had the Biang-Biang, wide noodles in sesame-soy sauce.",
+          "lat": 48.21088,
+          "lng": 16.37298
+        },
+        {
+          "src": "photos/2026-12-12-noodle-pulling-v2.mp4",
+          "thumb": "photos/thumbs/2026-12-12-noodle-pulling-v2.jpg",
+          "caption": "How the noodles get made",
+          "type": "video",
+          "lat": 48.2109,
+          "lng": 16.3729
+        }
+      ],
+      "quote": {
+        "text": "The straight line is something cowardly drawn with a rule, without thought or feeling; it is a line which does not exist in nature.",
+        "by": "Friedensreich Hundertwasser, who designed the no-straight-lines Hundertwasserhaus"
+      },
+      "games": [
+        {
+          "title": "Waltz Time",
+          "sub": "Play Strauss's Blue Danube on a little piano: tap each key as its note reaches the golden ring, and hold the long notes. The waltzing couple spins faster as your combo grows.",
+          "src": "staging/waltz-time.html?embed=1",
+          "photo": "photos/thumbs/2026-12-12-waltzing-light-couple.jpg"
+        }
+      ],
+      "share": "photos/2026-12-12-rathaus-tree-v2.jpg"
     }
   ],
-  "version": "1.08",
-  "updated": "Dec 13, 9:11 PM",
+  "version": "1.09",
+  "updated": "Dec 13, 9:25 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -1535,6 +1892,58 @@
       "dates": [
         "2026-12-11"
       ]
+    },
+    {
+      "name": "Belvedere market",
+      "lat": 48.1897,
+      "lng": 16.3815,
+      "dates": [
+        "2026-12-12"
+      ]
+    },
+    {
+      "name": "Schwarzenbergplatz",
+      "lat": 48.1989,
+      "lng": 16.3762,
+      "dates": [
+        "2026-12-12"
+      ]
+    },
+    {
+      "name": "Maria-Theresien-Platz",
+      "lat": 48.2043,
+      "lng": 16.3604,
+      "dates": [
+        "2026-12-12"
+      ]
+    },
+    {
+      "name": "Wiener Christkindlmarkt, Rathausplatz",
+      "lat": 48.2104,
+      "lng": 16.3592,
+      "dates": [
+        "2026-12-12"
+      ]
+    },
+    {
+      "name": "Freyung",
+      "lat": 48.2119,
+      "lng": 16.3655,
+      "dates": [
+        "2026-12-12"
+      ]
+    },
+    {
+      "name": "Am Hof",
+      "lat": 48.211,
+      "lng": 16.3679,
+      "dates": [
+        "2026-12-12"
+      ]
     }
-  ]
+  ],
+  "now": {
+    "place": "hallstatt",
+    "since": "2026-12-13"
+  }
 }
