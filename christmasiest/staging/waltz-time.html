@@ -64,6 +64,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       <button class="btn ghost hidden" id="share">Share my score</button><br>
       <button class="btn ghost hidden" id="allg">All games</button>
       <p class="bestl">best: <b id="bestv">0</b></p>
+      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 3 · real Blue Danube</p>
     </div></div>
   </div>
   <div class="pads" id="pads"></div>
@@ -128,6 +129,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   }
   addEventListener("resize", resize);
 
+  (function () { var m = location.search.match(/[?&]v=([^&]+)/), el = document.getElementById("build"); if (m && el) el.textContent += " · v" + decodeURIComponent(m[1]); })();
   // ---------- music ----------
   var PROG_UNUSED = [["D2", ["F#4", "A4", "D5"]], ["A1", ["G4", "A4", "C#5"]], ["A1", ["G4", "A4", "C#5"]], ["D2", ["F#4", "A4", "D5"]],
               ["G1", ["G4", "B4", "D5"]], ["D2", ["F#4", "A4", "D5"]], ["A1", ["G4", "A4", "C#5"]], ["D2", ["F#4", "A4", "D5"]]];
