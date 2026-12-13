@@ -129,7 +129,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   addEventListener("resize", resize);
 
   // ---------- music ----------
-  var PROG = [["D2", ["F#4", "A4", "D5"]], ["A1", ["G4", "A4", "C#5"]], ["A1", ["G4", "A4", "C#5"]], ["D2", ["F#4", "A4", "D5"]],
+  var PROG_UNUSED = [["D2", ["F#4", "A4", "D5"]], ["A1", ["G4", "A4", "C#5"]], ["A1", ["G4", "A4", "C#5"]], ["D2", ["F#4", "A4", "D5"]],
               ["G1", ["G4", "B4", "D5"]], ["D2", ["F#4", "A4", "D5"]], ["A1", ["G4", "A4", "C#5"]], ["D2", ["F#4", "A4", "D5"]]];
   function hz(n) { var m = n.match(/([A-G]#?)(\d)/), idx = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].indexOf(m[1]); return 440 * Math.pow(2, (idx - 9) / 12 + (+m[2] - 4)); }
   function tone(f, t, dur, vol, type) {
@@ -139,32 +139,43 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   }
   function chime(f, vol) { if (!AC) return; var t = AC.currentTime; tone(f, t, .5, vol || .16, "sine"); tone(f * 2, t, .25, (vol || .16) * .3, "sine"); }
 
-  // The notes you play are the theme of Johann Strauss II's "On the Beautiful Blue Danube" (1867).
-  // Each bar has three beats; "-" means no note. Low notes fall on the left, high notes on the right,
-  // so hitting every note plays the tune.
-  var DANUBE = [
-    "D4 D4 F#4", "A4 - -", "- A5 A5", "- F#5 F#5",
-    "D4 D4 F#4", "A4 - -", "- A5 A5", "- G5 G5",
-    "C#4 C#4 E4", "B4 - -", "- B5 B5", "- G5 G5",
-    "C#4 C#4 E4", "B4 - -", "- B5 B5", "- F#5 F#5",
-    "D4 D4 F#4", "A4 D5 -", "- D6 D6", "- A5 A5",
-    "D4 D4 F#4", "A4 D5 -", "- D6 D6", "- B5 B5"
+  // The notes you play are the main theme of Johann Strauss II's "On the Beautiful Blue Danube" (1867, public domain),
+  // following a standard transcription (John Chambers, abcnotation). Tokens are "note:beats"; "-" is a rest.
+  // The tune starts with a pickup D on the last beat before bar 1, and the high "pom pom" answers straddle the bar lines.
+  var THEME = [
+    "D4 F#4 A4", "A4:2 A5", "A5 - F#5", "F#5 - D4",
+    "D4 F#4 A4", "A4:2 A5", "A5 - G5", "G5 - C#4",
+    "C#4 E4 B4", "B4:2 B5", "B5 - G5", "G5 - C#4",
+    "C#4 E4 B4", "B4:2 B5", "B5 - F#5", "F#5 - D4",
+    "D4 F#4 A4", "D5:2 D6", "D6 - A5", "A5 - D4",
+    "D4 F#4 A4", "D5:2 D6", "D6 - B5", "B5 - E4",
+    "E4 G4 B4", "B4:4", "G#4 A4", "F#5:4", "D5 F#4",
+    "F#4:2 E4", "B4:2 A4", "D4 -:.5 D4:.5 D4:3"
   ];
-  // harmony for the oom-pah-pah, one chord per bar of the theme
+  // one chord per bar: D major, A7, G major
   var HARM = { D: ["D2", ["F#4", "A4", "D5"]], A: ["A1", ["G4", "A4", "C#5"]], G: ["G1", ["G4", "B4", "D5"]] };
-  var HBAR = "DDDD AAAA AAAA AADD DDDD DDDG".replace(/ /g, "");
+  var HBAR = "DDDDD AAAAAAAAA DDDDDDD GGGG AA DD G A D".replace(/ /g, "");
   function laneOf(n) { var f = hz(n); return f < 360 ? 0 : f < 560 ? 1 : f < 860 ? 2 : 3; }
-  var INTRO = 2, BARS = INTRO + DANUBE.length + 12; // two bars of oom-pah-pah, the theme, then the first half again
+  var INTRO = 2, NBARS = 32;
   function build() {
-    notes = []; beats = []; var t = 0, bpm = 124;
-    for (var b = 0; b < BARS; b++) {
-      var beat = 60 / bpm, m = b - INTRO, bar = m >= 0 ? DANUBE[m % DANUBE.length].split(" ") : null;
-      for (var k = 0; k < 3; k++) {
-        beats.push({ t: t + k * beat, k: k, bar: b, ch: HARM[HBAR[Math.max(0, m) % HBAR.length]] });
-        if (bar && bar[k] !== "-") notes.push({ t: t + k * beat, lane: laneOf(bar[k]), f: hz(bar[k]), done: false });
-      }
-      t += 3 * beat; bpm = Math.min(172, bpm + 1.3);
+    notes = []; beats = [];
+    // beat-time map: tempo eases from 138 to 166 bpm over the tune
+    var bt = [], t = 0, bpm = 138;
+    for (var b = 0; b < INTRO + NBARS + 1; b++) { for (var k = 0; k < 3; k++) { bt.push(t); t += 60 / bpm; } bpm = Math.min(166, bpm + 1); }
+    bt.push(t);
+    function at(x) { var i = Math.floor(x), fr = x - i; return bt[i] + fr * (bt[i + 1] - bt[i]); }
+    for (var b2 = 0; b2 < INTRO + NBARS; b2++) {
+      var m = b2 - INTRO;
+      for (var k2 = 0; k2 < 3; k2++) beats.push({ t: bt[b2 * 3 + k2], k: k2, bar: b2, ch: HARM[HBAR[Math.max(0, m)]] });
     }
+    var pos = INTRO * 3 - 1; // pickup on beat 3 of the last intro bar
+    function add(n, len) { notes.push({ t: at(pos), len: at(pos + len) - at(pos), lane: laneOf(n), f: hz(n), done: false }); }
+    add("D4", 1); pos += 1;
+    THEME.join(" ").split(" ").forEach(function (tok) {
+      var p = tok.split(":"), len = p[1] ? +p[1] : 1;
+      if (p[0] !== "-") add(p[0], len);
+      pos += len;
+    });
     total = notes.length;
   }
   function schedule() {
@@ -175,6 +186,12 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       if (at < AC.currentTime) return;
       if (bt.k === 0) { tone(hz(ch[0]), at, .5, .32, "triangle"); tone(hz(ch[0]) * 2, at, .3, .1, "sine"); }
       else ch[1].forEach(function (n) { tone(hz(n), at, .18, .055, "triangle"); });
+    });
+    notes.forEach(function (n) {
+      if (n.sched || n.t > now + .3) return; n.sched = true;
+      var at = t0 + n.t; if (at < AC.currentTime) return;
+      var d = Math.max(.25, n.len * .92);
+      tone(n.f, at, d, .085, "triangle"); tone(n.f * 2, at, Math.min(d, .4), .02, "sine");
     });
   }
   // ---------- play ----------
@@ -191,7 +208,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     if (bd < .065) { score += 100 + combo * 5; combo++; hits++; setJudge("Wunderbar!", "#f0cf7a"); burst(l, 18); }
     else if (bd < .13) { score += 50 + combo * 2; combo++; hits += .6; setJudge("Gut!", "#bfe3c8"); burst(l, 8); }
     else { combo = 0; bestN.hit = false; setJudge(now < bestN.t ? "Too early" : "Too late", "#ff9a8a"); }
-    chime(bestN.f || LANES[l].f, bestN.hit ? .2 : .06);
+    chime(bestN.f || LANES[l].f, bestN.hit ? .12 : .04);
     maxCombo = Math.max(maxCombo, combo); hud();
   }
   function burst(l, n) {
