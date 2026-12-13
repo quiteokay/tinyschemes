@@ -38,21 +38,30 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
 .stats div { border: 1px solid rgba(240,207,122,.3); border-radius: 12px; padding: 8px; font-size: 13px; opacity: .92; }
 .stats b { display: block; font: 700 22px var(--serif); color: var(--gold); }
 .hidden { display: none !important; }
+.over > div { position: relative; }
+.over h2 { padding: 0 28px; }
+.boxx { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; line-height: 34px; cursor: pointer; }
+.btn.ghost { margin-top: 8px; }
+.bestl { font-size: 13px; opacity: .75; margin: 10px 0 0 !important; }
+.over.cool { pointer-events: none; }
+.over.cool .btn { opacity: .45; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <div class="head"><h1>Waltz Time</h1><div class="hud"><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span></div></div>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="over" id="over"><div>
+    <div class="over" id="over"><div><button type="button" class="boxx" id="boxx" aria-label="Close">×</button>
       <h2 id="oh">Shall we dance?</h2>
-      <p id="op">The orchestra plays a Viennese waltz. Notes float down four lanes. Tap the matching button just as each note reaches the golden ring.</p>
+      <p id="op">The orchestra strikes up Strauss's <i>Blue Danube</i>, and you play the tune. Notes float down four lanes, low on the left, high on the right. Tap the matching button just as each note reaches the golden ring.</p>
       <p id="ox" style="font-size:13px;opacity:.75">🔊 Sound on (on iPhone, turn silent mode off). Keyboard: D F J K.</p>
       <div class="stats hidden" id="stats"><div><b id="sA"></b>accuracy</div><div><b id="sC"></b>best combo</div><div><b id="sB"></b>best score</div></div>
       <button class="btn" id="play">Begin the waltz</button><br>
-      <button class="btn ghost hidden" id="share">Share my score</button>
+      <button class="btn ghost hidden" id="share">Share my score</button><br>
+      <button class="btn ghost hidden" id="allg">All games</button>
+      <p class="bestl">best: <b id="bestv">0</b></p>
     </div></div>
   </div>
   <div class="pads" id="pads"></div>
@@ -61,6 +70,10 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("boxx").onclick = function () { if (EMBED) parent.postMessage("closeGame", location.origin); else location.href = "../"; };
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var LANES = [
     { c: "#c8344a", glow: "255,120,140", f: 587.33, icon: '<path d="M12 4c3 4 8 5 8 11a8 8 0 0 1-16 0c0-6 5-7 8-11z" fill="#fff"/>' },
     { c: "#2f5fb8", glow: "120,170,255", f: 739.99, icon: '<path d="M12 3l3 6 6 1-4.5 4.5 1 6.5L12 18l-5.5 3 1-6.5L3 10l6-1z" fill="#fff"/>' },
@@ -73,6 +86,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   var AC = null, t0 = 0, notes = [], beats = [], running = false, score = 0, combo = 0, maxCombo = 0, hits = 0, total = 0, best = 0, fx = [], judge = null, laneGlow = [0, 0, 0, 0];
   var LEAD = 1.7; // seconds a note takes to fall to the ring
   try { best = +localStorage.getItem("waltzBest2") || 0; } catch (e) {}
+  $("bestv").textContent = best;
   var bgc = document.createElement("canvas"), bx = bgc.getContext("2d");
 
   function resize() {
@@ -123,22 +137,31 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   }
   function chime(f, vol) { if (!AC) return; var t = AC.currentTime; tone(f, t, .5, vol || .16, "sine"); tone(f * 2, t, .25, (vol || .16) * .3, "sine"); }
 
-  var BARS = 36;
+  // The notes you play are the theme of Johann Strauss II's "On the Beautiful Blue Danube" (1867).
+  // Each bar has three beats; "-" means no note. Low notes fall on the left, high notes on the right,
+  // so hitting every note plays the tune.
+  var DANUBE = [
+    "D4 D4 F#4", "A4 - -", "- A5 A5", "- F#5 F#5",
+    "D4 D4 F#4", "A4 - -", "- A5 A5", "- G5 G5",
+    "C#4 C#4 E4", "B4 - -", "- B5 B5", "- G5 G5",
+    "C#4 C#4 E4", "B4 - -", "- B5 B5", "- F#5 F#5",
+    "D4 D4 F#4", "A4 D5 -", "- D6 D6", "- A5 A5",
+    "D4 D4 F#4", "A4 D5 -", "- D6 D6", "- B5 B5"
+  ];
+  // harmony for the oom-pah-pah, one chord per bar of the theme
+  var HARM = { D: ["D2", ["F#4", "A4", "D5"]], A: ["A1", ["G4", "A4", "C#5"]], G: ["G1", ["G4", "B4", "D5"]] };
+  var HBAR = "DDDD AAAA AAAA AADD DDDD DDDG".replace(/ /g, "");
+  function laneOf(n) { var f = hz(n); return f < 360 ? 0 : f < 560 ? 1 : f < 860 ? 2 : 3; }
+  var INTRO = 2, BARS = INTRO + DANUBE.length + 12; // two bars of oom-pah-pah, the theme, then the first half again
   function build() {
-    notes = []; beats = []; var t = 0, bpm = 138, last = -1, rep = 0;
+    notes = []; beats = []; var t = 0, bpm = 124;
     for (var b = 0; b < BARS; b++) {
-      var beat = 60 / bpm, rest = b >= 6 && b < BARS - 2 && Math.random() < .1;
+      var beat = 60 / bpm, m = b - INTRO, bar = m >= 0 ? DANUBE[m % DANUBE.length].split(" ") : null;
       for (var k = 0; k < 3; k++) {
-        beats.push({ t: t + k * beat, k: k, bar: b });
-        var p = k === 0 ? (rest ? 0 : 1) : Math.min(.55, Math.max(0, (b - 4) * .025));
-        if (b < 2) p = 0; // two bars to settle in
-        if (Math.random() < p) {
-          var lane; do { lane = Math.floor(Math.random() * 4); } while (lane === last && rep >= 1 && Math.random() < .8);
-          rep = lane === last ? rep + 1 : 0; last = lane;
-          notes.push({ t: t + k * beat, lane: lane, done: false });
-        }
+        beats.push({ t: t + k * beat, k: k, bar: b, ch: HARM[HBAR[Math.max(0, m) % HBAR.length]] });
+        if (bar && bar[k] !== "-") notes.push({ t: t + k * beat, lane: laneOf(bar[k]), f: hz(bar[k]), done: false });
       }
-      t += 3 * beat; bpm = Math.min(186, bpm + 1.4);
+      t += 3 * beat; bpm = Math.min(172, bpm + 1.3);
     }
     total = notes.length;
   }
@@ -146,7 +169,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     var now = AC.currentTime - t0;
     beats.forEach(function (bt) {
       if (bt.sched || bt.t > now + .3) return; bt.sched = true;
-      var at = t0 + bt.t, ch = PROG[bt.bar % PROG.length];
+      var at = t0 + bt.t, ch = bt.ch;
       if (at < AC.currentTime) return;
       if (bt.k === 0) { tone(hz(ch[0]), at, .5, .32, "triangle"); tone(hz(ch[0]) * 2, at, .3, .1, "sine"); }
       else ch[1].forEach(function (n) { tone(hz(n), at, .18, .055, "triangle"); });
@@ -166,7 +189,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     if (bd < .065) { score += 100 + combo * 5; combo++; hits++; setJudge("Wunderbar!", "#f0cf7a"); burst(l, 18); }
     else if (bd < .13) { score += 50 + combo * 2; combo++; hits += .6; setJudge("Gut!", "#bfe3c8"); burst(l, 8); }
     else { combo = 0; bestN.hit = false; setJudge(now < bestN.t ? "Too early" : "Too late", "#ff9a8a"); }
-    chime(LANES[l].f, bestN.hit ? .16 : .06);
+    chime(bestN.f || LANES[l].f, bestN.hit ? .2 : .06);
     maxCombo = Math.max(maxCombo, combo); hud();
   }
   function burst(l, n) {
@@ -183,11 +206,28 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.font = "700 " + Math.round(r * 1.05) + "px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("♪", x - 1, y + 1);
     ctx.globalAlpha = 1;
   }
+  var spin = 0;
+  function couple(dt) {
+    // a pair of dancers drawn in light, like the glowing couple at Schwarzenbergplatz
+    spin += dt * (0.6 + Math.min(combo, 20) * .35);
+    var cx = W / 2, cy = H * .27, sc = Math.min(W, H) / 430, sx = Math.cos(spin), glow = Math.min(1, .45 + combo * .04);
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sx * sc, sc); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.shadowColor = "rgba(150,210,255," + glow + ")"; ctx.shadowBlur = 14; ctx.lineWidth = 2.6 / sc;
+    ctx.strokeStyle = "rgba(205,232,255," + glow + ")";
+    ctx.beginPath(); ctx.arc(-14, -58, 9, 0, 7); ctx.moveTo(-14, -49); ctx.lineTo(-12, -18); ctx.lineTo(-30, 40); ctx.moveTo(-12, -18); ctx.lineTo(-2, 40); // him
+    ctx.moveTo(-14, -42); ctx.lineTo(4, -34); ctx.moveTo(-14, -42); ctx.lineTo(-30, -26); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,236,190," + glow + ")";
+    ctx.beginPath(); ctx.arc(16, -54, 8.5, 0, 7); ctx.moveTo(16, -45); ctx.lineTo(14, -22); // her
+    ctx.moveTo(14, -22); ctx.quadraticCurveTo(-2, 10, -10 + Math.sin(spin * 2) * 4, 42); ctx.lineTo(44 + Math.sin(spin * 2) * 4, 42); ctx.quadraticCurveTo(30, 10, 14, -22);
+    ctx.moveTo(15, -38); ctx.lineTo(2, -34); ctx.moveTo(15, -38); ctx.lineTo(32, -52); ctx.stroke();
+    ctx.restore();
+  }
   var lastT = performance.now();
   function frame(nowMs) {
     var dt = Math.min(.05, (nowMs - lastT) / 1000); lastT = nowMs;
     ctx.clearRect(0, 0, W, H); ctx.drawImage(bgc, 0, 0, W, H);
     var now = running ? AC.currentTime - t0 : -10;
+    couple(dt);
     if (running) {
       schedule();
       notes.forEach(function (n) { if (!n.done && now - n.t > .2) { n.done = true; n.hit = false; combo = 0; setJudge("Missed", "#ff9a8a"); hud(); } });
@@ -241,7 +281,8 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     $("op").textContent = acc >= 90 ? "Strauss himself would ask you to dance." : acc >= 70 ? "Ready for the Opera Ball." : acc >= 45 ? "A few stepped-on toes, but charming." : "Maybe start with the polka.";
     $("ox").textContent = "";
     $("sA").textContent = acc + "%"; $("sC").textContent = maxCombo; $("sB").textContent = best; $("stats").classList.remove("hidden");
-    $("play").textContent = "Dance again"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+    $("play").textContent = "Dance again"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("bestv").textContent = best; $("over").classList.remove("hidden");
+    $("over").classList.add("cool"); setTimeout(function () { $("over").classList.remove("cool"); }, 1500);
   }
   pads.forEach(function (p, i) { p.addEventListener("pointerdown", function (e) { e.preventDefault(); press(i); }); });
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); var r = cv.getBoundingClientRect(), x = e.clientX - r.left, l = Math.floor((x - X0) / LW); if (l >= 0 && l < 4) press(l); });
@@ -249,7 +290,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   document.addEventListener("touchmove", function (e) { if (e.target === cv || (e.target.closest && e.target.closest(".pads"))) e.preventDefault(); }, { passive: false });
   $("play").onclick = start;
   $("share").onclick = function () {
-    var text = "I scored " + score + " dancing the Viennese waltz in Waltz Time 💃🕺🎻";
+    var text = "I scored " + score + " playing the Blue Danube in Waltz Time 💃🕺🎻";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
