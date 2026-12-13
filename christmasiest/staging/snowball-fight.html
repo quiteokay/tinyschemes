@@ -58,7 +58,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
 .over { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(20,30,45,.7); padding: 20px; }
 .over .box { position: relative; background: #fffdf8; border-radius: 20px; padding: 22px; max-width: 380px; text-align: center; }
 .over .box h2 { padding: 0 30px; }
-.boxx { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #efe9de; color: #1d2420; font-size: 20px; line-height: 36px; cursor: pointer; }
+.boxx { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #efe9de; color: #1d2420; font-size: 20px; line-height: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
 .over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: #a8322d; }
 .over p { margin: 0 0 6px; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; margin: 12px 0 4px; font-size: 14px; }
@@ -92,7 +92,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
   <div class="msg" id="msg"></div>
 </div>
 <div class="splat" id="splat"><svg viewBox="0 0 100 160" preserveAspectRatio="none"><g fill="#fff" opacity=".93"><circle cx="40" cy="70" r="26"/><circle cx="62" cy="58" r="18"/><circle cx="30" cy="96" r="15"/><circle cx="70" cy="90" r="20"/><circle cx="52" cy="42" r="10"/><circle cx="16" cy="60" r="8"/><circle cx="86" cy="70" r="7"/><circle cx="50" cy="118" r="9"/><circle cx="20" cy="30" r="5"/><circle cx="84" cy="118" r="5"/></g></svg></div>
-<div class="over" id="over"><div class="box"><button type="button" class="boxx" id="boxx" aria-label="Close">×</button>
+<div class="over" id="over"><div class="box"><button type="button" class="boxx" id="boxx" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <h2 id="oh">Snow day in Vienna!</h2>
   <p id="op">The first proper snow has fallen on Vienna, and the whole Gasse is out for a snowball fight. Tap a window to throw. Hit your friends, not the neighbours!</p>
   <p class="lgh" id="lgh">✓ Hit these &nbsp;·&nbsp; ✗ Not these</p>

@@ -40,7 +40,9 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
 .hidden { display: none !important; }
 .over > div { position: relative; }
 .over h2 { padding: 0 28px; }
-.boxx { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; line-height: 34px; cursor: pointer; }
+.kb { display: none; }
+@media (hover: hover) and (pointer: fine) { .kb { display: inline; } }
+.boxx { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 20px;  cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
 .btn.ghost { margin-top: 8px; }
 .bestl { font-size: 13px; opacity: .75; margin: 10px 0 0 !important; }
 .over.cool { pointer-events: none; }
@@ -53,10 +55,10 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   <div class="head"><h1>Waltz Time</h1><div class="hud"><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span></div></div>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="over" id="over"><div><button type="button" class="boxx" id="boxx" aria-label="Close">×</button>
+    <div class="over" id="over"><div><button type="button" class="boxx" id="boxx" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       <h2 id="oh">Shall we dance?</h2>
       <p id="op">The orchestra strikes up Strauss's <i>Blue Danube</i>, and you play the tune. Notes float down four lanes, low on the left, high on the right. Tap the matching button just as each note reaches the golden ring.</p>
-      <p id="ox" style="font-size:13px;opacity:.75">🔊 Sound on (on iPhone, turn silent mode off). Keyboard: D F J K.</p>
+      <p id="ox" style="font-size:13px;opacity:.75">🔊 Sound on.<span class="kb"> Keyboard: D F J K.</span></p>
       <div class="stats hidden" id="stats"><div><b id="sA"></b>accuracy</div><div><b id="sC"></b>best combo</div><div><b id="sB"></b>best score</div></div>
       <button class="btn" id="play">Begin the waltz</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button><br>
