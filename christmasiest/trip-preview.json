@@ -1839,14 +1839,16 @@
           "thumb": "photos/thumbs/2026-12-13-snowy-hut.jpg",
           "caption": "One little hut, a lot of snow",
           "lat": 47.55744,
-          "lng": 13.92586
+          "lng": 13.92586,
+          "loop": "photos/2026-12-13-snowy-hut-loop.mp4"
         },
         {
           "src": "photos/2026-12-13-station-house.jpg",
           "thumb": "photos/thumbs/2026-12-13-station-house.jpg",
           "caption": "A station house, snowed in",
           "lat": 47.56964,
-          "lng": 13.8433
+          "lng": 13.8433,
+          "loop": "photos/2026-12-13-station-house-loop.mp4"
         },
         {
           "src": "photos/2026-12-13-schiffstation.jpg",
@@ -1896,11 +1898,15 @@
           "photo": "photos/thumbs/2026-12-13-snowy-hut.jpg"
         }
       ],
-      "share": "photos/2026-12-13-ferry.jpg"
+      "share": "photos/2026-12-13-ferry.jpg",
+      "quote": {
+        "text": "Viel Schnee, viel Heu. (Lots of snow, lots of hay.)",
+        "by": "Old Alpine farmers' saying"
+      }
     }
   ],
-  "version": "1.10.03",
-  "updated": "Dec 13, 11:35 PM",
+  "version": "1.10.04",
+  "updated": "Dec 13, 11:41 PM",
   "markets": [
     {
       "name": "Old Town Square market",
