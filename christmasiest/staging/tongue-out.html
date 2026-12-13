@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta name="theme-color" content="#0f1433">
-<title>Tongue Out: first snow in Prague (staging)</title>
+<title>Tongue Out: first snow in Hallstatt (staging)</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -46,8 +46,8 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   <div class="stage">
     <canvas id="cv"></canvas>
     <div class="over" id="over"><div>
-      <button class="say big" id="sayTitle" data-cz="První sníh!">🔊 <span id="czTitle">První sníh!</span></button><h2 id="oh" class="hidden"></h2>
-      <p id="op">That's Czech for “first snow”. It's finally snowing over Prague. Catch the flakes on your tongue, but one icicle from the rooftops (or a gift from a passing pigeon) and it's over!</p>
+      <button class="say big" id="sayTitle" data-cz="Erster Schnee!">🔊 <span id="czTitle">Erster Schnee!</span></button><h2 id="oh" class="hidden"></h2>
+      <p id="op">That's German for “first snow”. It's snowing over Hallstatt and the lake. Catch the flakes on your tongue, but one icicle from the rooftops (or a gift from a passing pigeon) and it's over!</p>
       <p id="ob" style="opacity:.75;font-size:14px">Drag anywhere to move. ✨ Sparkly flakes are worth 5.</p>
       <button class="btn" id="play">Stick your tongue out 👅</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button>
@@ -169,15 +169,20 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     c.fillStyle = "#fff6e0"; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill();
     c.fillStyle = "rgba(220,205,170,.5)"; c.beginPath(); c.arc(mx - mr * .3, my - mr * .2, mr * .2, 0, 7); c.arc(mx + mr * .25, my + mr * .3, mr * .14, 0, 7); c.fill();
     var base = H * .7;
-    // far hill with the castle and cathedral spires
-    c.fillStyle = "#3e3a78";
-    c.beginPath(); c.moveTo(0, base - H * .06); c.quadraticCurveTo(W * .25, base - H * .15, W * .55, base - H * .09); c.lineTo(W, base - H * .07); c.lineTo(W, base); c.lineTo(0, base); c.fill();
-    var cx0 = W * .1, cy0 = base - H * .145; c.fillRect(cx0, cy0, W * .32, H * .05);
-    [[.16, .07], [.21, .11], [.25, .09], [.31, .05]].forEach(function (s2) { var x = W * s2[0]; c.fillRect(x - 4, cy0 - H * s2[1] * .6, 8, H * s2[1] * .6); c.beginPath(); c.moveTo(x - 6, cy0 - H * s2[1] * .6); c.lineTo(x, cy0 - H * s2[1]); c.lineTo(x + 6, cy0 - H * s2[1] * .6); c.fill(); });
-    for (i = 0; i < 9; i++) { c.fillStyle = "rgba(255,214,140,.75)"; c.fillRect(cx0 + 6 + i * W * .033, cy0 + H * .018, 3, 5); }
-    // Old Town houses and the Týn church
+    // the steep Dachstein mountains around the lake, with snow on top
+    [[-.05, .3, .24, "#2d2b63"], [.2, .62, .3, "#35326e"], [.5, 1.08, .27, "#2a2860"]].forEach(function (m2) {
+      var x1 = W * m2[0], x2 = W * m2[1], pk = (x1 + x2) / 2, top2 = base - H * m2[2];
+      c.fillStyle = m2[3]; c.beginPath(); c.moveTo(x1 - W * .1, base); c.lineTo(pk, top2); c.lineTo(x2 + W * .1, base); c.fill();
+      c.fillStyle = "rgba(238,243,255,.85)"; c.beginPath(); c.moveTo(pk, top2); c.lineTo(pk - W * .055, top2 + H * .05); c.lineTo(pk - W * .02, top2 + H * .042); c.lineTo(pk + W * .01, top2 + H * .058); c.lineTo(pk + W * .05, top2 + H * .046); c.closePath(); c.fill();
+    });
+    // the lake (Hallstätter See), catching the sunset
+    var lk = c.createLinearGradient(0, base - H * .05, 0, base); lk.addColorStop(0, "#5b4f8f"); lk.addColorStop(1, "#7c6aa8");
+    c.fillStyle = lk; c.fillRect(0, base - H * .05, W, H * .05);
+    c.fillStyle = "rgba(255,214,160,.35)"; for (i = 0; i < 14; i++) c.fillRect(rnd1(i + 200) * W, base - H * .045 + rnd1(i + 220) * H * .04, 10 + rnd1(i + 240) * 22, 1.2);
+    // lakeside houses and the Protestant church with its tall spire
     var hw = W / 6.2;
     for (i = 0; i < 8; i++) {
+      if (i === 5) continue; // a gap by the church where the lake shows
       var x = i * hw - hw * .35, h = H * (.07 + rnd1(i + 9) * .05), top = base - h, col = ["#2a2758", "#302c63", "#272453"][i % 3];
       c.fillStyle = col; c.fillRect(x, top, hw - 2, h + 1);
       c.beginPath(); c.moveTo(x - 1, top); c.lineTo(x + (hw - 2) / 2, top - h * .45); c.lineTo(x + hw - 1, top); c.fill();
@@ -188,16 +193,15 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
         c.fillStyle = lit ? "#ffd38a" : "#3c3a70"; c.beginPath(); c.roundRect ? c.roundRect(wx, wy, hw * .16, h * .2, [4, 4, 1, 1]) : c.rect(wx, wy, hw * .16, h * .2); c.fill();
       }
     }
-    var tx0 = W * .56, tw = W * .2, th = H * .2; c.fillStyle = "#1e1b45"; c.fillRect(tx0, base - th, tw, th);
-    [tx0 + tw * .02, tx0 + tw * .7].forEach(function (x) {
-      var w2 = tw * .28, y2 = base - th - H * .07; c.fillRect(x, y2, w2, H * .08);
-      c.beginPath(); c.moveTo(x - 3, y2); c.lineTo(x + w2 / 2, y2 - H * .1); c.lineTo(x + w2 + 3, y2); c.fill();
-      [x - 2, x + w2 + 2].forEach(function (sx) { c.beginPath(); c.moveTo(sx - 3, y2); c.lineTo(sx, y2 - H * .04); c.lineTo(sx + 3, y2); c.fill(); });
-      c.fillStyle = "#f2cf5b"; c.beginPath(); c.arc(x + w2 / 2, y2 - H * .1 - 2, 2.5, 0, 7); c.fill(); c.fillStyle = "#1e1b45";
-    });
-    var rw = c.createRadialGradient(tx0 + tw / 2, base - th * .45, 2, tx0 + tw / 2, base - th * .45, tw * .5); rw.addColorStop(0, "rgba(255,190,110,.6)"); rw.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = rw; c.fillRect(tx0 - tw * .2, base - th, tw * 1.4, th);
-    c.fillStyle = "#ffcf85"; c.beginPath(); c.roundRect ? c.roundRect(tx0 + tw * .42, base - th * .62, tw * .16, th * .3, [20, 20, 2, 2]) : c.rect(tx0 + tw * .42, base - th * .62, tw * .16, th * .3); c.fill();
-    // snowy square
+    var tx0 = W * .6, tw = W * .13, th = H * .13; c.fillStyle = "#1e1b45"; c.fillRect(tx0, base - th, tw, th);
+    c.beginPath(); c.moveTo(tx0 - 3, base - th); c.lineTo(tx0 + tw / 2, base - th - H * .05); c.lineTo(tx0 + tw + 3, base - th); c.fill(); // nave roof
+    var st = tw * .34, sx0 = tx0 + tw * .33, sy0 = base - th - H * .09; c.fillRect(sx0, sy0, st, H * .09 + 2); // tower
+    c.beginPath(); c.moveTo(sx0 - 2, sy0); c.lineTo(sx0 + st / 2, sy0 - H * .17); c.lineTo(sx0 + st + 2, sy0); c.fill(); // tall spire
+    c.fillStyle = "#f2cf5b"; c.beginPath(); c.arc(sx0 + st / 2, sy0 - H * .17 - 2, 2.2, 0, 7); c.fill();
+    c.fillStyle = "#eef3ff"; c.beginPath(); c.moveTo(sx0 - 2, sy0); c.lineTo(sx0 + st / 2, sy0 - H * .05); c.lineTo(sx0 + st + 2, sy0); c.lineTo(sx0 + st / 2, sy0 - H * .035); c.closePath(); c.fill();
+    var rw = c.createRadialGradient(tx0 + tw / 2, base - th * .45, 2, tx0 + tw / 2, base - th * .45, tw * .6); rw.addColorStop(0, "rgba(255,190,110,.55)"); rw.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = rw; c.fillRect(tx0 - tw * .2, base - th, tw * 1.4, th);
+    c.fillStyle = "#ffcf85"; c.beginPath(); c.roundRect ? c.roundRect(tx0 + tw * .38, base - th * .62, tw * .24, th * .34, [20, 20, 2, 2]) : c.rect(tx0 + tw * .38, base - th * .62, tw * .24, th * .34); c.fill();
+    // snowy lakeside promenade
     var sg = c.createLinearGradient(0, base, 0, H); sg.addColorStop(0, "#9aa6d6"); sg.addColorStop(.25, "#c9d3f0"); sg.addColorStop(1, "#eef3ff");
     c.fillStyle = sg; c.fillRect(0, base, W, H - base);
     c.fillStyle = "rgba(255,255,255,.22)"; for (i = 0; i < 40; i++) { c.beginPath(); c.ellipse(rnd1(i + 40) * W, base + (rnd1(i + 80) * .9 + .05) * (H - base), 6 + rnd1(i) * 14, 1.5 + rnd1(i + 5) * 2, 0, 0, 7); c.fill(); }
@@ -237,10 +241,15 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     ctx.restore();
   }
   function poop(it) {
+    // a little trail of four white drops, the leading one biggest; one drop has a dark speck in it
     ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(Math.atan2(it.vy, it.vx) - Math.PI / 2);
-    ctx.fillStyle = "#f4f2ea"; ctx.strokeStyle = "#5a5a4a"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(0, 0, 6, 8, 0, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#7a7a5a"; ctx.beginPath(); ctx.ellipse(1, 2, 2.6, 3.2, 0, 0, 7); ctx.fill();
+    var D = [[0, 0, 4.8], [-1.6, -11, 3.1], [1.3, -19.5, 2.4], [-.6, -26.5, 1.8]], sp = it.id % 4;
+    D.forEach(function (d, i) {
+      ctx.fillStyle = "#fbfbf6"; ctx.strokeStyle = "rgba(90,90,80,.55)"; ctx.lineWidth = .9;
+      ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(d[0] - d[2] * .35, d[1] - d[2] * .35, d[2] * .3, 0, 7); ctx.fill();
+      if (i === sp) { var q = Math.max(1.6, d[2] * .45); ctx.fillStyle = "#1c1c1c"; ctx.fillRect(d[0] + d[2] * .05, d[1] + d[2] * .05, q, q); }
+    });
     ctx.restore();
   }
   function icicle(x, y) { // y is the tip
@@ -326,7 +335,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
         else if (e.t === "land") depth = Math.min(24, depth + .05);
         else if (e.t === "splat") splats.push({ x: e.x, life: 1 });
         else if (e.t === "drop") blip(220, .08, "triangle");
-        else if (e.t === "hit") { hurt = .8; blip(160, .3, "square"); pops.push({ x: e.x, y: e.y - 40, t: e.poop ? "Splat! Pigeon poop!" : "Ouch! Rampouch!", c: "#ff9a8a", life: 1.4 }); lastDeath = e.poop ? "poop" : "ice"; gameOver(); }
+        else if (e.t === "hit") { hurt = .8; blip(160, .3, "square"); pops.push({ x: e.x, y: e.y - 40, t: e.poop ? "Splat! Pigeon poop!" : "Ouch! Eiszapfen!", c: "#ff9a8a", life: 1.4 }); lastDeath = e.poop ? "poop" : "ice"; gameOver(); }
       });
     } else hurt = Math.max(0, hurt - k / 60);
     drawChar(px);
@@ -344,9 +353,9 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   function gameOver() {
     state = "over";
     if (score > best) { best = score; try { localStorage.setItem("tongueBest", best); } catch (e) {} $("best").textContent = best; }
-    $("czTitle").textContent = "Konec hry!"; $("sayTitle").dataset.cz = "Konec hry!";
+    $("czTitle").textContent = "Spiel vorbei!"; $("sayTitle").dataset.cz = "Spiel vorbei!";
     $("oh").textContent = score + (score === 1 ? " snowflake" : " snowflakes"); $("oh").classList.remove("hidden");
-    $("op").textContent = "That's Czech for “game over”. " + (score >= 120 ? "🏆 A legend of the Prague snow. Hardly anyone gets this far." : score >= 90 ? "❄️ Brrr-illiant. Your tongue may be frozen." : score >= 60 ? "⛄ Very good. Most people don't get this far." : score >= 30 ? "🧤 A good first snow." : (lastDeath === "poop" ? "🐦 A pigeon got you. Try again!" : "🧊 The rampouch got you. Try again!"));
+    $("op").textContent = "That's German for “game over”. " + (score >= 120 ? "🏆 A legend of the Hallstatt snow. Hardly anyone gets this far." : score >= 90 ? "❄️ Brrr-illiant. Your tongue may be frozen." : score >= 60 ? "⛄ Very good. Most people don't get this far." : score >= 30 ? "🧤 A good first snow." : (lastDeath === "poop" ? "🐦 A pigeon got you. Try again!" : "🧊 An Eiszapfen (icicle) got you. Try again!"));
     $("ob").textContent = "Best: " + best; hud();
     $("play").textContent = "Again!"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
@@ -357,11 +366,11 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") tx = Math.max(30, tx - 40); if (e.key === "ArrowRight") tx = Math.min(W - 30, tx + 40); });
   $("play").onclick = newGame;
   var czVoice = null;
-  // Prefer the most natural Czech voice the device has: neural "Natural"/"Online" voices (Edge),
-  // Apple "Premium"/"Enhanced" downloads, then Google's, then any Czech voice.
+  // Prefer the most natural German voice the device has (Austrian if there is one): neural "Natural"/"Online" voices (Edge),
+  // Apple "Premium"/"Enhanced" downloads, then Google's, then any German voice.
   function pickVoice(list) {
-    var cz = list.filter(function (v) { return /^cs/i.test(v.lang); });
-    function score(v) { var n = v.name; return (/natural|neural/i.test(n) ? 50 : 0) + (/premium/i.test(n) ? 40 : 0) + (/enhanced|vylepšen/i.test(n) ? 30 : 0) + (/online|google/i.test(n) ? 20 : 0) + (v.localService ? 0 : 5); }
+    var cz = list.filter(function (v) { return /^de/i.test(v.lang); });
+    function score(v) { var n = v.name; return (/^de-AT/i.test(v.lang) ? 15 : 0) + (/natural|neural/i.test(n) ? 50 : 0) + (/premium/i.test(n) ? 40 : 0) + (/enhanced|vylepšen/i.test(n) ? 30 : 0) + (/online|google/i.test(n) ? 20 : 0) + (v.localService ? 0 : 5); }
     cz.sort(function (a, b) { return score(b) - score(a); });
     return cz[0] || null;
   }
@@ -370,14 +379,14 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
   function speak(btn) {
     if (!("speechSynthesis" in window)) return;
     try {
-      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(btn.dataset.cz); u.lang = "cs-CZ"; if (czVoice) u.voice = czVoice; u.rate = .95;
+      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(btn.dataset.cz); u.lang = "de-AT"; if (czVoice) u.voice = czVoice; u.rate = .95;
       btn.classList.add("playing"); u.onend = u.onerror = function () { btn.classList.remove("playing"); }; setTimeout(function () { btn.classList.remove("playing"); }, 2500);
       speechSynthesis.speak(u);
     } catch (e) {}
   }
   Array.prototype.forEach.call(document.querySelectorAll(".say"), function (b) { b.addEventListener("click", function () { speak(b); }); });
   $("share").onclick = function () {
-    var text = "I caught " + score + " snowflakes on my tongue in Prague's first snow ❄️👅";
+    var text = "I caught " + score + " snowflakes on my tongue in Hallstatt's first snow ❄️👅";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
