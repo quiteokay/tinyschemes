@@ -335,7 +335,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "1.09";
+  var PAGE_VER = "1.10";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -594,7 +594,11 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     function zTo(s, px, py, anim) { s = Math.max(1, Math.min(5, s)); var cx = px - innerWidth / 2, cy = py - innerHeight / 2; zx = cx - (cx - zx) * s / zs; zy = cy - (cy - zy) * s / zs; zs = s; if (zs <= 1.01) { zs = 1; zx = zy = 0; } zClamp(); zApply(anim); }
     // live photos in full screen: a looping video laid exactly over the still, hidden while zoomed or swiping
     var lbL = document.getElementById("lbloops"), lbLoopT = null;
-    function lbFit() { var r = document.getElementById("lbimg").getBoundingClientRect(); lbL.style.left = r.left + "px"; lbL.style.top = r.top + "px"; lbL.style.width = r.width + "px"; lbL.style.height = r.height + "px"; }
+    function lbFit() {
+      // use the image's layout box, not its on-screen rect, so a swipe animation in progress can't shift the loop sideways
+      var m = document.getElementById("lbimg"), p = m.offsetParent ? m.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
+      lbL.style.left = (p.left + m.offsetLeft) + "px"; lbL.style.top = (p.top + m.offsetTop) + "px"; lbL.style.width = m.offsetWidth + "px"; lbL.style.height = m.offsetHeight + "px";
+    }
     function lbLoopStop() { clearTimeout(lbLoopT); lbL.hidden = true; Array.prototype.forEach.call(lbL.querySelectorAll("video"), function (x) { x.pause(); x.classList.remove("on"); x.style.zIndex = ""; x._handing = false; }); }
     function lbLoopStart(src) {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.__twinLoop) return;
@@ -698,7 +702,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
           sw.style.transition = "none"; sw.style.opacity = "0"; sw.style.transform = "translateX(" + (dir * wv) + "px)";
           show(cur_n + dir); sw.style.transform = ""; sw.style.opacity = ""; sw = lb.classList.contains("atend") ? document.getElementById("lbend") : im0.hidden ? document.getElementById("lbvid") : im0;
           sw.style.opacity = "0"; sw.style.transform = "translateX(" + (dir * wv) + "px)";
-          var go = function () { sw.style.opacity = "1"; void sw.offsetWidth; sw.style.transition = "transform .25s ease-out"; sw.style.transform = "translateX(0)"; };
+          var go = function () { sw.style.opacity = "1"; void sw.offsetWidth; sw.style.transition = "transform .25s ease-out"; sw.style.transform = "translateX(0)"; setTimeout(function () { if (!lbL.hidden) lbFit(); }, 300); };
           (sw.decode ? sw.decode() : Promise.resolve()).then(go, go);
         }, 180);
         return;
