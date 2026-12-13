@@ -70,7 +70,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       <button class="btn ghost hidden" id="share">Share my score</button><br>
       <button class="btn ghost hidden" id="allg">All games</button>
       <p class="bestl">best: <b id="bestv">0</b> of <b id="maxv">…</b></p>
-      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 6 · piano keys</p>
+      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 7 · piano keys</p>
     </div></div>
   </div>
   <div class="piano" id="piano"></div>
@@ -92,6 +92,8 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   var NW = WHITES.length, KIDX = {}; KEYS.forEach(function (k, i) { KIDX[k.n] = i; k.glow = k.black ? "150,200,255" : "255,220,150"; k.label = k.n.replace(/\d/, "").replace("#", "♯"); });
   $("piano").innerHTML = KEYS.map(function (k, i) { return '<button type="button" class="' + (k.black ? "bk" : "wk") + '" data-k="' + i + '" aria-label="' + k.n + '"' + (k.off ? ' disabled' : '') + '>' + k.label + '</button>'; }).join("");
   var keyEls = Array.prototype.slice.call(document.querySelectorAll("#piano button"));
+  var ORDER = KEYS.map(function (k, i) { return i; }).filter(function (i) { return !KEYS[i].off; }).sort(function (a, b) { return KEYS[a].u - KEYS[b].u; });
+  var NEAR = {}; ORDER.forEach(function (k, j) { NEAR[k] = [k, ORDER[j - 1], ORDER[j + 1]].filter(function (x) { return x !== undefined; }); });
   var cv = $("cv"), ctx = cv.getContext("2d"), W, H, HIT, WW, PW, X0;
   var AC = null, t0 = 0, notes = [], beats = [], running = false, score = 0, combo = 0, maxCombo = 0, hits = 0, total = 0, best = 0, fx = [], judge = null, laneGlow = KEYS.map(function () { return 0; }), held = {}, maxScore = 0;
   var LEAD = 1.9; // seconds a note takes to fall to the ring
@@ -183,7 +185,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       for (var k2 = 0; k2 < 3; k2++) beats.push({ t: bt[b2 * 3 + k2], k: k2, bar: b2, ch: HARM[HBAR[Math.max(0, m)]] });
     }
     var pos = INTRO * 3 - 1; // pickup on beat 3 of the last intro bar
-    function add(n, len) { notes.push({ t: at(pos), len: at(pos + len) - at(pos), hold: len >= 2, lane: laneOf(n), f: hz(n), done: false }); }
+    function add(n, len) { notes.push({ t: at(pos), len: at(pos + len) - at(pos), hold: len >= 4, lane: laneOf(n), f: hz(n), done: false }); }
     add("D4", 1); pos += 1;
     THEME.join(" ").split(" ").forEach(function (tok) {
       var p = tok.split(":"), len = p[1] ? +p[1] : 1;
@@ -191,6 +193,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       pos += len;
     });
     total = notes.length;
+    notes.forEach(function (n) { if (n.hold) n.holdLen = n.len * .6; }); // you only need to hold a bit over half the note
     // perfect run: every note "Wunderbar" (100 + 5 x combo so far) and every long note held (+50)
     maxScore = 0; notes.forEach(function (n, i) { maxScore += 100 + i * 5 + (n.hold ? 50 : 0); });
   }
@@ -218,13 +221,15 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     laneGlow[l] = 1;
     if (!running) return;
     var now = AC.currentTime - t0, bestN = null, bd = 9;
-    notes.forEach(function (n) { if (n.done || n.lane !== l) return; var d = Math.abs(now - n.t); if (d < bd) { bd = d; bestN = n; } });
+    // a tap on the key just left or right of the right one still counts
+    notes.forEach(function (n) { if (n.done || NEAR[l].indexOf(n.lane) < 0) return; var d = Math.abs(now - n.t) + (n.lane === l ? 0 : .001); if (d < bd) { bd = d; bestN = n; } });
     if (!bestN || bd > .2) { combo = 0; setJudge("Oops, off the beat", "#ff9a8a"); hud(); return; }
+    var ln = bestN.lane; laneGlow[ln] = 1;
     bestN.done = true; bestN.hit = true;
-    if (bd < .065) { score += 100 + combo * 5; combo++; hits++; setJudge(bestN.hold ? "Wunderbar! Now hold…" : "Wunderbar!", "#f0cf7a"); burst(l, 18); }
-    else if (bd < .13) { score += 50 + combo * 2; combo++; hits += .6; setJudge(bestN.hold ? "Gut! Now hold…" : "Gut!", "#bfe3c8"); burst(l, 8); }
+    if (bd < .065) { score += 100 + combo * 5; combo++; hits++; setJudge(bestN.hold ? "Wunderbar! Now hold…" : "Wunderbar!", "#f0cf7a"); burst(ln, 18); }
+    else if (bd < .13) { score += 50 + combo * 2; combo++; hits += .6; setJudge(bestN.hold ? "Gut! Now hold…" : "Gut!", "#bfe3c8"); burst(ln, 8); }
     else { combo = 0; bestN.hit = false; setJudge(now < bestN.t ? "Too early" : "Too late", "#ff9a8a"); }
-    if (bestN.hit && bestN.hold) bestN.holding = true;
+    if (bestN.hit && bestN.hold) { bestN.holding = true; bestN.by = l; }
     chime(bestN.f, bestN.hit ? .12 : .04);
     maxCombo = Math.max(maxCombo, combo); hud();
   }
@@ -232,7 +237,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     keyEls[l].classList.remove("down"); held[l] = false;
     if (!running) return;
     var now = AC.currentTime - t0;
-    notes.forEach(function (n) { if (n.holding && n.lane === l) { n.holding = false; if (now >= n.t + n.len - .25) holdDone(n); else setJudge("Let go too soon", "#ff9a8a"); } });
+    notes.forEach(function (n) { if (n.holding && n.by === l) { n.holding = false; if (now >= n.t + n.holdLen - .2) holdDone(n); else setJudge("Let go too soon", "#ff9a8a"); } });
   }
   function holdDone(n) { n.holding = false; n.heldOK = true; score += 50; setJudge("Held! +50", "#f0cf7a"); burst(n.lane, 12); hud(); }
   function burst(l, n) {
@@ -274,7 +279,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     couple(dt);
     if (running) {
       schedule();
-      notes.forEach(function (n) { if (!n.done && now - n.t > .2) { n.done = true; n.hit = false; combo = 0; setJudge("Missed", "#ff9a8a"); hud(); } if (n.holding && now >= n.t + n.len - .05) holdDone(n); });
+      notes.forEach(function (n) { if (!n.done && now - n.t > .2) { n.done = true; n.hit = false; combo = 0; setJudge("Missed", "#ff9a8a"); hud(); } if (n.holding && now >= n.t + n.holdLen) holdDone(n); });
       if (now > notes[notes.length - 1].t + notes[notes.length - 1].len + .6) end();
     }
     for (var i = 0; i < KEYS.length; i++) {
@@ -291,7 +296,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     });
     notes.forEach(function (n) {
       if (!n.hold) return;
-      var yEnd = HIT - (n.t + n.len - now) * pps, yStart = n.holding ? HIT : HIT - (n.t - now) * pps;
+      var yEnd = HIT - (n.t + n.holdLen - now) * pps, yStart = n.holding ? HIT : HIT - (n.t - now) * pps;
       if ((n.done && !n.holding) || yStart < H * .1 - 30 || yEnd > H) return;
       var tw = Math.min(WW * .22, kw(n.lane) * .38), top = Math.max(yEnd, H * .1), x = kx(n.lane);
       var tg = ctx.createLinearGradient(0, top, 0, yStart); tg.addColorStop(0, "rgba(240,207,122,.15)"); tg.addColorStop(1, n.holding ? "rgba(255,240,180,.95)" : "rgba(240,207,122,.7)");
