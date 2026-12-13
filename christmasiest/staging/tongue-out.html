@@ -40,7 +40,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Tongue Out</h1>
   <div class="hud"><span>Best <span id="best2">0</span></span><span>❄️ <span id="score">0</span></span></div>
   <div class="stage">
@@ -50,7 +50,8 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
       <p id="op">That's German for “first snow”. It's snowing over Hallstatt and the lake. Catch the flakes on your tongue, but one icicle from the rooftops (or a gift from a passing pigeon) and it's over!</p>
       <p id="ob" style="opacity:.75;font-size:14px">Drag anywhere to move. ✨ Sparkly flakes are worth 5.</p>
       <button class="btn" id="play">Stick your tongue out 👅</button><br>
-      <button class="btn ghost hidden" id="share">Share my score</button>
+      <button class="btn ghost hidden" id="share">Share my score</button><br>
+      <button class="btn ghost hidden" id="allg">All games</button>
     </div></div>
   </div>
   <b id="best" hidden>0</b>
@@ -59,6 +60,9 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var bk = $("back"), sg = $("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var cv = $("cv"), ctx = cv.getContext("2d"), W, H, GROUND;
   var bgc = null;
   var splats = [], lastDeath = "ice";
@@ -357,7 +361,7 @@ canvas { display: block; width: 100%; border-radius: 20px; touch-action: none; b
     $("oh").textContent = score + (score === 1 ? " snowflake" : " snowflakes"); $("oh").classList.remove("hidden");
     $("op").textContent = "That's German for “game over”. " + (score >= 120 ? "🏆 A legend of the Hallstatt snow. Hardly anyone gets this far." : score >= 90 ? "❄️ Brrr-illiant. Your tongue may be frozen." : score >= 60 ? "⛄ Very good. Most people don't get this far." : score >= 30 ? "🧤 A good first snow." : (lastDeath === "poop" ? "🐦 A pigeon got you. Try again!" : "🧊 An Eiszapfen (icicle) got you. Try again!"));
     $("ob").textContent = "Best: " + best; hud();
-    $("play").textContent = "Again!"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+    $("play").textContent = "Again!"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
   function moveTo(e) { var r = cv.getBoundingClientRect(); tx = Math.max(30, Math.min(W - 30, e.clientX - r.left)); }
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); moveTo(e); });

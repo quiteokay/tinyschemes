@@ -1797,10 +1797,110 @@
         }
       ],
       "share": "photos/2026-12-12-rathaus-tree-v2.jpg"
+    },
+    {
+      "date": "2026-12-13",
+      "place": "hallstatt",
+      "title": "Three trains, a ferry and a lot of snow",
+      "lede": "Three trains through a snowstorm, then a little ferry across the lake to Hallstatt, just before dark. Dinner was lake trout and a schnitzel at the Bräugasthof.",
+      "text": "Three trains through a snowstorm, then a little ferry across the lake to Hallstatt, just before dark. Dinner was lake trout and a schnitzel at the Bräugasthof.",
+      "stops": [
+        {
+          "name": "Hallstatt ferry landing",
+          "lat": 47.56766,
+          "lng": 13.66191
+        },
+        {
+          "name": "Bräugasthof Hallstatt",
+          "lat": 47.56054,
+          "lng": 13.64808
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-13-railaxed.jpg",
+          "thumb": "photos/thumbs/2026-12-13-railaxed.jpg",
+          "caption": "The train magazine had the right idea",
+          "lat": 47.54565,
+          "lng": 15.53825,
+          "story": "\"Zug zum Schnee\": Train to the Snow. Zug also means \"pull\", so it's the pull of the snow too. The ÖBB magazine is free to take home."
+        },
+        {
+          "type": "video",
+          "src": "photos/2026-12-13-snow-train.mp4",
+          "thumb": "photos/thumbs/2026-12-13-snow-train.jpg",
+          "caption": "Three trains, one snowstorm",
+          "lat": 47.5513,
+          "lng": 13.9255,
+          "story": "Out of Vienna over the Semmering, a change in Bruck, a backwards departure from Selzthal, another change at Stainach-Irdning, and snow the whole way."
+        },
+        {
+          "src": "photos/2026-12-13-snowy-hut.jpg",
+          "thumb": "photos/thumbs/2026-12-13-snowy-hut.jpg",
+          "caption": "One little hut, a lot of snow",
+          "lat": 47.55744,
+          "lng": 13.92586
+        },
+        {
+          "src": "photos/2026-12-13-station-house.jpg",
+          "thumb": "photos/thumbs/2026-12-13-station-house.jpg",
+          "caption": "A station house, snowed in",
+          "lat": 47.56964,
+          "lng": 13.8433
+        },
+        {
+          "src": "photos/2026-12-13-schiffstation.jpg",
+          "thumb": "photos/thumbs/2026-12-13-schiffstation.jpg",
+          "caption": "This way to the boat",
+          "lat": 47.56766,
+          "lng": 13.66191,
+          "story": "Hallstatt's train station is across the lake from the village. A little ferry meets every train, cash only."
+        },
+        {
+          "src": "photos/2026-12-13-hallstatt-across.jpg",
+          "thumb": "photos/thumbs/2026-12-13-hallstatt-across.jpg",
+          "caption": "Hallstatt, waiting across the water",
+          "lat": 47.5676,
+          "lng": 13.66197
+        },
+        {
+          "src": "photos/2026-12-13-ferry.jpg",
+          "thumb": "photos/thumbs/2026-12-13-ferry.jpg",
+          "caption": "Here comes our ride",
+          "lat": 47.56756,
+          "lng": 13.66195,
+          "story": "The ferry runs 365 days a year, the only lake ferry in Austria that doesn't take the winter off.",
+          "cover": true
+        },
+        {
+          "src": "photos/2026-12-13-gnome-window.jpg",
+          "thumb": "photos/thumbs/2026-12-13-gnome-window.jpg",
+          "caption": "Gnomes, snowmen and an angel in a shop window",
+          "lat": 47.55935,
+          "lng": 13.6474
+        },
+        {
+          "src": "photos/2026-12-13-stiegl-weisse.jpg",
+          "thumb": "photos/thumbs/2026-12-13-stiegl-weisse.jpg",
+          "caption": "A Stiegl Weisse with dinner at the Bräugasthof",
+          "lat": 47.56054,
+          "lng": 13.64808,
+          "story": "Dinner by the lake: trout with a lemon, cream and dill sauce and parsley potatoes, and a Wiener Schnitzel."
+        }
+      ],
+      "games": [
+        {
+          "title": "Tongue Out",
+          "sub": "It finally snowed! Drag to catch the flakes on your tongue, and dodge the icicles and the pigeon.",
+          "src": "staging/tongue-out.html?embed=1",
+          "photo": "photos/thumbs/2026-12-13-snowy-hut.jpg"
+        }
+      ],
+      "share": "photos/2026-12-13-ferry.jpg"
     }
   ],
-  "version": "1.10.02",
-  "updated": "Dec 13, 11:31 PM",
+  "version": "1.10.03",
+  "updated": "Dec 13, 11:35 PM",
   "markets": [
     {
       "name": "Old Town Square market",

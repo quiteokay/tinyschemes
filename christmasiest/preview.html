@@ -335,7 +335,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "1.10.02";
+  var PAGE_VER = "1.10.03";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -576,7 +576,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var ph = []; T.days.forEach(function (x) { if (x.place === id) ph = ph.concat(x.photos.filter(function (q) { return q.lat != null && near(q, id); })); });
       if (!ph.length) return; var c = byId[id];
       L.marker([c.lat, c.lng], { zIndexOffset: 1000, icon: L.divIcon({ className: "", iconSize: [56, 56], iconAnchor: [28, 62],
-        html: '<div class="pstack"><img src="' + esc(ph[0].thumb || ph[0].src) + '" alt=""><span>' + ph.length + "</span></div>" }) })
+        html: '<div class="pstack"><img src="' + esc((ph.filter(function (q) { return q.cover; })[0] || ph[0]).thumb || (ph.filter(function (q) { return q.cover; })[0] || ph[0]).src) + '" alt=""><span>' + ph.length + "</span></div>" }) })
         .on("click", function () { focusCity(id); }).addTo(stackLayer);
     });
     function pins() { var z = map.getZoom() >= 13 || (focused && map.getZoom() >= 11);
