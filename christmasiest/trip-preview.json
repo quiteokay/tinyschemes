@@ -1695,8 +1695,8 @@
         }
       ],
       "quote": {
-        "text": "The straight line is godless and immoral.",
-        "by": "Friedensreich Hundertwasser, who designed the no-straight-lines Hundertwasserhaus, in his 1958 Mouldiness Manifesto"
+        "text": "The straight line is something cowardly drawn with a rule, without thought or feeling; it is a line which does not exist in nature.",
+        "by": "Friedensreich Hundertwasser, who designed the no-straight-lines Hundertwasserhaus"
       },
       "games": [
         {
@@ -1709,8 +1709,8 @@
       "share": "photos/2026-12-12-rathaus-tree-v2.jpg"
     }
   ],
-  "version": "1.03.01",
-  "updated": "Dec 13, 7:51 PM",
+  "version": "1.03.02",
+  "updated": "Dec 13, 7:53 PM",
   "markets": [
     {
       "name": "Old Town Square market",
