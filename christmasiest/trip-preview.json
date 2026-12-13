@@ -1642,6 +1642,14 @@
           "lng": 16.36042
         },
         {
+          "src": "photos/2026-12-12-parliament.jpg",
+          "thumb": "photos/thumbs/2026-12-12-parliament.jpg",
+          "caption": "The Austrian Parliament, all lit up",
+          "story": "Built in the 1870s and 80s to look like a Greek temple, with Pallas Athena, goddess of wisdom, standing guard out front. Spot the little Christmas tree between the columns.",
+          "lat": 48.2079,
+          "lng": 16.35977
+        },
+        {
           "src": "photos/2026-12-12-parliament-athena-v2.jpg",
           "thumb": "photos/thumbs/2026-12-12-parliament-athena-v2.jpg",
           "caption": "Pallas Athena outside Parliament",
@@ -1783,8 +1791,8 @@
       "share": "photos/2026-12-12-rathaus-tree-v2.jpg"
     }
   ],
-  "version": "1.07.01",
-  "updated": "Dec 13, 8:47 PM",
+  "version": "1.07.02",
+  "updated": "Dec 13, 8:56 PM",
   "markets": [
     {
       "name": "Old Town Square market",
