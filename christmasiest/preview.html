@@ -134,7 +134,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .psimg { all: unset; display: block; position: relative; cursor: zoom-in; width: 100%; border-radius: 12px; overflow: hidden; background: var(--line); }
 .psimg img { display: block; width: 100%; height: auto; }
 /* Live Photos: a short silent loop laid over the still, played only while on screen */
-.psimg .loopv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.psimg .loopv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s; pointer-events: none; }
 .psimg .loopv.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .psimg .loopv { display: none; } }
 .psimg .play { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -331,7 +331,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "1.06.01";
+  var PAGE_VER = "1.06.02";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -602,23 +602,31 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     tl.addEventListener("click", function (e) { var b = e.target.closest(".photos button, .psimg"); if (b) show(+b.dataset.n); });
     (function liveLoops() {
       if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Each loop gets a twin video. Just before one copy ends, the twin starts from the beginning and fades in on top,
+      // so the end crossfades straight into the start (no flash of the still photo).
+      function setup(v) {
+        var w = v.cloneNode(false); w.removeAttribute("data-io"); v.parentNode.insertBefore(w, v.nextSibling);
+        v.src = w.src = v.dataset.src; w.preload = "auto";
+        v._twin = w; w._twin = v; v._root = w._root = v; v._active = v;
+        [v, w].forEach(function (x) {
+          x.addEventListener("playing", function () { x.classList.add("on"); });
+          x.addEventListener("timeupdate", function () {
+            if (v._active !== x || x._handing || !x.duration || x.currentTime < x.duration - .5) return;
+            x._handing = true; var t = x._twin;
+            t.style.zIndex = 2; x.style.zIndex = 1; t.currentTime = 0;
+            t.play().catch(function () {}); v._active = t;
+          });
+          x.addEventListener("ended", function () { x._handing = false; x.classList.remove("on"); });
+        });
+      }
       var io = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           var v = e.target;
-          if (e.isIntersecting) {
-            if (!v.src) {
-              v.src = v.dataset.src;
-              v.addEventListener("playing", function () { v.classList.add("on"); });
-              // Soft seam: fade back to the still just before the end, then restart and fade in again
-              v.addEventListener("timeupdate", function () { if (v.duration && v.currentTime > v.duration - .45) v.classList.remove("on"); });
-              v.addEventListener("ended", function () { setTimeout(function () { v.currentTime = 0; if (v.dataset.vis) v.play().catch(function () {}); }, 250); });
-            }
-            v.dataset.vis = "1";
-            v.play().catch(function () {});
-          } else { delete v.dataset.vis; v.pause(); }
+          if (e.isIntersecting) { if (!v._twin) setup(v); v._active.play().catch(function () {}); }
+          else { v.pause(); if (v._twin) v._twin.pause(); }
         });
       }, { threshold: .5 });
-      function scan() { Array.prototype.forEach.call(tl.querySelectorAll(".loopv:not([data-io])"), function (v) { v.setAttribute("data-io", ""); io.observe(v); }); }
+      function scan() { Array.prototype.forEach.call(tl.querySelectorAll(".loopv[data-src]:not([data-io])"), function (v) { if (v._root && v._root !== v) return; v.setAttribute("data-io", ""); io.observe(v); }); }
       scan(); new MutationObserver(scan).observe(tl, { childList: true, subtree: true });
     })();
     function closeLb() { zReset(false); lb.hidden = true; document.getElementById("lbvid").pause(); if (!document.querySelector(".fs")) document.documentElement.classList.remove("fsopen"); }

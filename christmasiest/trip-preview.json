@@ -1479,7 +1479,7 @@
           "src": "photos/2026-12-12-anker-clock-parade.mp4",
           "thumb": "photos/thumbs/2026-12-12-anker-clock-parade.jpg",
           "caption": "The Anker Clock's noon parade",
-          "story": "At noon all twelve figures cross the bridge to music. Look familiar? They're the figures from Thursday's game, Ankeruhr Says.",
+          "story": "At noon all twelve figures cross the bridge to music. Look familiar? Some of them were in Thursday's game, \"Ankeruhr Says.\" The full 11-minute video was sped up to fit in 1 minute, so ignore the hyper-speed camera shake.",
           "type": "video",
           "lat": 48.21046,
           "lng": 16.37329
@@ -1569,7 +1569,7 @@
         {
           "src": "photos/2026-12-12-cupcakes-v2.jpg",
           "thumb": "photos/thumbs/2026-12-12-cupcakes-v2.jpg",
-          "caption": "Cupcakes in Hundertwasser colors",
+          "caption": "Giant Cupcake Candles",
           "lat": 48.20795,
           "lng": 16.39422
         },
@@ -1585,7 +1585,7 @@
           "src": "photos/2026-12-12-belvedere-v2.jpg",
           "thumb": "photos/thumbs/2026-12-12-belvedere-v2.jpg",
           "caption": "The Belvedere",
-          "story": "We skipped The Kiss this time and went straight for the Christmas market out front.",
+          "story": "A Baroque palace built in the early 1700s as the summer residence of Prince Eugene of Savoy, Austria's great general (not a king, though he lived like one). The Upper Belvedere was finished in 1723 and is now an art museum, home to Klimt's The Kiss.",
           "lat": 48.18982,
           "lng": 16.38124
         },
@@ -1637,7 +1637,7 @@
         {
           "src": "photos/2026-12-12-mtp-punsch-v2.jpg",
           "thumb": "photos/thumbs/2026-12-12-mtp-punsch-v2.jpg",
-          "caption": "One more mug for the collection",
+          "caption": "A Christmas mug for the collection",
           "lat": 48.20427,
           "lng": 16.36042
         },
@@ -1673,7 +1673,7 @@
         {
           "src": "photos/2026-12-12-reindeer-carousel-v2.jpg",
           "thumb": "photos/thumbs/2026-12-12-reindeer-carousel-v2.jpg",
-          "caption": "Reindeer carousel",
+          "caption": "Concerned kid on a reindeer carousel",
           "lat": 48.21144,
           "lng": 16.35916
         },
@@ -1700,16 +1700,9 @@
           "lng": 16.36002
         },
         {
-          "src": "photos/2026-12-12-heart-trees-selfie-v2.jpg",
-          "thumb": "photos/thumbs/2026-12-12-heart-trees-selfie-v2.jpg",
-          "caption": "Under the heart trees",
-          "lat": 48.21129,
-          "lng": 16.36
-        },
-        {
           "src": "photos/2026-12-12-heart-trees-selfie-2.jpg",
           "thumb": "photos/thumbs/2026-12-12-heart-trees-selfie-2.jpg",
-          "caption": "One more under the hearts, for good measure",
+          "caption": "Under the heart trees",
           "lat": 48.21127,
           "lng": 16.36
         },
@@ -1735,8 +1728,8 @@
           "lng": 16.36059
         },
         {
-          "src": "photos/2026-12-12-christkindlmarkt-arch-v2.jpg",
-          "thumb": "photos/thumbs/2026-12-12-christkindlmarkt-arch-v2.jpg",
+          "src": "photos/2026-12-12-christkindlmarkt-arch-v3.jpg",
+          "thumb": "photos/thumbs/2026-12-12-christkindlmarkt-arch-v3.jpg",
           "caption": "The Wiener Christkindlmarkt",
           "story": "Vienna's biggest Christmas market, in front of City Hall.",
           "lat": 48.21063,
@@ -1790,8 +1783,8 @@
       "share": "photos/2026-12-12-rathaus-tree-v2.jpg"
     }
   ],
-  "version": "1.06.01",
-  "updated": "Dec 13, 8:30 PM",
+  "version": "1.06.02",
+  "updated": "Dec 13, 8:33 PM",
   "markets": [
     {
       "name": "Old Town Square market",
