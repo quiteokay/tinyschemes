@@ -70,7 +70,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       <button class="btn ghost hidden" id="share">Share my score</button><br>
       <button class="btn ghost hidden" id="allg">All games</button>
       <p class="bestl">best: <b id="bestv">0</b> of <b id="maxv">…</b></p>
-      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 7 · piano keys</p>
+      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 8 · piano keys</p>
     </div></div>
   </div>
   <div class="piano" id="piano"></div>
@@ -194,8 +194,8 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     });
     total = notes.length;
     notes.forEach(function (n) { if (n.hold) n.holdLen = n.len * .6; }); // you only need to hold a bit over half the note
-    // perfect run: every note "Wunderbar" (100 + 5 x combo so far) and every long note held (+50)
-    maxScore = 0; notes.forEach(function (n, i) { maxScore += 100 + i * 5 + (n.hold ? 50 : 0); });
+    // perfect run: every note "Wunderbar" (100 + 5 x combo so far), both long notes held (+200 each), and a perfect last note (+75) = 20,000
+    maxScore = 75; notes.forEach(function (n, i) { maxScore += 100 + i * 5 + (n.hold ? 200 : 0); }); // + 75 for a perfect last note
   }
   function schedule() {
     var now = AC.currentTime - t0;
@@ -226,7 +226,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     if (!bestN || bd > .2) { combo = 0; setJudge("Oops, off the beat", "#ff9a8a"); hud(); return; }
     var ln = bestN.lane; laneGlow[ln] = 1;
     bestN.done = true; bestN.hit = true;
-    if (bd < .065) { score += 100 + combo * 5; combo++; hits++; setJudge(bestN.hold ? "Wunderbar! Now hold…" : "Wunderbar!", "#f0cf7a"); burst(ln, 18); }
+    if (bd < .065) { score += 100 + combo * 5; combo++; hits++; setJudge(bestN.hold ? "Wunderbar! Now hold…" : "Wunderbar!", "#f0cf7a"); burst(ln, 18); if (bestN === notes[notes.length - 1]) { score += 75; setJudge("Bravo! +75", "#f0cf7a"); burst(ln, 30); } }
     else if (bd < .13) { score += 50 + combo * 2; combo++; hits += .6; setJudge(bestN.hold ? "Gut! Now hold…" : "Gut!", "#bfe3c8"); burst(ln, 8); }
     else { combo = 0; bestN.hit = false; setJudge(now < bestN.t ? "Too early" : "Too late", "#ff9a8a"); }
     if (bestN.hit && bestN.hold) { bestN.holding = true; bestN.by = l; }
@@ -239,7 +239,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     var now = AC.currentTime - t0;
     notes.forEach(function (n) { if (n.holding && n.by === l) { n.holding = false; if (now >= n.t + n.holdLen - .2) holdDone(n); else setJudge("Let go too soon", "#ff9a8a"); } });
   }
-  function holdDone(n) { n.holding = false; n.heldOK = true; score += 50; setJudge("Held! +50", "#f0cf7a"); burst(n.lane, 12); hud(); }
+  function holdDone(n) { n.holding = false; n.heldOK = true; score += 200; setJudge("Held! +200", "#f0cf7a"); burst(n.lane, 12); hud(); }
   function burst(l, n) {
     var x = kx(l);
     for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 3.5; fx.push({ x: x, y: HIT, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, c: KEYS[l].glow }); }
