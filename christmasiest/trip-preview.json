@@ -1823,7 +1823,7 @@
           "caption": "The train magazine had the right idea",
           "lat": 47.54565,
           "lng": 15.53825,
-          "story": "\"Zug zum Schnee\" literally means \"train to the snow\", but Zug also means \"pull\", so it's a little double meaning: the pull of the snow."
+          "story": "\"Zug zum Schnee\" means \"train to the snow\", but as Zug also means \"pull\", it's got the double meaning \"the pull of the snow\", in addition to the obvious Railaxed pun."
         },
         {
           "type": "video",
@@ -1898,8 +1898,8 @@
       }
     }
   ],
-  "version": "1.10.05",
-  "updated": "Dec 13, 11:52 PM",
+  "version": "1.10.06",
+  "updated": "Dec 13, 11:57 PM",
   "markets": [
     {
       "name": "Old Town Square market",
