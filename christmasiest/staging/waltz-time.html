@@ -28,6 +28,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
 .wk, .bk { position: absolute; top: 0; border: 0; padding: 0 0 6px; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; font: 700 11px var(--sans); }
 .wk { bottom: 0; border-radius: 0 0 9px 9px; background: linear-gradient(#fffdf6, #e9dcc2); box-shadow: inset 0 0 0 1px rgba(70,20,25,.45), 0 4px 0 #a8946c; color: #6a2a33; }
 .bk { height: 58%; z-index: 2; border-radius: 0 0 7px 7px; background: linear-gradient(#3b2a2c, #0b0405); box-shadow: inset 0 0 0 1px rgba(240,207,122,.55), 0 3px 0 #000; color: #f0cf7a; font-size: 10px; padding-bottom: 5px; }
+.wk[disabled] { opacity: .55; cursor: default; }
 .wk.down { background: linear-gradient(#fff2c4, #f0cf7a); transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(70,20,25,.45), 0 2px 0 #a8946c; }
 .bk.down { background: linear-gradient(#8a6a2a, #3a2a10); transform: translateY(2px); }
 .pad_unused { height: 74px; border-radius: 16px 16px 22px 22px; border: 0; cursor: pointer; position: relative; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 60%, #000)); box-shadow: inset 0 0 0 3px rgba(240,207,122,.85), 0 5px 0 color-mix(in srgb, var(--c) 45%, #000); transition: transform .05s, box-shadow .05s, filter .05s; }
@@ -69,7 +70,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       <button class="btn ghost hidden" id="share">Share my score</button><br>
       <button class="btn ghost hidden" id="allg">All games</button>
       <p class="bestl">best: <b id="bestv">0</b> of <b id="maxv">…</b></p>
-      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 4 · piano keys</p>
+      <p id="build" style="margin:.6em 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">Game build 5 · piano keys</p>
     </div></div>
   </div>
   <div class="piano" id="piano"></div>
@@ -83,12 +84,12 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   $("boxx").onclick = function () { if (EMBED) parent.postMessage("closeGame", location.origin); else location.href = "../"; };
   $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   // A little piano with exactly the keys the tune uses: 10 white keys and 4 black keys, in real keyboard order.
-  var WHITES = ["D4", "E4", "G4", "A4", "B4", "D5", "G5", "A5", "B5", "D6"];
-  var BLACKS = [["C#4", .34], ["F#4", 2], ["G#4", 3], ["F#5", 6]]; // position in white-key units (boundary between two white keys)
-  var KEYS = WHITES.map(function (n, i) { return { n: n, black: false, u: i + .5, wu: 1, key: "asdfghjkl;"[i] }; })
+  var WHITES = ["C4", "D4", "E4", "G4", "A4", "B4", "D5", "G5", "A5", "B5", "D6"]; // C4 is never played: it just keeps C# off the edge
+  var BLACKS = [["C#4", 1], ["F#4", 3], ["G#4", 4], ["F#5", 7]]; // position in white-key units (boundary between two white keys)
+  var KEYS = WHITES.map(function (n, i) { return { n: n, black: false, u: i + .5, wu: 1, key: i ? "asdfghjkl;"[i - 1] : "", off: !i }; })
     .concat(BLACKS.map(function (b, i) { return { n: b[0], black: true, u: b[1], wu: .62, key: "qeru"[i] }; }));
-  var KIDX = {}; KEYS.forEach(function (k, i) { KIDX[k.n] = i; k.glow = k.black ? "150,200,255" : "255,220,150"; k.label = k.n.replace(/\d/, "").replace("#", "♯"); });
-  $("piano").innerHTML = KEYS.map(function (k, i) { return '<button type="button" class="' + (k.black ? "bk" : "wk") + '" data-k="' + i + '" aria-label="' + k.n + '">' + k.label + '</button>'; }).join("");
+  var NW = WHITES.length, KIDX = {}; KEYS.forEach(function (k, i) { KIDX[k.n] = i; k.glow = k.black ? "150,200,255" : "255,220,150"; k.label = k.n.replace(/\d/, "").replace("#", "♯"); });
+  $("piano").innerHTML = KEYS.map(function (k, i) { return '<button type="button" class="' + (k.black ? "bk" : "wk") + '" data-k="' + i + '" aria-label="' + k.n + '"' + (k.off ? ' disabled' : '') + '>' + k.label + '</button>'; }).join("");
   var keyEls = Array.prototype.slice.call(document.querySelectorAll("#piano button"));
   var cv = $("cv"), ctx = cv.getContext("2d"), W, H, HIT, WW, PW, X0;
   var AC = null, t0 = 0, notes = [], beats = [], running = false, score = 0, combo = 0, maxCombo = 0, hits = 0, total = 0, best = 0, fx = [], judge = null, laneGlow = KEYS.map(function () { return 0; }), held = {}, maxScore = 0;
@@ -97,14 +98,14 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
   $("bestv").textContent = best;
   var bgc = document.createElement("canvas"), bx = bgc.getContext("2d");
 
-  function kx(i) { var k = KEYS[i], u = k.u; if (k.black && u < .5) u = .34; return X0 + u * WW; }
+  function kx(i) { return X0 + KEYS[i].u * WW; }
   function kw(i) { return KEYS[i].wu * WW; }
-  function keyAt(x) { for (var i = 10; i < KEYS.length; i++) if (Math.abs(x - kx(i)) <= kw(i) / 2) return i; var w = Math.floor((x - X0) / WW); return w >= 0 && w < 10 ? w : -1; }
+  function keyAt(x) { for (var i = NW; i < KEYS.length; i++) if (Math.abs(x - kx(i)) <= kw(i) / 2) return i; var w = Math.floor((x - X0) / WW); return w >= 1 && w < NW ? w : -1; }
   function resize() {
     var w = cv.parentElement.clientWidth, d = devicePixelRatio || 1, top = cv.getBoundingClientRect().top + scrollY;
     W = w; H = Math.round(Math.max(w * 1.1, Math.min(w * 1.7, innerHeight - top - 96 - 30)));
     cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; ctx.setTransform(d, 0, 0, d, 0, 0);
-    HIT = H - 40; PW = W * .94; WW = PW / 10; X0 = (W - PW) / 2; paintBG();
+    HIT = H - 40; PW = W * .96; WW = PW / NW; X0 = (W - PW) / 2; paintBG();
     keyEls.forEach(function (el, i) { var k = KEYS[i]; el.style.left = (kx(i) - kw(i) / 2) + "px"; el.style.width = (kw(i) - (k.black ? 0 : 2)) + "px"; });
   }
   // ---------- ballroom backdrop ----------
@@ -276,6 +277,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
       if (now > notes[notes.length - 1].t + notes[notes.length - 1].len + .6) end();
     }
     for (var i = 0; i < KEYS.length; i++) {
+      if (KEYS[i].off) continue;
       var tx = kx(i), kwi = kw(i);
       if (laneGlow[i] > 0) { var lg = ctx.createLinearGradient(0, HIT, 0, H * .2); lg.addColorStop(0, "rgba(" + KEYS[i].glow + "," + laneGlow[i] * .35 + ")"); lg.addColorStop(1, "rgba(" + KEYS[i].glow + ",0)"); ctx.fillStyle = lg; ctx.fillRect(tx - kwi / 2 + 1, H * .2, kwi - 2, HIT - H * .2 + 30); laneGlow[i] = held[i] ? .7 : Math.max(0, laneGlow[i] - dt * 4); }
       var rr = KEYS[i].black ? WW * .2 : WW * .3;
@@ -321,7 +323,7 @@ canvas { display: block; width: 100%; border-radius: 20px 20px 8px 8px; touch-ac
     if (!AC) return;
     build(); score = 0; combo = 0; maxCombo = 0; hits = 0; fx = []; hud();
     t0 = AC.currentTime + LEAD + .6; running = true; $("over").classList.add("hidden");
-    for (var i = 0; i < 3; i++) tone(1200, t0 - 1.4 + i * .4, .06, .12, "square");
+    var b0 = beats[1].t - beats[0].t; for (var i = 3; i > 0; i--) tone(1200, t0 - i * b0, .06, .12, "square");
   }
   function end() {
     running = false;
