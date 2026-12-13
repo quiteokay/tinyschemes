@@ -1823,7 +1823,7 @@
           "caption": "The train magazine had the right idea",
           "lat": 47.54565,
           "lng": 15.53825,
-          "story": "\"Zug zum Schnee\": Train to the Snow. Zug also means \"pull\", so it's the pull of the snow too. The ÖBB magazine is free to take home."
+          "story": "\"Zug zum Schnee\" literally means \"train to the snow\", but Zug also means \"pull\", so it's a little double meaning: the pull of the snow."
         },
         {
           "type": "video",
@@ -1859,13 +1859,6 @@
           "story": "Hallstatt's train station is across the lake from the village. A little ferry meets every train, cash only."
         },
         {
-          "src": "photos/2026-12-13-hallstatt-across.jpg",
-          "thumb": "photos/thumbs/2026-12-13-hallstatt-across.jpg",
-          "caption": "Hallstatt, waiting across the water",
-          "lat": 47.5676,
-          "lng": 13.66197
-        },
-        {
           "src": "photos/2026-12-13-ferry.jpg",
           "thumb": "photos/thumbs/2026-12-13-ferry.jpg",
           "caption": "Here comes our ride",
@@ -1877,7 +1870,7 @@
         {
           "src": "photos/2026-12-13-gnome-window.jpg",
           "thumb": "photos/thumbs/2026-12-13-gnome-window.jpg",
-          "caption": "Gnomes, snowmen and an angel in a shop window",
+          "caption": "Pinecone-hatted gnomes!",
           "lat": 47.55935,
           "lng": 13.6474
         },
@@ -1887,13 +1880,13 @@
           "caption": "A Stiegl Weisse with dinner at the Bräugasthof",
           "lat": 47.56054,
           "lng": 13.64808,
-          "story": "Dinner by the lake: trout with a lemon, cream and dill sauce and parsley potatoes, and a Wiener Schnitzel."
+          "story": "Dinner by the lake: trout fillet with a creamy lemon-dill sauce and parsley potatoes, and a Wiener Schnitzel."
         }
       ],
       "games": [
         {
           "title": "Tongue Out",
-          "sub": "It finally snowed! Drag to catch the flakes on your tongue, and dodge the icicles and the pigeon.",
+          "sub": "It finally snowed! Tap or drag to catch the flakes on your tongue, and avoid the sharp ends of icicles and the bird droppings.",
           "src": "staging/tongue-out.html?embed=1",
           "photo": "photos/thumbs/2026-12-13-snowy-hut.jpg"
         }
@@ -1901,12 +1894,12 @@
       "share": "photos/2026-12-13-ferry.jpg",
       "quote": {
         "text": "Viel Schnee, viel Heu. (Lots of snow, lots of hay.)",
-        "by": "Old Alpine farmers' saying"
+        "by": "Old Alpine farmers' saying: a snowy winter means a good hay harvest"
       }
     }
   ],
-  "version": "1.10.04",
-  "updated": "Dec 13, 11:41 PM",
+  "version": "1.10.05",
+  "updated": "Dec 13, 11:52 PM",
   "markets": [
     {
       "name": "Old Town Square market",
