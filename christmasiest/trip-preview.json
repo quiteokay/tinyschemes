@@ -1445,8 +1445,8 @@
       "date": "2026-12-12",
       "place": "vienna",
       "title": "A clock, a waltz and seven Christmas markets",
-      "lede": "Our last full day in Vienna. We caught the Anker Clock's noon parade, followed the canal's street art to Hundertwasser's wobbly house, then went market-hopping after dark: six more Christmas markets, a couple waltzing in lights, and red heart trees. We finished with hand-pulled noodles.",
-      "text": "Our last full day in Vienna. We caught the Anker Clock's noon parade, followed the canal's street art to Hundertwasser's wobbly house, then went market-hopping after dark: six more Christmas markets, a couple waltzing in lights, and red heart trees. We finished with hand-pulled noodles.",
+      "lede": "Our last full day in Vienna. We caught the Anker Clock's noon parade, followed the canal's street art to Hundertwasser's wobbly house, then went market-hopping after dark: six more Christmas markets, a couple waltzing in lights, and red heart trees.",
+      "text": "Our last full day in Vienna. We caught the Anker Clock's noon parade, followed the canal's street art to Hundertwasser's wobbly house, then went market-hopping after dark: six more Christmas markets, a couple waltzing in lights, and red heart trees.",
       "stops": [
         {
           "name": "Anker Clock",
@@ -1620,7 +1620,7 @@
         {
           "src": "photos/2026-12-12-strudel.jpg",
           "thumb": "photos/thumbs/2026-12-12-strudel.jpg",
-          "caption": "Strudel by the slab",
+          "caption": "Sour cherry strudel by the slab = Satia's breakfast",
           "lat": 48.21081,
           "lng": 16.35864
         },
@@ -1628,7 +1628,6 @@
           "src": "photos/2026-12-12-reindeer-carousel.jpg",
           "thumb": "photos/thumbs/2026-12-12-reindeer-carousel.jpg",
           "caption": "Reindeer carousel",
-          "loop": "photos/2026-12-12-reindeer-carousel-loop.mp4",
           "lat": 48.21144,
           "lng": 16.35916
         },
@@ -1665,9 +1664,10 @@
         {
           "src": "photos/2026-12-12-freyung-houses.jpg",
           "thumb": "photos/thumbs/2026-12-12-freyung-houses.jpg",
-          "caption": "Little ceramic houses at Freyung",
+          "caption": "Little wobbly incense houses at Freyung",
           "lat": 48.21186,
-          "lng": 16.36554
+          "lng": 16.36554,
+          "story": "Very Hundertwasser: no straight lines anywhere. Put an incense cone inside and the smoke puffs out the chimney."
         },
         {
           "src": "photos/2026-12-12-am-hof-cheese-cows.jpg",
@@ -1695,8 +1695,8 @@
         }
       ],
       "quote": {
-        "text": "Leider nicht von Johannes Brahms. (Unfortunately not by Johannes Brahms.)",
-        "by": "Brahms, signing the opening bars of the Blue Danube on Mrs. Strauss's fan"
+        "text": "Unfortunately not by Johannes Brahms.",
+        "by": "Brahms, asked by Strauss's wife to sign her fan. He wrote out the opening bars of Strauss's Blue Danube, then this line: he wished he'd written it himself."
       },
       "games": [
         {
@@ -1709,8 +1709,8 @@
       "share": "photos/2026-12-12-rathaus-tree.jpg"
     }
   ],
-  "version": "1.01.03",
-  "updated": "Dec 13, 1:20 AM",
+  "version": "1.01.04",
+  "updated": "Dec 13, 12:39 PM",
   "markets": [
     {
       "name": "Old Town Square market",
