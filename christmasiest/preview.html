@@ -336,7 +336,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "1.10.08";
+  var PAGE_VER = "1.11.01";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -576,7 +576,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var k = ph.lat.toFixed(4) + "," + ph.lng.toFixed(4), c = seen[k] = (seen[k] || 0) + 1;
       var ang = c * 2.4, rad = c > 1 ? 0.00022 * Math.sqrt(c) : 0;
       var ll = [ph.lat + Math.sin(ang) * rad, ph.lng + Math.cos(ang) * rad * 1.5];
-      L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="ppin"><img src="' + esc(ph.thumb || ph.src) + '" alt=""></div>', iconSize: [40, 40], iconAnchor: [20, 20] }), title: ph.caption })
+      L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="ppin"><img src="' + esc(ph.thumb || ph.src) + '" data-full="' + esc(ph.src) + '" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0)this.src=this.dataset.full" alt=""></div>', iconSize: [40, 40], iconAnchor: [20, 20] }), title: ph.caption })
         .on("click", function () { window.__show(n); }).addTo(pinLayer);
     });
     // zoomed out: one stack per city with a photo count; tap it to zoom in to the individual photo pins
@@ -591,7 +591,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     // photos taken between cities (from the train) get their own small pins along the route
     photoList.forEach(function (ph, n) {
       if (ph.lat == null || visited.some(function (id) { return near(ph, id); })) return;
-      L.marker([ph.lat, ph.lng], { icon: L.divIcon({ className: "", html: '<div class="ppin ppin-s"><img src="' + esc(ph.thumb || ph.src) + '" alt=""></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), title: ph.caption })
+      L.marker([ph.lat, ph.lng], { icon: L.divIcon({ className: "", html: '<div class="ppin ppin-s"><img src="' + esc(ph.thumb || ph.src) + '" data-full="' + esc(ph.src) + '" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0)this.src=this.dataset.full" alt=""></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), title: ph.caption })
         .on("click", function () { window.__show(n); }).addTo(stackLayer);
     });
     function pins() { var z = map.getZoom() >= 13 || (focused && map.getZoom() >= 11);

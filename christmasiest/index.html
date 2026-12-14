@@ -173,6 +173,7 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin: 44px 
 .pstack img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; }
 .pstack span { position: absolute; top: -9px; right: -9px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #a8322d; color: #fff; font: 700 12px/22px Inter, system-ui; text-align: center; }
 .ppin { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.35); background: #ccc; cursor: pointer; }
+.ppin-s { width: 30px !important; height: 30px !important; }
 .ppin img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb video { max-width: 100vw; max-height: 100vh; max-height: 100dvh; background: #000; }
 .cvwrap { position: relative; }
@@ -335,7 +336,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "1.10";
+  var PAGE_VER = "1.11";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
@@ -379,7 +380,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       (x.games || []).forEach(function (g) { HUB.push({ title: g.title, sub: g.sub, photo: g.photo, tag: tag, src: g.src }); });
     });
     // each game keeps its own best score in this browser; show it on the tile
-    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, "sachertorte-stack": { k: "sacherBest", of: "∞" }, "schnitzel-smash": { k: "schnitzelBest", of: "900" }, "ankeruhr-says": { k: "ankeruhrBest", of: "∞" }, kaffeehaus: { k: "kaffeeBest2", unit: "€" }, "snowball-fight": { k: "snowballBest", of: "∞" }, "waltz-time": { k: "waltzBest3", of: "20,000" }, hotcoco: { k: "hcg-best", of: "18" } };
+    var BEST = { "market-stall": { k: "stallBest", of: "∞" }, "tram-dash": { k: "tramDashBest", of: "∞" }, "czech-idioms": { k: "idiomsBest", ofKey: "idiomsOf" }, "prague-time": { k: "pragueTimeBest", ofKey: "pragueTimeOf" }, "sachertorte-stack": { k: "sacherBest", of: "∞" }, "schnitzel-smash": { k: "schnitzelBest", of: "900" }, "ankeruhr-says": { k: "ankeruhrBest", of: "∞" }, kaffeehaus: { k: "kaffeeBest2", unit: "€" }, "snowball-fight": { k: "snowballBest", of: "∞" }, "waltz-time": { k: "waltzBest3", of: "20,000" }, "tongue-out": { k: "tongueBest", of: "∞" }, hotcoco: { k: "hcg-best", of: "18" } };
     function bestOf(g) {
       try {
         var b = g.hotcoco ? BEST.hotcoco : BEST[(g.src || "").replace(/^.*\/|\.html.*$/g, "")]; if (!b) return "";
@@ -432,7 +433,14 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, detectRetina: true, attribution: "Tiles © Esri" }).addTo(map);
     var route = visited.map(function (id) { return byId[id]; });
     var pts = route.map(function (p) { return [p.lat, p.lng]; });
-    L.polyline(pts, { color: "#a8322d", weight: 3, dashArray: "6 8", opacity: .9 }).addTo(map);
+    // the train route we actually took between each pair of cities (falls back to a straight line)
+    var RAIL = T.rail || {};
+    for (var ri = 1; ri < route.length; ri++) {
+      var leg = RAIL[route[ri - 1].id + "-" + route[ri].id], fwd = !!leg;
+      if (!leg) { leg = RAIL[route[ri].id + "-" + route[ri - 1].id]; if (leg) leg = leg.slice().reverse(); }
+      var line = leg ? leg.map(function (q) { return [q[1], q[0]]; }) : [pts[ri - 1], pts[ri]];
+      L.polyline(line, { color: "#a8322d", weight: 3, dashArray: "6 8", opacity: .9 }).addTo(map);
+    }
     var cityMarkers = {};
     route.forEach(function (p, i) {
       var isNow = p === cur;
@@ -531,7 +539,8 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
         (x.spin && !x.spin.pano ? '<div class="spin"><div class="stage" role="img" aria-label="' + esc(x.spin.caption) + '">' + x.spin.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" class="' + (i ? "" : "on") + '">'; }).join("") + '</div><div class="dots">' + x.spin.frames.map(function (f, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div><p class="hint">' + esc(x.spin.caption) + "</p></div>" : "") + "</div>";
       var entry = el.querySelector(".entry");
       entry.addEventListener("click", function (e) {
-        if (e.target.closest("a,button,canvas,.spin,.hcgame,.quiz,.photos,.pstory,.gamecard,.vtog")) return;
+        if (e.target.closest("a,button,canvas,.spin,.hcgame,.quiz,.photos,.pstory,.gamecard,.vtog,.tx,.q")) return;
+        if (String(window.getSelection ? getSelection() : "").length) return; // selecting text to copy shouldn't jump to the map
         clearOn(); entry.classList.add("on"); press(x.place); stopLayer.clearLayers();
         if (x.stops.length) { addStops(x.stops); map.flyToBounds(L.latLngBounds(x.stops.map(function (q) { return [q.lat, q.lng]; })).pad(0.6), { duration: .8, maxZoom: 16 }); }
         else map.flyTo([p.lat, p.lng], 11, { duration: .8 });
@@ -567,7 +576,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var k = ph.lat.toFixed(4) + "," + ph.lng.toFixed(4), c = seen[k] = (seen[k] || 0) + 1;
       var ang = c * 2.4, rad = c > 1 ? 0.00022 * Math.sqrt(c) : 0;
       var ll = [ph.lat + Math.sin(ang) * rad, ph.lng + Math.cos(ang) * rad * 1.5];
-      L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="ppin"><img src="' + esc(ph.thumb || ph.src) + '" alt=""></div>', iconSize: [40, 40], iconAnchor: [20, 20] }), title: ph.caption })
+      L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="ppin"><img src="' + esc(ph.thumb || ph.src) + '" data-full="' + esc(ph.src) + '" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0)this.src=this.dataset.full" alt=""></div>', iconSize: [40, 40], iconAnchor: [20, 20] }), title: ph.caption })
         .on("click", function () { window.__show(n); }).addTo(pinLayer);
     });
     // zoomed out: one stack per city with a photo count; tap it to zoom in to the individual photo pins
@@ -576,8 +585,14 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
       var ph = []; T.days.forEach(function (x) { if (x.place === id) ph = ph.concat(x.photos.filter(function (q) { return q.lat != null && near(q, id); })); });
       if (!ph.length) return; var c = byId[id];
       L.marker([c.lat, c.lng], { zIndexOffset: 1000, icon: L.divIcon({ className: "", iconSize: [56, 56], iconAnchor: [28, 62],
-        html: '<div class="pstack"><img src="' + esc(ph[0].thumb || ph[0].src) + '" alt=""><span>' + ph.length + "</span></div>" }) })
+        html: '<div class="pstack"><img src="' + esc((ph.filter(function (q) { return q.cover; })[0] || ph[0]).thumb || (ph.filter(function (q) { return q.cover; })[0] || ph[0]).src) + '" alt=""><span>' + ph.length + "</span></div>" }) })
         .on("click", function () { focusCity(id); }).addTo(stackLayer);
+    });
+    // photos taken between cities (from the train) get their own small pins along the route
+    photoList.forEach(function (ph, n) {
+      if (ph.lat == null || visited.some(function (id) { return near(ph, id); })) return;
+      L.marker([ph.lat, ph.lng], { icon: L.divIcon({ className: "", html: '<div class="ppin ppin-s"><img src="' + esc(ph.thumb || ph.src) + '" data-full="' + esc(ph.src) + '" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0)this.src=this.dataset.full" alt=""></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), title: ph.caption })
+        .on("click", function () { window.__show(n); }).addTo(stackLayer);
     });
     function pins() { var z = map.getZoom() >= 13 || (focused && map.getZoom() >= 11);
       if (z) { if (!map.hasLayer(pinLayer)) pinLayer.addTo(map); if (map.hasLayer(stackLayer)) map.removeLayer(stackLayer); }

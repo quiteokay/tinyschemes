@@ -25,6 +25,14 @@
       "flag": "🇦🇹",
       "lat": 47.5622,
       "lng": 13.6493
+    },
+    {
+      "id": "salzburg",
+      "name": "Salzburg",
+      "country": "Austria",
+      "flag": "🇦🇹",
+      "lat": 47.8095,
+      "lng": 13.055
     }
   ],
   "days": [
@@ -1898,8 +1906,8 @@
       }
     }
   ],
-  "version": "1.10.08",
-  "updated": "Dec 14, 12:10 AM",
+  "version": "1.11.01",
+  "updated": "Dec 15, 12:25 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -2042,8 +2050,8 @@
     }
   ],
   "now": {
-    "place": "hallstatt",
-    "since": "2026-12-13"
+    "place": "salzburg",
+    "since": "2026-12-14"
   },
   "rail": {
     "prague-vienna": [
