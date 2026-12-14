@@ -1826,8 +1826,8 @@
       ],
       "photos": [
         {
-          "src": "photos/2026-12-13-railaxed.jpg",
-          "thumb": "photos/thumbs/2026-12-13-railaxed.jpg",
+          "src": "photos/2026-12-13-train-magazine.jpg",
+          "thumb": "photos/thumbs/2026-12-13-train-magazine.jpg",
           "caption": "The train magazine had the right idea",
           "lat": 47.54565,
           "lng": 15.53825,
@@ -1876,8 +1876,8 @@
           "cover": true
         },
         {
-          "src": "photos/2026-12-13-gnome-window.jpg",
-          "thumb": "photos/thumbs/2026-12-13-gnome-window.jpg",
+          "src": "photos/2026-12-13-pinecone-gnomes.jpg",
+          "thumb": "photos/thumbs/2026-12-13-pinecone-gnomes.jpg",
           "caption": "Pinecone-hatted gnomes!",
           "lat": 47.55935,
           "lng": 13.6474
@@ -1906,8 +1906,8 @@
       }
     }
   ],
-  "version": "1.11",
-  "updated": "Dec 15, 12:25 AM",
+  "version": "1.12",
+  "updated": "Dec 15, 12:32 AM",
   "markets": [
     {
       "name": "Old Town Square market",
