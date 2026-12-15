@@ -1994,15 +1994,11 @@
           "photo": "photos/thumbs/2026-12-14-church-from-above.jpg"
         }
       ],
-      "share": "photos/2026-12-14-postcard-view.jpg",
-      "quote": {
-        "text": "Salzburg translates to \"Salt Castle.\"",
-        "by": "The name dates back to the 8th century. In the Middle Ages, salt was also called \"white gold.\""
-      }
+      "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.12.08",
-  "updated": "Dec 15, 1:14 PM",
+  "version": "1.12.09",
+  "updated": "Dec 15, 1:39 PM",
   "markets": [
     {
       "name": "Old Town Square market",
