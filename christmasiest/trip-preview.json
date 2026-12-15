@@ -1957,6 +1957,14 @@
           "cover": true
         },
         {
+          "src": "photos/2026-12-14-umbrellas.jpg",
+          "thumb": "photos/thumbs/2026-12-14-umbrellas.jpg",
+          "caption": "So much rain! ☔️",
+          "lat": 47.56454,
+          "lng": 13.64993,
+          "story": "Clearly lots of us had to buy the same tourist umbrella. The green smiley face lets you know if your volume is appropriate for the neighborhood. A frowny face means maybe keep it down."
+        },
+        {
           "src": "photos/2026-12-14-church-from-above.jpg",
           "thumb": "photos/thumbs/2026-12-14-church-from-above.jpg",
           "caption": "The clock tower still works great!",
@@ -1997,8 +2005,8 @@
       "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.22.01",
-  "updated": "Dec 15, 9:58 PM",
+  "version": "1.22.02",
+  "updated": "Dec 15, 10:01 PM",
   "markets": [
     {
       "name": "Old Town Square market",
