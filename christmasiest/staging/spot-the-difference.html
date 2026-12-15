@@ -197,6 +197,7 @@ body.playing .dots { margin-top: 6px; }
   }
   $("hint").onclick = function () {
     var left = DIFFS.filter(function (d) { return !d.found; }); if (!left.length || done) return;
+    resetView(); // zoom all the way out so the hint circle is on screen
     var d = left[Math.floor(Math.random() * left.length)], r = IW * .09, ox = (Math.random() - .5) * r * .6, oy = (Math.random() - .5) * r * .6;
     addTo("hintring", d.x + ox, d.y + oy, r * 2, function (el) { el.style.borderWidth = (3 / s) + "px"; }).forEach(function (h) { setTimeout(function () { h.remove(); }, 3800); });
     penalty += 15; tick(); toast("Somewhere in that circle… (+15s)");
