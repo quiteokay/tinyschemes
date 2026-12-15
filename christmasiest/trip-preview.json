@@ -1929,8 +1929,7 @@
           "thumb": "photos/thumbs/2026-12-14-lakefront-swans.jpg",
           "caption": "Swans patrolling the lakefront",
           "lat": 47.55881,
-          "lng": 13.64727,
-          "loop": "photos/2026-12-14-lakefront-swans-loop.mp4"
+          "lng": 13.64727
         },
         {
           "src": "photos/2026-12-14-young-swan.jpg",
@@ -1955,7 +1954,6 @@
           "lat": 47.56454,
           "lng": 13.64993,
           "story": "The view from every Hallstatt postcard, just with clouds instead of sunshine.",
-          "loop": "photos/2026-12-14-postcard-view-loop.mp4",
           "cover": true
         },
         {
@@ -1963,16 +1961,14 @@
           "thumb": "photos/thumbs/2026-12-14-church-from-above.jpg",
           "caption": "Snow on every roof",
           "lat": 47.56226,
-          "lng": 13.64814,
-          "loop": "photos/2026-12-14-church-from-above-loop.mp4"
+          "lng": 13.64814
         },
         {
           "src": "photos/2026-12-14-church-spire.jpg",
           "thumb": "photos/thumbs/2026-12-14-church-spire.jpg",
           "caption": "The church spire in the clouds",
           "lat": 47.56336,
-          "lng": 13.64897,
-          "loop": "photos/2026-12-14-church-spire-loop.mp4"
+          "lng": 13.64897
         },
         {
           "src": "photos/2026-12-14-cemetery.jpg",
@@ -1980,16 +1976,14 @@
           "caption": "The little cemetery above the lake",
           "lat": 47.56365,
           "lng": 13.64888,
-          "story": "Squeezed between the mountain and the lake, Hallstatt had no room for a bigger graveyard, so graves were reused and the bones moved to the Beinhaus (bone house) in the little chapel, many of the skulls painted with names and flowers.",
-          "loop": "photos/2026-12-14-cemetery-loop.mp4"
+          "story": "Squeezed between the mountain and the lake, Hallstatt had no room for a bigger graveyard, so graves were reused and the bones moved to the Beinhaus (bone house) in the little chapel, many of the skulls painted with names and flowers."
         },
         {
           "src": "photos/2026-12-14-grave-garden.jpg",
           "thumb": "photos/thumbs/2026-12-14-grave-garden.jpg",
           "caption": "A tiny Alpine garden on a grave",
           "lat": 47.56352,
-          "lng": 13.64901,
-          "loop": "photos/2026-12-14-grave-garden-loop.mp4"
+          "lng": 13.64901
         },
         {
           "src": "photos/2026-12-14-hallstatt-panorama.jpg",
@@ -2010,8 +2004,8 @@
       "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.12.02",
-  "updated": "Dec 15, 1:31 AM",
+  "version": "1.12.03",
+  "updated": "Dec 15, 11:43 AM",
   "markets": [
     {
       "name": "Old Town Square market",
