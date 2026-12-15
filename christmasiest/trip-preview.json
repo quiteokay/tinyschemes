@@ -1909,8 +1909,8 @@
       "date": "2026-12-14",
       "place": "hallstatt",
       "title": "Swans, rain and the postcard view",
-      "lede": "A rainy last morning in Hallstatt: swans on the lake, the postcard view under the clouds and the little cemetery above the church, then three o'clock trains to Salzburg.",
-      "text": "A rainy last morning in Hallstatt: swans on the lake, the postcard view under the clouds and the little cemetery above the church, then three o'clock trains to Salzburg.",
+      "lede": "A rainy last morning in Hallstatt: swans on the lake, the postcard view under the clouds and the little cemetery above the church, then the ferry and train to Salzburg.",
+      "text": "A rainy last morning in Hallstatt: swans on the lake, the postcard view under the clouds and the little cemetery above the church, then the ferry and train to Salzburg.",
       "stops": [
         {
           "name": "Hallstatt postcard viewpoint",
@@ -1942,7 +1942,7 @@
         {
           "src": "photos/2026-12-14-almdudler.jpg",
           "thumb": "photos/thumbs/2026-12-14-almdudler.jpg",
-          "caption": "Almdudler and a golden reindeer",
+          "caption": "Almdudler",
           "lat": 47.56149,
           "lng": 13.64866,
           "story": "Almdudler is Austria's favorite soft drink: an Alpine-herb lemonade since 1957, with a couple in traditional costume on the label."
@@ -1950,25 +1950,18 @@
         {
           "src": "photos/2026-12-14-postcard-view.jpg",
           "thumb": "photos/thumbs/2026-12-14-postcard-view.jpg",
-          "caption": "The postcard view, rain edition",
+          "caption": "The postcard view",
           "lat": 47.56454,
           "lng": 13.64993,
-          "story": "The view from every Hallstatt postcard, just with clouds instead of sunshine.",
+          "story": "This is the view on every Hallstatt postcard, just with clouds instead of sunshine :P",
           "cover": true
         },
         {
           "src": "photos/2026-12-14-church-from-above.jpg",
           "thumb": "photos/thumbs/2026-12-14-church-from-above.jpg",
-          "caption": "Snow on every roof",
+          "caption": "The clock tower still works great!",
           "lat": 47.56226,
           "lng": 13.64814
-        },
-        {
-          "src": "photos/2026-12-14-church-spire.jpg",
-          "thumb": "photos/thumbs/2026-12-14-church-spire.jpg",
-          "caption": "The church spire in the clouds",
-          "lat": 47.56336,
-          "lng": 13.64897
         },
         {
           "src": "photos/2026-12-14-cemetery.jpg",
@@ -2004,8 +1997,8 @@
       "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.12.04",
-  "updated": "Dec 15, 11:52 AM",
+  "version": "1.12.05",
+  "updated": "Dec 15, 11:56 AM",
   "markets": [
     {
       "name": "Old Town Square market",
