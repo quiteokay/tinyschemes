@@ -1945,7 +1945,7 @@
           "caption": "Almdudler",
           "lat": 47.56149,
           "lng": 13.64866,
-          "story": "Austria's favorite soft drink has 32 alpine herb extracts. The exact blend is a secret, but notes of lemon balm, sage, gentian root and elderflower come to mind."
+          "story": "Austria's favorite soft drink has 32 alpine herb extracts. The exact blend is a secret, but notes of lemon balm, sage, gentian root, and elderflower come to mind."
         },
         {
           "src": "photos/2026-12-14-postcard-view.jpg",
@@ -1979,7 +1979,7 @@
           "lng": 13.64901
         },
         {
-          "src": "photos/2026-12-14-hallstatt-panorama.jpg",
+          "src": "photos/2026-12-14-hallstatt-panorama-hd.jpg",
           "thumb": "photos/thumbs/2026-12-14-hallstatt-panorama.jpg",
           "caption": "One last look at the whole village",
           "lat": 47.55645,
@@ -1997,8 +1997,8 @@
       "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.12.09",
-  "updated": "Dec 15, 1:39 PM",
+  "version": "1.12.10",
+  "updated": "Dec 15, 9:31 PM",
   "markets": [
     {
       "name": "Old Town Square market",
