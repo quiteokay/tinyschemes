@@ -29,6 +29,7 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
 .st.down { transform: translateY(4px); box-shadow: 0 1px 0 #c9b89a; }
 .st svg { width: 38px; height: 38px; }
 .st .n { opacity: .55; font-size: 11px; }
+.st.jam { opacity: .45; }
 .over { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; background: rgba(40,8,14,.55); border-radius: 18px; }
 .over > div { width: 100%; max-width: 340px; padding: 20px 16px; border-radius: 22px; background: rgba(90,16,30,.85); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(233,196,106,.4); }
 .over h2 { font: 700 28px/1.1 var(--serif); margin: 0 0 8px; color: var(--gold); }
@@ -48,9 +49,9 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     <canvas id="cv"></canvas>
     <div class="over" id="over"><div>
       <h2 id="oh">Willkommen in Salzburg!</h2>
-      <p id="op">Mozartkugeln roll down the belt. Finish each one before it reaches the end by tapping the four stations in order:</p>
+      <p id="op">Mozartkugeln roll down the belt under four nozzles. Tap a station while a ball is right underneath its nozzle:</p>
       <div class="recipe" id="recipe"><span>1 Marzipan</span><span>2 Nougat</span><span>3 Chocolate</span><span>4 Foil</span></div>
-      <p id="ob" style="font-size:13px;opacity:.8">Wrong order spoils a ball. Three spoiled or unfinished balls and the factory closes. The belt speeds up with every box of 12.</p>
+      <p id="ob" style="font-size:13px;opacity:.8">A ball that rolls past a nozzle without its layer is spoiled. Squirting with nothing underneath makes a mess and jams that nozzle for a moment. Three spoiled balls and the factory closes. The belt speeds up with every box of 12.</p>
       <button class="btn" id="play">Start the belt</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button>
     </div></div>
@@ -78,20 +79,23 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
   var NOTES = [523.25, 659.25, 783.99, 1046.5];
   function hud() { $("made").textContent = made; $("strikes").textContent = "❤️".repeat(3 - strikes) + "🤍".repeat(strikes); }
   function start() {
-    balls = []; pops = []; made = 0; strikes = 0; boxes = 0; level = 0; speed = W * .13; spawnT = .3; running = true; hud();
+    balls = []; pops = []; drips = []; jam = [0, 0, 0, 0]; btns.forEach(function (b) { b.classList.remove("jam"); }); made = 0; strikes = 0; boxes = 0; level = 0; speed = W * .15; spawnT = .3; running = true; hud();
     $("over").classList.add("hidden"); last = performance.now();
   }
+  function SX(i) { return W * (.18 + i * .21); }
+  var ZONE = .075, jam = [0, 0, 0, 0], drips = [];
   function press(i) {
     var b = btns[i]; b.classList.add("down"); setTimeout(function () { b.classList.remove("down"); }, 90);
-    if (!running) return;
-    // work on the incomplete ball nearest the end of the belt
-    var target = null; balls.forEach(function (k) { if (!k.done && !k.spoiled && (!target || k.x > target.x)) target = k; });
-    if (!target) return;
-    if (i === target.layers) {
+    if (!running || jam[i] > 0) return;
+    var sx = SX(i), target = null;
+    balls.forEach(function (k) { if (!k.done && !k.spoiled && k.layers === i && Math.abs(k.x - sx) < W * ZONE && (!target || Math.abs(k.x - sx) < Math.abs(target.x - sx))) target = k; });
+    drips.push({ i: i, life: .25 });
+    if (target) {
       target.layers++; target.pulse = 1; tone(NOTES[i], .18, "triangle");
       if (target.layers === 4) { target.done = true; made++; tone(1318.5, .3, "sine", .1); pops.push({ x: target.x, y: BY - 40, t: "Perfekt!", c: "#e9c46a", life: 1 }); if (made % 12 === 0) boxDone(); hud(); }
     } else {
-      target.spoiled = true; strike("Wrong order! " + ST[target.layers].name + " comes next", target.x);
+      jam[i] = .7; b.classList.add("jam"); tone(110, .2, "sawtooth", .05);
+      pops.push({ x: sx, y: BY - 46, t: "Splat! Jammed", c: "#f6e8cf", life: .9 });
     }
   }
   function boxDone() { boxes++; level++; speed *= 1.14; pops.push({ x: W / 2, y: H * .2, t: "Box " + boxes + " packed! Faster now…", c: "#fff", life: 1.6 }); tone(784, .2); setTimeout(function () { tone(1046.5, .3); }, 150); }
@@ -140,11 +144,14 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     ctx.fillStyle = "#e9c46a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "700 " + Math.round(W * .05) + "px Fraunces, Georgia, serif"; ctx.fillText("Konditorei", W * .3, H * .115); ctx.font = "600 " + Math.round(W * .03) + "px Inter, sans-serif"; ctx.fillText("Salzburg · seit 1890", W * .3, H * .165);
     // stations above the belt
     for (var i = 0; i < 4; i++) {
-      var sx = W * (.18 + i * .21);
+      var sx = SX(i), ready = balls.some(function (k) { return !k.done && !k.spoiled && k.layers === i && Math.abs(k.x - sx) < W * ZONE; });
+      ctx.fillStyle = ready ? "rgba(255,236,170,.55)" : "rgba(255,255,255,.12)"; ctx.fillRect(sx - W * ZONE, BY - 30, W * ZONE * 2, 56);
       ctx.fillStyle = "#c9b89a"; ctx.fillRect(sx - 3, H * .25, 6, BY - H * .25 - 26);
-      ctx.fillStyle = ["#9cc46a", "#b07a48", "#3b1d12", "#9fb3c8"][i]; ctx.beginPath(); ctx.moveTo(sx - 22, H * .25); ctx.lineTo(sx + 22, H * .25); ctx.lineTo(sx + 10, H * .25 + 26); ctx.lineTo(sx - 10, H * .25 + 26); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#3a1a10"; ctx.font = "700 12px Inter, sans-serif"; ctx.fillText(i + 1, sx, H * .25 + 12);
+      ctx.fillStyle = jam[i] > 0 ? "#8a8078" : ["#9cc46a", "#b07a48", "#3b1d12", "#9fb3c8"][i]; ctx.beginPath(); ctx.moveTo(sx - 22, H * .25); ctx.lineTo(sx + 22, H * .25); ctx.lineTo(sx + 10, H * .25 + 26); ctx.lineTo(sx - 10, H * .25 + 26); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = i === 2 ? "#f6e8cf" : "#3a1a10"; ctx.font = "700 12px Inter, sans-serif"; ctx.fillText(i + 1, sx, H * .25 + 12);
     }
+    drips.forEach(function (dp) { dp.life -= .016; var sx = SX(dp.i), y0 = H * .25 + 26; ctx.fillStyle = ["#9cc46a", "#b07a48", "#3b1d12", "#c9d6e3"][dp.i]; ctx.fillRect(sx - 3, y0, 6, (BY - y0) * (1 - dp.life / .25)); });
+    drips = drips.filter(function (dp) { return dp.life > 0; });
     // belt
     var by = BY + 26, bh = 26;
     ctx.fillStyle = "#4a3a32"; ctx.fillRect(0, by, W, bh);
@@ -152,7 +159,7 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     ctx.fillStyle = "#2a1e18"; ctx.fillRect(0, by + bh, W, 8);
     [W * .04, W * .96].forEach(function (rx) { ctx.fillStyle = "#8a7a6a"; ctx.beginPath(); ctx.arc(rx, by + bh / 2, bh * .6, 0, 7); ctx.fill(); });
     // finish line and the box
-    ctx.fillStyle = "rgba(200,16,46,.35)"; ctx.fillRect(W * .9, BY - 40, 3, 70);
+    
     var bx = W * .08, byy = H * .66, bw = W * .84, bhh = H * .27;
     ctx.fillStyle = "#c8102e"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, byy, bw, bhh, 14) : ctx.rect(bx, byy, bw, bhh); ctx.fill();
     ctx.strokeStyle = "#e9c46a"; ctx.lineWidth = 3; ctx.strokeRect(bx + 8, byy + 8, bw - 16, bhh - 16);
@@ -167,11 +174,12 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
   function frame(now) {
     var dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     if (running) {
+      for (var j = 0; j < 4; j++) if (jam[j] > 0 && (jam[j] -= dt) <= 0) btns[j].classList.remove("jam");
       spawnT -= dt;
-      if (spawnT <= 0) { balls.push({ x: -20, layers: 0 }); spawnT = Math.max(.7, (W * .42) / speed) * (.85 + Math.random() * .35); }
+      if (spawnT <= 0) { balls.push({ x: -20, layers: 0 }); spawnT = Math.max(.7, (W * .32) / speed) * (.85 + Math.random() * .35); }
       balls.forEach(function (k) {
         k.x += speed * dt * (k.done ? 1.6 : 1); k.pulse = Math.max(0, (k.pulse || 0) - dt * 4);
-        if (!k.done && !k.spoiled && k.x > W * .9) { k.spoiled = true; strike("Too slow! Unfinished", k.x); }
+        if (!k.done && !k.spoiled && k.x > SX(k.layers) + W * ZONE) { k.spoiled = true; strike("Missed the " + ST[k.layers].name + "!", k.x); }
       });
       balls = balls.filter(function (k) { return k.x < W + 40; });
     }
