@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1c140f">
+<title>Miners' Slide (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #1c140f; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
+.hud { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.stage { position: relative; }
+canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; background: #0b0705; }
+.over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; background: rgba(20,14,10,.86); border-radius: 14px; }
+.over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: var(--gold); }
+.over p { margin: 0 0 6px; }
+.led { display: inline-block; font: 700 46px/1 ui-monospace, "SF Mono", Menlo, monospace; color: #ff4d3a; background: #120606; border: 2px solid #3a1210; border-radius: 10px; padding: 8px 16px; margin: 6px 0 10px; letter-spacing: .04em; text-shadow: 0 0 12px rgba(255,77,58,.7); }
+.led small { font-size: 18px; color: #ff9a8a; }
+.btn { display: inline-flex; justify-content: center; min-width: 210px; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #2a1d12; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+.hint { text-align: center; font-size: 13px; opacity: .7; margin-top: 8px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
+  <h1>Miners' Slide</h1>
+  <div class="hud"><span>🧂 <span id="cr">0</span></span><span id="spd">0.0 km/h</span><span><span id="dist">0</span> m</span></div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="over" id="over"><div>
+      <h2 id="oh">Auf die Rutsche!</h2>
+      <div id="ledbox" class="hidden"><div class="led" id="led">0.0 <small>km/h</small></div></div>
+      <p id="op">"Onto the slide!" Deep in the Hallstatt salt mine, the miners' wooden slide whooshes you down to the next level, and a sign at the bottom flashes your speed. Your score is your average speed all the way down. Lean to stay in the middle of the slide: rubbing the rails slows you down. Grab the 🧂 salt crystals for a boost and steer around the puddles.</p>
+      <p id="ob" style="opacity:.75;font-size:14px">Hold the left or right side of the slide to lean (or use the arrow keys).</p>
+      <button class="btn" id="play">Let's slide ⛏️</button><br>
+      <button class="btn ghost hidden" id="share">Share my speed</button><br>
+      <button class="btn ghost hidden" id="allg">All games</button>
+    </div></div>
+  </div>
+  <p class="hint">Best speed: <span id="best">–</span></p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var sg = $("stag"); if (sg) sg.remove(); $("back").textContent = "✕ Close"; $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
+
+  var cv = $("cv"), ctx = cv.getContext("2d"), W, H;
+  var LEN = 150;                 // metres of slide
+  var best = null; try { var bb = localStorage.getItem("slideBest"); if (bb) best = +bb; } catch (e) {}
+  function kmh(v) { return (v * 3.6).toFixed(1); }
+  $("best").textContent = best ? best.toFixed(1) + " km/h" : "–";
+
+  function resize() {
+    var w = cv.parentElement.clientWidth, d = devicePixelRatio || 1;
+    W = w; H = Math.round(Math.min(w * 1.35, innerHeight - 190));
+    cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  addEventListener("resize", resize); resize();
+
+  // ---- the slide: curves, crystals and puddles laid out along its length ----
+  var runT = 0, curves, items, state = "menu", pos, v, x, lean, crystals, rubbing, tEnd, lastV = 0, shake = 0;
+  function build() {
+    curves = []; var c = 0;
+    for (var m = 0; m <= LEN + 60; m += 1) { if (m % 18 === 0) c = m < 12 ? 0 : (Math.random() * 2 - 1) * (0.55 + m / LEN * .5); curves.push(c); }
+    for (var i = 1; i < curves.length; i++) curves[i] = curves[i - 1] * .93 + curves[i] * .07; // ease into each bend
+    items = []; var lanes = [-.55, 0, .55];
+    for (var p = 16; p < LEN - 6; p += 6 + Math.random() * 6) items.push({ at: p, x: lanes[Math.floor(Math.random() * 3)], kind: Math.random() < .62 ? "salt" : "water", hit: false });
+  }
+  function curveAt(m) { var i = Math.max(0, Math.min(curves.length - 1, Math.floor(m))); return curves[i]; }
+
+  // ---- input: hold left/right half, or arrow keys ----
+  var hold = 0, keyL = false, keyR = false;
+  function setHold(e) { var r = cv.getBoundingClientRect(); hold = (e.clientX - r.left) < r.width / 2 ? -1 : 1; }
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); setHold(e); });
+  cv.addEventListener("pointermove", function (e) { if (e.buttons || e.pointerType === "touch") { if (hold) setHold(e); } });
+  addEventListener("pointerup", function () { hold = 0; }); addEventListener("pointercancel", function () { hold = 0; });
+  addEventListener("keydown", function (e) { if (e.key === "ArrowLeft" || e.key === "a") keyL = true; if (e.key === "ArrowRight" || e.key === "d") keyR = true; });
+  addEventListener("keyup", function (e) { if (e.key === "ArrowLeft" || e.key === "a") keyL = false; if (e.key === "ArrowRight" || e.key === "d") keyR = false; });
+  document.addEventListener("touchmove", function (e) { if (e.target === cv) e.preventDefault(); }, { passive: false });
+
+  // ---- sound ----
+  var AC, noise, ng, nf;
+  function audio() {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (!noise) {
+        var buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        noise = AC.createBufferSource(); noise.buffer = buf; noise.loop = true;
+        nf = AC.createBiquadFilter(); nf.type = "lowpass"; nf.frequency.value = 300; ng = AC.createGain(); ng.gain.value = 0;
+        noise.connect(nf); nf.connect(ng); ng.connect(AC.destination); noise.start();
+      }
+      if (AC.state === "suspended") AC.resume();
+    } catch (e) {}
+  }
+  function blip(f, t, type, vol) { if (!AC) return; try { var n = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, n); if (type === "triangle") o.frequency.exponentialRampToValueAtTime(f * 2, n + t); g.gain.setValueAtTime(vol || .12, n); g.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + t + .05); } catch (e) {} }
+
+  function start() {
+    audio(); build(); pos = 0; v = 1.2; x = 0; lean = 0; crystals = 0; rubbing = false; state = "play"; lastT = performance.now(); runT = 0;
+    $("over").classList.add("hidden"); $("cr").textContent = 0;
+  }
+  function finish() {
+    state = "over"; var fin = LEN / Math.max(1, runT); lastV = fin;
+    if (ng) ng.gain.setTargetAtTime(0, AC.currentTime, .2);
+    var k = +kmh(fin), isBest = best === null || k > best;
+    if (isBest) { best = k; try { localStorage.setItem("slideBest", k); } catch (e) {} $("best").textContent = k.toFixed(1) + " km/h"; }
+    $("oh").textContent = k >= 40 ? "Wheee! Glück auf!" : k >= 32 ? "Nice ride!" : "A gentle glide";
+    $("led").innerHTML = kmh(fin) + " <small>km/h</small>"; $("ledbox").classList.remove("hidden");
+    $("op").textContent = "Your average speed down " + LEN + " m of slide in " + runT.toFixed(1) + "s, with " + crystals + " salt crystal" + (crystals === 1 ? "" : "s") + " grabbed on the way.";
+    $("ob").textContent = isBest ? "🏆 New best speed!" : "Best: " + best.toFixed(1) + " km/h";
+    $("play").textContent = "Slide again"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden");
+    setTimeout(function () { $("over").classList.remove("hidden"); }, 500);
+    blip(523, .2); setTimeout(function () { blip(784, .35); }, 160);
+  }
+
+  // ---- update + draw ----
+  var lastT = performance.now();
+  function frame(now) {
+    var dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+    if (state === "play") {
+      var want = keyL ? -1 : keyR ? 1 : hold;
+      lean += (want - lean) * Math.min(1, dt * 8);
+      var c = curveAt(pos);
+      x += (c * v * .16 - lean * 1.5) * dt;         // bends push you outward; leaning pulls you back
+      rubbing = Math.abs(x) > .72;
+      if (Math.abs(x) > 1) x = Math.sign(x);
+      var acc = 2.2 - .17 * v - (rubbing ? .3 * v : 0);
+      v = Math.max(.8, v + acc * dt); pos += v * dt; runT += dt;
+      items.forEach(function (it) {
+        if (it.hit || Math.abs(it.at - pos) > .7 || Math.abs(it.x - x) > .3) return;
+        it.hit = true;
+        if (it.kind === "salt") { v += 1.6; crystals++; $("cr").textContent = crystals; blip(1046, .25, "sine", .1); }
+        else { v = Math.max(.8, v - 2.2); shake = .3; blip(140, .3, "triangle", .15); }
+      });
+      if (ng) { ng.gain.setTargetAtTime(Math.min(.12, v * .01), AC.currentTime, .05); nf.frequency.setTargetAtTime(200 + v * 90, AC.currentTime, .05); }
+      $("spd").textContent = kmh(v) + " km/h"; $("dist").textContent = Math.min(LEN, Math.floor(pos));
+      if (pos >= LEN) finish();
+    }
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  function draw(now) {
+    ctx.save();
+    if (shake > 0) { shake -= .016; ctx.translate((Math.random() - .5) * 8 * shake, (Math.random() - .5) * 8 * shake); }
+    // tunnel
+    var bg = ctx.createRadialGradient(W / 2, H * .32, 10, W / 2, H * .32, H); bg.addColorStop(0, "#3b2c22"); bg.addColorStop(.35, "#1d150f"); bg.addColorStop(1, "#070403");
+    ctx.fillStyle = bg; ctx.fillRect(-10, -10, W + 20, H + 20);
+    var p0 = pos || 0, HOR = H * .3, N = 70, segLen = 1.2, camX = (x || 0);
+    // rock walls of the gallery, converging into the dark
+    var wg = ctx.createLinearGradient(0, 0, W, 0); wg.addColorStop(0, "#4a3829"); wg.addColorStop(.35, "#1a120c"); wg.addColorStop(.65, "#1a120c"); wg.addColorStop(1, "#4a3829");
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, 0); ctx.lineTo(W * .42, HOR - 6); ctx.lineTo(W * .58, HOR - 6); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W * .58, HOR - 6); ctx.lineTo(W * .42, HOR - 6); ctx.fill(); // ceiling
+    for (var g2 = 0; g2 < 26; g2++) { ctx.fillStyle = "rgba(250,220,210," + (.08 + (g2 % 4) * .05) + ")"; var sx2 = (g2 * 131) % W; ctx.fillRect(sx2, HOR + ((g2 * 71) % (H - HOR)) * (Math.abs(sx2 - W / 2) / W), 2, 2); } // salt glints
+    // project slide segments from far to near (classic pseudo-3D road)
+    var pts = [], dx = 0, ddx = 0;
+    for (var i = 0; i < N; i++) { ddx += curveAt(p0 + i * segLen) * .022; dx += ddx; pts.push(dx); }
+    function proj(i) { var z = 1 + i * segLen; var sc = 1 / z; return { y: HOR + (H - HOR) * sc * 1.05, w: W * .95 * sc * 1.6, cx: W / 2 + (pts[i] * W * .5 - camX * W * .34) * sc * 1.6 }; }
+    for (i = N - 2; i >= 0; i--) {
+      var a = proj(i + 1), b = proj(i); if (b.y < HOR) continue;
+      var mseg = Math.floor((p0 + i * segLen) / 2) % 2, fog = Math.min(1, i / N * 1.4);
+      // tunnel walls with lamps
+      if (Math.floor(p0 + i * segLen) % 9 === 0 && i > 2) { var lr = 7 * (b.w / W); ctx.fillStyle = "rgba(255,206,120," + (1 - fog) + ")"; ctx.beginPath(); ctx.arc(b.cx - b.w * .95, b.y - b.w * .45, Math.max(1.5, lr), 0, 7); ctx.arc(b.cx + b.w * .95, b.y - b.w * .45, Math.max(1.5, lr), 0, 7); ctx.fill(); }
+      // slide bed
+      ctx.fillStyle = mseg ? "#b5793d" : "#a86f37"; ctx.globalAlpha = 1 - fog * .85;
+      ctx.beginPath(); ctx.moveTo(a.cx - a.w / 2, a.y); ctx.lineTo(a.cx + a.w / 2, a.y); ctx.lineTo(b.cx + b.w / 2, b.y); ctx.lineTo(b.cx - b.w / 2, b.y); ctx.fill();
+      ctx.fillStyle = "#e7b878"; ctx.beginPath(); ctx.moveTo(a.cx - a.w * .01, a.y); ctx.lineTo(a.cx + a.w * .01, a.y); ctx.lineTo(b.cx + b.w * .01, b.y); ctx.lineTo(b.cx - b.w * .01, b.y); ctx.fill(); // polished groove
+      ctx.fillStyle = "#5a3618"; // rails
+      [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.moveTo(a.cx + s * a.w / 2, a.y); ctx.lineTo(a.cx + s * a.w * .56, a.y - a.w * .04); ctx.lineTo(b.cx + s * b.w * .56, b.y - b.w * .04); ctx.lineTo(b.cx + s * b.w / 2, b.y); ctx.fill(); });
+      ctx.globalAlpha = 1;
+    }
+    // items
+    if (items) items.forEach(function (it) {
+      if (it.hit) return; var rel = (it.at - p0) / segLen; if (rel < 0 || rel > N - 2) return;
+      var k = Math.floor(rel), a2 = proj(k + 1), b2 = proj(k), f = rel - k;
+      var y = b2.y + (a2.y - b2.y) * f, w = b2.w + (a2.w - b2.w) * f, cx = b2.cx + (a2.cx - b2.cx) * f + it.x * w * .45, r = Math.max(2, w * .07);
+      if (it.kind === "salt") {
+        ctx.fillStyle = "#f8dcd6"; ctx.beginPath(); ctx.moveTo(cx, y - r * 1.6); ctx.lineTo(cx + r, y - r * .5); ctx.lineTo(cx, y + r * .3); ctx.lineTo(cx - r, y - r * .5); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255," + (.6 + .4 * Math.sin(now / 150 + it.at)) + ")"; ctx.beginPath(); ctx.moveTo(cx, y - r * 1.6); ctx.lineTo(cx + r * .35, y - r * .6); ctx.lineTo(cx, y - r * .3); ctx.fill();
+      } else {
+        ctx.fillStyle = "rgba(120,170,210,.75)"; ctx.beginPath(); ctx.ellipse(cx, y, r * 1.8, r * .55, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = "rgba(220,240,255,.6)"; ctx.beginPath(); ctx.ellipse(cx - r * .5, y - r * .15, r * .5, r * .15, 0, 0, 7); ctx.fill();
+      }
+    });
+    // the rider, seen from behind, leaning
+    var rb = proj(1), rx = rb.cx + (x || 0) * rb.w * .45, ry = H - 28, L = lean || 0;
+    ctx.save(); ctx.translate(rx, ry); ctx.rotate(L * .25);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(0, 18, 34, 8, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f2efe7"; ctx.beginPath(); ctx.ellipse(0, -2, 26, 30, 0, 0, 7); ctx.fill(); // white overalls
+    ctx.strokeStyle = "#cfc8b8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, 24); ctx.stroke();
+    ctx.fillStyle = "#f2efe7"; ctx.lineWidth = 9; ctx.strokeStyle = "#f2efe7"; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-20, -10); ctx.lineTo(-34, 8); ctx.moveTo(20, -10); ctx.lineTo(34, 8); ctx.stroke(); // arms on the rails
+    ctx.fillStyle = "#3a2a1f"; ctx.beginPath(); ctx.arc(0, -38, 15, 0, 7); ctx.fill(); // head
+    ctx.fillStyle = "#2b2b2b"; ctx.beginPath(); ctx.arc(0, -42, 16, Math.PI, 0); ctx.fill(); // helmet
+    ctx.restore();
+    if (state === "play" && rubbing) { for (var s = 0; s < 4; s++) { ctx.fillStyle = "rgba(255," + (180 + Math.random() * 60 | 0) + ",90,.9)"; ctx.fillRect(rx + Math.sign(x) * 36 + (Math.random() - .5) * 10, ry + (Math.random() - .5) * 20, 2, 2); } }
+    // speed lines
+    if (state === "play" && v > 6) { ctx.strokeStyle = "rgba(255,230,190," + Math.min(.25, (v - 6) * .03) + ")"; ctx.lineWidth = 1; for (s = 0; s < 8; s++) { var ang = Math.random() * Math.PI * 2, r0 = H * .25; ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(ang) * r0, HOR + Math.sin(ang) * r0 * .6); ctx.lineTo(W / 2 + Math.cos(ang) * r0 * 1.6, HOR + Math.sin(ang) * r0); ctx.stroke(); } }
+    // progress
+    ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(12, 10, W - 24, 4); ctx.fillStyle = "#f2cf5b"; ctx.fillRect(12, 10, (W - 24) * Math.min(1, (p0) / LEN), 4);
+    ctx.restore();
+  }
+
+  $("play").onclick = start;
+  $("share").onclick = function () {
+    var text = "I hit " + kmh(lastV) + " km/h on the miners' slide in the Hallstatt salt mine ⛏️🧂";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  build(); pos = 0; v = 0; x = 0; lean = 0; requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

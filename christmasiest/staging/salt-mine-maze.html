@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f1712">
+<title>Salt Mine Maze (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #1f1712; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
+.hud { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.stage { position: relative; }
+canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; background: #0d0907; }
+.pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 52px); gap: 8px; justify-content: center; margin-top: 10px; }
+.pad button { border: 0; border-radius: 14px; background: rgba(255,255,255,.15); font-size: 22px; cursor: pointer; }
+.pad button:active { background: rgba(255,255,255,.3); }
+.pad .up { grid-column: 2; } .pad .left { grid-column: 1; grid-row: 2; } .pad .down { grid-column: 2; grid-row: 2; } .pad .right { grid-column: 3; grid-row: 2; }
+.hint { text-align: center; font-size: 13px; opacity: .7; margin-top: 8px; }
+.over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; background: rgba(20,14,10,.88); border-radius: 14px; }
+.over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: var(--gold); }
+.over p { margin: 0 0 6px; }
+.btn { display: inline-flex; justify-content: center; min-width: 210px; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #2a1d12; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
+  <h1>Salt Mine Maze</h1>
+  <div class="hud"><span>Gallery <span id="lvl">1</span>/3</span><span>🧂 <span id="balls">0</span></span><span>⏱ <span id="time">0.0</span>s</span></div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="over" id="over"><div>
+      <h2 id="oh">Glück auf!</h2>
+      <p id="op">That's the miners' greeting. Hallstatt's salt mine has been dug for about 7,000 years. Find your way through three dark galleries to the miners' slide, with only your headlamp to see by. Each 🧂 salt crystal you grab takes 3 seconds off your time.</p>
+      <p id="ob" style="opacity:.75;font-size:14px">Swipe to dash along a path, or use the arrows.</p>
+      <button class="btn" id="play">Into the mine ⛏️</button><br>
+      <button class="btn ghost hidden" id="share">Share my time</button><br>
+      <button class="btn ghost hidden" id="allg">All games</button>
+    </div></div>
+  </div>
+  <div class="pad">
+    <button class="up" data-d="0" aria-label="Up">▲</button>
+    <button class="left" data-d="3" aria-label="Left">◀</button>
+    <button class="down" data-d="2" aria-label="Down">▼</button>
+    <button class="right" data-d="1" aria-label="Right">▶</button>
+  </div>
+  <p class="hint">Best total: <span id="best">–</span></p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var sg = $("stag"); if (sg) sg.remove(); $("back").textContent = "✕ Close"; $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
+  var LEVELS = [[7, 9], [9, 12], [11, 15]], DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  var cv = $("cv"), ctx = cv.getContext("2d"), W, H, B, TOP, grid, gw, gh, p, goal, kugeln, level, state = "menu", t0, elapsed = 0, bonus = 0, got = 0, best = null, queue = [], lastTotal = 0;
+  try { var bb = localStorage.getItem("saltMazeBest"); if (bb) best = +bb; } catch (e) {}
+  $("best").textContent = best ? best.toFixed(1) + "s" : "–";
+
+  var seenT = {};
+  function makeMaze(cw, ch) {
+    seenT = {};
+    gw = cw * 2 + 1; gh = ch * 2 + 1; grid = [];
+    for (var y = 0; y < gh; y++) { grid.push([]); for (var x = 0; x < gw; x++) grid[y].push(1); }
+    var stack = [[Math.floor(cw / 2), ch - 1]], seen = {}; seen[stack[0]] = 1; grid[stack[0][1] * 2 + 1][stack[0][0] * 2 + 1] = 0;
+    while (stack.length) {
+      var c = stack[stack.length - 1], opts = [];
+      DIRS.forEach(function (d) { var nx = c[0] + d[0], ny = c[1] + d[1]; if (nx >= 0 && ny >= 0 && nx < cw && ny < ch && !seen[[nx, ny]]) opts.push([nx, ny, d]); });
+      if (!opts.length) { stack.pop(); continue; }
+      var o = opts[Math.floor(Math.random() * opts.length)]; seen[[o[0], o[1]]] = 1;
+      grid[c[1] * 2 + 1 + o[2][1]][c[0] * 2 + 1 + o[2][0]] = 0; grid[o[1] * 2 + 1][o[0] * 2 + 1] = 0; stack.push([o[0], o[1]]);
+    }
+    var mid = Math.floor(cw / 2) * 2 + 1;
+    grid[gh - 1][mid] = 0; grid[0][mid] = 0; // entrance + exit
+    p = { x: mid, y: gh - 1, dx: mid, dy: gh - 1 }; goal = { x: mid, y: 0 };
+    // salt crystals at dead ends far from the entrance
+    var dead = [];
+    for (y = 1; y < gh - 1; y += 2) for (x = 1; x < gw - 1; x += 2) { var n = 0; DIRS.forEach(function (d) { if (!grid[y + d[1]][x + d[0]]) n++; }); if (n === 1 && y < gh - 3) dead.push({ x: x, y: y }); }
+    dead.sort(function () { return Math.random() - .5; }); kugeln = dead.slice(0, 3);
+  }
+  function resize() {
+    var w = cv.parentElement.clientWidth, d = devicePixelRatio || 1;
+    var lv = LEVELS[Math.min(level || 0, 2)], cols = lv[0] * 2 + 1, rows = lv[1] * 2 + 1;
+    B = Math.floor(w / cols); W = B * cols; TOP = 96; H = TOP + B * rows;
+    cv.width = W * d; cv.height = H * d; cv.style.width = W + "px"; cv.style.height = H + "px"; ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  addEventListener("resize", function () { resize(); });
+  function open(x, y) { return y >= 0 && y < gh && x >= 0 && x < gw && !grid[y][x]; }
+  function step(dir) {
+    if (state !== "play") return;
+    var d = DIRS[dir], x = p.x, y = p.y, moved = false;
+    while (open(x + d[0], y + d[1])) {
+      x += d[0]; y += d[1]; moved = true;
+      if (y === 0) break;
+      var k = kugeln.filter(function (q) { return q.x === x && q.y === y; })[0]; if (k) break;
+      var exits = 0; DIRS.forEach(function (e, i) { if (i !== (dir + 2) % 4 && open(x + e[0], y + e[1])) exits++; });
+      if (exits !== 1 || !open(x + d[0], y + d[1])) break; // stop at junctions and corners
+    }
+    if (!moved) return;
+    p.x = x; p.y = y;
+    kugeln = kugeln.filter(function (q) { if (q.x === x && q.y === y) { got++; bonus += 3; $("balls").textContent = got; ding(); return false; } return true; });
+    if (y === 0) levelDone();
+  }
+  var AC; function ding() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; o.type = "sine"; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .35); } catch (e) {} }
+  function startLevel() { makeMaze(LEVELS[level][0], LEVELS[level][1]); resize(); $("lvl").textContent = level + 1; state = "play"; }
+  function newGame() { level = 0; elapsed = 0; bonus = 0; got = 0; $("balls").textContent = 0; t0 = performance.now(); $("over").classList.add("hidden"); startLevel(); }
+  function levelDone() {
+    state = "walk";
+    setTimeout(function () {
+      if (level < 2) { level++; startLevel(); return; }
+      state = "over";
+      var total = Math.max(0, (performance.now() - t0) / 1000 - bonus); lastTotal = total;
+      var isBest = best === null || total < best; if (isBest) { best = total; try { localStorage.setItem("saltMazeBest", total); } catch (e) {} $("best").textContent = total.toFixed(1) + "s"; }
+      $("oh").textContent = "Wheee! Down the slide!";
+      $("op").textContent = "You found the miners' slide in " + total.toFixed(1) + "s, including −" + bonus + "s for " + got + " salt crystal" + (got === 1 ? "" : "s") + ".";
+      $("ob").textContent = isBest ? "🏆 New best! A true Bergmann (miner)." : "Best: " + best.toFixed(1) + "s";
+      $("play").textContent = "New galleries"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
+    }, 500);
+  }
+
+  // the top band: rock face with the wooden miners' slide going down into the dark
+  function slideBand() {
+    var g = ctx.createLinearGradient(0, 0, 0, TOP); g.addColorStop(0, "#2b211a"); g.addColorStop(1, "#4a3a2c"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, TOP);
+    for (var i = 0; i < 40; i++) { ctx.fillStyle = "rgba(255,235,220," + (.05 + (i % 5) * .03) + ")"; ctx.fillRect((i * 97) % W, (i * 53) % TOP, 2, 2); }
+    var cx = W / 2, top = 14, bot = TOP - 2, w1 = 20, w2 = 54;
+    ctx.fillStyle = "#1a120c"; ctx.beginPath(); ctx.moveTo(cx - w2 / 2 - 10, bot); ctx.lineTo(cx - w1 / 2 - 8, top); ctx.lineTo(cx + w1 / 2 + 8, top); ctx.lineTo(cx + w2 / 2 + 10, bot); ctx.fill(); // tunnel mouth
+    ctx.fillStyle = "#b57a3c"; ctx.beginPath(); ctx.moveTo(cx - w2 / 2, bot); ctx.lineTo(cx - w1 / 2, top); ctx.lineTo(cx + w1 / 2, top); ctx.lineTo(cx + w2 / 2, bot); ctx.fill(); // polished slide
+    ctx.strokeStyle = "#e8b878"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx, bot); ctx.stroke();
+    ctx.strokeStyle = "#6e4520"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - w2 / 2, bot); ctx.lineTo(cx - w1 / 2, top); ctx.moveTo(cx + w2 / 2, bot); ctx.lineTo(cx + w1 / 2, top); ctx.stroke();
+    ctx.fillStyle = "#f2cf5b"; ctx.font = "700 12px Inter, sans-serif"; ctx.textAlign = "left"; ctx.fillText("RUTSCHE ↓", cx + w2 / 2 + 14, TOP * .55);
+    var lg = ctx.createRadialGradient(cx - w2, TOP * .4, 2, cx - w2, TOP * .4, 40); lg.addColorStop(0, "rgba(255,200,110,.7)"); lg.addColorStop(1, "rgba(255,200,110,0)"); ctx.fillStyle = lg; ctx.fillRect(cx - w2 - 40, 0, 80, TOP);
+    ctx.fillStyle = "#ffd27a"; ctx.beginPath(); ctx.arc(cx - w2, TOP * .4, 4, 0, 7); ctx.fill();
+  }
+  function draw() {
+    if (!grid) { requestAnimationFrame(draw); return; }
+    ctx.clearRect(0, 0, W, H);
+    slideBand();
+    ctx.save(); ctx.translate(0, TOP);
+    ctx.fillStyle = "#0d0907"; ctx.fillRect(0, 0, W, gh * B);
+    p.dx += (p.x - p.dx) * .35; p.dy += (p.y - p.dy) * .35;
+    var R = 3.6; // headlamp radius, in cells
+    for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
+      var dd = Math.hypot(x - p.dx, y - p.dy), lit = dd < R;
+      if (lit) seenT[x + "," + y] = 1;
+      var vis = lit ? 1 - Math.max(0, dd - R * .55) / (R * .45) : (seenT[x + "," + y] ? .3 : 0);
+      if (vis <= 0) continue;
+      ctx.globalAlpha = vis;
+      if (grid[y][x]) {
+        ctx.fillStyle = "#3a2c23"; ctx.fillRect(x * B, y * B, B + .5, B + .5); // rock
+        ctx.fillStyle = "#47362b"; ctx.fillRect(x * B + 1, y * B + 1, B * .55, B * .4);
+        if ((x * 7 + y * 13) % 5 === 0) { ctx.fillStyle = "#f3d3cb"; ctx.fillRect(x * B + B * .6, y * B + B * .55, 2, 2); } // glints of rock salt
+      } else {
+        ctx.fillStyle = "#c9a77e"; ctx.fillRect(x * B, y * B, B + .5, B + .5); // lit tunnel floor
+      }
+    }
+    ctx.globalAlpha = 1;
+    kugeln.forEach(function (k) {
+      var dd = Math.hypot(k.x - p.dx, k.y - p.dy); if (dd > R) return;
+      var cx = k.x * B + B / 2, cy = k.y * B + B / 2, r = B * .36, t = performance.now() / 300;
+      ctx.globalAlpha = Math.min(1, (R - dd) / 1.2);
+      ctx.fillStyle = "#f6d6d0"; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * .8, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r * .8, cy); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255," + (.5 + .4 * Math.sin(t + k.x)) + ")"; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * .3, cy); ctx.lineTo(cx, cy + r * .2); ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    var px = p.dx * B + B / 2, py = p.dy * B + B / 2, r = B * .38;
+    var hl = ctx.createRadialGradient(px, py, 2, px, py, B * R); hl.addColorStop(0, "rgba(255,220,150,.18)"); hl.addColorStop(1, "rgba(255,220,150,0)"); ctx.fillStyle = hl; ctx.beginPath(); ctx.arc(px, py, B * R, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f4f1ea"; ctx.beginPath(); ctx.arc(px, py + r * .2, r, 0, 7); ctx.fill(); // white miner's overalls
+    ctx.fillStyle = "#f2d2b6"; ctx.beginPath(); ctx.arc(px, py - r * .25, r * .55, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2b2b2b"; ctx.beginPath(); ctx.arc(px, py - r * .5, r * .55, Math.PI, 0); ctx.fill(); // helmet
+    ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(px, py - r * .85, r * .18, 0, 7); ctx.fill(); // headlamp
+    ctx.restore();
+    if (state === "play" || state === "walk") { $("time").textContent = Math.max(0, (performance.now() - t0) / 1000 - bonus).toFixed(1); }
+    requestAnimationFrame(draw);
+  }
+  addEventListener("keydown", function (e) { var m = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (m !== undefined) { e.preventDefault(); step(m); } });
+  Array.prototype.forEach.call(document.querySelectorAll(".pad button"), function (b) { b.addEventListener("pointerdown", function (e) { e.preventDefault(); step(+b.dataset.d); }); });
+  var sx, sy;
+  cv.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; e.preventDefault(); });
+  cv.addEventListener("pointermove", function (e) {
+    if (sx === undefined) return; var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 22) { step(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0)); sx = e.clientX; sy = e.clientY; }
+  });
+  addEventListener("pointerup", function () { sx = undefined; });
+  document.addEventListener("touchmove", function (e) { if (e.target === cv) e.preventDefault(); }, { passive: false });
+  $("play").onclick = newGame;
+  $("share").onclick = function () {
+    var text = "I found my way through three dark Hallstatt salt-mine galleries to the miners' slide in " + lastTotal.toFixed(1) + "s ⛏️🧂";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  level = 0; makeMaze(LEVELS[0][0], LEVELS[0][1]); resize(); requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#243341">
+<title>Ferry Catch (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #243341; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 6px; }
+.hud { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.stage { position: relative; }
+canvas { display: block; width: 100%; border-radius: 14px; touch-action: none; background: #5d7286; }
+.over { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; background: rgba(22,32,42,.86); border-radius: 14px; }
+.over h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: var(--gold); }
+.over p { margin: 0 0 6px; }
+.btn { display: inline-flex; justify-content: center; min-width: 210px; font: 700 17px var(--sans); padding: 14px 20px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1f2a35; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+.hint { text-align: center; font-size: 13px; opacity: .7; margin-top: 8px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
+  <h1>Ferry Catch</h1>
+  <div class="hud"><span>🚆 <span id="caught">0</span> caught</span><span>Train leaves in <span id="left">–</span></span></div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="over" id="over"><div>
+      <h2 id="oh">All aboard the Stefanie!</h2>
+      <p id="op">Hallstatt's little ferry crosses the lake to the train station, and the train won't wait forever. Steer across before it leaves, dodging the swans and the drifting ice. Every train you catch, the next one is a bit stricter.</p>
+      <p id="ob" style="opacity:.75;font-size:14px">Drag left and right to steer (or use the arrow keys).</p>
+      <button class="btn" id="play">Cast off ⛴️</button><br>
+      <button class="btn ghost hidden" id="share">Share my score</button><br>
+      <button class="btn ghost hidden" id="allg">All games</button>
+    </div></div>
+  </div>
+  <p class="hint">Best: <span id="best">–</span></p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var sg = $("stag"); if (sg) sg.remove(); $("back").textContent = "✕ Close"; $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
+
+  var cv = $("cv"), ctx = cv.getContext("2d"), W, H, TOPB, BOTB;
+  var best = 0; try { best = +(localStorage.getItem("ferryBest") || 0); } catch (e) {}
+  $("best").textContent = best ? best + (best === 1 ? " train" : " trains") : "–";
+  function resize() {
+    var w = cv.parentElement.clientWidth, d = devicePixelRatio || 1;
+    W = w; H = Math.round(Math.min(w * 1.45, innerHeight - 190)); TOPB = H * .13; BOTB = H * .86;
+    cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  addEventListener("resize", resize); resize();
+
+  var state = "menu", caught = 0, boat, obs, tLeft, limit, bump = 0, msg = "", msgT = 0, trainX = 0, ripples = [];
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function newRound() {
+    boat = { x: W / 2, y: BOTB - 14, tx: W / 2, slow: 0 };
+    limit = Math.max(7.2, 12 - caught * .55); tLeft = limit; trainX = 0;
+    obs = [];
+    var nS = Math.min(9, 3 + caught), nI = Math.min(7, 1 + Math.floor(caught * .8));
+    for (var i = 0; i < nS; i++) obs.push({ kind: "swan", x: rnd(20, W - 20), y: rnd(TOPB + 40, BOTB - 70), vx: rnd(12, 26) * (Math.random() < .5 ? -1 : 1) * (1 + caught * .06), r: 11, ph: Math.random() * 6 });
+    for (i = 0; i < nI; i++) obs.push({ kind: "ice", x: rnd(0, W), y: rnd(TOPB + 50, BOTB - 80), vx: rnd(18, 40) * (Math.random() < .5 ? -1 : 1) * (1 + caught * .05), r: rnd(16, 24), seed: Math.random() * 99 });
+  }
+  function start() { audio(); caught = 0; $("caught").textContent = 0; newRound(); state = "play"; $("over").classList.add("hidden"); last = performance.now(); }
+  function gameOver() {
+    state = "gone"; ring(220, .5, "triangle");
+    setTimeout(function () {
+      state = "over"; var isBest = caught > best;
+      if (isBest) { best = caught; try { localStorage.setItem("ferryBest", best); } catch (e) {} $("best").textContent = best + (best === 1 ? " train" : " trains"); }
+      $("oh").textContent = "Zug weg! (Train gone!)";
+      $("op").textContent = caught ? "You caught " + caught + " train" + (caught === 1 ? "" : "s") + " before one left without you." : "The train left without you. The ferry captain shrugs: there's another one in an hour.";
+      $("ob").textContent = isBest && caught ? "🏆 New best!" : best ? "Best: " + best + (best === 1 ? " train" : " trains") : "";
+      $("play").textContent = "Try again"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden");
+      $("over").classList.remove("hidden");
+    }, 1300);
+  }
+
+  // input
+  var drag = false, keyL = false, keyR = false;
+  function px(e) { var r = cv.getBoundingClientRect(); return e.clientX - r.left; }
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); drag = true; if (boat) boat.tx = px(e); });
+  cv.addEventListener("pointermove", function (e) { if (drag && boat) boat.tx = px(e); });
+  addEventListener("pointerup", function () { drag = false; }); addEventListener("pointercancel", function () { drag = false; });
+  addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") keyL = true; if (e.key === "ArrowRight") keyR = true; });
+  addEventListener("keyup", function (e) { if (e.key === "ArrowLeft") keyL = false; if (e.key === "ArrowRight") keyR = false; });
+  document.addEventListener("touchmove", function (e) { if (e.target === cv) e.preventDefault(); }, { passive: false });
+
+  var AC; function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} }
+  function ring(f, t, type) { if (!AC) return; try { var n = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.value = f; g.gain.setValueAtTime(.13, n); g.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + t + .05); } catch (e) {} }
+  function honk() { ring(330, .18, "square"); setTimeout(function () { ring(300, .2, "square"); }, 120); }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (state === "play") {
+      tLeft -= dt;
+      if (keyL) boat.tx = Math.max(16, boat.x - 60); if (keyR) boat.tx = Math.min(W - 16, boat.x + 60);
+      boat.x += Math.max(-140 * dt, Math.min(140 * dt, boat.tx - boat.x));
+      var sp = (BOTB - TOPB) / 7.2 * (boat.slow > 0 ? .35 : 1); boat.slow -= dt;
+      boat.y -= sp * dt;
+      if (Math.random() < .18) ripples.push({ x: boat.x + rnd(-6, 6), y: boat.y + 20, a: .45 });
+      obs.forEach(function (o) {
+        o.x += o.vx * dt; if (o.x < -30) o.x = W + 30; if (o.x > W + 30) o.x = -30;
+        if (Math.hypot(o.x - boat.x, o.y - boat.y) < o.r + 12 && boat.slow <= 0) {
+          boat.slow = .9; boat.y = Math.min(BOTB - 14, boat.y + 18); bump = .3;
+          if (o.kind === "swan") { msg = "Achtung, Schwan! 🦢"; honk(); } else { msg = "Clonk! Ice! 🧊"; ring(180, .25, "triangle"); }
+          msgT = 1;
+        }
+      });
+      if (boat.y <= TOPB + 16) {
+        caught++; $("caught").textContent = caught; msg = "Erwischt! Train caught 🚆"; msgT = 1.2; ring(784, .2); setTimeout(function () { ring(1046, .3); }, 140);
+        state = "pause"; setTimeout(function () { if (state === "pause") { newRound(); state = "play"; } }, 1100);
+      } else if (tLeft <= 0) { tLeft = 0; gameOver(); }
+      $("left").textContent = Math.max(0, tLeft).toFixed(1) + "s";
+    }
+    if (state === "gone") trainX += dt * 220;
+    draw(now, dt);
+    requestAnimationFrame(frame);
+  }
+
+  function house(x, y, w, h, col) {
+    ctx.fillStyle = col; ctx.fillRect(x, y - h, w, h);
+    ctx.fillStyle = "#3a3f47"; ctx.beginPath(); ctx.moveTo(x - 3, y - h); ctx.lineTo(x + w / 2, y - h - w * .45); ctx.lineTo(x + w + 3, y - h); ctx.fill();
+    ctx.fillStyle = "#eef3f6"; ctx.beginPath(); ctx.moveTo(x + w * .1, y - h - w * .05); ctx.lineTo(x + w / 2, y - h - w * .42); ctx.lineTo(x + w * .9, y - h - w * .05); ctx.lineTo(x + w / 2, y - h - w * .3); ctx.fill(); // snow
+    ctx.fillStyle = "rgba(255,214,140,.9)"; for (var i = 0; i < 2; i++) ctx.fillRect(x + w * (.2 + i * .45), y - h * .62, w * .16, h * .2);
+  }
+  function draw(now, dt) {
+    ctx.save(); if (bump > 0) { bump -= dt; ctx.translate((Math.random() - .5) * 6, 0); }
+    // lake
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#4f6476"); g.addColorStop(1, "#6e8597"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,.07)"; ctx.lineWidth = 1;
+    for (var i = 0; i < 18; i++) { var yy = TOPB + ((i * 47 + now * .01) % (BOTB - TOPB)); ctx.beginPath(); ctx.moveTo((i * 83) % W, yy); ctx.lineTo((i * 83) % W + 30, yy); ctx.stroke(); }
+    // rain
+    ctx.strokeStyle = "rgba(230,240,255,.25)"; for (i = 0; i < 26; i++) { var rx = (i * 61 + now * .05) % W, ry = (i * 113 + now * .6) % H; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 2, ry + 9); ctx.stroke(); }
+    ripples = ripples.filter(function (r) { r.a -= .02; return r.a > 0; });
+    ripples.forEach(function (r) { ctx.strokeStyle = "rgba(255,255,255," + r.a + ")"; ctx.beginPath(); ctx.arc(r.x, r.y, (1 - r.a) * 14 + 2, 0, 7); ctx.stroke(); });
+    // top: the station bank, platform and train
+    ctx.fillStyle = "#2f3a2f"; ctx.fillRect(0, 0, W, TOPB);
+    ctx.fillStyle = "#cfd6dc"; ctx.fillRect(0, TOPB * .55, W, TOPB * .12); // platform edge
+    var tw = W * .62, tx0 = W * .19 + trainX;
+    ctx.fillStyle = "#c8202f"; ctx.fillRect(tx0, TOPB * .18, tw, TOPB * .36); // red ÖBB train
+    ctx.fillStyle = "#e8eef3"; for (i = 0; i < 7; i++) ctx.fillRect(tx0 + 8 + i * (tw - 16) / 7, TOPB * .24, (tw - 16) / 7 - 6, TOPB * .13);
+    ctx.fillStyle = "#fff"; ctx.font = "700 " + Math.round(TOPB * .14) + "px Inter, sans-serif"; ctx.textAlign = "left"; ctx.fillText("ÖBB", tx0 + 8, TOPB * .5);
+    ctx.fillStyle = "#6b4a2c"; ctx.fillRect(W / 2 - 18, TOPB * .67, 36, TOPB * .33); // landing
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "700 11px Inter, sans-serif"; ctx.textAlign = "right"; ctx.fillText("Hallstatt Bahnhof", W - 8, TOPB * .92);
+    // bottom: the village
+    ctx.fillStyle = "#3d4a3e"; ctx.fillRect(0, BOTB, W, H - BOTB);
+    var cols = ["#efe2c4", "#e9d6b0", "#f1ece0", "#d9c7a2", "#e6dccb", "#cdb48c"];
+    for (i = 0; i < 9; i++) house(i * W / 8.5 - 6, H - 2, W / 10, (H - BOTB) * (.45 + (i % 3) * .12), cols[i % cols.length]);
+    var cx0 = W * .72; ctx.fillStyle = "#d8d2c4"; ctx.fillRect(cx0, H - (H - BOTB) * .9, W * .05, (H - BOTB) * .9); // church tower
+    ctx.fillStyle = "#2c3036"; ctx.beginPath(); ctx.moveTo(cx0 - 2, H - (H - BOTB) * .9); ctx.lineTo(cx0 + W * .025, BOTB - H * .09); ctx.lineTo(cx0 + W * .05 + 2, H - (H - BOTB) * .9); ctx.fill(); // spire
+    ctx.fillStyle = "#6b4a2c"; ctx.fillRect(W / 2 - 18, BOTB - 4, 36, 8);
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "700 11px Inter, sans-serif"; ctx.textAlign = "left"; ctx.fillText("Hallstatt Markt", 8, BOTB - 8);
+    // obstacles
+    if (obs) obs.forEach(function (o) {
+      if (o.kind === "swan") {
+        var bob = Math.sin(now / 400 + o.ph) * 1.5, d = o.vx > 0 ? 1 : -1;
+        ctx.save(); ctx.translate(o.x, o.y + bob); ctx.scale(d, 1);
+        ctx.fillStyle = "#fbfbf7"; ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#fbfbf7"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(8, -2); ctx.quadraticCurveTo(15, -8, 11, -15); ctx.stroke();
+        ctx.fillStyle = "#f08a2c"; ctx.beginPath(); ctx.moveTo(11, -16); ctx.lineTo(17, -14); ctx.lineTo(11, -13); ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "rgba(236,244,250,.9)"; ctx.beginPath();
+        for (var k = 0; k < 7; k++) { var a = k / 7 * Math.PI * 2, rr = o.r * (.7 + .3 * Math.abs(Math.sin(o.seed + k * 1.7))); ctx[k ? "lineTo" : "moveTo"](o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr * .6); }
+        ctx.fill(); ctx.strokeStyle = "rgba(160,190,210,.8)"; ctx.lineWidth = 1; ctx.stroke();
+      }
+    });
+    // the Stefanie
+    if (boat) {
+      ctx.save(); ctx.translate(boat.x, boat.y);
+      ctx.fillStyle = "#f4f4ef"; ctx.beginPath(); ctx.moveTo(0, -20); ctx.quadraticCurveTo(12, -10, 11, 14); ctx.lineTo(-11, 14); ctx.quadraticCurveTo(-12, -10, 0, -20); ctx.fill();
+      ctx.strokeStyle = "#1f4f7a"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#1f4f7a"; ctx.fillRect(-7, -4, 14, 10); ctx.fillStyle = "#cfe3f2"; ctx.fillRect(-5, -2, 4, 4); ctx.fillRect(1, -2, 4, 4);
+      ctx.fillStyle = "#c8202f"; ctx.fillRect(-1, -14, 2, 8); // flag pole
+      ctx.restore();
+    }
+    // message
+    if (msgT > 0) { msgT -= dt; ctx.globalAlpha = Math.min(1, msgT * 2); ctx.fillStyle = "#fff"; ctx.font = "700 18px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText(msg, W / 2, H * .45); ctx.globalAlpha = 1; }
+    // countdown bar
+    if (state === "play" || state === "pause") { var f = Math.max(0, tLeft / limit); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(8, TOPB + 6, W - 16, 5); ctx.fillStyle = f > .3 ? "#f2cf5b" : "#ff6b5a"; ctx.fillRect(8, TOPB + 6, (W - 16) * f, 5); }
+    ctx.restore();
+  }
+
+  $("play").onclick = start;
+  $("share").onclick = function () {
+    var text = "I caught " + caught + " train" + (caught === 1 ? "" : "s") + " on the Hallstatt ferry, dodging swans and ice ⛴️🦢🚆";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  newRound(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
