@@ -1967,9 +1967,10 @@
         {
           "src": "photos/2026-12-14-church-from-above.jpg",
           "thumb": "photos/thumbs/2026-12-14-church-from-above.jpg",
-          "caption": "The clock tower still works great!",
+          "caption": "There goes our ferry!",
           "lat": 47.56226,
-          "lng": 13.64814
+          "lng": 13.64814,
+          "story": "...but it will be back for us in an hour"
         },
         {
           "src": "photos/2026-12-14-cemetery.jpg",
@@ -2005,8 +2006,8 @@
       "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.22.02",
-  "updated": "Dec 15, 10:01 PM",
+  "version": "1.22.03",
+  "updated": "Dec 15, 10:04 PM",
   "markets": [
     {
       "name": "Old Town Square market",
