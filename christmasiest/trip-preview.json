@@ -1904,10 +1904,114 @@
         "text": "Viel Schnee, viel Heu. (Lots of snow, lots of hay.)",
         "by": "Old Alpine farmers' saying: a snowy winter means a good hay harvest"
       }
+    },
+    {
+      "date": "2026-12-14",
+      "place": "hallstatt",
+      "title": "Swans, rain and the postcard view",
+      "lede": "A rainy last morning in Hallstatt: swans on the lake, the postcard view under the clouds and the little cemetery above the church, then three o'clock trains to Salzburg.",
+      "text": "A rainy last morning in Hallstatt: swans on the lake, the postcard view under the clouds and the little cemetery above the church, then three o'clock trains to Salzburg.",
+      "stops": [
+        {
+          "name": "Hallstatt postcard viewpoint",
+          "lat": 47.56454,
+          "lng": 13.64993
+        },
+        {
+          "name": "Beinhaus (bone house), Hallstatt",
+          "lat": 47.56365,
+          "lng": 13.64888
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-14-lakefront-swans.jpg",
+          "thumb": "photos/thumbs/2026-12-14-lakefront-swans.jpg",
+          "caption": "Swans patrolling the lakefront",
+          "lat": 47.55881,
+          "lng": 13.64727,
+          "loop": "photos/2026-12-14-lakefront-swans-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-14-young-swan.jpg",
+          "thumb": "photos/thumbs/2026-12-14-young-swan.jpg",
+          "caption": "A young swan, unbothered by the rain",
+          "lat": 47.55879,
+          "lng": 13.64723,
+          "loop": "photos/2026-12-14-young-swan-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-14-almdudler.jpg",
+          "thumb": "photos/thumbs/2026-12-14-almdudler.jpg",
+          "caption": "Almdudler and a golden reindeer",
+          "lat": 47.56149,
+          "lng": 13.64866,
+          "story": "Almdudler is Austria's favorite soft drink: an Alpine-herb lemonade since 1957, with a couple in traditional costume on the label."
+        },
+        {
+          "src": "photos/2026-12-14-postcard-view.jpg",
+          "thumb": "photos/thumbs/2026-12-14-postcard-view.jpg",
+          "caption": "The postcard view, rain edition",
+          "lat": 47.56454,
+          "lng": 13.64993,
+          "story": "The view from every Hallstatt postcard, just with clouds instead of sunshine.",
+          "loop": "photos/2026-12-14-postcard-view-loop.mp4",
+          "cover": true
+        },
+        {
+          "src": "photos/2026-12-14-church-from-above.jpg",
+          "thumb": "photos/thumbs/2026-12-14-church-from-above.jpg",
+          "caption": "Snow on every roof",
+          "lat": 47.56226,
+          "lng": 13.64814,
+          "loop": "photos/2026-12-14-church-from-above-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-14-church-spire.jpg",
+          "thumb": "photos/thumbs/2026-12-14-church-spire.jpg",
+          "caption": "The church spire in the clouds",
+          "lat": 47.56336,
+          "lng": 13.64897,
+          "loop": "photos/2026-12-14-church-spire-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-14-cemetery.jpg",
+          "thumb": "photos/thumbs/2026-12-14-cemetery.jpg",
+          "caption": "The little cemetery above the lake",
+          "lat": 47.56365,
+          "lng": 13.64888,
+          "story": "Squeezed between the mountain and the lake, Hallstatt had no room for a bigger graveyard, so graves were reused and the bones moved to the Beinhaus (bone house) in the little chapel, many of the skulls painted with names and flowers.",
+          "loop": "photos/2026-12-14-cemetery-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-14-grave-garden.jpg",
+          "thumb": "photos/thumbs/2026-12-14-grave-garden.jpg",
+          "caption": "A tiny Alpine garden on a grave",
+          "lat": 47.56352,
+          "lng": 13.64901,
+          "loop": "photos/2026-12-14-grave-garden-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-14-hallstatt-panorama.jpg",
+          "thumb": "photos/thumbs/2026-12-14-hallstatt-panorama.jpg",
+          "caption": "One last look at the whole village",
+          "lat": 47.55645,
+          "lng": 13.64816
+        }
+      ],
+      "games": [
+        {
+          "title": "Find the Gnomes",
+          "sub": "Ten little gnomes have sneaked into our Hallstatt photos. Pinch to zoom and tap each one you spot.",
+          "src": "staging/find-the-gnomes.html?embed=1",
+          "photo": "photos/thumbs/2026-12-14-church-from-above.jpg"
+        }
+      ],
+      "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.12.01",
-  "updated": "Dec 15, 12:32 AM",
+  "version": "1.12.02",
+  "updated": "Dec 15, 1:31 AM",
   "markets": [
     {
       "name": "Old Town Square market",

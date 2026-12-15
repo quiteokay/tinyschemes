@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta name="theme-color" content="#1f3a2e">
-<title>Find the Gnomes (staging)</title>
+<title>Find the Gnomes in Hallstatt (staging)</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -67,11 +67,11 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
 
   <section id="menu">
     <h1>Find the Gnomes</h1>
-    <p class="sub">Ten little gnomes have sneaked into our Vienna photos. Pinch to zoom, drag to look around, and tap a gnome when you spot it. They hide somewhere new every game.</p>
+    <p class="sub">Ten little gnomes have sneaked into our Hallstatt photos. Pinch to zoom, drag to look around, and tap a gnome when you spot it. They hide somewhere new every game.</p>
     <div class="levels" id="levels"></div>
   </section>
 
@@ -94,16 +94,19 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
   <button class="btn" id="again">Play again (new hiding spots)</button>
   <button class="btn ghost" id="other">Pick another photo</button>
   <button class="btn ghost" id="share">Share my time</button>
+  <button class="btn ghost hidden" id="allg">All games</button>
 </div></div>
 <script>
 (function () {
   "use strict";
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { var bk = document.getElementById("back"), sg = document.getElementById("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
   var $ = function (id) { return document.getElementById(id); };
   var SCENES = [
-    { id: "karlskirche", src: "../photos/2026-12-11-karlskirche-market.jpg", name: "Karlskirche market", note: "Big sky, lots of stalls", diff: "Easy", size: .034, top: .3 },
-    { id: "graben", src: "../photos/2026-12-11-graben-chandeliers.jpg", name: "The Graben", note: "Crowds under the chandeliers", diff: "Medium", size: .028, top: .25 },
-    { id: "spittelberg", src: "../photos/2026-12-10-spittelberg-lane.jpg", name: "Spittelberg lane", note: "Stars, stalls and shoppers", diff: "Medium", size: .036, top: .2 },
-    { id: "gnomestall", src: "../photos/2026-12-11-gnomes.jpg", name: "The gnome stall", note: "Ours are hiding among the real ones", diff: "Expert", size: .04, top: 0 }
+    { id: "postcard", src: "../photos/2026-12-14-postcard-view.jpg", name: "The postcard view", note: "Lake, church and mountains", diff: "Easy", size: .034, top: .3 },
+    { id: "rooftops", src: "../photos/2026-12-14-church-from-above.jpg", name: "Snowy rooftops", note: "Roofs, windows and the church", diff: "Medium", size: .03, top: .25 },
+    { id: "cemetery", src: "../photos/2026-12-14-cemetery.jpg", name: "The little cemetery", note: "Wooden crosses in the snow", diff: "Medium", size: .032, top: .3 },
+    { id: "gnomeshop", src: "../photos/2026-12-13-pinecone-gnomes.jpg", name: "The gnome shop window", note: "Ours are hiding among the real ones", diff: "Expert", size: .04, top: 0 }
   ];
   var HATS = ["#c8102e", "#1f6fd1", "#2f8a4f", "#7a3fb0", "#e07a1f", "#d4a017"];
   function gnomeSVG(hat, coat, flip) {
@@ -208,8 +211,10 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
   function back() { clearInterval(timer); $("win").classList.add("hidden"); $("game").classList.add("hidden"); $("menu").classList.remove("hidden"); drawLevels(); }
   $("quit").onclick = back; $("other").onclick = back;
   $("again").onclick = function () { start(SCENES.indexOf(scene)); };
+  if (EMBED) $("allg").classList.remove("hidden");
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   $("share").onclick = function () {
-    var text = "I found all 10 gnomes hiding at " + scene.name + " in " + fmt(best[scene.id] && $("wbest").textContent.indexOf("New best") >= 0 ? best[scene.id] : elapsed()) + " 🔍🎅";
+    var text = "I found all 10 gnomes hiding in Hallstatt (" + scene.name + ") in " + fmt(best[scene.id] && $("wbest").textContent.indexOf("New best") >= 0 ? best[scene.id] : elapsed()) + " 🔍🎅";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
