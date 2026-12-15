@@ -1998,7 +1998,7 @@
       "games": [
         {
           "title": "Spot the Difference: Hallstatt",
-          "sub": "Our postcard view of Hallstatt, twice. Someone has quietly changed 7 things in the second photo. Can you spot them all?",
+          "sub": "Our postcard view of Hallstatt, twice. Someone has changed 7 things in the second photo. Can you spot them all?",
           "src": "staging/spot-the-difference.html?embed=1",
           "photo": "photos/thumbs/2026-12-14-postcard-view.jpg"
         }
@@ -2006,8 +2006,8 @@
       "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.22.03",
-  "updated": "Dec 15, 10:04 PM",
+  "version": "1.22.04",
+  "updated": "Dec 15, 10:44 PM",
   "markets": [
     {
       "name": "Old Town Square market",
