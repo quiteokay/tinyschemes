@@ -42,46 +42,49 @@ canvas { display: block; width: 100%; border-radius: 18px; touch-action: none; b
   <div class="stage">
     <canvas id="cv"></canvas>
     <div class="over" id="over"><div>
-      <h2 id="oh">Eine kleine Nachtmusik</h2>
-      <p id="op">A theremin is played without touching anything: the closer your hand, the higher the note. Here, your finger is the hand. Slide up and down to change the pitch, and follow Mozart's notes as they reach the glowing line.</p>
+      <h2 id="oh">Ah vous dirai-je, Maman</h2>
+      <p id="op">A theremin is played without touching anything: the closer your hand, the higher the note. Here, your finger is the hand. Mozart wrote 12 variations on this tune (you know it as "Twinkle, Twinkle"). Keep your finger down the whole song and slide up and down like a trombone, following the golden line as it reaches the glow.</p>
       <div class="stars hidden" id="stars"></div>
-      <p id="ob" style="font-size:13px;opacity:.8">🔊 Sound on (iPhone: silent mode off). First a slow practice run, then at Mozart's tempo.</p>
+      <p id="ob" style="font-size:13px;opacity:.8">🔊 Sound on (iPhone: silent mode off). Four clicks count you in.</p>
       <button class="btn" id="play">Play the theremin</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button>
     </div></div>
   </div>
-  <p class="help">Touch and slide up or down. Let go between notes, just like the rests.</p>
+  <p class="help">Hold your finger down and slide. Don't let go until the end!</p>
 </div>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  // G major scale steps from D4 upwards; one step = one staff line or space
-  var SCALE = [["D4", 293.66], ["E4", 329.63], ["F#4", 369.99], ["G4", 392.0], ["A4", 440.0], ["B4", 493.88], ["C5", 523.25], ["D5", 587.33], ["E5", 659.25], ["F#5", 739.99]];
+  // C major steps from C4 upwards; one step = one staff line or space
+  var SCALE = [["C4", 261.63], ["D4", 293.66], ["E4", 329.63], ["F4", 349.23], ["G4", 392.0], ["A4", 440.0], ["B4", 493.88], ["C5", 523.25], ["D5", 587.33]];
   var STEP = {}; SCALE.forEach(function (s, i) { STEP[s[0]] = i; });
-  // Opening of Eine kleine Nachtmusik (Mozart, 1787). Durations in eighth notes; null = rest.
-  var PHRASE = [["G4", 2], [null, 1], ["D4", 1], ["G4", 2], [null, 1], ["D4", 1], ["G4", 1], ["D4", 1], ["G4", 1], ["B4", 1], ["D5", 4],
-                ["C5", 2], [null, 1], ["A4", 1], ["C5", 2], [null, 1], ["A4", 1], ["C5", 1], ["A4", 1], ["F#4", 1], ["A4", 1], ["D4", 4]];
+  // Mozart's theme "Ah vous dirai-je, Maman" (K. 265, 1781), each pair of repeated notes joined into one long held note.
+  // [note, beats, bass]; the player slides between notes like a trombone.
+  var A = [["C4", 2, 65.41], ["G4", 2, 65.41], ["A4", 2, 87.31], ["G4", 2, 65.41], ["F4", 2, 87.31], ["E4", 2, 65.41], ["D4", 2, 98.0], ["C4", 2, 65.41]];
+  var B = [["G4", 2, 65.41], ["F4", 2, 98.0], ["E4", 2, 65.41], ["D4", 2, 98.0]];
+  var FIN = [["C4", 1, 65.41], ["C5", 3, 65.41], ["G4", 2, 98.0], ["C4", 4, 65.41]]; // a big trombone "wah" to finish
+  var SONG = A.concat(B, B, A, FIN), BPM = 92, BEAT = 60 / BPM, SLIDE = .42; // slide takes this many beats
   var cv = $("cv"), ctx = cv.getContext("2d"), W, H, PX, LS, TOP;
-  var AC = null, osc, gain, lfo, lfoGain, filt, playing = false, t0 = 0, notes = [], round = 0, finger = null, pos = null, hitTime = 0, noteTime = 0, sparks = [], results = [], best = 0;
-  try { best = +localStorage.getItem("thereminBest") || 0; } catch (e) {}
+  var AC = null, osc, gain, lfo, lfoGain, filt, playing = false, t0 = 0, notes = [], finger = null, pos = null, hitTime = 0, sparks = [], best = 0, lastPct = 0, trail = [];
+  try { best = +localStorage.getItem("thereminBest2") || 0; } catch (e) {}
   function resize() {
     var w = cv.parentElement.clientWidth, d = devicePixelRatio || 1, top = cv.getBoundingClientRect().top + scrollY;
     W = w; H = Math.round(Math.max(w * 1.1, Math.min(w * 1.6, innerHeight - top - 50)));
     cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; ctx.setTransform(d, 0, 0, d, 0, 0);
-    PX = W * .24; TOP = H * .12; LS = (H * .8) / (SCALE.length - 1); // pixels per scale step
+    PX = W * .24; TOP = H * .1; LS = (H * .8) / (SCALE.length - 1);
   }
   addEventListener("resize", resize); resize();
   function yOf(step) { return TOP + (SCALE.length - 1 - step) * LS; }
-  function stepOfY(y) { return Math.max(-.4, Math.min(SCALE.length - .6, SCALE.length - 1 - (y - TOP) / LS)); }
+  function stepOfY(y) { return Math.max(-.6, Math.min(SCALE.length - .4, SCALE.length - 1 - (y - TOP) / LS)); }
   function freqOf(step) { var i = Math.max(0, Math.min(SCALE.length - 2, Math.floor(step))), f = step - i; return SCALE[i][1] * Math.pow(SCALE[i + 1][1] / SCALE[i][1], f); }
 
   function audioOn() {
     try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { return; }
     if (osc) return;
-    osc = AC.createOscillator(); osc.type = "sine"; osc.frequency.value = 392;
-    var osc2 = AC.createOscillator(); osc2.type = "triangle"; osc2.frequency.value = 392; var g2 = AC.createGain(); g2.gain.value = .18;
-    lfo = AC.createOscillator(); lfo.frequency.value = 5.6; lfoGain = AC.createGain(); lfoGain.gain.value = 5; lfo.connect(lfoGain); lfoGain.connect(osc.frequency); lfoGain.connect(osc2.frequency);
+    osc = AC.createOscillator(); osc.type = "sine"; osc.frequency.value = 262;
+    var osc2 = AC.createOscillator(); osc2.type = "triangle"; osc2.frequency.value = 262; var g2 = AC.createGain(); g2.gain.value = .18;
+    lfo = AC.createOscillator(); lfo.frequency.value = 5.6; lfoGain = AC.createGain(); lfoGain.gain.value = 4; lfo.connect(lfoGain); lfoGain.connect(osc.frequency); lfoGain.connect(osc2.frequency);
     filt = AC.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 2400;
     gain = AC.createGain(); gain.gain.value = 0;
     osc.connect(filt); osc2.connect(g2); g2.connect(filt); filt.connect(gain); gain.connect(AC.destination);
@@ -92,87 +95,100 @@ canvas { display: block; width: 100%; border-radius: 18px; touch-action: none; b
     osc.frequency.setTargetAtTime(f, t, .02); osc._b.frequency.setTargetAtTime(f, t, .02);
     gain.gain.setTargetAtTime(on ? .22 : 0, t, on ? .03 : .06);
   }
-  function soft(f, at, d) { var o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.07, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); g.connect(AC.destination); o.start(at); o.stop(at + d + .05); }
+  function soft(f, at, d, v) { var o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(v || .07, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); g.connect(AC.destination); o.start(at); o.stop(at + d + .05); }
 
-  function build(bpm) { // bpm in quarter notes
-    notes = []; var e = 60 / bpm / 2, t = 0;
-    for (var rep = 0; rep < 2; rep++) PHRASE.forEach(function (n) { if (n[0]) notes.push({ step: STEP[n[0]], name: n[0], t: t, d: n[1] * e * .92, hit: 0 }); t += n[1] * e; });
-    return t;
+  // the target pitch at time t: hold each note, then slide into the next one
+  function build() { notes = []; var t = 0; SONG.forEach(function (n) { notes.push({ step: STEP[n[0]], name: n[0], t: t, d: n[1] * BEAT, bass: n[2] }); t += n[1] * BEAT; }); return t; }
+  var songLen = build();
+  function target(t) {
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i], end = n.t + n.d;
+      if (t < end || i === notes.length - 1) {
+        var nx = notes[i + 1], ss = Math.min(SLIDE * BEAT, n.d * .5);
+        if (nx && t > end - ss) { var k = (t - (end - ss)) / ss; k = k * k * (3 - 2 * k); return n.step + (nx.step - n.step) * k; }
+        return n.step;
+      }
+    }
+    return notes[0].step;
   }
-  var total = 0, songLen = 0, pxs = 0;
-  function startRound() {
-    var bpm = round === 0 ? 56 : 88; songLen = build(bpm); pxs = W * .32 * (bpm / 60) / 1.2;
-    t0 = AC.currentTime + 2.2; playing = true; hitTime = 0; noteTime = 0;
-    // a gentle bass to keep time: G and D on each beat
-    var beat = 60 / bpm; for (var b = 0; b < songLen / beat; b++) soft(b % 8 < 4 ? 98 : 73.42, t0 + b * beat, .25);
-    for (var c = 0; c < 4; c++) soft(1200, t0 - 2 + c * .5, .05);
+  var pxs = 0;
+  function startSong() {
+    pxs = W * .17 / BEAT; trail = []; hitTime = 0; sparks = [];
+    t0 = AC.currentTime + 4 * BEAT + .3; playing = true;
+    for (var c = 0; c < 4; c++) soft(c === 0 ? 1500 : 1200, t0 - (4 - c) * BEAT, .06, .09); // count-in at the song's tempo
+    notes.forEach(function (n) { for (var b = 0; b < Math.round(n.d / BEAT); b++) soft(n.bass, t0 + n.t + b * BEAT, BEAT * .8, b ? .05 : .08); });
+    soft(65.41, t0 + songLen, 1.5, .08);
   }
   function now() { return AC ? AC.currentTime - t0 : 0; }
   var lastF = 0;
   function frame(ms) {
     var dt = lastF ? Math.min(.05, (ms - lastF) / 1000) : 1 / 60; lastF = ms;
-    ctx.clearRect(0, 0, W, H);
     var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1c1840"); g.addColorStop(1, "#0d0b1e"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    // staff: five lines (E4 G4 B4 D5 F#5 region) plus faint ledger guides for every step
-    for (var s = 0; s < SCALE.length; s++) { var y = yOf(s), line = [1, 3, 5, 7, 9].indexOf(s) >= 0; ctx.strokeStyle = line ? "rgba(233,196,106,.55)" : "rgba(255,255,255,.06)"; ctx.lineWidth = line ? 1.5 : 1; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.font = "600 10px Inter, sans-serif"; ctx.textAlign = "right"; ctx.fillText(SCALE[s][0].replace("#", "♯"), W - 6, y - 3); }
-    ctx.fillStyle = "rgba(233,196,106,.22)"; ctx.font = Math.round(LS * 4.4) + "px serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText("𝄞", 4, yOf(1) + LS * 1.3);
-    ctx.fillStyle = "rgba(233,196,106,.5)"; ctx.font = "700 " + Math.round(LS * .8) + "px serif"; ctx.fillText("♯", 8 + LS * 2.2, yOf(9) + LS * .28);
-    // playhead
+    for (var s = 0; s < SCALE.length; s++) { var y = yOf(s), line = [2, 4, 6, 8].indexOf(s) >= 0; ctx.strokeStyle = line ? "rgba(233,196,106,.55)" : "rgba(255,255,255,.06)"; ctx.lineWidth = line ? 1.5 : 1; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.font = "600 10px Inter, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.fillText(SCALE[s][0], W - 6, y - 3); }
+    ctx.fillStyle = "rgba(233,196,106,.1)"; ctx.font = Math.round(LS * 4.4) + "px serif"; ctx.textAlign = "left"; ctx.fillText("𝄞", 4, yOf(2) + LS * 1.3);
     var pg = ctx.createLinearGradient(PX - 14, 0, PX + 14, 0); pg.addColorStop(0, "rgba(126,240,200,0)"); pg.addColorStop(.5, "rgba(126,240,200,.35)"); pg.addColorStop(1, "rgba(126,240,200,0)"); ctx.fillStyle = pg; ctx.fillRect(PX - 14, 0, 28, H);
-    var tn = now(), active = null;
+    var tn = playing ? now() : -1;
+    // the golden slide line still to play
+    var tA = Math.max(0, tn), tB = Math.min(songLen, tn + (W - PX + 20) / pxs);
+    if (tB > tA) {
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(233,196,106,.16)"; ctx.lineWidth = LS * .7; ctx.beginPath();
+      for (var tt = tA; tt <= tB; tt += .03) { var xx = PX + (tt - tn) * pxs, yy = yOf(target(tt)); if (tt === tA) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); } ctx.stroke();
+      ctx.strokeStyle = "#e9c46a"; ctx.lineWidth = 3; ctx.stroke();
+    }
+    // note heads at the start of each held note, with a middle-C ledger line
     notes.forEach(function (n) {
-      var x = PX + (n.t - tn) * pxs, xe = PX + (n.t + n.d - tn) * pxs, y = yOf(n.step);
-      if (xe < -20 || x > W + 20) return;
-      if (tn >= n.t && tn <= n.t + n.d) active = n;
-      var ok = n.hit / Math.max(.001, n.d);
-      ctx.fillStyle = tn > n.t + n.d ? (ok > .5 ? "rgba(126,240,200,.35)" : "rgba(255,140,140,.25)") : "rgba(233,196,106,.28)";
-      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y - LS * .38, Math.max(6, xe - x), LS * .76, LS * .38) : ctx.rect(x, y - LS * .38, xe - x, LS * .76); ctx.fill();
-      ctx.save(); ctx.translate(x + LS * .45, y); ctx.rotate(-.35); ctx.fillStyle = tn > n.t + n.d ? (ok > .5 ? "#7ef0c8" : "#ff9a9a") : "#fff3c4"; ctx.beginPath(); ctx.ellipse(0, 0, LS * .36, LS * .26, 0, 0, 7); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = "rgba(255,243,196,.8)"; ctx.lineWidth = 1.5; ctx.beginPath(); var up = n.step < 5; ctx.moveTo(x + LS * (up ? .78 : .12), y); ctx.lineTo(x + LS * (up ? .78 : .12), y + (up ? -LS * 1.8 : LS * 1.8)); ctx.stroke();
-      if (n.name.indexOf("#") >= 0) { ctx.fillStyle = "#fff3c4"; ctx.font = "700 " + Math.round(LS * .9) + "px serif"; ctx.fillText("♯", x - LS * .7, y + LS * .3); }
+      var x = PX + (n.t - tn) * pxs, y = yOf(n.step); if (x < PX - 4 || x > W + 20) return;
+      if (n.step === 0) { ctx.strokeStyle = "rgba(233,196,106,.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - LS * .6, y); ctx.lineTo(x + LS * .6, y); ctx.stroke(); }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-.35); ctx.fillStyle = "#fff3c4"; ctx.beginPath(); ctx.ellipse(0, 0, LS * .4, LS * .29, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#1c1840"; ctx.beginPath(); ctx.ellipse(0, 0, LS * .22, LS * .12, 0, 0, 7); ctx.fill(); ctx.restore();
     });
-    // the player's pitch
-    if (playing && tn > 0 && tn < songLen + .5) {
-      var inTune = false;
-      if (active) { noteTime += dt; if (finger !== null && Math.abs(pos - active.step) < .4) { active.hit += dt; hitTime += dt; inTune = true; } }
-      if (finger !== null) {
-        var py = yOf(pos), r = 12 + (inTune ? 4 : 0);
-        var gg = ctx.createRadialGradient(PX, py, 2, PX, py, 40); gg.addColorStop(0, inTune ? "rgba(126,240,200,.8)" : "rgba(255,200,120,.6)"); gg.addColorStop(1, "rgba(126,240,200,0)"); ctx.fillStyle = gg; ctx.fillRect(PX - 40, py - 40, 80, 80);
-        ctx.fillStyle = inTune ? "#7ef0c8" : "#ffd27a"; ctx.beginPath(); ctx.arc(PX, py, r * .6, 0, 7); ctx.fill();
-        if (inTune && Math.random() < .5) sparks.push({ x: PX, y: py, vx: -1 - Math.random() * 2, vy: (Math.random() - .5) * 2, life: 1 });
-        // a wobbly wave from the antenna to the dot
-        ctx.strokeStyle = "rgba(126,240,200,.35)"; ctx.lineWidth = 2; ctx.beginPath(); for (var xx = 0; xx < PX; xx += 4) { var yy = py + Math.sin(xx * .15 + tn * 30) * 3; if (xx === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); } ctx.stroke();
-      }
-      $("pct").textContent = Math.round(100 * hitTime / Math.max(.001, sumDur(tn))) + "%";
+    // what you already played: green where in tune, red where not
+    trail.forEach(function (p) { p.x -= pxs * dt; });
+    trail = trail.filter(function (p) { return p.x > -10; });
+    ctx.lineWidth = 4; for (var i = 1; i < trail.length; i++) { var a = trail[i - 1], b = trail[i]; if (a.off || b.off) continue; ctx.strokeStyle = b.ok ? "rgba(126,240,200,.8)" : "rgba(255,140,140,.6)"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    if (playing && tn >= 0 && tn <= songLen) {
+      var want = target(tn), inTune = finger !== null && Math.abs(pos - want) < .45;
+      if (inTune) hitTime += dt;
+      trail.push({ x: PX, y: finger !== null ? yOf(pos) : 0, ok: inTune, off: finger === null });
+      lastPct = Math.round(100 * hitTime / Math.max(.001, tn));
+      $("pct").textContent = Math.min(100, lastPct) + "%";
+      if (finger === null && tn > .3) { ctx.fillStyle = "rgba(255,210,122,.9)"; ctx.font = "700 15px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Keep your finger down!", W / 2, H - 14); }
+      if (inTune && Math.random() < .5) sparks.push({ x: PX, y: yOf(pos), vx: -1 - Math.random() * 2, vy: (Math.random() - .5) * 2, life: 1 });
+    }
+    if (finger !== null) {
+      var py = yOf(pos), ok = playing && tn >= 0 && Math.abs(pos - target(tn)) < .45;
+      var gg = ctx.createRadialGradient(PX, py, 2, PX, py, 40); gg.addColorStop(0, ok ? "rgba(126,240,200,.8)" : "rgba(255,200,120,.6)"); gg.addColorStop(1, "rgba(126,240,200,0)"); ctx.fillStyle = gg; ctx.fillRect(PX - 40, py - 40, 80, 80);
+      ctx.fillStyle = ok ? "#7ef0c8" : "#ffd27a"; ctx.beginPath(); ctx.arc(PX, py, ok ? 9 : 7, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(126,240,200,.35)"; ctx.lineWidth = 2; ctx.beginPath(); for (var x2 = 0; x2 < PX; x2 += 4) { var y2 = py + Math.sin(x2 * .15 + ms * .03) * 3; if (x2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2); } ctx.stroke();
     }
     sparks.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.life -= .03; ctx.fillStyle = "rgba(126,240,200," + Math.max(0, p.life) + ")"; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fill(); });
     sparks = sparks.filter(function (p) { return p.life > 0; });
-    // count-in / round label
-    if (playing && tn < 0) { ctx.fillStyle = "#fff"; ctx.font = "700 26px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(round === 0 ? "Practice · Andante" : "Mozart's tempo · Allegro", W / 2, H * .5); ctx.font = "600 15px Inter, sans-serif"; ctx.fillText("Get ready… " + Math.ceil(-tn), W / 2, H * .5 + 28); ctx.textAlign = "left"; }
-    if (playing && tn > songLen + .8) endRound();
+    if (playing && tn < 0) {
+      var beatsLeft = Math.ceil(-tn / BEAT - .3 / BEAT);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "700 22px Fraunces, Georgia, serif"; ctx.fillText("Put your finger on the first note", W / 2, H * .3);
+      ctx.font = "700 " + Math.round(W * .16) + "px Fraunces, Georgia, serif"; if (beatsLeft >= 1 && beatsLeft <= 4) ctx.fillText(5 - beatsLeft, W / 2, H * .3 + W * .18);
+    }
+    if (playing && tn > songLen + 1.2) endSong();
     requestAnimationFrame(frame);
   }
-  function sumDur(tn) { var s = 0; notes.forEach(function (n) { s += Math.max(0, Math.min(n.d, tn - n.t)); }); return s; }
-  function endRound() {
-    playing = false; var tot = 0; notes.forEach(function (n) { tot += n.d; }); var pct = Math.round(100 * hitTime / tot); results[round] = pct;
-    if (round === 0) { round = 1; showOver("Practice: " + pct + "% in tune", "Nice warm-up. Now the real thing, at Mozart's Allegro tempo.", "Play it at full speed"); return; }
-    var stars = pct >= 85 ? 3 : pct >= 65 ? 2 : pct >= 40 ? 1 : 0;
-    if (pct > best) { best = pct; try { localStorage.setItem("thereminBest", best); } catch (e) {} }
+  function endSong() {
+    playing = false; setPitch(pos || 0, false); var pct = Math.min(100, Math.round(100 * hitTime / songLen)); lastPct = pct;
+    var stars = pct >= 80 ? 3 : pct >= 60 ? 2 : pct >= 35 ? 1 : 0;
+    var isBest = pct > best; if (isBest) { best = pct; try { localStorage.setItem("thereminBest2", best); } catch (e) {} }
     $("stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars); $("stars").classList.remove("hidden");
-    showOver(pct + "% in tune", stars === 3 ? "Bravo! Mozart would have hired you for the orchestra." : stars === 2 ? "Lovely! A little wobbly, but that's the theremin." : stars === 1 ? "Getting there. Theremins are famously tricky!" : "It's the thought that counts. Try again!", "Play again");
-    $("ob").textContent = "Best: " + best + "%"; $("share").classList.remove("hidden"); round = 0;
+    $("oh").textContent = pct + "% in tune";
+    $("op").textContent = stars === 3 ? "Bravo! Mozart would have hired you for the orchestra." : stars === 2 ? "Lovely! A little wobbly, but that's the theremin." : stars === 1 ? "Getting there. Theremins are famously tricky!" : "It's the thought that counts. Try again!";
+    $("ob").textContent = isBest ? "🏆 New best!" : "Best: " + best + "%"; $("play").textContent = "Play again"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
-  function showOver(h, p, btn) { $("oh").textContent = h; $("op").textContent = p; $("play").textContent = btn; $("over").classList.remove("hidden"); if (round === 1) { $("ob").textContent = ""; $("stars").classList.add("hidden"); $("share").classList.add("hidden"); } }
-  $("play").onclick = function () { audioOn(); if (!AC) return; $("over").classList.add("hidden"); startRound(); };
-  // pointer = hand
+  $("play").onclick = function () { audioOn(); if (!AC) return; $("over").classList.add("hidden"); startSong(); };
   function local(e) { var r = cv.getBoundingClientRect(); return e.clientY - r.top; }
-  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); cv.setPointerCapture(e.pointerId); audioOn(); finger = e.pointerId; pos = stepOfY(local(e)); setPitch(pos, true); });
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} audioOn(); finger = e.pointerId; pos = stepOfY(local(e)); setPitch(pos, true); });
   cv.addEventListener("pointermove", function (e) { if (finger !== e.pointerId) return; pos = stepOfY(local(e)); setPitch(pos, true); });
-  function up(e) { if (finger !== e.pointerId) return; finger = null; setPitch(pos || 3, false); }
+  function up(e) { if (finger !== e.pointerId) return; finger = null; setPitch(pos || 0, false); }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   document.addEventListener("touchmove", function (e) { if (e.target === cv) e.preventDefault(); }, { passive: false });
   $("share").onclick = function () {
-    var text = "I played Mozart's Eine kleine Nachtmusik on a theremin: " + (results[1] || 0) + "% in tune 🎻✨";
+    var text = "I slid my way through Mozart's \"Ah vous dirai-je, Maman\" (Twinkle, Twinkle) on a theremin: " + lastPct + "% in tune 🎻✨";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
