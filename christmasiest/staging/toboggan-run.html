@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#24384a">
+<title>Toboggan Run (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; --red: #c8102e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #24384a; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; overflow: hidden; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; font-size: 13px; pointer-events: none; }
+.top a { pointer-events: auto; color: #fff; text-decoration: none; background: rgba(20,32,44,.55); padding: 4px 10px; border-radius: 999px; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+.hud { position: fixed; left: 0; right: 0; top: calc(40px + env(safe-area-inset-top, 0px)); z-index: 5; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.hud span { background: rgba(20,32,44,.6); padding: 5px 11px; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
+.overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(20,32,44,.55); }
+.card { max-width: 360px; width: 100%; text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(28,44,58,.93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(242,207,91,.4); }
+.card h1, .card h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: var(--gold); }
+.card p { margin: 6px 0; font-size: 15px; opacity: .92; }
+.card .small { font-size: 13px; opacity: .75; }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1d2420; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); margin-top: 8px; }
+.medal { font: 700 44px/1 var(--serif); margin: 4px 0; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+<div class="hud hidden" id="hud"><span id="htime">0.0 s</span><span id="hdist">0%</span><span id="hspeed">0 km/h</span></div>
+
+<div class="overlay" id="intro"><div class="card">
+  <h1>Toboggan Run</h1>
+  <p>Race a wooden Rodel down the mountain to the hut at the bottom.</p>
+  <p class="small">Drag left and right to steer (or use the arrow keys). Stay on the groomed run. Deep snow slows you down, and rocks, trees and other sledders send you tumbling. Shiny ice gives you a boost.</p>
+  <p class="small" id="ibest"></p>
+  <button class="btn" id="go">Los geht's! (Let's go!)</button>
+</div></div>
+
+<div class="overlay hidden" id="end"><div class="card">
+  <h2 id="etitle">Ziel! (Finish!)</h2>
+  <div class="medal" id="emedal"></div>
+  <p id="etext"></p>
+  <p class="small" id="ebest"></p>
+  <button class="btn" id="again">Race again</button>
+  <button class="btn ghost" id="share">Share my time</button>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("c"), ctx = cv.getContext("2d"), W, H, DPR, U;
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    U = Math.min(W, 520) / 400; // one "unit" of world space
+  }
+  addEventListener("resize", resize); resize();
+
+  // ---------- course (seeded, the same every race) ----------
+  var L = 16000; // length of the run in units
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+  function cx(d) { // track centre, in units from the middle of the screen
+    var k = Math.min(1, d / 1500);
+    return k * (70 * Math.sin(d / 900) + 45 * Math.sin(d / 2300 + 1.3) + 25 * Math.sin(d / 410 + .5) * Math.min(1, d / 6000));
+  }
+  function half(d) { return 92 - 22 * Math.min(1, d / L) + 10 * Math.sin(d / 1300); } // half-width narrows as you go
+  var OBS = [], TREES = [], ICE = [];
+  (function build() {
+    var r = rng(1225), d = 900;
+    while (d < L - 500) {
+      var p = Math.min(1, d / L), hw = half(d), kind = r();
+      if (kind < .14) ICE.push({ d: d, x: (r() - .5) * hw * 1.2, len: 120 + r() * 80, w: 34 });
+      else {
+        var t = kind < .52 ? "rock" : kind < .74 ? "sledder" : kind < .9 ? "sapling" : "bale";
+        var side = r() < .5 ? -1 : 1, off = side * (r() * hw * .75);
+        OBS.push({ d: d, x: off, t: t, r: t === "rock" ? 13 : t === "sledder" ? 14 : t === "bale" ? 15 : 12, v: t === "sledder" ? 120 + r() * 60 : 0, wob: r() * 6 });
+        if (p > .45 && r() < .35) { // a pair, leaving a gap on the other side
+          OBS.push({ d: d + 30 + r() * 40, x: off - side * (40 + r() * 20), t: "rock", r: 12, v: 0, wob: 0 });
+        }
+      }
+      d += 330 - 170 * p + r() * 150;
+    }
+    for (var td = -600; td < L + 1400; td += 26) {
+      for (var sgn = -1; sgn <= 1; sgn += 2) {
+        if (r() < .55) TREES.push({ d: td + r() * 20, side: sgn, off: 22 + r() * 150, s: .7 + r() * .6, snow: r() });
+      }
+    }
+  })();
+
+  // ---------- state ----------
+  var state = "intro", d, x, vx, v, t, crashes, crashT, boostT, offT, finishT, steerTo, sledders, lastNow, spray = [], countT;
+  var best = 0; try { best = +localStorage.getItem("tobogganBest") || 0; } catch (e) {}
+  function showBest() { $("ibest").textContent = best ? "Your best: " + best.toFixed(1) + " s" : ""; }
+  showBest();
+  var SLEDY = function () { return H * .3; };
+  function reset() {
+    d = 0; x = 0; vx = 0; v = 0; t = 0; crashes = 0; crashT = 0; camX = 0; boostT = 0; offT = 0; finishT = 0; steerTo = 0; countT = 3.2;
+    sledders = OBS.filter(function (o) { return o.t === "sledder"; }).map(function (o) { return { o: o, d: o.d }; });
+    OBS.forEach(function (o) { o.hit = false; o.dd = o.d; });
+  }
+  reset();
+
+  // ---------- input ----------
+  var drag = null, keys = {};
+  cv.addEventListener("pointerdown", function (e) { audioOn(); drag = { x: e.clientX, s: steerTo }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", function (e) { if (drag) steerTo = drag.s + (e.clientX - drag.x) / U * 1.25; });
+  cv.addEventListener("pointerup", function () { drag = null; }); cv.addEventListener("pointercancel", function () { drag = null; });
+  addEventListener("keydown", function (e) { keys[e.key] = true; }); addEventListener("keyup", function (e) { keys[e.key] = false; });
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+  // ---------- sound ----------
+  var AC, swish, swishG;
+  function audioOn() {
+    if (AC) return; try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      var n = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), ch = n.getChannelData(0); for (var i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      swish = AC.createBufferSource(); swish.buffer = n; swish.loop = true;
+      var bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = .6;
+      swishG = AC.createGain(); swishG.gain.value = 0; swish.connect(bp); bp.connect(swishG); swishG.connect(AC.destination); swish.start();
+    } catch (e) { AC = null; }
+  }
+  function blip(f, dur, type, vol) { if (!AC) return; var o = AC.createOscillator(), g = AC.createGain(), tt = AC.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * .5, tt + dur); g.gain.setValueAtTime(vol || .2, tt); g.gain.exponentialRampToValueAtTime(.0001, tt + dur); o.connect(g); g.connect(AC.destination); o.start(); o.stop(tt + dur + .05); }
+
+  // ---------- update ----------
+  function vmax() { return 330 + 230 * Math.min(1, d / L); } // units per second
+  function update(dt) {
+    if (state === "count") { countT -= dt; if (countT <= 0) { state = "run"; blip(880, .35, "triangle", .25); } else if (Math.ceil(countT) !== Math.ceil(countT + dt) && countT < 3) blip(440, .2, "triangle", .2); }
+    if (state !== "run" && state !== "done") return;
+    if (state === "run") t += dt;
+    var k = (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0); if (k) steerTo += k * 260 * dt;
+    // sledders drift down the run too
+    sledders.forEach(function (s) { s.d += s.o.v * dt; s.o.dd = s.d; s.o.xx = s.o.x + Math.sin(t * 1.3 + s.o.wob) * 10; });
+    if (crashT > 0) { crashT -= dt; v *= Math.pow(.2, dt); }
+    else {
+      var target = vmax() * (boostT > 0 ? 1.3 : 1), off = Math.abs(x - cx(d)) > half(d) - 10;
+      if (off) { offT += dt; target *= .38; }
+      if (state === "done") target = 0;
+      v += (target - v) * Math.min(1, dt * (v < target ? .9 : 2.6));
+      // steering: the sled slides toward your finger, faster when you're going faster
+      var want = (steerTo - x) * 6, maxv = 210 + v * .35; want = Math.max(-maxv, Math.min(maxv, want));
+      vx += (want - vx) * Math.min(1, dt * 7); x += vx * dt;
+      if (off && Math.random() < .6) spray.push({ x: x + (Math.random() - .5) * 20, d: d - 6, vx: (Math.random() - .5) * 80, vd: -40 - Math.random() * 60, life: .6 });
+    }
+    boostT -= dt; d += v * dt;
+    if (boostT <= 0 && crashT <= 0) ICE.forEach(function (i) { if (d > i.d && d < i.d + i.len && Math.abs(x - (cx(i.d + i.len / 2) + i.x)) < i.w / 2 + 8) { boostT = 1.1; blip(1300, .25, "sine", .12); } });
+    if (crashT <= 0 && state === "run") OBS.forEach(function (o) {
+      var od = o.dd, ox = cx(od) + (o.xx != null ? o.xx : o.x);
+      if (!o.hit && Math.abs(od - d) < o.r + 14 && Math.abs(ox - x) < o.r + 9) {
+        o.hit = true; crashT = 1.1; crashes++; v *= .25; vx = (x < ox ? -1 : 1) * 160; steerTo = x + (x < ox ? -30 : 30);
+        blip(120, .4, "square", .18); shake = .4;
+        for (var i = 0; i < 18; i++) spray.push({ x: x, d: d, vx: (Math.random() - .5) * 220, vd: (Math.random() - .5) * 220, life: .8 });
+      }
+    });
+    spray.forEach(function (p) { p.x += p.vx * dt; p.d += p.vd * dt; p.life -= dt; }); spray = spray.filter(function (p) { return p.life > 0; });
+    if (shake > 0) shake -= dt;
+    camX += (cx(d + 60) * .75 + x * .25 - camX) * Math.min(1, dt * 4);
+    if (state === "run" && d >= L) { state = "done"; finishT = t; blip(660, .5, "triangle", .25); setTimeout(function () { blip(990, .6, "triangle", .25); }, 160); setTimeout(endScreen, 1400); }
+    if (swishG) swishG.gain.value = Math.min(.12, v / 5000) * (crashT > 0 ? .2 : 1);
+    $("htime").textContent = (state === "done" ? finishT : t).toFixed(1) + " s";
+    $("hdist").textContent = Math.min(100, Math.floor(d / L * 100)) + "%";
+    $("hspeed").textContent = Math.round(v * .12) + " km/h";
+  }
+  var shake = 0;
+
+  // ---------- drawing ----------
+  var camX = 0;
+  function sx(u) { return W / 2 + (u - camX) * U; }
+  function sy(dd) { return SLEDY() + (dd - d) * U; }
+  function drawTrack() {
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#f4f8fc"); g.addColorStop(1, "#e3ecf4"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var top = d - SLEDY() / U - 40, bot = d + (H - SLEDY()) / U + 40, step = 10, dd;
+    // outer bank shadow, then groomed run
+    [[22, "rgba(140,170,200,.35)"], [8, "#dfe8f1"], [0, "#cfdbe7"]].forEach(function (lay) {
+      ctx.beginPath();
+      for (dd = top; dd <= bot; dd += step) ctx.lineTo(sx(cx(dd) - half(dd) - lay[0]), sy(dd));
+      for (dd = bot; dd >= top; dd -= step) ctx.lineTo(sx(cx(dd) + half(dd) + lay[0]), sy(dd));
+      ctx.closePath(); ctx.fillStyle = lay[1]; ctx.fill();
+    });
+    // groove lines left by earlier sleds
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5 * U;
+    [-.5, -.18, .22, .55].forEach(function (f, i) {
+      ctx.beginPath(); for (dd = top; dd <= bot; dd += step) ctx.lineTo(sx(cx(dd) + half(dd) * f + Math.sin(dd / 200 + i) * 6), sy(dd)); ctx.stroke();
+    });
+    // red marker poles along the edges
+    for (dd = Math.floor(top / 120) * 120; dd <= bot; dd += 120) {
+      [-1, 1].forEach(function (s) { var px = sx(cx(dd) + s * (half(dd) + 12)), py = sy(dd); ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.fillRect(px - 1, py + 2, 6 * U, 3); ctx.fillStyle = "#c8102e"; ctx.fillRect(px - 2, py - 10 * U, 4, 12 * U); ctx.fillStyle = "#fff"; ctx.fillRect(px - 2, py - 6 * U, 4, 3 * U); });
+    }
+    // finish line
+    if (L > top && L < bot) {
+      var fy = sy(L), fl = sx(cx(L) - half(L)), fr = sx(cx(L) + half(L)), n = 16, cw = (fr - fl) / n;
+      for (var i = 0; i < n; i++) for (var j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? "#222" : "#fff"; ctx.fillRect(fl + i * cw, fy + j * cw * .6, cw, cw * .6); }
+      ctx.fillStyle = "#8a2f2f"; ctx.fillRect(fl - 8, fy - 46 * U, 6, 50 * U); ctx.fillRect(fr + 2, fy - 46 * U, 6, 50 * U);
+      ctx.fillStyle = "#c8102e"; ctx.fillRect(fl - 8, fy - 50 * U, fr - fl + 16, 18 * U);
+      ctx.fillStyle = "#fff"; ctx.font = "700 " + Math.round(13 * U) + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("ZIEL", (fl + fr) / 2, fy - 41 * U);
+    }
+    // the Rodelhütte at the bottom
+    if (L + 380 > top && L + 380 < bot + 200) drawHut(sx(cx(L) + half(L) + 40), sy(L + 360));
+  }
+  function drawHut(px, py) {
+    var s = U;
+    ctx.fillStyle = "rgba(60,80,100,.25)"; ctx.fillRect(px - 60 * s, py - 30 * s + 8, 130 * s, 80 * s);
+    ctx.fillStyle = "#6b4a2f"; ctx.fillRect(px - 60 * s, py - 30 * s, 120 * s, 70 * s);
+    ctx.fillStyle = "#f6f9fc"; ctx.beginPath(); ctx.moveTo(px - 70 * s, py - 30 * s); ctx.lineTo(px, py - 70 * s); ctx.lineTo(px + 70 * s, py - 30 * s); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#9bb3c8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py - 70 * s); ctx.lineTo(px, py - 30 * s); ctx.stroke();
+    ctx.fillStyle = "#f2cf5b"; ctx.fillRect(px - 40 * s, py - 10 * s, 18 * s, 16 * s); ctx.fillRect(px + 22 * s, py - 10 * s, 18 * s, 16 * s);
+    ctx.fillStyle = "#3d2a1a"; ctx.fillRect(px - 9 * s, py + 5 * s, 18 * s, 35 * s);
+    ctx.fillStyle = "#fff"; ctx.font = "700 " + Math.round(10 * s) + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("RODELHÜTTE", px, py - 20 * s);
+  }
+  function drawTree(px, py, s, snow) {
+    var r = 22 * s * U;
+    ctx.fillStyle = "rgba(70,100,130,.22)"; ctx.beginPath(); ctx.ellipse(px + r * .35, py + r * .4, r, r * .7, 0, 0, 7); ctx.fill();
+    for (var k = 0; k < 3; k++) {
+      var rr = r * (1 - k * .28);
+      ctx.fillStyle = k === 0 ? "#1f4d36" : k === 1 ? "#2a6447" : "#357a57";
+      ctx.beginPath(); for (var a = 0; a < 16; a++) { var ang = a / 16 * Math.PI * 2, rad = a % 2 ? rr * .72 : rr; ctx.lineTo(px + Math.cos(ang) * rad, py + Math.sin(ang) * rad); } ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,255,255," + (.55 + snow * .4) + ")";
+    for (var q = 0; q < 5; q++) { var ang2 = q * 1.3 + snow * 6; ctx.beginPath(); ctx.ellipse(px + Math.cos(ang2) * r * .45, py + Math.sin(ang2) * r * .45, r * .2, r * .13, ang2, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(px, py, r * .14, 0, 7); ctx.fill();
+  }
+  function drawRock(px, py, r) {
+    ctx.fillStyle = "rgba(60,80,100,.25)"; ctx.beginPath(); ctx.ellipse(px + 3, py + 4, r * 1.1, r * .8, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#6d7378"; ctx.beginPath(); ctx.moveTo(px - r, py + r * .2); ctx.lineTo(px - r * .6, py - r * .7); ctx.lineTo(px + r * .3, py - r * .9); ctx.lineTo(px + r, py - r * .1); ctx.lineTo(px + r * .7, py + r * .7); ctx.lineTo(px - r * .4, py + r * .8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#8b9196"; ctx.beginPath(); ctx.moveTo(px - r * .6, py - r * .7); ctx.lineTo(px + r * .3, py - r * .9); ctx.lineTo(px + r * .2, py); ctx.lineTo(px - r * .5, py + r * .1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fbfdff"; ctx.beginPath(); ctx.ellipse(px - r * .1, py - r * .55, r * .6, r * .3, -.15, 0, 7); ctx.fill();
+  }
+  function drawBale(px, py, r) {
+    ctx.fillStyle = "rgba(60,80,100,.25)"; ctx.fillRect(px - r + 3, py - r * .7 + 4, r * 2, r * 1.4);
+    ctx.fillStyle = "#d9b45a"; ctx.fillRect(px - r, py - r * .7, r * 2, r * 1.4);
+    ctx.strokeStyle = "#b08a3a"; ctx.lineWidth = 1; for (var i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(px - r, py + i * r * .25); ctx.lineTo(px + r, py + i * r * .25 + 2); ctx.stroke(); }
+    ctx.fillStyle = "#c8102e"; ctx.fillRect(px - r * .55, py - r * .7, 3, r * 1.4); ctx.fillRect(px + r * .45, py - r * .7, 3, r * 1.4);
+    ctx.fillStyle = "#fff"; ctx.fillRect(px - r, py - r * .7, r * 2, r * .25);
+  }
+  function drawSled(px, py, ang, coat, hat, tumble) {
+    ctx.save(); ctx.translate(px, py); ctx.rotate(ang + (tumble || 0)); var s = U;
+    ctx.fillStyle = "rgba(60,80,100,.28)"; ctx.beginPath(); ctx.ellipse(4 * s, 5 * s, 13 * s, 22 * s, 0, 0, 7); ctx.fill();
+    // runners and slats (sled points down the screen = downhill)
+    ctx.strokeStyle = "#5a3a22"; ctx.lineWidth = 2.4 * s; ctx.lineCap = "round";
+    [-8, 8].forEach(function (rx) { ctx.beginPath(); ctx.moveTo(rx * s, -20 * s); ctx.lineTo(rx * s, 15 * s); ctx.quadraticCurveTo(rx * s, 22 * s, rx * .6 * s, 23 * s); ctx.stroke(); });
+    ctx.fillStyle = "#b9874f"; for (var k = -16; k <= 10; k += 6.5) ctx.fillRect(-10 * s, k * s, 20 * s, 4.2 * s);
+    ctx.fillStyle = "#8a6038"; ctx.fillRect(-10 * s, -17 * s, 20 * s, 1.2 * s);
+    // the rider: knees forward, body, beanie
+    ctx.fillStyle = "#2b3a55"; ctx.beginPath(); ctx.ellipse(-4 * s, 8 * s, 3.6 * s, 7 * s, 0, 0, 7); ctx.ellipse(4 * s, 8 * s, 3.6 * s, 7 * s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3a2a1c"; ctx.beginPath(); ctx.arc(-4 * s, 15 * s, 2.8 * s, 0, 7); ctx.arc(4 * s, 15 * s, 2.8 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = coat; ctx.beginPath(); ctx.ellipse(0, -4 * s, 9 * s, 10 * s, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = coat; ctx.lineWidth = 3.4 * s; ctx.beginPath(); ctx.moveTo(-7 * s, -3 * s); ctx.lineTo(-8 * s, 6 * s); ctx.moveTo(7 * s, -3 * s); ctx.lineTo(8 * s, 6 * s); ctx.stroke();
+    ctx.fillStyle = "#f2f2f2"; ctx.beginPath(); ctx.arc(-8 * s, 7 * s, 2.2 * s, 0, 7); ctx.arc(8 * s, 7 * s, 2.2 * s, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#d4b483"; ctx.lineWidth = 1 * s; ctx.beginPath(); ctx.moveTo(-8 * s, 7 * s); ctx.quadraticCurveTo(0, 26 * s, 8 * s, 7 * s); ctx.stroke(); // steering rope
+    ctx.fillStyle = "#f2cf5b"; ctx.fillRect(-8 * s, -11 * s, 16 * s, 3 * s); // scarf
+    ctx.fillStyle = hat; ctx.beginPath(); ctx.arc(0, -11 * s, 6.2 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(-6 * s, -12 * s, 12 * s, 2 * s);
+    ctx.beginPath(); ctx.arc(0, -17.5 * s, 2.6 * s, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - .5) * 8 * shake, (Math.random() - .5) * 8 * shake);
+    drawTrack();
+    var top = d - SLEDY() / U - 60, bot = d + (H - SLEDY()) / U + 60;
+    ICE.forEach(function (i) {
+      if (i.d + i.len < top || i.d > bot) return;
+      ctx.beginPath(); for (var dd = i.d; dd <= i.d + i.len; dd += 10) ctx.lineTo(sx(cx(dd) + i.x - i.w / 2), sy(dd)); for (dd = i.d + i.len; dd >= i.d; dd -= 10) ctx.lineTo(sx(cx(dd) + i.x + i.w / 2), sy(dd));
+      ctx.closePath(); var g = ctx.createLinearGradient(0, sy(i.d), 0, sy(i.d + i.len)); g.addColorStop(0, "rgba(150,210,245,.25)"); g.addColorStop(.5, "rgba(170,225,255,.9)"); g.addColorStop(1, "rgba(150,210,245,.25)"); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx(cx(i.d + 30) + i.x - 5), sy(i.d + 30)); ctx.lineTo(sx(cx(i.d + 60) + i.x + 4), sy(i.d + 60)); ctx.stroke();
+    });
+    // objects sorted by depth so nearer things overlap
+    var items = [];
+    TREES.forEach(function (tr) { if (tr.d > top && tr.d < bot) items.push({ y: tr.d, f: function () { drawTree(sx(cx(tr.d) + tr.side * (half(tr.d) + tr.off)), sy(tr.d), tr.s, tr.snow); } }); });
+    OBS.forEach(function (o) {
+      var od = o.dd != null ? o.dd : o.d; if (od < top || od > bot) return;
+      items.push({ y: od, f: function () {
+        var px = sx(cx(od) + (o.xx != null ? o.xx : o.x)), py = sy(od);
+        if (o.t === "rock") drawRock(px, py, o.r * U);
+        else if (o.t === "bale") drawBale(px, py, o.r * U);
+        else if (o.t === "sapling") drawTree(px, py, .45, .7);
+        else drawSled(px, py, Math.sin(t * 1.3 + o.wob) * .15, ["#1f6fd1", "#2f8a4f", "#7a3fb0", "#e07a1f"][Math.floor(o.wob) % 4], ["#f2cf5b", "#c8102e", "#fff"][Math.floor(o.wob * 3) % 3], 0);
+      } });
+    });
+    items.push({ y: d, f: function () { drawSled(sx(x), SLEDY(), -vx / 900, "#c8102e", "#1f4d7a", crashT > 0 ? (1.1 - crashT) * 9 : 0); } });
+    items.sort(function (a, b) { return a.y - b.y; }).forEach(function (it) { it.f(); });
+    ctx.fillStyle = "#fff"; spray.forEach(function (p) { ctx.globalAlpha = Math.max(0, p.life / .8); ctx.beginPath(); ctx.arc(sx(p.x), sy(p.d), 2.5 * U, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    if (boostT > 0) { ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2; for (var q = 0; q < 6; q++) { var lx = sx(x) + (Math.random() - .5) * 40 * U; ctx.beginPath(); ctx.moveTo(lx, SLEDY() - 30 * U); ctx.lineTo(lx, SLEDY() - 60 * U - Math.random() * 30); ctx.stroke(); } }
+    if (state === "count") {
+      var n = Math.ceil(countT); ctx.fillStyle = "rgba(28,44,58,.85)"; ctx.font = "700 " + Math.round(80 * U) + "px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(n > 3 ? "" : n > 0 ? n : "Los!", W / 2, H * .58);
+    } else if (state === "run" && t < .8) { ctx.fillStyle = "rgba(28,44,58," + (1 - t / .8) + ")"; ctx.font = "700 " + Math.round(80 * U) + "px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Los!", W / 2, H * .58); }
+    if (crashT > .3 && state === "run") { ctx.fillStyle = "#c8102e"; ctx.font = "700 " + Math.round(26 * U) + "px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillText("Hoppla!", sx(x), SLEDY() + 50 * U); }
+    ctx.restore();
+  }
+
+  // ---------- flow ----------
+  function medal(tm) { return tm < GOLD ? ["🥇", "Gold"] : tm < SILVER ? ["🥈", "Silver"] : tm < BRONZE ? ["🥉", "Bronze"] : ["⛷️", "Finished"]; }
+  var GOLD = 41, SILVER = 46, BRONZE = 53;
+  function endScreen() {
+    state = "end"; var isBest = !best || finishT < best;
+    if (isBest) { best = finishT; try { localStorage.setItem("tobogganBest", String(finishT)); } catch (e) {} }
+    var m = medal(finishT); $("emedal").textContent = m[0];
+    $("etext").textContent = m[1] + "! You reached the Rodelhütte in " + finishT.toFixed(1) + " s with " + crashes + (crashes === 1 ? " tumble." : " tumbles.");
+    $("ebest").textContent = (isBest ? "🏆 New best! " : "Best: " + best.toFixed(1) + " s. ") + "Gold is under " + GOLD + " s.";
+    $("end").classList.remove("hidden"); $("hud").classList.add("hidden");
+  }
+  function begin() { audioOn(); reset(); state = "count"; $("intro").classList.add("hidden"); $("end").classList.add("hidden"); $("hud").classList.remove("hidden"); }
+  $("go").onclick = begin; $("again").onclick = begin;
+  $("share").onclick = function () {
+    var m = medal(finishT), text = "I raced the toboggan run to the Rodelhütte in " + finishT.toFixed(1) + " s (" + m[1] + ", " + crashes + (crashes === 1 ? " tumble" : " tumbles") + ") 🛷";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+
+  function frame(now) {
+    var dt = Math.min(.05, ((now - (lastNow || now)) / 1000)); lastNow = now;
+    update(dt); draw(); requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
