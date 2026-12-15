@@ -1904,10 +1904,110 @@
         "text": "Viel Schnee, viel Heu. (Lots of snow, lots of hay.)",
         "by": "Old Alpine farmers' saying: a snowy winter means a good hay harvest"
       }
+    },
+    {
+      "date": "2026-12-14",
+      "place": "hallstatt",
+      "title": "Swans, rain and the postcard view",
+      "lede": "A rainy last morning in Hallstatt: swans on the lake, the postcard view under the clouds and the little cemetery above the church, then the ferry and train to Salzburg.",
+      "text": "A rainy last morning in Hallstatt: swans on the lake, the postcard view under the clouds and the little cemetery above the church, then the ferry and train to Salzburg.",
+      "stops": [
+        {
+          "name": "Hallstatt postcard viewpoint",
+          "lat": 47.56454,
+          "lng": 13.64993
+        },
+        {
+          "name": "Beinhaus (bone house), Hallstatt",
+          "lat": 47.56365,
+          "lng": 13.64888
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-14-lakefront-swans.jpg",
+          "thumb": "photos/thumbs/2026-12-14-lakefront-swans.jpg",
+          "caption": "Swans patrolling the lakefront",
+          "lat": 47.55881,
+          "lng": 13.64727
+        },
+        {
+          "src": "photos/2026-12-14-young-swan.jpg",
+          "thumb": "photos/thumbs/2026-12-14-young-swan.jpg",
+          "caption": "A young swan, unbothered by the rain",
+          "lat": 47.55879,
+          "lng": 13.64723,
+          "loop": "photos/2026-12-14-young-swan-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-14-almdudler.jpg",
+          "thumb": "photos/thumbs/2026-12-14-almdudler.jpg",
+          "caption": "Almdudler",
+          "lat": 47.56149,
+          "lng": 13.64866,
+          "story": "Austria's favorite soft drink has 32 alpine herb extracts. The exact blend is a secret, but notes of lemon balm, sage, gentian root, and elderflower come to mind."
+        },
+        {
+          "src": "photos/2026-12-14-postcard-view.jpg",
+          "thumb": "photos/thumbs/2026-12-14-postcard-view.jpg",
+          "caption": "The postcard view",
+          "lat": 47.56454,
+          "lng": 13.64993,
+          "story": "This is the view on every Hallstatt postcard, just with clouds instead of sunshine :P",
+          "cover": true
+        },
+        {
+          "src": "photos/2026-12-14-umbrellas.jpg",
+          "thumb": "photos/thumbs/2026-12-14-umbrellas.jpg",
+          "caption": "So much rain! ☔️",
+          "lat": 47.56454,
+          "lng": 13.64993,
+          "story": "Clearly lots of us had to buy the same tourist umbrella. The green smiley face lets you know if your volume is appropriate for the neighborhood. A frowny face means maybe keep it down."
+        },
+        {
+          "src": "photos/2026-12-14-church-from-above.jpg",
+          "thumb": "photos/thumbs/2026-12-14-church-from-above.jpg",
+          "caption": "There goes our ferry!",
+          "lat": 47.56226,
+          "lng": 13.64814,
+          "story": "...but it will be back for us in an hour"
+        },
+        {
+          "src": "photos/2026-12-14-cemetery.jpg",
+          "thumb": "photos/thumbs/2026-12-14-cemetery.jpg",
+          "caption": "The little cemetery above the lake",
+          "lat": 47.56365,
+          "lng": 13.64888,
+          "story": "Squeezed between the mountain and the lake, Hallstatt had no room for a bigger graveyard, so graves were reused and the bones moved to the Beinhaus (bone house) in the little chapel, many of the skulls painted with names and flowers."
+        },
+        {
+          "src": "photos/2026-12-14-grave-garden.jpg",
+          "thumb": "photos/thumbs/2026-12-14-grave-garden.jpg",
+          "caption": "A tiny Alpine garden on a grave",
+          "lat": 47.56352,
+          "lng": 13.64901
+        },
+        {
+          "src": "photos/2026-12-14-hallstatt-panorama-hd.jpg",
+          "thumb": "photos/thumbs/2026-12-14-hallstatt-panorama.jpg",
+          "caption": "One last look at the whole village",
+          "lat": 47.55645,
+          "lng": 13.64816
+        }
+      ],
+      "games": [
+        {
+          "title": "Spot the Difference: Hallstatt",
+          "sub": "Our postcard view of Hallstatt, twice. Someone has changed 7 things in the second photo. Can you spot them all?",
+          "src": "staging/spot-the-difference.html?embed=1",
+          "photo": "photos/thumbs/2026-12-14-postcard-view.jpg"
+        }
+      ],
+      "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.22",
-  "updated": "Dec 15, 9:58 PM",
+  "version": "1.23",
+  "updated": "Dec 15, 10:47 PM",
   "markets": [
     {
       "name": "Old Town Square market",
