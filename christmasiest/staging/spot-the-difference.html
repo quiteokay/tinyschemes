@@ -173,7 +173,8 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
   views.forEach(function (view) {
     function local(e) { var r = view.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
     view.addEventListener("pointerdown", function (e) {
-      view.setPointerCapture(e.pointerId); pts[e.pointerId] = local(e);
+      if (e.isPrimary) { pts = {}; pinch0 = null; } // a new first finger means every earlier finger is up, even if iOS lost its pointerup
+      try { view.setPointerCapture(e.pointerId); } catch (er) {} pts[e.pointerId] = local(e);
       var ids = Object.keys(pts);
       if (ids.length === 1) start0 = { p: local(e), tx: tx, ty: ty, t: Date.now(), moved: false };
       if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), s: s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, tx: tx, ty: ty }; if (start0) start0.moved = true; }
@@ -192,7 +193,7 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
     });
     function up(e) {
       var p = pts[e.pointerId]; delete pts[e.pointerId];
-      if (Object.keys(pts).length < 2) pinch0 = null;
+      if (Object.keys(pts).length < 2 && pinch0) { pinch0 = null; var rest = Object.keys(pts)[0]; if (rest) start0 = { p: pts[rest], tx: tx, ty: ty, t: 0, moved: true }; }
       if (start0 && !start0.moved && Object.keys(pts).length === 0 && Date.now() - start0.t < 450 && p) {
         var now = Date.now();
         if (now - lastTap < 300 && lastP && Math.hypot(p.x - lastP.x, p.y - lastP.y) < 30) { zoomAt(p.x, p.y, s * 2.2); lastTap = 0; }
@@ -201,8 +202,10 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
       if (Object.keys(pts).length === 0) start0 = null;
     }
     view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+    view.addEventListener("lostpointercapture", function (e) { if (pts[e.pointerId]) up(e); });
     view.addEventListener("wheel", function (e) { e.preventDefault(); var p = local(e); zoomAt(p.x, p.y, s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
   });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
   document.addEventListener("touchmove", function (e) { if (e.target.closest && e.target.closest(".view")) e.preventDefault(); }, { passive: false });
   addEventListener("resize", function () { layout(); });
   start();

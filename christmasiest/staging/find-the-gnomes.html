@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta name="theme-color" content="#1f3a2e">
-<title>Find the Gnomes in Hallstatt (staging)</title>
+<title>Find the Gnomes (staging)</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -67,11 +67,11 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
 
   <section id="menu">
     <h1>Find the Gnomes</h1>
-    <p class="sub">Ten little gnomes have sneaked into our Hallstatt photos. Pinch to zoom, drag to look around, and tap a gnome when you spot it. They hide somewhere new every game.</p>
+    <p class="sub">Ten little gnomes have sneaked into our Vienna photos. Pinch to zoom, drag to look around, and tap a gnome when you spot it. They hide somewhere new every game.</p>
     <div class="levels" id="levels"></div>
   </section>
 
@@ -94,19 +94,16 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
   <button class="btn" id="again">Play again (new hiding spots)</button>
   <button class="btn ghost" id="other">Pick another photo</button>
   <button class="btn ghost" id="share">Share my time</button>
-  <button class="btn ghost hidden" id="allg">All games</button>
 </div></div>
 <script>
 (function () {
   "use strict";
-  var EMBED = /[?&]embed=1/.test(location.search);
-  if (EMBED) { var bk = document.getElementById("back"), sg = document.getElementById("stag"); if (sg) sg.remove(); bk.textContent = "✕ Close"; bk.onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
   var $ = function (id) { return document.getElementById(id); };
   var SCENES = [
-    { id: "postcard", src: "../photos/2026-12-14-postcard-view.jpg", name: "The postcard view", note: "Lake, church and mountains", diff: "Easy", size: .034, top: .3 },
-    { id: "rooftops", src: "../photos/2026-12-14-church-from-above.jpg", name: "Snowy rooftops", note: "Roofs, windows and the church", diff: "Medium", size: .03, top: .25 },
-    { id: "cemetery", src: "../photos/2026-12-14-cemetery.jpg", name: "The little cemetery", note: "Wooden crosses in the snow", diff: "Medium", size: .032, top: .3 },
-    { id: "gnomeshop", src: "../photos/2026-12-13-pinecone-gnomes.jpg", name: "The gnome shop window", note: "Ours are hiding among the real ones", diff: "Expert", size: .04, top: 0 }
+    { id: "karlskirche", src: "../photos/2026-12-11-karlskirche-market.jpg", name: "Karlskirche market", note: "Big sky, lots of stalls", diff: "Easy", size: .034, top: .3 },
+    { id: "graben", src: "../photos/2026-12-11-graben-chandeliers.jpg", name: "The Graben", note: "Crowds under the chandeliers", diff: "Medium", size: .028, top: .25 },
+    { id: "spittelberg", src: "../photos/2026-12-10-spittelberg-lane.jpg", name: "Spittelberg lane", note: "Stars, stalls and shoppers", diff: "Medium", size: .036, top: .2 },
+    { id: "gnomestall", src: "../photos/2026-12-11-gnomes.jpg", name: "The gnome stall", note: "Ours are hiding among the real ones", diff: "Expert", size: .04, top: 0 }
   ];
   var HATS = ["#c8102e", "#1f6fd1", "#2f8a4f", "#7a3fb0", "#e07a1f", "#d4a017"];
   function gnomeSVG(hat, coat, flip) {
@@ -211,10 +208,8 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
   function back() { clearInterval(timer); $("win").classList.add("hidden"); $("game").classList.add("hidden"); $("menu").classList.remove("hidden"); drawLevels(); }
   $("quit").onclick = back; $("other").onclick = back;
   $("again").onclick = function () { start(SCENES.indexOf(scene)); };
-  if (EMBED) $("allg").classList.remove("hidden");
-  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   $("share").onclick = function () {
-    var text = "I found all 10 gnomes hiding in Hallstatt (" + scene.name + ") in " + fmt(best[scene.id] && $("wbest").textContent.indexOf("New best") >= 0 ? best[scene.id] : elapsed()) + " 🔍🎅";
+    var text = "I found all 10 gnomes hiding at " + scene.name + " in " + fmt(best[scene.id] && $("wbest").textContent.indexOf("New best") >= 0 ? best[scene.id] : elapsed()) + " 🔍🎅";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
@@ -223,7 +218,8 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
   var pts = {}, start0 = null, pinch0 = null, lastTap = 0, lastP = null;
   function local(e) { var r = view.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   view.addEventListener("pointerdown", function (e) {
-    view.setPointerCapture(e.pointerId); pts[e.pointerId] = local(e);
+    if (e.isPrimary) { pts = {}; pinch0 = null; } // a new first finger means every earlier finger is up, even if iOS lost its pointerup
+    try { view.setPointerCapture(e.pointerId); } catch (er) {} pts[e.pointerId] = local(e);
     var ids = Object.keys(pts);
     if (ids.length === 1) start0 = { p: local(e), tx: tx, ty: ty, t: Date.now(), moved: false };
     if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), s: s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, tx: tx, ty: ty }; if (start0) start0.moved = true; }
@@ -242,7 +238,7 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
   });
   function up(e) {
     var p = pts[e.pointerId]; delete pts[e.pointerId];
-    if (Object.keys(pts).length < 2) pinch0 = null;
+    if (Object.keys(pts).length < 2 && pinch0) { pinch0 = null; var rest = Object.keys(pts)[0]; if (rest) start0 = { p: pts[rest], tx: tx, ty: ty, t: 0, moved: true }; }
     if (start0 && !start0.moved && Object.keys(pts).length === 0 && Date.now() - start0.t < 450 && p) {
       var now = Date.now();
       if (now - lastTap < 300 && lastP && Math.hypot(p.x - lastP.x, p.y - lastP.y) < 30) { zoomAt(p.x, p.y, s * 2.2); lastTap = 0; }
@@ -251,7 +247,9 @@ h1 { font: 700 28px/1.1 var(--serif); margin: 8px 0 4px; }
     if (Object.keys(pts).length === 0) start0 = null;
   }
   view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+  view.addEventListener("lostpointercapture", function (e) { if (pts[e.pointerId]) up(e); });
   view.addEventListener("wheel", function (e) { e.preventDefault(); var p = local(e); zoomAt(p.x, p.y, s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
   document.addEventListener("touchmove", function (e) { if (e.target.closest && e.target.closest(".view")) e.preventDefault(); }, { passive: false });
   addEventListener("resize", function () { if (IW) layout(); });
 })();
