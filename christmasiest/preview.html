@@ -325,7 +325,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     // keep a city heading that belongs to the newest day with it
     var prev = box.lastElementChild; if (prev && !prev.matches("article.day")) tl.insertBefore(prev, tl.firstChild);
     tl.insertBefore(det, tl.firstChild);
-    if (/^#(all|open)$/i.test(location.hash)) det.open = true; // #all: every day expanded
+    det.open = true; // every day starts expanded; the summary still folds them
     det.addEventListener("toggle", function () { if (det.open) dispatchEvent(new Event("resize")); });
   }
   function jumpToDay() {
@@ -337,7 +337,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
     setTimeout(function () { scrollTo({ top: target.getBoundingClientRect().top + scrollY - (t === latest ? 90 : 10), behavior: "smooth" }); }, 300);
   }
   addEventListener("hashchange", jumpToDay);
-  var PAGE_VER = "1.20.02";
+  var PAGE_VER = "1.21.01";
   var loadedVer = PAGE_VER;
   function checkUpdate(force) {
     fetch("trip-preview.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
