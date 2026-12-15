@@ -50,24 +50,47 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
 .btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1d2420; margin-top: 10px; }
 .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
 .hidden { display: none !important; }
+.pair { display: block; }
+.startc { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: rgba(10,18,22,.72); padding: 20px; }
+.startc .box { max-width: 360px; width: 100%; text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(28,43,51,.95); border: 1px solid rgba(242,207,91,.4); }
+.startc h2 { font: 700 26px/1.15 var(--serif); margin: 0 0 8px; color: var(--gold); }
+.startc p { margin: 0 0 6px; font-size: 15px; }
+/* full-screen play: photos fill the screen, hint and zoom stay in the top bar */
+body.playing { overflow: hidden; }
+body.playing .wrap { position: fixed; inset: 0; max-width: none; display: flex; flex-direction: column; padding: calc(6px + env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); background: var(--ink); }
+body.playing .topline, body.playing h1, body.playing .sub, body.playing .help { display: none; }
+body.playing .hud { margin-bottom: 6px; padding: 0 4px; }
+body.playing .pair { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+body.playing .view { flex: 1; min-height: 0; margin: 0 !important; border-radius: 10px; }
+body.playing .dots { margin-top: 6px; }
+@media (orientation: landscape) { body.playing .pair { flex-direction: row; } }
+#fs { min-width: 40px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Spot the Difference: Hallstatt</h1>
   <p class="sub">Our postcard view of Hallstatt, twice. Someone has quietly changed 7 things in the second photo. Tap a difference on either picture.</p>
   <div class="hud">
     <div class="found"><b id="nf">0</b> / 7 found</div>
     <div class="time" id="time">0:00</div>
-    <div class="tools"><button id="hint" title="Hint (+15 seconds)">💡 Hint</button><button id="reset" title="Zoom out">⤢</button></div>
+    <div class="tools"><button id="hint" title="Hint (+15 seconds)">💡 Hint</button><button id="reset" title="Zoom out to the whole photo">Fit</button><button id="fs" title="Full screen">⛶</button></div>
   </div>
+  <div class="pair">
   <div class="view" id="va"><span class="lbl">Our photo</span><div class="world"><img src="img/hallstatt-a.jpg" alt="Hallstatt from the postcard viewpoint"></div></div>
   <div class="view" id="vb"><span class="lbl">Spot 7 changes</span><div class="world"><img src="img/hallstatt-b.jpg" alt="The same photo with 7 changes"></div></div>
+  </div>
   <div class="dots" id="dots"></div>
   <p class="help">Pinch or double-tap to zoom (both photos move together) · drag to look around</p>
 </div>
 <div class="toast" id="toast"></div>
+<div class="startc" id="startc"><div class="box">
+  <h2>Spot the Difference: Hallstatt</h2>
+  <p>Someone has quietly changed 7 things in the second photo of our postcard view. Tap a difference on either picture.</p>
+  <p style="opacity:.75;font-size:14px">Pinch or double-tap to zoom (both photos move together). Stuck? 💡 Hint shows roughly where, for +15 seconds.</p>
+  <button class="btn" id="go">Start</button>
+</div></div>
 <div class="win hidden" id="win"><div class="box">
   <h2>All 7 found!</h2>
   <p id="wtext" style="margin:0 0 4px"></p>
@@ -75,11 +98,15 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
   <ol id="wlist"></ol>
   <button class="btn" id="again">Play again</button>
   <button class="btn ghost" id="share">Share my time</button>
+  <button class="btn ghost hidden" id="allg">All games</button>
 </div></div>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { $("stag").remove(); $("back").textContent = "✕ Close"; $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; $("allg").classList.remove("hidden"); }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var IW = 1800, IH = 1350;
   var DIFFS = [
     { x: 711, y: 421, r: 40, what: "The cross on top of the church spire is gone" },
@@ -97,14 +124,18 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
   function fmt(x) { x = Math.round(x); return Math.floor(x / 60) + ":" + (x % 60 < 10 ? "0" : "") + (x % 60); }
 
   function layout() {
-    VW = views[0].clientWidth;
-    VH = Math.round(VW * IH / IW);
-    views.forEach(function (v) { v.style.height = VH + "px"; });
+    var playing = document.body.classList.contains("playing");
+    views.forEach(function (v) { v.style.height = playing ? "" : Math.round(v.clientWidth * IH / IW) + "px"; });
+    VW = views[0].clientWidth; VH = views[0].clientHeight;
     worlds.forEach(function (w) { w.style.width = IW + "px"; w.style.height = IH + "px"; });
-    minS = Math.max(VW / IW, VH / IH);
+    minS = Math.min(VW / IW, VH / IH);
     s = Math.max(s, minS); clampPan(); apply();
   }
-  function clampPan() { tx = Math.min(0, Math.max(VW - IW * s, tx)); ty = Math.min(0, Math.max(VH - IH * s, ty)); }
+  function clampPan() {
+    var w = IW * s, h = IH * s;
+    tx = w <= VW ? (VW - w) / 2 : Math.min(0, Math.max(VW - w, tx));
+    ty = h <= VH ? (VH - h) / 2 : Math.min(0, Math.max(VH - h, ty));
+  }
   function apply() { worlds.forEach(function (w) { w.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")"; }); }
   function zoomAt(cx, cy, ns) {
     ns = Math.max(minS, Math.min(minS * 6, ns));
@@ -127,6 +158,16 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
     s = 0; layout(); resetView();
     t0 = performance.now(); clearInterval(timer); timer = setInterval(tick, 250); tick();
   }
+  function setFs(on) {
+    document.body.classList.toggle("playing", on);
+    $("fs").textContent = on ? "✕" : "⛶"; $("fs").title = on ? "Exit full screen" : "Full screen";
+    if (!EMBED) { try { if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {}); } catch (e) {} }
+    var keep = s / minS; layout(); zoomAt(VW / 2, VH / 2, minS * keep);
+    setTimeout(function () { layout(); }, 350);
+  }
+  $("fs").onclick = function () { setFs(!document.body.classList.contains("playing")); };
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && document.body.classList.contains("playing")) setFs(false); });
+  $("go").onclick = function () { $("startc").classList.add("hidden"); setFs(true); start(); };
   function elapsed() { return (performance.now() - t0) / 1000 + penalty; }
   function tick() { if (!done) $("time").textContent = fmt(elapsed()); }
   var tt; function toast(m) { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { $("toast").classList.remove("on"); }, 1800); }
@@ -161,7 +202,7 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
     penalty += 15; tick(); toast("Somewhere in that circle… (+15s)");
   };
   $("reset").onclick = resetView;
-  $("again").onclick = start;
+  $("again").onclick = function () { setFs(true); start(); };
   $("share").onclick = function () {
     var text = "I spotted all 7 differences in our Hallstatt photo in " + fmt(+$("win").dataset.t) + " 🔍🏔️";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
@@ -208,7 +249,7 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
   ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
   document.addEventListener("touchmove", function (e) { if (e.target.closest && e.target.closest(".view")) e.preventDefault(); }, { passive: false });
   addEventListener("resize", function () { layout(); });
-  start();
+  s = 0; layout(); resetView(); $("dots").innerHTML = DIFFS.map(function () { return "<i></i>"; }).join("");
 })();
 </script>
 </body>

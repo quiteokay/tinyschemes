@@ -1988,17 +1988,17 @@
       ],
       "games": [
         {
-          "title": "Find the Gnomes",
-          "sub": "Ten little gnomes have sneaked into our Hallstatt photos. Pinch to zoom and tap each one you spot.",
-          "src": "staging/find-the-gnomes.html?embed=1",
-          "photo": "photos/thumbs/2026-12-14-church-from-above.jpg"
+          "title": "Spot the Difference: Hallstatt",
+          "sub": "Our postcard view of Hallstatt, twice. Someone has quietly changed 7 things in the second photo. Can you spot them all?",
+          "src": "staging/spot-the-difference.html?embed=1",
+          "photo": "photos/thumbs/2026-12-14-postcard-view.jpg"
         }
       ],
       "share": "photos/2026-12-14-postcard-view.jpg"
     }
   ],
-  "version": "1.12.10",
-  "updated": "Dec 15, 9:31 PM",
+  "version": "1.20.01",
+  "updated": "Dec 15, 9:40 PM",
   "markets": [
     {
       "name": "Old Town Square market",
