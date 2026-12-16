@@ -2017,8 +2017,8 @@
       "date": "2026-12-15",
       "place": "salzburg",
       "title": "Lucky pigs, love locks and the Do-Re-Mi view",
-      "lede": "Salzburg in the sunshine: lunch at the Mirabellplatz market, the Do-Re-Mi view in the Mirabell Gardens, a love lock on the Makartsteg, nutcrackers and Glühwein jokes at Sternadvent, then the golden ball on Kapitelplatz and sunset over the mountains.",
-      "text": "Salzburg in the sunshine: lunch at the Mirabellplatz market, the Do-Re-Mi view in the Mirabell Gardens, a love lock on the Makartsteg, nutcrackers and Glühwein jokes at Sternadvent, then the golden ball on Kapitelplatz and sunset over the mountains.",
+      "lede": "Salzburg in the sunshine: lunch at the Mirabellplatz market, the Mirabell Gardens, a love lock on the Makartsteg, nutcrackers and Glühwein jokes at Sternadvent and the golden ball on Kapitelplatz. Then up past Nonnberg Abbey to the fortress at dusk, Salzburger Nockerl at the Stiegl-Keller, and dinner at the Augustiner beer hall.",
+      "text": "Salzburg in the sunshine: lunch at the Mirabellplatz market, the Mirabell Gardens, a love lock on the Makartsteg, nutcrackers and Glühwein jokes at Sternadvent and the golden ball on Kapitelplatz. Then up past Nonnberg Abbey to the fortress at dusk, Salzburger Nockerl at the Stiegl-Keller, and dinner at the Augustiner beer hall.",
       "stops": [
         {
           "name": "Mirabell Gardens",
@@ -2039,6 +2039,26 @@
           "name": "Sphaera, Kapitelplatz",
           "lat": 47.7975,
           "lng": 13.04612
+        },
+        {
+          "name": "Nonnberg Abbey",
+          "lat": 47.79563,
+          "lng": 13.05148
+        },
+        {
+          "name": "Hohensalzburg Fortress",
+          "lat": 47.79512,
+          "lng": 13.04671
+        },
+        {
+          "name": "Stiegl-Keller",
+          "lat": 47.79623,
+          "lng": 13.04821
+        },
+        {
+          "name": "Augustiner Bräustübl, Mülln",
+          "lat": 47.80541,
+          "lng": 13.03371
         }
       ],
       "photos": [
@@ -2210,6 +2230,74 @@
           "lat": 47.79571,
           "lng": 13.05173,
           "story": "Legend says an emperor sleeps inside this mountain, waiting until he's needed again."
+        },
+        {
+          "src": "photos/2026-12-15-paragliders.jpg",
+          "thumb": "photos/thumbs/2026-12-15-paragliders.jpg",
+          "caption": "Paragliders circling the mountaintop",
+          "lat": 47.79599,
+          "lng": 13.05193
+        },
+        {
+          "src": "photos/2026-12-15-nonnberg.jpg",
+          "thumb": "photos/thumbs/2026-12-15-nonnberg.jpg",
+          "caption": "Satia at Nonnberg Abbey",
+          "lat": 47.79563,
+          "lng": 13.05148,
+          "story": "The convent where the real Maria von Trapp was a novice, and where The Sound of Music's Maria starts out too."
+        },
+        {
+          "src": "photos/2026-12-15-night-view.jpg",
+          "thumb": "photos/thumbs/2026-12-15-night-view.jpg",
+          "caption": "Salzburg after dark, from the fortress",
+          "lat": 47.79512,
+          "lng": 13.04671
+        },
+        {
+          "src": "photos/2026-12-15-fortress-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-15-fortress-tree.jpg",
+          "caption": "The Christmas tree in the fortress courtyard",
+          "lat": 47.79512,
+          "lng": 13.04842
+        },
+        {
+          "src": "photos/2026-12-15-stiegl-keller.jpg",
+          "thumb": "photos/thumbs/2026-12-15-stiegl-keller.jpg",
+          "caption": "Satia and a giant candy cane at the Stiegl-Keller",
+          "lat": 47.79623,
+          "lng": 13.04821
+        },
+        {
+          "src": "photos/2026-12-15-salzburger-nockerl.jpg",
+          "thumb": "photos/thumbs/2026-12-15-salzburger-nockerl.jpg",
+          "caption": "Salzburger Nockerl",
+          "lat": 47.79631,
+          "lng": 13.04719,
+          "story": "A sweet soufflé whose three peaks stand for the snowy hills around Salzburg, served with raspberry sauce."
+        },
+        {
+          "src": "photos/2026-12-15-augustiner-hall.jpg",
+          "thumb": "photos/thumbs/2026-12-15-augustiner-hall.jpg",
+          "caption": "The Augustiner Bräustübl in Mülln",
+          "lat": 47.80541,
+          "lng": 13.03371,
+          "story": "Austria's biggest beer hall, run by the old Augustinian monastery. You grab a stone mug from the shelf, rinse it at the fountain, and they fill it from a wooden barrel."
+        },
+        {
+          "src": "photos/2026-12-15-beer-hall-dinner.jpg",
+          "thumb": "photos/thumbs/2026-12-15-beer-hall-dinner.jpg",
+          "caption": "Dinner from the beer hall's food stalls",
+          "lat": 47.80559,
+          "lng": 13.03423,
+          "story": "Dumplings with gravy, smoked pork and noodles, all from the stalls along the hallway."
+        },
+        {
+          "src": "photos/2026-12-15-wall-riddles.jpg",
+          "thumb": "photos/thumbs/2026-12-15-wall-riddles.jpg",
+          "caption": "Riddles on the beer hall walls",
+          "lat": 47.80541,
+          "lng": 13.03372,
+          "story": "Old sayings and puzzles are painted all over the halls. Top: a picture rebus usually read as \"Augustiner Bier ist eine Radikalkur\" (Augustiner beer is a radical cure): Aug(e) + (F)uß for \"Augu-st\", a mug (Stein) + e for \"ist eine\", a radish (Radi), cheese (Ka(s)), a lid and a pocket watch (Uhr) for \"Radikalkur\". It was long called the beer hall's last unsolved riddle. Bottom right: \"Bist du stuff, folg dem Ruf, geh ins Stübel, weg ist's Übel!\" (Feeling glum? Heed the call, go into the beer hall, and your troubles are gone!) Bottom left: a number puzzle that still has us stumped. 🤔"
         }
       ],
       "games": [
@@ -2227,8 +2315,8 @@
       }
     }
   ],
-  "version": "1.29.02",
-  "updated": "Dec 16, 11:55 PM",
+  "version": "1.29.03",
+  "updated": "Dec 17, 12:00 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6270,5 +6358,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-16T22:55:07Z"
+  "updatedAt": "2026-12-16T23:00:41Z"
 }
