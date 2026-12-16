@@ -2077,7 +2077,8 @@
           "thumb": "photos/thumbs/2026-12-15-mirabell-unicorn.jpg",
           "caption": "The Mirabell Gardens, with a stone unicorn keeping watch",
           "lat": 47.80571,
-          "lng": 13.04114
+          "lng": 13.04114,
+          "story": "This is where the kids do their bouncy Do-Re-Mi dance"
         },
         {
           "src": "photos/2026-12-15-do-re-mi-view.jpg",
@@ -2085,29 +2086,29 @@
           "caption": "The Do-Re-Mi view",
           "lat": 47.8057,
           "lng": 13.04116,
-          "story": "The Mirabell Gardens, looking toward the cathedral and the Hohensalzburg Fortress. Scenes from \"Do-Re-Mi\" in The Sound of Music were filmed in these gardens.",
+          "story": "The Mirabell Gardens, looking toward the cathedral and the Hohensalzburg Fortress.",
           "cover": true
         },
         {
           "src": "photos/2026-12-15-mirabell-statue.jpg",
           "thumb": "photos/thumbs/2026-12-15-mirabell-statue.jpg",
-          "caption": "Baroque statues against the winter sun",
+          "caption": "Aeneas escaping Troy, against the winter sun",
           "lat": 47.80412,
           "lng": 13.04286,
-          "story": "Four statue groups from Greek and Roman myths stand around the big fountain in the Mirabell Gardens."
+          "story": "The Trojan hero Aeneas carries his old father Anchises out of burning Troy, with his little son Ascanius at his feet. Ottavio Mosto carved it in 1690 as one of four groups around the big fountain, each standing for an element. This one is fire."
         },
         {
           "src": "photos/2026-12-15-love-lock.jpg",
           "thumb": "photos/thumbs/2026-12-15-love-lock.jpg",
-          "caption": "A & S Christmas Markets 2026 🔒",
+          "caption": "Heart locks on the Makartsteg bridge over the Salzach",
           "lat": 47.80178,
           "lng": 13.04221,
-          "story": "We left our mark among the thousands of love locks on the Makartsteg bridge over the Salzach. 😉"
+          "story": "We're not the only ones with these initials it turns out!"
         },
         {
           "src": "photos/2026-12-15-gnome-ornament.jpg",
           "thumb": "photos/thumbs/2026-12-15-gnome-ornament.jpg",
-          "caption": "A Salzburg gnome with a heart",
+          "caption": "Salzburg gnome with a heart and a bell",
           "lat": 47.80023,
           "lng": 13.04156
         },
@@ -2227,8 +2228,8 @@
       }
     }
   ],
-  "version": "1.27.01",
-  "updated": "Dec 16, 11:36 PM",
+  "version": "1.27.02",
+  "updated": "Dec 16, 11:44 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6270,5 +6271,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-16T22:36:29Z"
+  "updatedAt": "2026-12-16T22:44:26Z"
 }
