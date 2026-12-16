@@ -26,6 +26,7 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 0; color: var(--gold); }
 canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 .btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 .st { border: 0; border-radius: 16px; padding: 8px 4px 9px; cursor: pointer; background: var(--cream); color: #3a1a10; box-shadow: 0 5px 0 #c9b89a, inset 0 0 0 2px rgba(0,0,0,.06); display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 12.5px/1.15 var(--sans); transition: transform .05s, box-shadow .05s; }
+.xsec { display: block; width: 100%; max-width: 300px; margin: 6px auto 4px; }
 .st.down { transform: translateY(4px); box-shadow: 0 1px 0 #c9b89a; }
 .st svg { width: 38px; height: 38px; }
 .st .n { opacity: .55; font-size: 11px; }
@@ -50,6 +51,15 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     <div class="over" id="over"><div>
       <h2 id="oh">Willkommen in Salzburg!</h2>
       <p id="op">Mozartkugeln roll down the belt under four nozzles. Tap a station while a ball is right underneath its nozzle:</p>
+      <svg class="xsec" viewBox="0 0 300 120" aria-label="A Mozartkugel cut in half">
+        <defs><radialGradient id="xg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#e3edc0"/><stop offset="1" stop-color="#9cb867"/></radialGradient>
+        <radialGradient id="xn" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d9ac7a"/><stop offset="1" stop-color="#8a5a32"/></radialGradient></defs>
+        <circle cx="62" cy="60" r="52" fill="#a9bccf"/><circle cx="62" cy="60" r="48" fill="#2a130a"/><circle cx="62" cy="60" r="41" fill="url(#xn)"/><circle cx="62" cy="60" r="24" fill="url(#xg)"/>
+        <g fill="#7f9a52" opacity=".55"><circle cx="55" cy="52" r="1.3"/><circle cx="68" cy="58" r="1.1"/><circle cx="58" cy="68" r="1.2"/><circle cx="70" cy="49" r="1"/><circle cx="50" cy="62" r="1"/></g>
+        <g stroke="rgba(255,240,210,.35)" stroke-width="2" fill="none"><path d="M33 52 q8-14 22-18"/><path d="M88 74 q-6 10-18 13"/></g>
+        <g stroke="#f6e8cf" stroke-width="1" opacity=".7" fill="none"><polyline points="84,14 150,14"/><polyline points="101,38 150,38"/><polyline points="95,62 150,62"/><polyline points="70,68 100,86 150,86"/></g>
+        <g fill="#f6e8cf" font-family="Inter, sans-serif" font-size="12" font-weight="700"><text x="156" y="18">Foil</text><text x="156" y="42">Dark chocolate</text><text x="156" y="66">Hazelnut nougat</text><text x="156" y="90">Pistachio marzipan</text></g>
+      </svg>
       <div class="recipe" id="recipe"><span>1 Marzipan</span><span>2 Nougat</span><span>3 Chocolate</span><span>4 Foil</span></div>
       <p id="ob" style="font-size:13px;opacity:.8">A ball that rolls past a nozzle without its layer is spoiled, and you lose a heart when it reaches the end of the belt. Squirting with nothing underneath makes a mess and jams that nozzle for a moment. Lose three hearts and the factory closes. The belt slowly speeds up as you go.</p>
       <button class="btn" id="play">Start the belt</button><br>
@@ -115,24 +125,58 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     $("recipe").classList.add("hidden"); $("play").textContent = "Another shift"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
   // ---------- drawing ----------
+  // fixed little patterns so every candy looks alike (no flicker)
+  var GRAIN = [], FACET = [];
+  (function () { var sd = 7; function r() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
+    for (var i = 0; i < 26; i++) GRAIN.push([r() * 2 - 1, r() * 2 - 1, r()]);
+    for (var j = 0; j < 14; j++) FACET.push([r() * 6.283, .25 + r() * .7, r()]); })();
   function ball(x, y, k, r) {
     var L = k.layers, sp = k.spoiled, pr = 1 + (k.pulse || 0) * .12; r *= pr;
     if (L === 0) { ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.ellipse(x, y + r * .7, r * .9, r * .25, 0, 0, 7); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, y, r * .55, 0, 7); ctx.stroke(); ctx.setLineDash([]); return; }
-    var rr = [r * .55, r * .78, r * .9, r][L - 1];
-    var g;
-    if (L >= 4) { g = ctx.createRadialGradient(x - rr * .4, y - rr * .4, rr * .1, x, y, rr); g.addColorStop(0, "#f4f8fc"); g.addColorStop(.5, "#9fb3c8"); g.addColorStop(1, "#4d6178"); }
-    else if (L === 3) { g = ctx.createRadialGradient(x - rr * .4, y - rr * .4, rr * .1, x, y, rr); g.addColorStop(0, "#8a5a42"); g.addColorStop(.4, "#3b1d12"); g.addColorStop(1, "#1a0a06"); }
-    else if (L === 2) { g = ctx.createRadialGradient(x - rr * .4, y - rr * .4, rr * .1, x, y, rr); g.addColorStop(0, "#d9a26a"); g.addColorStop(1, "#8a5a32"); }
-    else { g = ctx.createRadialGradient(x - rr * .4, y - rr * .4, rr * .1, x, y, rr); g.addColorStop(0, "#d6efaa"); g.addColorStop(1, "#6f9a40"); }
-    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x, y + rr * .95, rr * .8, rr * .2, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill();
-    if (L === 3) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(x - rr * .35, y - rr * .45, rr * .25, rr * .12, -.5, 0, 7); ctx.fill(); }
-    if (L >= 4) { // foil crimps and the red badge
-      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1.5; for (var a = 0; a < 6; a++) { var an = a * Math.PI / 3 + .3; ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * rr * .35, y + Math.sin(an) * rr * .35); ctx.lineTo(x + Math.cos(an) * rr * .95, y + Math.sin(an) * rr * .95); ctx.stroke(); }
-      ctx.fillStyle = "#c8102e"; ctx.beginPath(); ctx.arc(x, y, rr * .38, 0, 7); ctx.fill(); ctx.strokeStyle = "#e9c46a"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = "#e9c46a"; ctx.font = "700 " + Math.round(rr * .45) + "px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("♪", x, y + 1);
+    var rr = [r * .55, r * .78, r * .9, r][L - 1], g;
+    ctx.fillStyle = "rgba(40,20,10,.28)"; ctx.beginPath(); ctx.ellipse(x, y + rr * .95, rr * .85, rr * .2, 0, 0, 7); ctx.fill();
+    ctx.save();
+    if (L === 1) { // pistachio marzipan: matte, pale, a little grainy
+      g = ctx.createRadialGradient(x - rr * .35, y - rr * .4, rr * .1, x, y, rr * 1.05); g.addColorStop(0, "#e3edc0"); g.addColorStop(.55, "#b9cf86"); g.addColorStop(1, "#7f9a52");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); ctx.clip();
+      GRAIN.forEach(function (q) { if (q[0] * q[0] + q[1] * q[1] > .9) return; ctx.fillStyle = q[2] > .5 ? "rgba(90,120,50,.35)" : "rgba(255,255,230,.45)"; ctx.beginPath(); ctx.arc(x + q[0] * rr * .9, y + q[1] * rr * .9, Math.max(.6, rr * .045), 0, 7); ctx.fill(); });
+    } else if (L === 2) { // hazelnut nougat: soft, creamy, satin swirls
+      g = ctx.createRadialGradient(x - rr * .35, y - rr * .4, rr * .1, x, y, rr * 1.05); g.addColorStop(0, "#e2b98a"); g.addColorStop(.5, "#b07a4a"); g.addColorStop(1, "#6e4425");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); ctx.clip();
+      ctx.strokeStyle = "rgba(255,230,190,.35)"; ctx.lineWidth = Math.max(1, rr * .08); ctx.lineCap = "round";
+      [[-.2, .55], [.15, .3], [.35, .62]].forEach(function (w, i) { ctx.beginPath(); ctx.arc(x + w[0] * rr, y + rr * .1, rr * w[1], Math.PI * (1.1 + i * .1), Math.PI * (1.7 + i * .1)); ctx.stroke(); });
+      ctx.fillStyle = "rgba(255,240,210,.35)"; ctx.beginPath(); ctx.ellipse(x - rr * .35, y - rr * .42, rr * .3, rr * .14, -.5, 0, 7); ctx.fill();
+    } else if (L === 3) { // dark chocolate: glossy, with a little foot where it set on the belt
+      ctx.fillStyle = "#2a130a"; ctx.beginPath(); ctx.ellipse(x, y + rr * .82, rr * .78, rr * .2, 0, 0, 7); ctx.fill();
+      g = ctx.createRadialGradient(x - rr * .3, y - rr * .35, rr * .05, x, y, rr); g.addColorStop(0, "#6b3a22"); g.addColorStop(.35, "#3a1a0c"); g.addColorStop(1, "#160804");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255,200,160,.25)"; ctx.lineWidth = Math.max(1, rr * .06); ctx.beginPath(); ctx.arc(x, y, rr * .92, Math.PI * .15, Math.PI * .65); ctx.stroke(); // rim light
+      ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.ellipse(x - rr * .38, y - rr * .45, rr * .2, rr * .09, -.6, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(x - rr * .12, y - rr * .62, rr * .05, 0, 7); ctx.fill();
+    } else { // crinkled foil, twisted shut on top, with an original composer silhouette
+      g = ctx.createRadialGradient(x - rr * .35, y - rr * .4, rr * .05, x, y, rr); g.addColorStop(0, "#ffffff"); g.addColorStop(.45, "#b9c9da"); g.addColorStop(1, "#56708c");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.clip();
+      FACET.forEach(function (f) { var a1 = f[0], a2 = a1 + .5 + f[2] * .5; ctx.fillStyle = f[2] > .5 ? "rgba(255,255,255,.28)" : "rgba(40,60,90,.18)"; ctx.beginPath(); ctx.moveTo(x + Math.cos(a1) * rr * f[1], y + Math.sin(a1) * rr * f[1]); ctx.lineTo(x + Math.cos(a1) * rr * 1.1, y + Math.sin(a1) * rr * 1.1); ctx.lineTo(x + Math.cos(a2) * rr * 1.1, y + Math.sin(a2) * rr * 1.1); ctx.closePath(); ctx.fill(); });
+      ctx.restore();
+      // twist at the top
+      ctx.fillStyle = "#9fb3c8"; ctx.beginPath(); ctx.moveTo(x - rr * .22, y - rr * .9); ctx.lineTo(x - rr * .32, y - rr * 1.28); ctx.lineTo(x - rr * .05, y - rr * 1.12); ctx.lineTo(x + rr * .1, y - rr * 1.34); ctx.lineTo(x + rr * .2, y - rr * 1.1); ctx.lineTo(x + rr * .34, y - rr * 1.22); ctx.lineTo(x + rr * .22, y - rr * .9); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - rr * .15, y - rr * .95); ctx.lineTo(x - rr * .22, y - rr * 1.2); ctx.moveTo(x + rr * .08, y - rr * .96); ctx.lineTo(x + rr * .1, y - rr * 1.25); ctx.stroke();
+      // medallion: gold ring, deep blue field, a profile with powdered wig and ribbon
+      var m = rr * .42;
+      ctx.fillStyle = "#e9c46a"; ctx.beginPath(); ctx.arc(x, y + rr * .05, m, 0, 7); ctx.fill();
+      ctx.fillStyle = "#1f3f75"; ctx.beginPath(); ctx.arc(x, y + rr * .05, m * .84, 0, 7); ctx.fill();
+      if (rr > 9) silhouette(x, y + rr * .05, m * .8);
     }
+    ctx.restore();
     if (sp) { ctx.strokeStyle = "#ff6b6b"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - rr * .7, y - rr * .7); ctx.lineTo(x + rr * .7, y + rr * .7); ctx.moveTo(x + rr * .7, y - rr * .7); ctx.lineTo(x - rr * .7, y + rr * .7); ctx.stroke(); }
+  }
+  function silhouette(cx, cy, s) { // a simple original profile facing left: forehead, nose, chin, wig curl and ribbon
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(s / 10, s / 10); ctx.fillStyle = "#f6e8cf";
+    ctx.beginPath(); ctx.moveTo(1, -8); ctx.bezierCurveTo(-3, -8.5, -5, -6, -4.6, -3.4); ctx.lineTo(-6.2, -1.4); ctx.lineTo(-4.6, -.9); ctx.bezierCurveTo(-4.8, .2, -4.6, 1.2, -3.8, 1.6); ctx.bezierCurveTo(-4.2, 2.8, -3.6, 3.8, -2.2, 3.9);
+    ctx.lineTo(-1.6, 6); ctx.lineTo(4.5, 7.5); ctx.bezierCurveTo(5.5, 5, 6.5, 3, 6, 0); ctx.bezierCurveTo(6.6, -4, 5, -7.6, 1, -8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#c8102e"; ctx.beginPath(); ctx.moveTo(5.6, 1.6); ctx.lineTo(8.4, .6); ctx.lineTo(7.8, 2.6); ctx.lineTo(8.6, 4.4); ctx.lineTo(5.8, 3.2); ctx.closePath(); ctx.fill(); // ribbon
+    ctx.restore();
   }
   var RAIL = function () { return H * .235; };
   function nozzlePos(i) {
