@@ -79,7 +79,7 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
   var NOTES = [523.25, 659.25, 783.99, 1046.5];
   function hud() { $("made").textContent = made; $("strikes").textContent = "❤️".repeat(3 - strikes) + "🤍".repeat(strikes); }
   function start() {
-    balls = []; pops = []; drips = []; fx = []; splats = []; anim = [null, null, null, null]; jam = [0, 0, 0, 0]; btns.forEach(function (b) { b.classList.remove("jam"); }); made = 0; strikes = 0; boxes = 0; level = 0; speed = W * .10; gap = .5; ZONE = .09; spawnT = .3; running = true; hud();
+    balls = []; pops = []; drips = []; fx = []; splats = []; anim = [null, null, null, null]; jam = [0, 0, 0, 0]; btns.forEach(function (b) { b.classList.remove("jam"); }); made = 0; strikes = 0; boxes = 0; level = 0; speed = W * .125; gap = .4; ZONE = .08; spawnT = .3; running = true; hud();
     $("over").classList.add("hidden"); last = performance.now();
   }
   function SX(i) { return W * (.18 + i * .21); }
@@ -93,13 +93,13 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     anim[i] = { t: 0, dur: target ? .32 : .26, k: target, fired: false };
     if (target) {
       target.layers++; target.shown = target.layers - 1; tone(NOTES[i], .18, "triangle");
-      if (target.layers === 4) { target.done = true; made++; tone(1318.5, .3, "sine", .1); pops.push({ x: target.x, y: BY - 40, t: "Perfekt!", c: "#e9c46a", life: 1 }); if (made % 12 === 0) boxDone(); hud(); }
+      if (target.layers === 4) { target.done = true; made++; speed *= 1.012; tone(1318.5, .3, "sine", .1); pops.push({ x: target.x, y: BY - 40, t: "Perfekt!", c: "#e9c46a", life: 1 }); if (made % 12 === 0) boxDone(); hud(); }
     } else {
       jam[i] = .7; b.classList.add("jam"); tone(110, .2, "sawtooth", .05);
       pops.push({ x: sx, y: BY - 46, t: "Splat! Jammed", c: "#f6e8cf", life: .9 });
     }
   }
-  function boxDone() { boxes++; level++; speed *= 1.1; gap = Math.max(.3, gap - .04); ZONE = Math.max(.07, ZONE - .004); pops.push({ x: W / 2, y: H * .2, t: "Box " + boxes + " packed! Faster now…", c: "#fff", life: 1.6 }); tone(784, .2); setTimeout(function () { tone(1046.5, .3); }, 150); }
+  function boxDone() { boxes++; level++; speed *= 1.12; gap = Math.max(.24, gap - .04); ZONE = Math.max(.058, ZONE - .005); pops.push({ x: W / 2, y: H * .2, t: "Box " + boxes + " packed! Faster now…", c: "#fff", life: 1.6 }); tone(784, .2); setTimeout(function () { tone(1046.5, .3); }, 150); }
   function strike(msg, x) { strikes++; hud(); tone(140, .35, "square", .08); pops.push({ x: Math.min(W - 80, Math.max(80, x)), y: BY - 46, t: msg, c: "#ff9a8a", life: 1.4 }); if (strikes >= 3) end(); }
   function end() {
     running = false;
