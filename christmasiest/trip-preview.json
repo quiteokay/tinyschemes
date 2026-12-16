@@ -2124,7 +2124,8 @@
           "thumb": "photos/thumbs/2026-12-15-cuckoo-clocks.jpg",
           "caption": "Cuckoo clocks, all ticking at once",
           "lat": 47.80031,
-          "lng": 13.04072
+          "lng": 13.04072,
+          "loop": "photos/2026-12-15-cuckoo-clocks-loop.mp4"
         },
         {
           "src": "photos/2026-12-15-sound-of-music.jpg",
@@ -2168,7 +2169,8 @@
           "thumb": "photos/thumbs/2026-12-15-snowy-tree.jpg",
           "caption": "A tree piled with presents, with its own snowfall",
           "lat": 47.79958,
-          "lng": 13.04365
+          "lng": 13.04365,
+          "loop": "photos/2026-12-15-snowy-tree-loop.mp4"
         },
         {
           "src": "photos/2026-12-15-kollegienkirche.jpg",
@@ -2225,8 +2227,8 @@
       }
     }
   ],
-  "version": "1.24.02",
-  "updated": "Dec 16, 6:22 PM",
+  "version": "1.24.03",
+  "updated": "Dec 16, 10:53 PM",
   "markets": [
     {
       "name": "Old Town Square market",
