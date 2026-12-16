@@ -2258,7 +2258,8 @@
           "thumb": "photos/thumbs/2026-12-15-fortress-tree.jpg",
           "caption": "The Christmas tree in the fortress courtyard",
           "lat": 47.79512,
-          "lng": 13.04842
+          "lng": 13.04842,
+          "story": "You can see the closed Christmas market stalls in the background for which we climbed the mountain. Sadly, that market is only open on weekends, but we got great views, so it was worth it."
         },
         {
           "src": "photos/2026-12-15-stiegl-keller.jpg",
@@ -2289,7 +2290,7 @@
           "caption": "Dinner from the beer hall's food stalls",
           "lat": 47.80559,
           "lng": 13.03423,
-          "story": "Dumplings with gravy, smoked pork and noodles, all from the stalls along the hallway."
+          "story": "Potato salad, dumplings with gravy, and smoked pork from the stalls along the hallway"
         },
         {
           "src": "photos/2026-12-15-wall-riddles.jpg",
@@ -2315,8 +2316,8 @@
       }
     }
   ],
-  "version": "1.30.01",
-  "updated": "Dec 17, 12:06 AM",
+  "version": "1.30.02",
+  "updated": "Dec 17, 12:16 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6358,5 +6359,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-16T23:06:53Z"
+  "updatedAt": "2026-12-16T23:16:13Z"
 }
