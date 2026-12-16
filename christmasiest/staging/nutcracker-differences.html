@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1c2b33">
+<title>Spot the Difference: Nutcrackers (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; --ink: #1c2b33; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink); color: #fff; font: 16px/1.45 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 720px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
+.sub { margin: 0 0 10px; opacity: .85; font-size: 14px; }
+.hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.hud .found { font: 700 18px var(--serif); }
+.hud .found b { color: var(--gold); }
+.hud .time { font-weight: 700; font-variant-numeric: tabular-nums; opacity: .9; }
+.tools { display: flex; gap: 6px; }
+.tools button { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); border-radius: 12px; padding: 7px 11px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.view { position: relative; overflow: hidden; border-radius: 12px; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.view + .view { margin-top: 6px; }
+.view .lbl { position: absolute; left: 8px; top: 8px; z-index: 3; font: 700 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; background: rgba(0,0,0,.55); padding: 3px 8px; border-radius: 999px; pointer-events: none; }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.world img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.ring { position: absolute; pointer-events: none; border: 3px solid var(--gold); border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,.45); transform: translate(-50%, -50%) scale(.2); opacity: 0; transition: transform .35s cubic-bezier(.2,1.5,.4,1), opacity .2s; }
+.ring.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.hintring { position: absolute; pointer-events: none; border: 3px dashed #fff; border-radius: 50%; transform: translate(-50%, -50%); animation: hint 1.2s ease-in-out 3; opacity: 0; }
+@keyframes hint { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+.miss { position: absolute; pointer-events: none; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 2px solid #ff8a80; animation: miss .5s forwards; }
+@keyframes miss { to { transform: scale(2); opacity: 0; } }
+.dots { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); transition: .3s; }
+.dots i.got { background: var(--gold); border-color: var(--gold); transform: scale(1.15); }
+.help { text-align: center; font-size: 13px; opacity: .7; margin: 8px 0 0; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: #2c4350; border: 1px solid rgba(242,207,91,.5); color: #fff; padding: 9px 16px; border-radius: 999px; font-weight: 700; opacity: 0; transition: .25s; pointer-events: none; z-index: 30; max-width: 92vw; text-align: center; }
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.win { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(10,18,22,.7); padding: 20px; }
+.win .box { max-width: 360px; width: 100%; text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(28,43,51,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(242,207,91,.4); }
+.win h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 6px; color: var(--gold); }
+.win ol { text-align: left; font-size: 14px; margin: 10px 0 0; padding-left: 22px; opacity: .9; }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1d2420; margin-top: 10px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.hidden { display: none !important; }
+.pair { display: block; }
+.startc { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: rgba(10,18,22,.72); padding: 20px; }
+.startc .box { max-width: 360px; width: 100%; text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(28,43,51,.95); border: 1px solid rgba(242,207,91,.4); }
+.startc h2 { font: 700 26px/1.15 var(--serif); margin: 0 0 8px; color: var(--gold); }
+.startc p { margin: 0 0 6px; font-size: 15px; }
+/* full-screen play: photos fill the screen, hint and zoom stay in the top bar */
+body.playing { overflow: hidden; }
+body.playing .wrap { position: fixed; inset: 0; max-width: none; display: flex; flex-direction: column; padding: calc(6px + env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); background: var(--ink); }
+body.playing .topline, body.playing h1, body.playing .sub, body.playing .help { display: none; }
+body.playing .hud { margin-bottom: 6px; padding: 0 4px; }
+body.playing .pair { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+body.playing .view { flex: 1; min-height: 0; margin: 0 !important; border-radius: 10px; }
+body.playing .dots { margin-top: 6px; }
+@media (orientation: landscape) { body.playing .pair { flex-direction: row; } }
+#fs { min-width: 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
+  <h1>Spot the Difference: Nutcrackers</h1>
+  <p class="sub">A Christmas market stall full of nutcrackers and smokers, twice. Someone has changed 7 things in the bottom photo. Tap a difference on either picture.</p>
+  <div class="hud">
+    <div class="found"><b id="nf">0</b> / 7 found</div>
+    <div class="time" id="time">0:00</div>
+    <div class="tools"><button id="hint" title="Hint (+30 seconds)">💡 Hint</button><button id="reset" title="Zoom out to the whole photo">Fit</button><button id="fs" title="Full screen">⛶</button></div>
+  </div>
+  <div class="pair">
+  <div class="view" id="va"><span class="lbl">Our photo</span><div class="world"><img src="img/nutcracker-a.jpg" alt="A Christmas market stall of nutcrackers and smokers"></div></div>
+  <div class="view" id="vb"><span class="lbl">Spot 7 changes</span><div class="world"><img src="img/nutcracker-b.jpg" alt="The same photo with 7 changes"></div></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <p class="help">Pinch or double-tap to zoom (both photos move together) · drag to look around</p>
+</div>
+<div class="toast" id="toast"></div>
+<div class="startc" id="startc"><div class="box">
+  <h2>Spot the Difference: Nutcrackers</h2>
+  <p>Someone has changed 7 things in the bottom photo of this nutcracker stall. Tap a difference on either picture.</p>
+  <p style="opacity:.75;font-size:14px">Pinch to zoom. Wrong taps cost 5 seconds. Stuck? 💡 Get a hint for a 30-second penalty.</p>
+  <button class="btn" id="go">Start</button>
+</div></div>
+<div class="win hidden" id="win"><div class="box">
+  <h2>All 7 found!</h2>
+  <p id="wtext" style="margin:0 0 4px"></p>
+  <p id="wbest" style="margin:0;opacity:.8;font-size:14px"></p>
+  <ol id="wlist"></ol>
+  <button class="btn" id="again">Play again</button>
+  <button class="btn ghost" id="share">Share my time</button>
+  <button class="btn ghost hidden" id="allg">All games</button>
+</div></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { $("stag").remove(); $("back").textContent = "✕ Close"; $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; $("allg").classList.remove("hidden"); }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
+  var IW = 1800, IH = 1350;
+  var DIFFS = [
+    { x: 1235, y: 190, r: 60, what: "The red top hat turned green" },
+    { x: 1478, y: 158, r: 45, what: "The star on the wooden moon is gone" },
+    { x: 907, y: 222, r: 32, what: "The pink lollipop turned blue" },
+    { x: 873, y: 1035, r: 70, what: "The striped hat's red stripes turned green" },
+    { x: 1500, y: 1010, r: 45, what: "A green hat turned red" },
+    { x: 1680, y: 1180, r: 85, what: "The photographer's yellow coat turned blue" },
+    { x: 128, y: 1262, r: 40, what: "A price tag lost its price" }
+  ];
+  var CHEERS = ["Gefunden! (Found it!)", "Sharp eyes!", "Got it!", "Sehr gut!", "Nice spot!", "There it is!"];
+  var views = [$("va"), $("vb")], worlds = views.map(function (v) { return v.querySelector(".world"); });
+  var VW, VH, s = 1, minS = 1, tx = 0, ty = 0, found, t0, timer, penalty, done;
+  var best = 0; try { best = +localStorage.getItem("spotNutcrackerBest") || 0; } catch (e) {}
+  function fmt(x) { x = Math.round(x); return Math.floor(x / 60) + ":" + (x % 60 < 10 ? "0" : "") + (x % 60); }
+
+  function layout() {
+    var playing = document.body.classList.contains("playing");
+    views.forEach(function (v) { v.style.height = playing ? "" : Math.round(v.clientWidth * IH / IW) + "px"; });
+    VW = views[0].clientWidth; VH = views[0].clientHeight;
+    worlds.forEach(function (w) { w.style.width = IW + "px"; w.style.height = IH + "px"; });
+    minS = Math.min(VW / IW, VH / IH);
+    s = Math.max(s, minS); clampPan(); apply();
+  }
+  function clampPan() {
+    var w = IW * s, h = IH * s;
+    tx = w <= VW ? (VW - w) / 2 : Math.min(0, Math.max(VW - w, tx));
+    ty = h <= VH ? (VH - h) / 2 : Math.min(0, Math.max(VH - h, ty));
+  }
+  function apply() { worlds.forEach(function (w) { w.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")"; }); }
+  function zoomAt(cx, cy, ns) {
+    ns = Math.max(minS, Math.min(minS * 6, ns));
+    var wx = (cx - tx) / s, wy = (cy - ty) / s; s = ns; tx = cx - wx * s; ty = cy - wy * s; clampPan(); apply();
+  }
+  function resetView() { s = minS; tx = (VW - IW * s) / 2; ty = (VH - IH * s) / 2; clampPan(); apply(); }
+
+  function addTo(cls, x, y, size, extra) {
+    return worlds.map(function (w) {
+      var d = document.createElement("div"); d.className = cls; d.style.left = x + "px"; d.style.top = y + "px";
+      if (size) { d.style.width = size + "px"; d.style.height = size + "px"; }
+      if (extra) extra(d); w.appendChild(d); return d;
+    });
+  }
+  function start() {
+    found = 0; penalty = 0; done = false; $("nf").textContent = 0; $("win").classList.add("hidden");
+    worlds.forEach(function (w) { Array.prototype.forEach.call(w.querySelectorAll(".ring,.hintring,.miss"), function (n) { n.remove(); }); });
+    DIFFS.forEach(function (d) { d.found = false; d.rings = addTo("ring", d.x, d.y, d.r * 2.2, function (el) { el.style.borderWidth = "6px"; }); });
+    $("dots").innerHTML = DIFFS.map(function () { return "<i></i>"; }).join("");
+    s = 0; layout(); resetView();
+    t0 = performance.now(); clearInterval(timer); timer = setInterval(tick, 250); tick();
+  }
+  function setFs(on) {
+    document.body.classList.toggle("playing", on);
+    $("fs").textContent = on ? "✕" : "⛶"; $("fs").title = on ? "Exit full screen" : "Full screen";
+    if (!EMBED) { try { if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {}); } catch (e) {} }
+    var keep = s / minS; layout(); zoomAt(VW / 2, VH / 2, minS * keep);
+    setTimeout(function () { layout(); }, 350);
+  }
+  $("fs").onclick = function () { setFs(!document.body.classList.contains("playing")); };
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && document.body.classList.contains("playing")) setFs(false); });
+  $("go").onclick = function () { $("startc").classList.add("hidden"); setFs(true); start(); };
+  function elapsed() { return (performance.now() - t0) / 1000 + penalty; }
+  function tick() { if (!done) $("time").textContent = fmt(elapsed()); }
+  var tt; function toast(m) { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { $("toast").classList.remove("on"); }, 1800); }
+  var AC; function ding(f) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime; [1, 1.5].forEach(function (m, k) { var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(.0001, t + k * .08); g.gain.exponentialRampToValueAtTime(.15, t + k * .08 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + k * .08 + .35); o.connect(g); g.connect(AC.destination); o.start(t + k * .08); o.stop(t + k * .08 + .4); }); } catch (e) {} }
+
+  function tapAt(cx, cy) {
+    if (done) return;
+    var wx = (cx - tx) / s, wy = (cy - ty) / s;
+    var d = DIFFS.filter(function (q) { return !q.found && Math.hypot(q.x - wx, q.y - wy) < Math.max(q.r, 24 / s); })[0];
+    if (d) {
+      d.found = true; found++; d.rings.forEach(function (r) { r.style.borderWidth = Math.max(3, 3 / s) + "px"; r.classList.add("on"); });
+      $("nf").textContent = found; $("dots").children[found - 1].classList.add("got"); ding(620 + found * 50);
+      toast(found === DIFFS.length ? "That's all seven! 🎉" : CHEERS[Math.floor(Math.random() * CHEERS.length)] + " " + d.what + ".");
+      if (found === DIFFS.length) { done = true; setTimeout(win, 900); }
+    } else if (!DIFFS.some(function (q) { return q.found && Math.hypot(q.x - wx, q.y - wy) < Math.max(q.r, 24 / s); })) {
+      penalty += 5; tick(); toast("Not there (+5s)");
+      addTo("miss", wx, wy, 0, function (el) { el.style.transform = "scale(" + 1 / s + ")"; }).forEach(function (m) { setTimeout(function () { m.remove(); }, 600); });
+    }
+  }
+  function win() {
+    clearInterval(timer); var t = elapsed(), isBest = !best || t < best;
+    if (isBest) { best = t; try { localStorage.setItem("spotNutcrackerBest", String(t)); } catch (e) {} }
+    $("time").textContent = fmt(t);
+    $("wtext").textContent = "You spotted every change in " + fmt(t) + (penalty ? " (including " + penalty + "s of penalties)." : ".");
+    $("wbest").textContent = isBest ? "🏆 New best!" : "Best: " + fmt(best);
+    $("wlist").innerHTML = DIFFS.map(function (d) { return "<li>" + d.what + "</li>"; }).join("");
+    $("win").dataset.t = t; $("win").classList.remove("hidden");
+  }
+  $("hint").onclick = function () {
+    var left = DIFFS.filter(function (d) { return !d.found; }); if (!left.length || done) return;
+    resetView(); // zoom all the way out so the hint circle is on screen
+    var d = left[Math.floor(Math.random() * left.length)], r = IW * .09, ox = (Math.random() - .5) * r * .6, oy = (Math.random() - .5) * r * .6;
+    addTo("hintring", d.x + ox, d.y + oy, r * 2, function (el) { el.style.borderWidth = (3 / s) + "px"; }).forEach(function (h) { setTimeout(function () { h.remove(); }, 3800); });
+    penalty += 30; tick(); toast("Somewhere in that circle… (+30s)");
+  };
+  $("reset").onclick = resetView;
+  $("again").onclick = function () { setFs(true); start(); };
+  $("share").onclick = function () {
+    var text = "I spotted all 7 differences in the nutcracker stall in " + fmt(+$("win").dataset.t) + " 🔍🎄";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+
+  // ---------- shared pan / pinch / tap on both photos ----------
+  var pts = {}, start0 = null, pinch0 = null, lastTap = 0, lastP = null;
+  views.forEach(function (view) {
+    function local(e) { var r = view.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    view.addEventListener("pointerdown", function (e) {
+      if (e.isPrimary) { pts = {}; pinch0 = null; } // a new first finger means every earlier finger is up, even if iOS lost its pointerup
+      try { view.setPointerCapture(e.pointerId); } catch (er) {} pts[e.pointerId] = local(e);
+      var ids = Object.keys(pts);
+      if (ids.length === 1) start0 = { p: local(e), tx: tx, ty: ty, t: Date.now(), moved: false };
+      if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), s: s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, tx: tx, ty: ty }; if (start0) start0.moved = true; }
+    });
+    view.addEventListener("pointermove", function (e) {
+      if (!pts[e.pointerId]) return; pts[e.pointerId] = local(e); var ids = Object.keys(pts);
+      if (ids.length >= 2 && pinch0) {
+        var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        var ns = Math.max(minS, Math.min(minS * 6, pinch0.s * d / pinch0.d)), wx = (pinch0.mx - pinch0.tx) / pinch0.s, wy = (pinch0.my - pinch0.ty) / pinch0.s;
+        s = ns; tx = mx - wx * s; ty = my - wy * s; clampPan(); apply();
+      } else if (start0) {
+        var p = pts[e.pointerId], dx = p.x - start0.p.x, dy = p.y - start0.p.y;
+        if (Math.hypot(dx, dy) > 8) start0.moved = true;
+        if (start0.moved) { tx = start0.tx + dx; ty = start0.ty + dy; clampPan(); apply(); }
+      }
+    });
+    function up(e) {
+      var p = pts[e.pointerId]; delete pts[e.pointerId];
+      if (Object.keys(pts).length < 2 && pinch0) { pinch0 = null; var rest = Object.keys(pts)[0]; if (rest) start0 = { p: pts[rest], tx: tx, ty: ty, t: 0, moved: true }; }
+      if (start0 && !start0.moved && Object.keys(pts).length === 0 && Date.now() - start0.t < 450 && p) {
+        var now = Date.now();
+        tapAt(p.x, p.y); // no double-tap zoom here: every tap counts, and wrong ones cost 5 seconds
+      }
+      if (Object.keys(pts).length === 0) start0 = null;
+    }
+    view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+    view.addEventListener("lostpointercapture", function (e) { if (pts[e.pointerId]) up(e); });
+    view.addEventListener("wheel", function (e) { e.preventDefault(); var p = local(e); zoomAt(p.x, p.y, s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+  });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+  document.addEventListener("touchmove", function (e) { if (e.target.closest && e.target.closest(".view")) e.preventDefault(); }, { passive: false });
+  addEventListener("resize", function () { layout(); });
+  s = 0; layout(); resetView(); $("dots").innerHTML = DIFFS.map(function () { return "<i></i>"; }).join("");
+})();
+</script>
+</body>
+</html>
