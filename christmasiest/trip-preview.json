@@ -2239,8 +2239,8 @@
           "lng": 13.05193
         },
         {
-          "src": "photos/2026-12-15-nonnberg.jpg",
-          "thumb": "photos/thumbs/2026-12-15-nonnberg.jpg",
+          "src": "photos/2026-12-15-nonnberg-gate.jpg",
+          "thumb": "photos/thumbs/2026-12-15-nonnberg-gate.jpg",
           "caption": "Satia at Nonnberg Abbey",
           "lat": 47.79563,
           "lng": 13.05148,
@@ -2316,8 +2316,8 @@
       }
     }
   ],
-  "version": "1.30.02",
-  "updated": "Dec 17, 12:16 AM",
+  "version": "1.31.01",
+  "updated": "Dec 17, 12:35 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6359,5 +6359,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-16T23:16:13Z"
+  "updatedAt": "2026-12-16T23:35:10Z"
 }
