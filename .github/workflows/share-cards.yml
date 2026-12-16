@@ -1,0 +1,34 @@
+# Rebuilds the per-day WhatsApp share pages and images (make_share.py) after Teeny edits or promotes the trip.
+# Only runs for commits made by Teeny (their message contains "[teeny]"), so local bump.py runs are untouched.
+name: Share cards
+on:
+  push:
+    branches: [main]
+    paths: ["christmasiest/trip.json", "christmasiest/trip-preview.json"]
+permissions:
+  contents: write
+concurrency: share-cards
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[teeny]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fonts and Pillow
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
+          test -f /usr/share/fonts/opentype/inter/Inter-Bold.otf && test -f /usr/share/fonts/opentype/inter/Inter-SemiBold.otf
+          pip install -q pillow
+      - name: Build share cards
+        run: |
+          python3 christmasiest/make_share.py
+          python3 christmasiest/make_share.py --preview
+      - name: Commit if anything changed
+        run: |
+          git add -A christmasiest/d christmasiest/d-preview
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "Teeny"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Share cards for ${GITHUB_SHA::7} (Teeny)"
+          git pull --rebase -q origin main
+          git push
