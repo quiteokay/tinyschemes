@@ -23,6 +23,8 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 
 h1 { font: 700 32px/1.1 "Fraunces", Georgia, serif; margin: 0 0 4px; }
 .sub { color: var(--mute); font-size: 14px; margin: 0 0 18px; }
 .sub a { color: var(--gold); }
+.upd { color: var(--mute); font-size: 13px; margin: -10px 0 18px; }
+.upd b { color: var(--fg); }
 h2 { font: 700 12px "Inter", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 22px 0 8px; }
 .list { display: grid; gap: 8px; }
 .g { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 0; color: inherit; font: inherit; padding: 12px 14px; border-radius: 14px; cursor: pointer; text-decoration: none; }
@@ -43,6 +45,7 @@ h2 { font: 700 12px "Inter", sans-serif; letter-spacing: .12em; text-transform: 
 <div class="wrap">
   <h1>Trip Games</h1>
   <p class="sub">Every game on the staging site, newest first. <a href="../preview.html">Staging trip</a> · <a href="../">Live trip</a></p>
+  <p class="upd" id="upd"></p>
   <div id="out"></div>
 </div>
 <div id="frame" hidden><button id="x" type="button" aria-label="Close" hidden>✕</button><iframe id="ifr" title="Game" allow="autoplay; fullscreen"></iframe></div>
@@ -128,6 +131,8 @@ h2 { font: 700 12px "Inter", sans-serif; letter-spacing: .12em; text-transform: 
   render();
   // Which day each game is on, from the staging trip.
   fetch("../trip-preview.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (T) {
+    var u = document.getElementById("upd");
+    try { u.innerHTML = "Last updated <b>" + (T.updatedAt ? new Date(T.updatedAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : T.updated + " (Prague time)") + "</b>"; } catch (e) {}
     (T.days || []).forEach(function (d) {
       (d.games || []).forEach(function (g) { var id = (g.src || "").replace(/^.*\/|\.html.*$/g, ""); if (id) onDay[id] = d.date; });
       if (d.game === "hotcoco") onDay["hot-chocolate"] = d.date;
