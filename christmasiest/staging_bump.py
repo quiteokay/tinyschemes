@@ -6,6 +6,7 @@ base, _, n = P.get('version', '').rpartition('.') if P.get('version', '').count(
 n = int(n) + 1 if base == live else 1
 P['version'] = f"{live}.{n:02d}"
 P['updated'] = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Prague')).strftime('%b %-d, %-I:%M %p')
+P['updatedAt'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')  # shown in each viewer's own time zone
 json.dump(P, open('christmasiest/trip-preview.json', 'w'), ensure_ascii=False, indent=2)
 h = 'christmasiest/preview.html'; s = open(h).read()
 s = re.sub(r'var PAGE_VER = "[^"]*";', 'var PAGE_VER = "' + P['version'] + '";', s)
