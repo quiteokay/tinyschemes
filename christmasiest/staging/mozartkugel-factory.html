@@ -43,7 +43,7 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <div class="head"><h1>Mozartkugel Factory</h1><div class="hud"><span>🍫 <b id="made">0</b></span><span id="strikes"></span></div></div>
   <div class="stage">
     <canvas id="cv"></canvas>
@@ -53,7 +53,8 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
       <div class="recipe" id="recipe"><span>1 Marzipan</span><span>2 Nougat</span><span>3 Chocolate</span><span>4 Foil</span></div>
       <p id="ob" style="font-size:13px;opacity:.8">A ball that rolls past a nozzle without its layer is spoiled, and you lose a heart when it reaches the end of the belt. Squirting with nothing underneath makes a mess and jams that nozzle for a moment. Lose three hearts and the factory closes. The belt speeds up with every box of 12.</p>
       <button class="btn" id="play">Start the belt</button><br>
-      <button class="btn ghost hidden" id="share">Share my score</button>
+      <button class="btn ghost hidden" id="share">Share my score</button><br>
+      <button class="btn ghost hidden" id="allg">All games</button>
     </div></div>
   </div>
   <div class="btns" id="btns"></div>
@@ -62,6 +63,9 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { $("stag").remove(); $("back").textContent = "✕ Close"; $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var ST = [
     { name: "Marzipan", sub: "pistachio", icon: '<circle cx="20" cy="22" r="11" fill="#9cc46a" stroke="#3a1a10" stroke-width="2"/><circle cx="16" cy="18" r="3" fill="#c8e39a"/>' },
     { name: "Nougat", sub: "hazelnut", icon: '<circle cx="20" cy="22" r="13" fill="#b07a48" stroke="#3a1a10" stroke-width="2"/><circle cx="20" cy="22" r="7" fill="#9cc46a"/>' },
@@ -107,7 +111,7 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     $("oh").textContent = made + " Mozartkugeln";
     $("op").textContent = boxes ? "You packed " + boxes + (boxes === 1 ? " box" : " boxes") + " of 12. " + (made >= 60 ? "Mozart himself would applaud. 🎻" : made >= 30 ? "A true Salzburg confectioner." : "Not bad for a first shift!") : "Not a single full box yet. The chocolatier sighs.";
     $("ob").textContent = "Best: " + best;
-    $("recipe").classList.add("hidden"); $("play").textContent = "Another shift"; $("share").classList.remove("hidden"); $("over").classList.remove("hidden");
+    $("recipe").classList.add("hidden"); $("play").textContent = "Another shift"; $("share").classList.remove("hidden"); if (EMBED) $("allg").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
   // ---------- drawing ----------
   function ball(x, y, k, r) {

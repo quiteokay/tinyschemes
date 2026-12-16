@@ -119,7 +119,7 @@ h2 { font: 700 12px "Inter", sans-serif; letter-spacing: .12em; text-transform: 
     });
   }
   var fr = document.getElementById("frame"), ifr = document.getElementById("ifr");
-  var NOEMBED = { "mozartkugel-factory": 1, "mozart-theremin": 1, "toboggan-run": 1, "orloj-says": 1, "postcard": 1, "prague-phrases": 1, "schonbrunn-maze": 1, "word-search": 1, "hot-chocolate": 1 };
+  var NOEMBED = { "mozart-theremin": 1, "toboggan-run": 1, "orloj-says": 1, "postcard": 1, "prague-phrases": 1, "schonbrunn-maze": 1, "word-search": 1, "hot-chocolate": 1 };
   document.getElementById("x").onclick = function () { if (history.state && history.state.g) history.back(); else close(); };
   function open(id) { document.getElementById("x").hidden = !NOEMBED[id]; ifr.src = "../staging/" + id + ".html?embed=1"; fr.hidden = false; try { history.pushState({ g: id }, ""); } catch (e) {} }
   function close() { if (fr.hidden) return; fr.hidden = true; ifr.src = "about:blank"; render(); }

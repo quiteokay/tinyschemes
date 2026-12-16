@@ -2215,10 +2215,10 @@
       ],
       "games": [
         {
-          "title": "Spot the Difference: Nutcrackers",
-          "sub": "The nutcracker stall at the Sternadvent market, twice. Someone has changed 7 things in the bottom photo. Wrong taps cost 5 seconds.",
-          "src": "staging/nutcracker-differences.html?embed=1",
-          "photo": "photos/thumbs/2026-12-15-nutcrackers.jpg"
+          "title": "Mozartkugel Factory",
+          "sub": "Run the Salzburg chocolate line: marzipan, nougat, chocolate and foil, one tap per nozzle. How many Mozartkugeln can you make before the factory closes?",
+          "src": "staging/mozartkugel-factory.html?embed=1",
+          "photo": "photos/thumbs/2026-12-15-lucky-pigs.jpg"
         }
       ],
       "share": "photos/2026-12-15-do-re-mi-view.jpg",
@@ -2228,8 +2228,8 @@
       }
     }
   ],
-  "version": "1.27.02",
-  "updated": "Dec 16, 11:44 PM",
+  "version": "1.28.01",
+  "updated": "Dec 16, 11:50 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6271,5 +6271,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-16T22:44:26Z"
+  "updatedAt": "2026-12-16T22:50:22Z"
 }
