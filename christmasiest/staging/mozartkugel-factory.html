@@ -51,7 +51,7 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
       <h2 id="oh">Willkommen in Salzburg!</h2>
       <p id="op">Mozartkugeln roll down the belt under four nozzles. Tap a station while a ball is right underneath its nozzle:</p>
       <div class="recipe" id="recipe"><span>1 Marzipan</span><span>2 Nougat</span><span>3 Chocolate</span><span>4 Foil</span></div>
-      <p id="ob" style="font-size:13px;opacity:.8">A ball that rolls past a nozzle without its layer is spoiled, and you lose a heart when it reaches the end of the belt. Squirting with nothing underneath makes a mess and jams that nozzle for a moment. Lose three hearts and the factory closes. The belt speeds up with every box of 12.</p>
+      <p id="ob" style="font-size:13px;opacity:.8">A ball that rolls past a nozzle without its layer is spoiled, and you lose a heart when it reaches the end of the belt. Squirting with nothing underneath makes a mess and jams that nozzle for a moment. Lose three hearts and the factory closes. The belt slowly speeds up as you go.</p>
       <button class="btn" id="play">Start the belt</button><br>
       <button class="btn ghost hidden" id="share">Share my score</button><br>
       <button class="btn ghost hidden" id="allg">All games</button>
@@ -83,11 +83,12 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
   var NOTES = [523.25, 659.25, 783.99, 1046.5];
   function hud() { $("made").textContent = made; $("strikes").textContent = "❤️".repeat(3 - strikes) + "🤍".repeat(strikes); }
   function start() {
-    balls = []; pops = []; drips = []; fx = []; splats = []; anim = [null, null, null, null]; jam = [0, 0, 0, 0]; btns.forEach(function (b) { b.classList.remove("jam"); }); made = 0; strikes = 0; boxes = 0; level = 0; speed = W * .125; gap = .4; ZONE = .08; spawnT = .3; running = true; hud();
+    balls = []; pops = []; drips = []; fx = []; splats = []; anim = [null, null, null, null]; jam = [0, 0, 0, 0]; btns.forEach(function (b) { b.classList.remove("jam"); }); made = 0; strikes = 0; boxes = 0; level = 0; speed = W * .125; gap = .4; ZONE = .105; spawnT = .3; running = true; hud();
     $("over").classList.add("hidden"); last = performance.now();
   }
   function SX(i) { return W * (.18 + i * .21); }
-  var ZONE = .09, gap = .5, jam = [0, 0, 0, 0], drips = [], anim = [null, null, null, null], fx = [], splats = [];
+  var ZONE = .105, gap = .5, // ZONE = half the nozzle spacing, so the yellow zones touch end to end
+    jam = [0, 0, 0, 0], drips = [], anim = [null, null, null, null], fx = [], splats = [];
   var COL = ["#9cc46a", "#b07a48", "#3b1d12", "#c9d6e3"];
   function press(i) {
     var b = btns[i]; b.classList.add("down"); setTimeout(function () { b.classList.remove("down"); }, 90);
@@ -97,13 +98,13 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     anim[i] = { t: 0, dur: target ? .32 : .26, k: target, fired: false };
     if (target) {
       target.layers++; target.shown = target.layers - 1; tone(NOTES[i], .18, "triangle");
-      if (target.layers === 4) { target.done = true; made++; speed *= 1.012; tone(1318.5, .3, "sine", .1); pops.push({ x: target.x, y: BY - 40, t: "Perfekt!", c: "#e9c46a", life: 1 }); if (made % 12 === 0) boxDone(); hud(); }
+      if (target.layers === 4) { target.done = true; made++; tone(1318.5, .3, "sine", .1); pops.push({ x: target.x, y: BY - 40, t: "Perfekt!", c: "#e9c46a", life: 1 }); if (made % 12 === 0) boxDone(); hud(); }
     } else {
       jam[i] = .7; b.classList.add("jam"); tone(110, .2, "sawtooth", .05);
       pops.push({ x: sx, y: BY - 46, t: "Splat! Jammed", c: "#f6e8cf", life: .9 });
     }
   }
-  function boxDone() { boxes++; level++; speed *= 1.12; gap = Math.max(.24, gap - .04); ZONE = Math.max(.058, ZONE - .005); pops.push({ x: W / 2, y: H * .2, t: "Box " + boxes + " packed! Faster now…", c: "#fff", life: 1.6 }); tone(784, .2); setTimeout(function () { tone(1046.5, .3); }, 150); }
+  function boxDone() { boxes++; level++; pops.push({ x: W / 2, y: H * .2, t: "Box " + boxes + " packed!", c: "#fff", life: 1.6 }); tone(784, .2); setTimeout(function () { tone(1046.5, .3); }, 150); }
   function strike(msg, x) { strikes++; hud(); tone(140, .35, "square", .08); pops.push({ x: Math.min(W - 80, Math.max(80, x)), y: BY - 46, t: msg, c: "#ff9a8a", life: 1.4 }); if (strikes >= 3) end(); }
   function end() {
     running = false;
@@ -236,10 +237,14 @@ canvas { display: block; width: 100%; border-radius: 18px; box-shadow: 0 10px 30
     var dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     if (running) {
       for (var j = 0; j < 4; j++) if (jam[j] > 0 && (jam[j] -= dt) <= 0) btns[j].classList.remove("jam");
+      // the belt speeds up a touch all the time (about the same overall as the old per-ball and per-box jumps)
+      var perSec = speed / (W * gap);
+      speed *= Math.exp(dt * perSec * .0195);
+      gap = Math.max(.24, gap - dt * perSec * (.04 / 12));
       spawnT -= dt;
       if (spawnT <= 0) { balls.push({ x: -20, layers: 0 }); spawnT = Math.max(.7, (W * gap) / speed) * (.85 + Math.random() * .35); }
       balls.forEach(function (k) {
-        k.x += speed * dt * (k.done ? 1.6 : 1); k.pulse = Math.max(0, (k.pulse || 0) - dt * 4);
+        k.x += speed * dt; k.pulse = Math.max(0, (k.pulse || 0) - dt * 4);
         if (!k.done && !k.spoiled && k.x > SX(k.layers) + W * ZONE) { k.spoiled = true; tone(200, .15, "triangle", .06); pops.push({ x: Math.min(W - 80, Math.max(80, k.x)), y: BY - 46, t: "Missed the " + ST[k.layers].name + "!", c: "#f6e8cf", life: 1.1 }); }
         if (k.spoiled && !k.counted && k.x > W * .93) { k.counted = true; strike("A spoiled Kugel! 💔", k.x); }
       });
