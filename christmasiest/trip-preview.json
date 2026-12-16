@@ -33,6 +33,14 @@
       "flag": "🇦🇹",
       "lat": 47.8095,
       "lng": 13.055
+    },
+    {
+      "id": "innsbruck",
+      "name": "Innsbruck",
+      "country": "Austria",
+      "flag": "🇦🇹",
+      "lat": 47.2692,
+      "lng": 11.4041
     }
   ],
   "days": [
@@ -2004,10 +2012,221 @@
         }
       ],
       "share": "photos/2026-12-14-postcard-view.jpg"
+    },
+    {
+      "date": "2026-12-15",
+      "place": "salzburg",
+      "title": "Lucky pigs, love locks and the Do-Re-Mi view",
+      "lede": "Salzburg in the sunshine: lunch at the Mirabellplatz market, the Do-Re-Mi view in the Mirabell Gardens, a love lock on the Makartsteg, nutcrackers and Glühwein jokes at Sternadvent, then the golden ball on Kapitelplatz and sunset over the mountains.",
+      "text": "Salzburg in the sunshine: lunch at the Mirabellplatz market, the Do-Re-Mi view in the Mirabell Gardens, a love lock on the Makartsteg, nutcrackers and Glühwein jokes at Sternadvent, then the golden ball on Kapitelplatz and sunset over the mountains.",
+      "stops": [
+        {
+          "name": "Mirabell Gardens",
+          "lat": 47.8057,
+          "lng": 13.0412
+        },
+        {
+          "name": "Makartsteg love-lock bridge",
+          "lat": 47.80178,
+          "lng": 13.04221
+        },
+        {
+          "name": "Sternbräu (Sternadvent)",
+          "lat": 47.80006,
+          "lng": 13.04115
+        },
+        {
+          "name": "Sphaera, Kapitelplatz",
+          "lat": 47.7975,
+          "lng": 13.04612
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-15-lunch.jpg",
+          "thumb": "photos/thumbs/2026-12-15-lunch.jpg",
+          "caption": "Lunch at the Mirabellplatz market",
+          "lat": 47.80517,
+          "lng": 13.04306,
+          "story": "A bratwurst in a roll, plus a crispy fried meat pastry with sauerkraut."
+        },
+        {
+          "src": "photos/2026-12-15-lucky-pigs.jpg",
+          "thumb": "photos/thumbs/2026-12-15-lucky-pigs.jpg",
+          "caption": "Viel Glück! Marzipan lucky pigs",
+          "lat": 47.80539,
+          "lng": 13.04289,
+          "story": "Pigs bring good luck in Austria and Germany, especially for the new year. \"Schwein gehabt\" (literally \"had pig\") means \"got lucky.\""
+        },
+        {
+          "src": "photos/2026-12-15-market-mug.jpg",
+          "thumb": "photos/thumbs/2026-12-15-market-mug.jpg",
+          "caption": "A Christmas market mug, with Salzburg's skyline on it",
+          "lat": 47.80558,
+          "lng": 13.04275
+        },
+        {
+          "src": "photos/2026-12-15-pegasus.jpg",
+          "thumb": "photos/thumbs/2026-12-15-pegasus.jpg",
+          "caption": "Pegasus, rearing over his fountain in the Mirabell Gardens",
+          "lat": 47.80538,
+          "lng": 13.04151
+        },
+        {
+          "src": "photos/2026-12-15-mirabell-unicorn.jpg",
+          "thumb": "photos/thumbs/2026-12-15-mirabell-unicorn.jpg",
+          "caption": "The Mirabell Gardens, with a stone unicorn keeping watch",
+          "lat": 47.80571,
+          "lng": 13.04114
+        },
+        {
+          "src": "photos/2026-12-15-do-re-mi-view.jpg",
+          "thumb": "photos/thumbs/2026-12-15-do-re-mi-view.jpg",
+          "caption": "The Do-Re-Mi view",
+          "lat": 47.8057,
+          "lng": 13.04116,
+          "story": "The Mirabell Gardens, looking toward the cathedral and the Hohensalzburg Fortress. Scenes from \"Do-Re-Mi\" in The Sound of Music were filmed in these gardens.",
+          "cover": true
+        },
+        {
+          "src": "photos/2026-12-15-mirabell-statue.jpg",
+          "thumb": "photos/thumbs/2026-12-15-mirabell-statue.jpg",
+          "caption": "Baroque statues against the winter sun",
+          "lat": 47.80412,
+          "lng": 13.04286,
+          "story": "Four statue groups from Greek and Roman myths stand around the big fountain in the Mirabell Gardens."
+        },
+        {
+          "src": "photos/2026-12-15-love-lock.jpg",
+          "thumb": "photos/thumbs/2026-12-15-love-lock.jpg",
+          "caption": "A & S Christmas Markets 2026 🔒",
+          "lat": 47.80178,
+          "lng": 13.04221,
+          "story": "We left our mark among the thousands of love locks on the Makartsteg bridge over the Salzach. 😉"
+        },
+        {
+          "src": "photos/2026-12-15-gnome-ornament.jpg",
+          "thumb": "photos/thumbs/2026-12-15-gnome-ornament.jpg",
+          "caption": "A Salzburg gnome with a heart",
+          "lat": 47.80023,
+          "lng": 13.04156
+        },
+        {
+          "src": "photos/2026-12-15-nutcrackers.jpg",
+          "thumb": "photos/thumbs/2026-12-15-nutcrackers.jpg",
+          "caption": "A whole army of nutcrackers (and smokers)",
+          "lat": 47.80032,
+          "lng": 13.04152,
+          "story": "The little guys with pipes are Räuchermännchen, incense smokers: light a cone inside and the smoke puffs out of their mouths."
+        },
+        {
+          "src": "photos/2026-12-15-cuckoo-clocks.jpg",
+          "thumb": "photos/thumbs/2026-12-15-cuckoo-clocks.jpg",
+          "caption": "Cuckoo clocks, all ticking at once",
+          "lat": 47.80031,
+          "lng": 13.04072
+        },
+        {
+          "src": "photos/2026-12-15-sound-of-music.jpg",
+          "thumb": "photos/thumbs/2026-12-15-sound-of-music.jpg",
+          "caption": "The Sound of Music, everywhere you look",
+          "lat": 47.80005,
+          "lng": 13.04069
+        },
+        {
+          "src": "photos/2026-12-15-sternbrau.jpg",
+          "thumb": "photos/thumbs/2026-12-15-sternbrau.jpg",
+          "caption": "Sternbräu, home of the Sternadvent market",
+          "lat": 47.80006,
+          "lng": 13.04115,
+          "story": "Its courtyards hold one of Salzburg's cosiest Christmas markets, and the Glühwein stand with all the jokes."
+        },
+        {
+          "src": "photos/2026-12-15-satia.jpg",
+          "thumb": "photos/thumbs/2026-12-15-satia.jpg",
+          "caption": "Satia, all smiles",
+          "lat": 47.79997,
+          "lng": 13.04184
+        },
+        {
+          "src": "photos/2026-12-15-knitted-dolls.jpg",
+          "thumb": "photos/thumbs/2026-12-15-knitted-dolls.jpg",
+          "caption": "Knitted Salzburg dolls",
+          "lat": 47.79977,
+          "lng": 13.04371
+        },
+        {
+          "src": "photos/2026-12-15-clove-hearts.jpg",
+          "thumb": "photos/thumbs/2026-12-15-clove-hearts.jpg",
+          "caption": "Hearts made of cloves",
+          "lat": 47.7999,
+          "lng": 13.04371,
+          "story": "Whole cloves with a star anise in the middle, to make the house smell like Christmas."
+        },
+        {
+          "src": "photos/2026-12-15-snowy-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-15-snowy-tree.jpg",
+          "caption": "A tree piled with presents, with its own snowfall",
+          "lat": 47.79958,
+          "lng": 13.04365
+        },
+        {
+          "src": "photos/2026-12-15-kollegienkirche.jpg",
+          "thumb": "photos/thumbs/2026-12-15-kollegienkirche.jpg",
+          "caption": "The Kollegienkirche under a mackerel sky",
+          "lat": 47.79943,
+          "lng": 13.04339,
+          "story": "Salzburg's University Church, by Fischer von Erlach, the same architect who designed Vienna's Karlskirche."
+        },
+        {
+          "src": "photos/2026-12-15-saint-peter.jpg",
+          "thumb": "photos/thumbs/2026-12-15-saint-peter.jpg",
+          "caption": "Saint Peter, holding the keys to heaven",
+          "lat": 47.79786,
+          "lng": 13.04587,
+          "story": "One of the statues in front of Salzburg Cathedral."
+        },
+        {
+          "src": "photos/2026-12-15-sphaera.jpg",
+          "thumb": "photos/thumbs/2026-12-15-sphaera.jpg",
+          "caption": "A man standing on a giant golden ball",
+          "lat": 47.7975,
+          "lng": 13.04612,
+          "story": "Sphaera, by Stephan Balkenhol (2007), on Kapitelplatz, with the fortress behind."
+        },
+        {
+          "src": "photos/2026-12-15-sphaera-up-close.jpg",
+          "thumb": "photos/thumbs/2026-12-15-sphaera-up-close.jpg",
+          "caption": "Still standing up there",
+          "lat": 47.79726,
+          "lng": 13.04622
+        },
+        {
+          "src": "photos/2026-12-15-untersberg-sunset.jpg",
+          "thumb": "photos/thumbs/2026-12-15-untersberg-sunset.jpg",
+          "caption": "Sunset over the Untersberg",
+          "lat": 47.79571,
+          "lng": 13.05173,
+          "story": "Legend says an emperor sleeps inside this mountain, waiting until he's needed again."
+        }
+      ],
+      "games": [
+        {
+          "title": "Spot the Difference: Nutcrackers",
+          "sub": "The nutcracker stall at the Sternadvent market, twice. Someone has changed 7 things in the bottom photo. Wrong taps cost 5 seconds.",
+          "src": "staging/nutcracker-differences.html?embed=1",
+          "photo": "photos/thumbs/2026-12-15-nutcrackers.jpg"
+        }
+      ],
+      "share": "photos/2026-12-15-do-re-mi-view.jpg",
+      "quote": {
+        "text": "Salzburg translates to \"Salt Castle.\"",
+        "by": "The name dates back to the 8th century. In the Middle Ages, salt was also called \"white gold.\""
+      }
     }
   ],
-  "version": "1.24.01",
-  "updated": "Dec 15, 10:58 PM",
+  "version": "1.24.02",
+  "updated": "Dec 16, 6:22 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -2147,11 +2366,35 @@
       "dates": [
         "2026-12-12"
       ]
+    },
+    {
+      "name": "Mirabellplatz",
+      "lat": 47.8054,
+      "lng": 13.0428,
+      "dates": [
+        "2026-12-15"
+      ]
+    },
+    {
+      "name": "Sternadvent, Sternbräu",
+      "lat": 47.8001,
+      "lng": 13.0411,
+      "dates": [
+        "2026-12-15"
+      ]
+    },
+    {
+      "name": "Salzburger Christkindlmarkt, Domplatz",
+      "lat": 47.7979,
+      "lng": 13.0466,
+      "dates": [
+        "2026-12-15"
+      ]
     }
   ],
   "now": {
-    "place": "salzburg",
-    "since": "2026-12-14"
+    "place": "innsbruck",
+    "since": "2026-12-16"
   },
   "rail": {
     "prague-vienna": [
