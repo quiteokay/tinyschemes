@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1f2a33">
+<title>Sliding Puzzle: Innsbruck (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; --ink: #1f2a33; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink); color: #fff; font: 16px/1.45 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.wrap { max-width: 560px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
+.sub { margin: 0 0 10px; opacity: .85; font-size: 14px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.stats { font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats span { opacity: .6; font-weight: 600; margin-left: 10px; }
+.seg { display: flex; background: rgba(255,255,255,.08); border-radius: 12px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer; opacity: .7; }
+.seg button.on { background: var(--gold); color: #1d2420; opacity: 1; }
+.board { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #0f161c; box-shadow: 0 10px 30px rgba(0,0,0,.45); touch-action: none; }
+.tile { position: absolute; left: 0; top: 0; border-radius: 6px; background-repeat: no-repeat; cursor: pointer; transition: transform .13s ease-out, opacity .4s; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 1px 3px rgba(0,0,0,.4); }
+.tile .n { position: absolute; left: 5px; top: 3px; font: 700 12px var(--sans); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9); opacity: 0; transition: opacity .2s; }
+.board.nums .tile .n { opacity: .9; }
+.tile.home { box-shadow: inset 0 0 0 1px rgba(242,207,91,.35), 0 1px 3px rgba(0,0,0,.4); }
+.tile.last { opacity: 0; pointer-events: none; }
+.board.won .tile { box-shadow: none; border-radius: 0; }
+.board.won .tile.last { opacity: 1; }
+.peek { position: absolute; inset: 0; background-size: 100% 100%; opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 5; }
+.board.peeking .peek { opacity: 1; }
+.tools { display: flex; gap: 8px; margin-top: 10px; }
+.tools button { flex: 1; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 6px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.tools button.on { background: rgba(242,207,91,.2); border-color: var(--gold); }
+.help { text-align: center; font-size: 13px; opacity: .7; margin: 10px 0 0; }
+.win { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(10,16,20,.55); padding: 20px; }
+.win .box { max-width: 340px; width: 100%; text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(31,42,51,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(242,207,91,.4); }
+.win h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 6px; color: var(--gold); }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1d2420; margin-top: 10px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Sliding Puzzle: Innsbruck</h1>
+  <p class="sub">Us at the Triumphal Arch, all mixed up. The bottom-right corner is missing: slide the pieces back into place.</p>
+  <div class="bar">
+    <div class="stats"><span style="margin:0;opacity:1" id="moves">0 moves</span><span id="time">0:00</span></div>
+    <div class="seg" id="size"><button data-n="3">3×3</button><button data-n="4">4×4</button><button data-n="5">5×5</button></div>
+  </div>
+  <div class="board" id="board"><div class="peek" id="peekimg"></div></div>
+  <div class="tools">
+    <button id="peek">👁 Hold to peek</button>
+    <button id="nums">Numbers</button>
+    <button id="shuffle">Shuffle</button>
+  </div>
+  <p class="help">Tap a piece next to the gap, or a piece in the same row or column to slide a whole line.</p>
+</div>
+<div class="win hidden" id="win"><div class="box">
+  <h2>Gelöst! (Solved!)</h2>
+  <p id="wtext" style="margin:0 0 4px"></p>
+  <p id="wbest" style="margin:0;opacity:.8;font-size:14px"></p>
+  <button class="btn" id="again">Play again</button>
+  <button class="btn ghost" id="next">Try a bigger puzzle</button>
+  <button class="btn ghost" id="share">Share my time</button>
+  <button class="btn ghost" id="look">Look at the photo</button>
+</div></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var IMG = "img/innsbruck-arch.jpg", AR = 1096 / 1200; // height / width
+  var board = $("board"), N = 3, tiles = [], pos = [], gap, moves, t0, timer, done, BW, BH, TW, TH, PAD = 2;
+  try { N = +localStorage.getItem("innsSlideSize") || 3; } catch (e) {}
+  $("peekimg").style.backgroundImage = "url(" + IMG + ")";
+  function fmt(x) { x = Math.round(x); return Math.floor(x / 60) + ":" + (x % 60 < 10 ? "0" : "") + (x % 60); }
+  function bestKey() { return "innsSlideBest" + N; }
+  function getBest() { try { return JSON.parse(localStorage.getItem(bestKey()) || "null"); } catch (e) { return null; } }
+
+  function layout() {
+    BW = board.clientWidth; BH = Math.round(BW * AR); board.style.height = BH + "px";
+    TW = BW / N; TH = BH / N;
+    tiles.forEach(function (el, i) {
+      el.style.width = (TW - PAD) + "px"; el.style.height = (TH - PAD) + "px";
+      el.style.backgroundSize = BW + "px " + BH + "px";
+      el.style.backgroundPosition = -(i % N) * TW + "px " + -Math.floor(i / N) * TH + "px";
+      place(i);
+    });
+  }
+  function place(i) { var p = pos[i]; tiles[i].style.transform = "translate(" + ((p % N) * TW + PAD / 2) + "px," + (Math.floor(p / N) * TH + PAD / 2) + "px)"; tiles[i].classList.toggle("home", p === i); }
+
+  function build() {
+    tiles.forEach(function (t) { t.remove(); }); tiles = []; pos = [];
+    for (var i = 0; i < N * N; i++) {
+      var el = document.createElement("div"); el.className = "tile" + (i === N * N - 1 ? " last" : "");
+      el.style.backgroundImage = "url(" + IMG + ")"; el.innerHTML = '<span class="n">' + (i + 1) + "</span>";
+      (function (k) { el.addEventListener("pointerdown", function (e) { e.preventDefault(); tapTile(k); }); })(i);
+      board.appendChild(el); tiles.push(el); pos.push(i);
+    }
+    gap = N * N - 1; // the bottom-right corner is the missing piece
+    [].forEach.call($("size").children, function (b) { b.classList.toggle("on", +b.dataset.n === N); });
+    shuffle(); layout();
+  }
+  function tileAt(p) { return pos.indexOf(p); }
+  function shuffle() {
+    // random legal moves from the solved picture, so it can always be solved
+    var last = -1, steps = N === 3 ? 120 : N === 4 ? 300 : 600;
+    for (var s = 0; s < steps || solved(); s++) {
+      var gr = Math.floor(gap / N), gc = gap % N, opts = [];
+      if (gr > 0) opts.push(gap - N); if (gr < N - 1) opts.push(gap + N); if (gc > 0) opts.push(gap - 1); if (gc < N - 1) opts.push(gap + 1);
+      opts = opts.filter(function (o) { return o !== last; });
+      var o = opts[Math.floor(Math.random() * opts.length)], t = tileAt(o); pos[t] = gap; last = gap; gap = o;
+    }
+    // bring the gap back to its corner so the puzzle starts with the corner missing
+    while (gap % N < N - 1) { var t1 = tileAt(gap + 1); pos[t1] = gap; gap = gap + 1; }
+    while (Math.floor(gap / N) < N - 1) { var t2 = tileAt(gap + N); pos[t2] = gap; gap = gap + N; }
+    if (solved()) return shuffle();
+    moves = 0; t0 = 0; done = false; clearInterval(timer); board.classList.remove("won"); $("win").classList.add("hidden"); stats();
+  }
+  function solved() { for (var i = 0; i < N * N - 1; i++) if (pos[i] !== i) return false; return true; }
+  function stats() { $("moves").textContent = moves + (moves === 1 ? " move" : " moves"); $("time").textContent = fmt(t0 ? (performance.now() - t0) / 1000 : 0); }
+
+  var AC; function click() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = "triangle"; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(260, t + .06); g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0001, t + .08); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .1); } catch (e) {} }
+  function chime() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * .12; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.15, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .6); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .7); }); } catch (e) {} }
+
+  function tapTile(i) {
+    if (done) return; var p = pos[i], pr = Math.floor(p / N), pc = p % N, gr = Math.floor(gap / N), gc = gap % N, step;
+    if (pr === gr && pc !== gc) step = pc < gc ? -1 : 1; else if (pc === gc && pr !== gr) step = pr < gr ? -N : N; else return;
+    // slide every piece between the tapped one and the gap
+    while (gap !== p) { var from = gap + step, t = tileAt(from); pos[t] = gap; place(t); gap = from; }
+    if (!t0) { t0 = performance.now(); timer = setInterval(stats, 250); }
+    moves++; stats(); click();
+    if (solved()) win();
+  }
+  function win() {
+    done = true; clearInterval(timer); var secs = (performance.now() - t0) / 1000;
+    board.classList.add("won"); chime();
+    var b = getBest(), isBest = !b || secs < b.t;
+    if (isBest) { b = { t: secs, m: moves }; try { localStorage.setItem(bestKey(), JSON.stringify(b)); localStorage.setItem("innsSlideBest", String(secs)); } catch (e) {} }
+    $("wtext").textContent = "You put Innsbruck back together in " + fmt(secs) + " with " + moves + " moves (" + N + "×" + N + ").";
+    $("wbest").textContent = isBest ? "🏆 New best for " + N + "×" + N + "!" : "Best for " + N + "×" + N + ": " + fmt(b.t) + ", " + b.m + " moves";
+    $("next").classList.toggle("hidden", N >= 5);
+    $("win").dataset.secs = secs; $("win").dataset.moves = moves;
+    setTimeout(function () { $("win").classList.remove("hidden"); }, 900);
+  }
+
+  $("size").addEventListener("click", function (e) { var n = +e.target.dataset.n; if (!n || n === N) return; N = n; try { localStorage.setItem("innsSlideSize", N); } catch (er) {} build(); });
+  $("shuffle").onclick = function () { shuffle(); tiles.forEach(function (t, i) { place(i); }); };
+  $("again").onclick = $("shuffle").onclick;
+  $("next").onclick = function () { N = Math.min(5, N + 1); try { localStorage.setItem("innsSlideSize", N); } catch (er) {} build(); };
+  $("look").onclick = function () { $("win").classList.add("hidden"); };
+  $("nums").onclick = function () { board.classList.toggle("nums"); this.classList.toggle("on"); };
+  function peek(on) { board.classList.toggle("peeking", on); }
+  $("peek").addEventListener("pointerdown", function (e) { e.preventDefault(); peek(true); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { $("peek").addEventListener(ev, function () { peek(false); }); });
+  $("share").onclick = function () {
+    var text = "I solved our Innsbruck sliding puzzle (" + N + "×" + N + ") in " + fmt(+$("win").dataset.secs) + " with " + $("win").dataset.moves + " moves 🧩🏔️";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+  addEventListener("resize", layout);
+
+  build();
+})();
+</script>
+</body>
+</html>
