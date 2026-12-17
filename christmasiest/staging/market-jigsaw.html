@@ -199,6 +199,7 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
   window.addEventListener("pointermove", function (e) { if (active && e.pointerId === active.id) dragTo(e); });
   function merge(g1, g2) { var g = g1.concat(g2); g.forEach(function (q) { q.g = g; }); return g; }
   function lockHome(g) {
+    setTimeout(function () { flash(g, true); }, 130); // glow once the pieces have slid into place
     g.forEach(function (q) { if (q.done) return; var h = home(q); q.done = true; q.el.classList.add("done"); q.el.style.zIndex = 1; move(q, h[0], h[1]); placed++; });
   }
   function drop(e) {
@@ -228,7 +229,7 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
     }
     if (joined) { click(false); flash(p.g); }
   }
-  function flash(g) { g.forEach(function (q) { q.el.animate([{ filter: "drop-shadow(0 0 6px rgba(242,207,91,.95))" }, { filter: "drop-shadow(0 2px 3px rgba(0,0,0,.55))" }], { duration: 450 }); }); }
+  function flash(g, home) { g.forEach(function (q) { q.el.animate([{ filter: "drop-shadow(0 0 6px rgba(242,207,91,.95))" }, { filter: home ? "drop-shadow(0 0 0 rgba(242,207,91,0))" : "drop-shadow(0 2px 3px rgba(0,0,0,.55))" }], { duration: home ? 550 : 450 }); }); }
   window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
 
   var AC; function click(big) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = "triangle"; o.frequency.setValueAtTime(big ? 700 : 520, t); o.frequency.exponentialRampToValueAtTime(350, t + .07); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .1); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .12); } catch (er) {} }
