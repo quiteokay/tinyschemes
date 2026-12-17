@@ -2438,8 +2438,8 @@
           "story": "Swarovski comes from Tyrol."
         },
         {
-          "src": "photos/2026-12-16-bergisel-enhanced.jpg",
-          "thumb": "photos/thumbs/2026-12-16-bergisel-enhanced.jpg",
+          "src": "photos/2026-12-16-bergisel-night.jpg",
+          "thumb": "photos/thumbs/2026-12-16-bergisel-night.jpg",
           "caption": "The Bergisel ski jump, lit up at night",
           "lat": 47.26113,
           "lng": 11.39248,
@@ -2465,8 +2465,8 @@
       "share": "photos/2026-12-16-golden-roof-tree.jpg"
     }
   ],
-  "version": "1.39.02",
-  "updated": "Dec 17, 8:22 PM",
+  "version": "1.39.03",
+  "updated": "Dec 17, 8:57 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6532,5 +6532,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-17T19:22:19Z"
+  "updatedAt": "2026-12-17T19:57:19Z"
 }
