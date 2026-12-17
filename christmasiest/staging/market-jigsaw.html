@@ -146,7 +146,7 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
     for (var r = 0; r < R; r++) { hEdge.push([]); vEdge.push([]); for (var c = 0; c < C; c++) { hEdge[r].push(Math.random() < .5 ? 1 : -1); vEdge[r].push(Math.random() < .5 ? 1 : -1); } }
     for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
       var el = document.createElement("canvas"); el.className = "pc"; play.appendChild(el);
-      var p = { c: c, r: r, el: el, done: false, x: 0, y: 0 }; pieces.push(p); render(p); bind(p);
+      var p = { c: c, r: r, el: el, done: false, x: 0, y: 0 }; p.g = [p]; pieces.push(p); render(p); bind(p);
     }
     scatter(pieces.slice().sort(function () { return Math.random() - .5; }), false);
     placed = 0; done = false; t0 = 0; clearInterval(timer); $("win").classList.add("hidden");
@@ -181,30 +181,57 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
     if (!t0) { t0 = performance.now(); timer = setInterval(stats, 500); }
     try { p.el.setPointerCapture(e.pointerId); } catch (er) {}
     var pr = play.getBoundingClientRect();
-    active = { p: p, id: e.pointerId, dx: e.clientX - pr.left - p.x, dy: e.clientY - pr.top - p.y };
-    // lift the piece above the finger a little so it isn't hidden under it
-    active.dy += Math.min(28, PH * .5);
-    p.el.style.zIndex = ++zTop; p.el.classList.add("drag");
+    // the whole joined group moves together, lifted a little above the finger
+    active = { p: p, id: e.pointerId, dx: e.clientX - pr.left - p.x, dy: e.clientY - pr.top - p.y + Math.min(28, PH * .5) };
+    var z = ++zTop; p.g.forEach(function (q) { q.el.style.zIndex = z; q.el.classList.add("drag"); }); zTop = z;
     dragTo(e);
   }
+  function shiftGroup(g, dx, dy) { g.forEach(function (q) { move(q, q.x + dx, q.y + dy); }); }
   function dragTo(e) {
     if (!active) return; var pr = play.getBoundingClientRect(), p = active.p;
     var x = e.clientX - pr.left - active.dx, y = e.clientY - pr.top - active.dy;
-    x = Math.max(-M, Math.min(PLAYW - PW - M, x)); y = Math.max(-M, Math.min(PLAYH - PH - M, y));
-    move(p, x, y);
+    // keep the group on screen
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    p.g.forEach(function (q) { var ox = (q.c - p.c) * PW, oy = (q.r - p.r) * PH; minX = Math.min(minX, ox); maxX = Math.max(maxX, ox); minY = Math.min(minY, oy); maxY = Math.max(maxY, oy); });
+    x = Math.max(-M - minX - PW * .5, Math.min(PLAYW - PW - M - maxX + PW * .5, x)); y = Math.max(-M - minY - PH * .5, Math.min(PLAYH - PH - M - maxY + PH * .5, y));
+    shiftGroup(p.g, x - p.x, y - p.y);
   }
   window.addEventListener("pointermove", function (e) { if (active && e.pointerId === active.id) dragTo(e); });
-  function drop(e) {
-    if (!active || e.pointerId !== active.id) return; var p = active.p; active = null; p.el.classList.remove("drag");
-    var h = home(p);
-    if (Math.abs(p.x - h[0]) < PW * .28 && Math.abs(p.y - h[1]) < PH * .28) {
-      p.done = true; p.el.classList.add("done"); p.el.style.zIndex = 1; move(p, h[0], h[1]); placed++; click(); stats();
-      if (placed === C * R) win();
-    }
+  function merge(g1, g2) { var g = g1.concat(g2); g.forEach(function (q) { q.g = g; }); return g; }
+  function lockHome(g) {
+    g.forEach(function (q) { if (q.done) return; var h = home(q); q.done = true; q.el.classList.add("done"); q.el.style.zIndex = 1; move(q, h[0], h[1]); placed++; });
   }
+  function drop(e) {
+    if (!active || e.pointerId !== active.id) return; var p = active.p; active = null;
+    p.g.forEach(function (q) { q.el.classList.remove("drag"); });
+    var tolX = PW * .28, tolY = PH * .28, joined = false;
+    // 1) close to its place in the frame?
+    for (var i = 0; i < p.g.length; i++) { var q = p.g[i], h = home(q); if (Math.abs(q.x - h[0]) < tolX && Math.abs(q.y - h[1]) < tolY) { lockHome(p.g); click(true); stats(); if (placed === C * R) win(); return; } }
+    // 2) next to a piece it really fits with? join them (repeat, so one drop can join several)
+    var again = true;
+    while (again) {
+      again = false;
+      for (var a = 0; a < p.g.length && !again; a++) {
+        var m = p.g[a];
+        for (var b = 0; b < pieces.length; b++) {
+          var n = pieces[b]; if (n.g === p.g || Math.abs(n.c - m.c) + Math.abs(n.r - m.r) !== 1) continue;
+          var ex = m.x + (n.c - m.c) * PW, ey = m.y + (n.r - m.r) * PH;
+          if (Math.abs(n.x - ex) < tolX && Math.abs(n.y - ey) < tolY) {
+            shiftGroup(p.g, n.x - ex, n.y - ey); // the dragged group lines up with the piece it touched
+            if (n.done) { lockHome(p.g); n.g.forEach(function (q) { q.g = [q]; }); click(true); stats(); if (placed === C * R) win(); return; }
+            var z = Math.max(+p.el.style.zIndex, +n.el.style.zIndex);
+            merge(p.g, n.g).forEach(function (q) { q.el.style.zIndex = z; });
+            joined = again = true; break;
+          }
+        }
+      }
+    }
+    if (joined) { click(false); flash(p.g); }
+  }
+  function flash(g) { g.forEach(function (q) { q.el.animate([{ filter: "drop-shadow(0 0 6px rgba(242,207,91,.95))" }, { filter: "drop-shadow(0 2px 3px rgba(0,0,0,.55))" }], { duration: 450 }); }); }
   window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
 
-  var AC; function click() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = "triangle"; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(350, t + .07); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .1); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .12); } catch (er) {} }
+  var AC; function click(big) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = "triangle"; o.frequency.setValueAtTime(big ? 700 : 520, t); o.frequency.exponentialRampToValueAtTime(350, t + .07); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .1); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .12); } catch (er) {} }
   function chime() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); [659.25, 783.99, 987.77, 1318.5].forEach(function (f, i) { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * .13; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.14, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .8); }); } catch (er) {} }
 
   function win() {
@@ -220,7 +247,7 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
   $("restart").onclick = newGame; $("again").onclick = newGame;
   $("look").onclick = function () { $("win").classList.add("hidden"); };
   $("ghost").onclick = function () { boardEl.classList.toggle("ghosted"); this.classList.toggle("on"); };
-  $("edges").onclick = function () { scatter(pieces.filter(function (p) { return !p.done; }), true); };
+  $("edges").onclick = function () { scatter(pieces.filter(function (p) { return !p.done && p.g.length === 1; }), true); };
   $("share").onclick = function () {
     var text = "I finished our " + C * R + "-piece Innsbruck Christmas market jigsaw in " + fmt(+$("win").dataset.secs) + " 🧩🎄";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
@@ -231,7 +258,8 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
   var rt; addEventListener("resize", function () {
     clearTimeout(rt); rt = setTimeout(function () {
       var oldBW = BW, oldTT = TRAYTOP, oldBX = BX; measure(); var k = BW / oldBW;
-      pieces.forEach(function (p) { render(p); if (p.done) { var h = home(p); move(p, h[0], h[1]); } else move(p, Math.min(PLAYW - PW - M, (p.x - oldBX) * k + BX), p.y > oldTT - M ? TRAYTOP + (p.y - oldTT) * k : p.y * k); });
+      pieces.forEach(function (p) { render(p); if (p.done) { var h = home(p); move(p, h[0], h[1]); } else if (p.g[0] === p) move(p, Math.min(PLAYW - PW - M, (p.x - oldBX) * k + BX), p.y > oldTT - M ? TRAYTOP + (p.y - oldTT) * k : p.y * k); });
+      pieces.forEach(function (p) { if (!p.done && p.g[0] !== p) { var a = p.g[0]; move(p, a.x + (p.c - a.c) * PW, a.y + (p.r - a.r) * PH); } });
     }, 150);
   });
 
