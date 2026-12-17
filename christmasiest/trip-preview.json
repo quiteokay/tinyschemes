@@ -2443,8 +2443,8 @@
       "share": "photos/2026-12-16-golden-roof-tree.jpg"
     }
   ],
-  "version": "1.41.01",
-  "updated": "Dec 17, 10:04 PM",
+  "version": "1.41.02",
+  "updated": "Dec 17, 10:07 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6510,5 +6510,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-17T21:04:36Z"
+  "updatedAt": "2026-12-17T21:07:01Z"
 }
