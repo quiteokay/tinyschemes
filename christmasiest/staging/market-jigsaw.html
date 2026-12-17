@@ -46,7 +46,7 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
 </head>
 <body>
 <div class="app">
-  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <div class="topline"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
   <h1>Jigsaw: Innsbruck Christmas Market</h1>
   <div class="bar">
     <div class="stats"><span style="margin:0;opacity:1" id="count">0 / 30</span><span id="time">0:00</span></div>
@@ -68,11 +68,15 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
   <button class="btn" id="again">Play again</button>
   <button class="btn ghostbtn" id="share">Share my time</button>
   <button class="btn ghostbtn" id="look">Look at the picture</button>
+  <button class="btn ghostbtn" id="allg" style="display:none">All games</button>
 </div></div>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { $("stag").remove(); $("back").textContent = "✕ Close"; $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; $("allg").style.display = ""; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
   var SRC = "img/innsbruck-market.jpg", IW = 1600, IH = 1200;
   var img = new Image(); img.src = SRC;
   var play = $("play"), boardEl = $("board"), trayEl = $("tray");

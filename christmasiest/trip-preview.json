@@ -2314,10 +2314,173 @@
         "text": "Salzburg translates to \"Salt Castle.\"",
         "by": "The name dates back to the 8th century. In the Middle Ages, salt was also called \"white gold.\""
       }
+    },
+    {
+      "date": "2026-12-16",
+      "place": "innsbruck",
+      "title": "Giants, glitter balls and the Golden Roof",
+      "lede": "A slow morning in Salzburg, the train over to Innsbruck (41 minutes late), then work. In the evening: the glitter ball on Maria-Theresien-Straße, the giants and the Golden Roof in the old town, Kasspatzln for dinner, and the crystal tree at the Marktplatz market.",
+      "text": "A slow morning in Salzburg, the train over to Innsbruck (41 minutes late), then work. In the evening: the glitter ball on Maria-Theresien-Straße, the giants and the Golden Roof in the old town, Kasspatzln for dinner, and the crystal tree at the Marktplatz market.",
+      "stops": [
+        {
+          "name": "Maria-Theresien-Straße",
+          "lat": 47.26598,
+          "lng": 11.39399
+        },
+        {
+          "name": "Golden Roof, old-town market",
+          "lat": 47.26853,
+          "lng": 11.39303
+        },
+        {
+          "name": "Marktplatz market",
+          "lat": 47.26837,
+          "lng": 11.39142
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-16-salzburg-goodbye.jpg",
+          "thumb": "photos/thumbs/2026-12-16-salzburg-goodbye.jpg",
+          "caption": "One last look at Salzburg's mountains",
+          "lat": 47.80779,
+          "lng": 13.04121
+        },
+        {
+          "src": "photos/2026-12-16-innsbruck-station.jpg",
+          "thumb": "photos/thumbs/2026-12-16-innsbruck-station.jpg",
+          "caption": "Hello, Innsbruck!",
+          "lat": 47.26295,
+          "lng": 11.39997,
+          "story": "The Nordkette mountains rise right behind the train station."
+        },
+        {
+          "src": "photos/2026-12-16-triumphal-arch.jpg",
+          "thumb": "photos/thumbs/2026-12-16-triumphal-arch.jpg",
+          "caption": "Bags in hand at the Triumphal Arch",
+          "lat": 47.26218,
+          "lng": 11.39498,
+          "story": "Empress Maria Theresa built it in 1765 for her son's wedding. Her husband died during the celebrations, so one side shows joy and the other mourning."
+        },
+        {
+          "src": "photos/2026-12-16-glitter-ball.jpg",
+          "thumb": "photos/thumbs/2026-12-16-glitter-ball.jpg",
+          "caption": "The giant glitter ball on Maria-Theresien-Straße",
+          "lat": 47.26598,
+          "lng": 11.39399
+        },
+        {
+          "src": "photos/2026-12-16-giant.jpg",
+          "thumb": "photos/thumbs/2026-12-16-giant.jpg",
+          "caption": "Satia meets one of the giants of Giants' Alley",
+          "lat": 47.26795,
+          "lng": 11.39327
+        },
+        {
+          "src": "photos/2026-12-16-golden-roof-market.jpg",
+          "thumb": "photos/thumbs/2026-12-16-golden-roof-market.jpg",
+          "caption": "The old-town market under the Golden Roof",
+          "lat": 47.26801,
+          "lng": 11.39333,
+          "story": "The balcony was built around 1500 for Emperor Maximilian I and roofed with 2,657 fire-gilded copper tiles."
+        },
+        {
+          "src": "photos/2026-12-16-kasspatzln.jpg",
+          "thumb": "photos/thumbs/2026-12-16-kasspatzln.jpg",
+          "caption": "Kasspatzln and a Glühwein",
+          "lat": 47.26831,
+          "lng": 11.39323,
+          "story": "Tyrolean cheese spätzle under a pile of crispy fried onions."
+        },
+        {
+          "src": "photos/2026-12-16-kasspatzln-2.jpg",
+          "thumb": "photos/thumbs/2026-12-16-kasspatzln-2.jpg",
+          "caption": "Dinner, round two",
+          "lat": 47.26826,
+          "lng": 11.39326
+        },
+        {
+          "src": "photos/2026-12-16-golden-roof-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-16-golden-roof-tree.jpg",
+          "caption": "The big tree in front of the Golden Roof",
+          "lat": 47.26853,
+          "lng": 11.39303,
+          "cover": true
+        },
+        {
+          "src": "photos/2026-12-16-satia-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-16-satia-tree.jpg",
+          "caption": "Satia and the tree",
+          "lat": 47.26852,
+          "lng": 11.39297
+        },
+        {
+          "src": "photos/2026-12-16-lebkuchen.jpg",
+          "thumb": "photos/thumbs/2026-12-16-lebkuchen.jpg",
+          "caption": "Lebkuchen in every flavor",
+          "lat": 47.26853,
+          "lng": 11.39269,
+          "story": "Orange, raspberry, egg liqueur…"
+        },
+        {
+          "src": "photos/2026-12-16-marktplatz-arch.jpg",
+          "thumb": "photos/thumbs/2026-12-16-marktplatz-arch.jpg",
+          "caption": "Into the Marktplatz market",
+          "lat": 47.26837,
+          "lng": 11.39142
+        },
+        {
+          "src": "photos/2026-12-16-light-tunnel.jpg",
+          "thumb": "photos/thumbs/2026-12-16-light-tunnel.jpg",
+          "caption": "The tunnel of lights",
+          "lat": 47.26819,
+          "lng": 11.39118
+        },
+        {
+          "src": "photos/2026-12-16-light-tunnel-2.jpg",
+          "thumb": "photos/thumbs/2026-12-16-light-tunnel-2.jpg",
+          "caption": "Busy night at the Marktplatz",
+          "lat": 47.26817,
+          "lng": 11.39112
+        },
+        {
+          "src": "photos/2026-12-16-crystal-tree.jpg",
+          "thumb": "photos/thumbs/2026-12-16-crystal-tree.jpg",
+          "caption": "The Swarovski crystal tree",
+          "lat": 47.26772,
+          "lng": 11.39,
+          "story": "Swarovski comes from Tyrol, and on weekends there's a light show in the tree."
+        },
+        {
+          "src": "photos/2026-12-16-bergisel.jpg",
+          "thumb": "photos/thumbs/2026-12-16-bergisel.jpg",
+          "caption": "The Bergisel ski jump, lit up at night",
+          "lat": 47.26113,
+          "lng": 11.39248,
+          "story": "Designed by Zaha Hadid. Innsbruck hosted the Winter Olympics in 1964 and 1976."
+        },
+        {
+          "src": "photos/2026-12-16-nala-poem.jpg",
+          "thumb": "photos/thumbs/2026-12-16-nala-poem.jpg",
+          "caption": "A poem on our hotel door",
+          "lat": 47.26141,
+          "lng": 11.39247,
+          "story": "\"Wichtig ist nur, dass man nicht früher sich verliebt, als der Mond sein Kussgesicht durch das Fenster schiebt.\" (All that matters is not to fall in love before the moon pushes its kissing face through the window.)"
+        }
+      ],
+      "games": [
+        {
+          "title": "Jigsaw: Innsbruck Christmas Market",
+          "sub": "Piece together an Innsbruck Christmas market scene. Matching pieces join up when they touch. How fast can you finish it?",
+          "src": "staging/market-jigsaw.html?embed=1",
+          "photo": "photos/thumbs/2026-12-16-golden-roof-tree.jpg"
+        }
+      ],
+      "share": "photos/2026-12-16-golden-roof-tree.jpg"
     }
   ],
-  "version": "1.38.01",
-  "updated": "Dec 17, 5:52 PM",
+  "version": "1.39.01",
+  "updated": "Dec 17, 6:48 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -2480,6 +2643,30 @@
       "lng": 13.0466,
       "dates": [
         "2026-12-15"
+      ]
+    },
+    {
+      "name": "Maria-Theresien-Straße, Innsbruck",
+      "lat": 47.266,
+      "lng": 11.394,
+      "dates": [
+        "2026-12-16"
+      ]
+    },
+    {
+      "name": "Altstadt (Golden Roof), Innsbruck",
+      "lat": 47.2685,
+      "lng": 11.3932,
+      "dates": [
+        "2026-12-16"
+      ]
+    },
+    {
+      "name": "Marktplatz, Innsbruck",
+      "lat": 47.2683,
+      "lng": 11.3914,
+      "dates": [
+        "2026-12-16"
       ]
     }
   ],
@@ -6359,5 +6546,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-17T16:52:26Z"
+  "updatedAt": "2026-12-17T17:48:46Z"
 }
