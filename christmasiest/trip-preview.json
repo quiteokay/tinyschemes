@@ -2393,13 +2393,6 @@
           "story": "Tyrolean cheese spätzle under a pile of crispy fried onions."
         },
         {
-          "src": "photos/2026-12-16-kasspatzln-2.jpg",
-          "thumb": "photos/thumbs/2026-12-16-kasspatzln-2.jpg",
-          "caption": "Dinner, round two",
-          "lat": 47.26826,
-          "lng": 11.39326
-        },
-        {
           "src": "photos/2026-12-16-golden-roof-tree.jpg",
           "thumb": "photos/thumbs/2026-12-16-golden-roof-tree.jpg",
           "caption": "The big tree in front of the Golden Roof",
@@ -2408,19 +2401,12 @@
           "cover": true
         },
         {
-          "src": "photos/2026-12-16-satia-tree.jpg",
-          "thumb": "photos/thumbs/2026-12-16-satia-tree.jpg",
-          "caption": "Satia and the tree",
-          "lat": 47.26852,
-          "lng": 11.39297
-        },
-        {
           "src": "photos/2026-12-16-lebkuchen.jpg",
           "thumb": "photos/thumbs/2026-12-16-lebkuchen.jpg",
           "caption": "Lebkuchen in every flavor",
           "lat": 47.26853,
           "lng": 11.39269,
-          "story": "Orange, raspberry, egg liqueur…"
+          "story": "Orange, egg liqueur… Anthony had the raspberry."
         },
         {
           "src": "photos/2026-12-16-marktplatz-arch.jpg",
@@ -2449,11 +2435,11 @@
           "caption": "The Swarovski crystal tree",
           "lat": 47.26772,
           "lng": 11.39,
-          "story": "Swarovski comes from Tyrol, and on weekends there's a light show in the tree."
+          "story": "Swarovski comes from Tyrol."
         },
         {
-          "src": "photos/2026-12-16-bergisel.jpg",
-          "thumb": "photos/thumbs/2026-12-16-bergisel.jpg",
+          "src": "photos/2026-12-16-bergisel-enhanced.jpg",
+          "thumb": "photos/thumbs/2026-12-16-bergisel-enhanced.jpg",
           "caption": "The Bergisel ski jump, lit up at night",
           "lat": 47.26113,
           "lng": 11.39248,
@@ -2479,8 +2465,8 @@
       "share": "photos/2026-12-16-golden-roof-tree.jpg"
     }
   ],
-  "version": "1.39.01",
-  "updated": "Dec 17, 6:48 PM",
+  "version": "1.39.02",
+  "updated": "Dec 17, 8:22 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6546,5 +6532,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-17T17:48:46Z"
+  "updatedAt": "2026-12-17T19:22:19Z"
 }
