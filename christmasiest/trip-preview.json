@@ -2408,13 +2408,6 @@
           "lng": 11.39142
         },
         {
-          "src": "photos/2026-12-16-light-tunnel-2.jpg",
-          "thumb": "photos/thumbs/2026-12-16-light-tunnel-2.jpg",
-          "caption": "Busy night at the Marktplatz",
-          "lat": 47.26817,
-          "lng": 11.39112
-        },
-        {
           "src": "photos/2026-12-16-crystal-tree.jpg",
           "thumb": "photos/thumbs/2026-12-16-crystal-tree.jpg",
           "caption": "The Swarovski crystal tree",
@@ -2450,8 +2443,8 @@
       "share": "photos/2026-12-16-golden-roof-tree.jpg"
     }
   ],
-  "version": "1.39.04",
-  "updated": "Dec 17, 9:40 PM",
+  "version": "1.39.05",
+  "updated": "Dec 17, 9:48 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6517,5 +6510,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-17T20:40:20Z"
+  "updatedAt": "2026-12-17T20:48:16Z"
 }
