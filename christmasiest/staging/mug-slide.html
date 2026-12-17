@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta name="theme-color" content="#1f2a33">
-<title>Sliding Puzzle: Innsbruck (staging)</title>
+<title>Sliding Puzzle: Christmas Market Mug (staging)</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -34,10 +34,11 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
 .tile.last { opacity: 0; pointer-events: none; }
 .board.won .tile { box-shadow: none; border-radius: 0; }
 .board.won .tile.last { opacity: 1; }
-.peek { position: absolute; inset: 0; background-size: 100% 100%; opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 5; }
+.peek div { position: absolute; border-radius: 6px; background-repeat: no-repeat; }
+.peek { position: absolute; inset: 0; background: #0f161c; opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 5; }
 .board.peeking .peek { opacity: 1; }
 .tools { display: flex; gap: 8px; margin-top: 10px; }
-.tools button { flex: 1; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 6px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.tools button { -webkit-touch-callout: none; -webkit-user-select: none; flex: 1; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 6px; font-weight: 700; font-size: 14px; cursor: pointer; }
 .tools button.on { background: rgba(242,207,91,.2); border-color: var(--gold); }
 .help { text-align: center; font-size: 13px; opacity: .7; margin: 10px 0 0; }
 .win { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(10,16,20,.55); padding: 20px; }
@@ -51,8 +52,8 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
 <body>
 <div class="wrap">
   <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
-  <h1>Sliding Puzzle: Innsbruck</h1>
-  <p class="sub">Us at the Triumphal Arch, all mixed up. The bottom-right corner is missing: slide the pieces back into place.</p>
+  <h1>Sliding Puzzle: Christmas Market Mug</h1>
+  <p class="sub">The Salzburg Christmas market on our Glühwein mug, all mixed up. The bottom-right corner is missing: slide the pieces back into place.</p>
   <div class="bar">
     <div class="stats"><span style="margin:0;opacity:1" id="moves">0 moves</span><span id="time">0:00</span></div>
     <div class="seg" id="size"><button data-n="3">3×3</button><button data-n="4">4×4</button><button data-n="5">5×5</button></div>
@@ -78,12 +79,11 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var IMG = "img/innsbruck-arch.jpg", AR = 1096 / 1200; // height / width
+  var IMG = "img/salzburg-mug.jpg", AR = 1; // height / width
   var board = $("board"), N = 3, tiles = [], pos = [], gap, moves, t0, timer, done, BW, BH, TW, TH, PAD = 2;
-  try { N = +localStorage.getItem("innsSlideSize") || 3; } catch (e) {}
-  $("peekimg").style.backgroundImage = "url(" + IMG + ")";
+  try { N = +localStorage.getItem("mugSlideSize") || 3; } catch (e) {}
   function fmt(x) { x = Math.round(x); return Math.floor(x / 60) + ":" + (x % 60 < 10 ? "0" : "") + (x % 60); }
-  function bestKey() { return "innsSlideBest" + N; }
+  function bestKey() { return "mugSlideBest" + N; }
   function getBest() { try { return JSON.parse(localStorage.getItem(bestKey()) || "null"); } catch (e) { return null; } }
 
   function layout() {
@@ -92,9 +92,15 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
     tiles.forEach(function (el, i) {
       el.style.width = (TW - PAD) + "px"; el.style.height = (TH - PAD) + "px";
       el.style.backgroundSize = BW + "px " + BH + "px";
-      el.style.backgroundPosition = -(i % N) * TW + "px " + -Math.floor(i / N) * TH + "px";
+      el.style.backgroundPosition = -((i % N) * TW + PAD / 2) + "px " + -(Math.floor(i / N) * TH + PAD / 2) + "px";
       place(i);
     });
+    var pk = $("peekimg"); pk.innerHTML = "";
+    for (var j = 0; j < N * N; j++) {
+      var c = document.createElement("div"), x = (j % N) * TW + PAD / 2, y = Math.floor(j / N) * TH + PAD / 2;
+      c.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + (TW - PAD) + "px;height:" + (TH - PAD) + "px;background-image:url(" + IMG + ");background-size:" + BW + "px " + BH + "px;background-position:" + -x + "px " + -y + "px";
+      pk.appendChild(c);
+    }
   }
   function place(i) { var p = pos[i]; tiles[i].style.transform = "translate(" + ((p % N) * TW + PAD / 2) + "px," + (Math.floor(p / N) * TH + PAD / 2) + "px)"; tiles[i].classList.toggle("home", p === i); }
 
@@ -145,25 +151,26 @@ h1 { font: 700 26px/1.1 var(--serif); margin: 8px 0 4px; }
     done = true; clearInterval(timer); var secs = (performance.now() - t0) / 1000;
     board.classList.add("won"); chime();
     var b = getBest(), isBest = !b || secs < b.t;
-    if (isBest) { b = { t: secs, m: moves }; try { localStorage.setItem(bestKey(), JSON.stringify(b)); localStorage.setItem("innsSlideBest", String(secs)); } catch (e) {} }
-    $("wtext").textContent = "You put Innsbruck back together in " + fmt(secs) + " with " + moves + " moves (" + N + "×" + N + ").";
+    if (isBest) { b = { t: secs, m: moves }; try { localStorage.setItem(bestKey(), JSON.stringify(b)); localStorage.setItem("mugSlideBest", String(secs)); } catch (e) {} }
+    $("wtext").textContent = "You put the Christmas market back together in " + fmt(secs) + " with " + moves + " moves (" + N + "×" + N + ").";
     $("wbest").textContent = isBest ? "🏆 New best for " + N + "×" + N + "!" : "Best for " + N + "×" + N + ": " + fmt(b.t) + ", " + b.m + " moves";
     $("next").classList.toggle("hidden", N >= 5);
     $("win").dataset.secs = secs; $("win").dataset.moves = moves;
     setTimeout(function () { $("win").classList.remove("hidden"); }, 900);
   }
 
-  $("size").addEventListener("click", function (e) { var n = +e.target.dataset.n; if (!n || n === N) return; N = n; try { localStorage.setItem("innsSlideSize", N); } catch (er) {} build(); });
+  $("size").addEventListener("click", function (e) { var n = +e.target.dataset.n; if (!n || n === N) return; N = n; try { localStorage.setItem("mugSlideSize", N); } catch (er) {} build(); });
   $("shuffle").onclick = function () { shuffle(); tiles.forEach(function (t, i) { place(i); }); };
   $("again").onclick = $("shuffle").onclick;
-  $("next").onclick = function () { N = Math.min(5, N + 1); try { localStorage.setItem("innsSlideSize", N); } catch (er) {} build(); };
+  $("next").onclick = function () { N = Math.min(5, N + 1); try { localStorage.setItem("mugSlideSize", N); } catch (er) {} build(); };
   $("look").onclick = function () { $("win").classList.add("hidden"); };
   $("nums").onclick = function () { board.classList.toggle("nums"); this.classList.toggle("on"); };
   function peek(on) { board.classList.toggle("peeking", on); }
-  $("peek").addEventListener("pointerdown", function (e) { e.preventDefault(); peek(true); });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { $("peek").addEventListener(ev, function () { peek(false); }); });
+  $("peek").addEventListener("pointerdown", function (e) { e.preventDefault(); try { this.setPointerCapture(e.pointerId); } catch (er) {} peek(true); });
+  $("peek").addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) { $("peek").addEventListener(ev, function () { peek(false); }); });
   $("share").onclick = function () {
-    var text = "I solved our Innsbruck sliding puzzle (" + N + "×" + N + ") in " + fmt(+$("win").dataset.secs) + " with " + $("win").dataset.moves + " moves 🧩🏔️";
+    var text = "I solved our Christmas market mug sliding puzzle (" + N + "×" + N + ") in " + fmt(+$("win").dataset.secs) + " with " + $("win").dataset.moves + " moves 🧩🎄";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
