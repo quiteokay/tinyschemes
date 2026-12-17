@@ -2316,8 +2316,8 @@
       }
     }
   ],
-  "version": "1.33.01",
-  "updated": "Dec 17, 1:14 AM",
+  "version": "1.34.01",
+  "updated": "Dec 17, 1:16 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6359,5 +6359,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-17T00:14:23Z"
+  "updatedAt": "2026-12-17T00:16:55Z"
 }
