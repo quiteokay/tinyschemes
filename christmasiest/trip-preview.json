@@ -2355,14 +2355,6 @@
           "story": "The Nordkette mountains rise right behind the train station."
         },
         {
-          "src": "photos/2026-12-16-triumphal-arch.jpg",
-          "thumb": "photos/thumbs/2026-12-16-triumphal-arch.jpg",
-          "caption": "Bags in hand at the Triumphal Arch",
-          "lat": 47.26218,
-          "lng": 11.39498,
-          "story": "Empress Maria Theresa built it in 1765 for her son's wedding. Her husband died during the celebrations, so one side shows joy and the other mourning."
-        },
-        {
           "src": "photos/2026-12-16-glitter-ball.jpg",
           "thumb": "photos/thumbs/2026-12-16-glitter-ball.jpg",
           "caption": "The giant glitter ball on Maria-Theresien-Straße",
@@ -2416,13 +2408,6 @@
           "lng": 11.39142
         },
         {
-          "src": "photos/2026-12-16-light-tunnel.jpg",
-          "thumb": "photos/thumbs/2026-12-16-light-tunnel.jpg",
-          "caption": "The tunnel of lights",
-          "lat": 47.26819,
-          "lng": 11.39118
-        },
-        {
           "src": "photos/2026-12-16-light-tunnel-2.jpg",
           "thumb": "photos/thumbs/2026-12-16-light-tunnel-2.jpg",
           "caption": "Busy night at the Marktplatz",
@@ -2465,8 +2450,8 @@
       "share": "photos/2026-12-16-golden-roof-tree.jpg"
     }
   ],
-  "version": "1.39.03",
-  "updated": "Dec 17, 8:57 PM",
+  "version": "1.39.04",
+  "updated": "Dec 17, 9:40 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6532,5 +6517,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-17T19:57:19Z"
+  "updatedAt": "2026-12-17T20:40:20Z"
 }
