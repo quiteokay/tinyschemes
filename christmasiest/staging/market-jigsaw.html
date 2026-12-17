@@ -58,7 +58,6 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
   </div>
   <div class="tools">
     <button id="ghost">Faint picture</button>
-    <button id="edges">Edges first</button>
     <button id="restart">New game</button>
   </div>
 </div>
@@ -127,15 +126,8 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
   function home(p) { return [BX + p.c * PW - M, BY + p.r * PH - M]; }
   function move(p, x, y) { p.x = x; p.y = y; p.el.style.transform = "translate(" + x + "px," + y + "px)"; }
 
-  function scatter(list, edgesFirst) {
+  function scatter(list) {
     var tw = PLAYW, th = PLAYH - TRAYTOP, pw = PW + 2 * M, ph = PH + 2 * M;
-    if (edgesFirst) {
-      var isEdge = function (p) { return p.c === 0 || p.r === 0 || p.c === C - 1 || p.r === R - 1; };
-      list = list.filter(isEdge).concat(list.filter(function (p) { return !isEdge(p); }));
-      var cols = Math.max(1, Math.floor((tw - pw) / (PW * 1.02)) + 1), rows = Math.ceil(list.length / cols), stepY = Math.min(PH * .95, (th - ph) / Math.max(1, rows - 1));
-      list.forEach(function (p, i) { p.el.style.zIndex = ++zTop; move(p, (i % cols) * PW * 1.02 + 2, TRAYTOP + Math.floor(i / cols) * stepY); });
-      return;
-    }
     list.forEach(function (p) { p.el.style.zIndex = ++zTop; move(p, Math.random() * (tw - pw), TRAYTOP + Math.random() * Math.max(1, th - ph)); });
   }
 
@@ -148,7 +140,7 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
       var el = document.createElement("canvas"); el.className = "pc"; play.appendChild(el);
       var p = { c: c, r: r, el: el, done: false, x: 0, y: 0 }; p.g = [p]; pieces.push(p); render(p); bind(p);
     }
-    scatter(pieces.slice().sort(function () { return Math.random() - .5; }), false);
+    scatter(pieces.slice().sort(function () { return Math.random() - .5; }));
     placed = 0; done = false; t0 = 0; clearInterval(timer); $("win").classList.add("hidden");
     [].forEach.call($("size").children, function (b) { b.classList.toggle("on", +b.dataset.c === C); });
     stats();
@@ -248,7 +240,6 @@ canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition
   $("restart").onclick = newGame; $("again").onclick = newGame;
   $("look").onclick = function () { $("win").classList.add("hidden"); };
   $("ghost").onclick = function () { boardEl.classList.toggle("ghosted"); this.classList.toggle("on"); };
-  $("edges").onclick = function () { scatter(pieces.filter(function (p) { return !p.done && p.g.length === 1; }), true); };
   $("share").onclick = function () {
     var text = "I finished our " + C * R + "-piece Innsbruck Christmas market jigsaw in " + fmt(+$("win").dataset.secs) + " 🧩🎄";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
