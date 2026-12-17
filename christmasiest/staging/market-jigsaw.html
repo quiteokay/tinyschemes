@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#1a1410">
+<title>Jigsaw: Innsbruck Christmas Market (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1a1410; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touch-callout: none; }
+.app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: calc(8px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); max-width: 760px; margin: 0 auto; }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 21px/1.15 var(--serif); margin: 6px 0 6px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.stats { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+.stats span { opacity: .6; margin-left: 8px; }
+.seg { display: flex; background: rgba(255,255,255,.08); border-radius: 11px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 5px 9px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; opacity: .7; }
+.seg button.on { background: var(--gold); color: #1d2420; opacity: 1; }
+.play { position: relative; flex: 1; touch-action: none; }
+.board { position: absolute; left: 0; top: 0; border-radius: 6px; background: #0d0a08; box-shadow: inset 0 0 0 1px rgba(242,207,91,.35), 0 8px 24px rgba(0,0,0,.5); overflow: hidden; }
+.board .ghost { position: absolute; inset: 0; background-size: 100% 100%; opacity: 0; transition: opacity .2s; }
+.board.ghosted .ghost { opacity: .22; }
+.tray { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 12px; background: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 10px, rgba(255,255,255,.04) 10px 20px); border: 1px dashed rgba(255,255,255,.15); }
+canvas.pc { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; will-change: transform; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+canvas.pc.drag { filter: drop-shadow(0 8px 10px rgba(0,0,0,.6)); cursor: grabbing; }
+canvas.pc.done { filter: none; cursor: default; pointer-events: none; transition: transform .12s ease-out; }
+.tools { display: flex; gap: 6px; margin-top: 8px; }
+.tools button { flex: 1; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); border-radius: 12px; padding: 9px 4px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.tools button.on { background: rgba(242,207,91,.2); border-color: var(--gold); }
+.win { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: rgba(10,8,6,.5); padding: 20px; }
+.win .box { max-width: 340px; width: 100%; text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(36,28,22,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(242,207,91,.4); }
+.win h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 6px; color: var(--gold); }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1d2420; margin-top: 10px; }
+.btn.ghostbtn { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Jigsaw: Innsbruck Christmas Market</h1>
+  <div class="bar">
+    <div class="stats"><span style="margin:0;opacity:1" id="count">0 / 30</span><span id="time">0:00</span></div>
+    <div class="seg" id="size"><button data-c="4" data-r="3">12</button><button data-c="6" data-r="5">30</button><button data-c="8" data-r="6">48</button></div>
+  </div>
+  <div class="play" id="play">
+    <div class="board" id="board"><div class="ghost" id="ghostimg"></div></div>
+    <div class="tray" id="tray"></div>
+  </div>
+  <div class="tools">
+    <button id="ghost">Faint picture</button>
+    <button id="edges">Edges first</button>
+    <button id="restart">New game</button>
+  </div>
+</div>
+<div class="win hidden" id="win"><div class="box">
+  <h2>Fertig! (Done!)</h2>
+  <p id="wtext" style="margin:0 0 4px"></p>
+  <p id="wbest" style="margin:0;opacity:.8;font-size:14px"></p>
+  <button class="btn" id="again">Play again</button>
+  <button class="btn ghostbtn" id="share">Share my time</button>
+  <button class="btn ghostbtn" id="look">Look at the picture</button>
+</div></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var SRC = "img/innsbruck-market.jpg", IW = 1600, IH = 1200;
+  var img = new Image(); img.src = SRC;
+  var play = $("play"), boardEl = $("board"), trayEl = $("tray");
+  var C = 6, R = 5, pieces = [], BX, BY, BW, BH, PW, PH, M, PLAYW, PLAYH, TRAYTOP, placed, t0, timer, done, zTop = 10, hEdge, vEdge;
+  try { var sz = JSON.parse(localStorage.getItem("jigsawSize") || "null"); if (sz) { C = sz[0]; R = sz[1]; } } catch (e) {}
+  $("ghostimg").style.backgroundImage = "url(" + SRC + ")";
+  function fmt(x) { x = Math.round(x); return Math.floor(x / 60) + ":" + (x % 60 < 10 ? "0" : "") + (x % 60); }
+
+  // ---------- piece outlines ----------
+  // one tab, drawn along an edge: u runs along the edge (0..1), v sticks out (in units of the shorter piece side)
+  var TAB = [[.36, 0], [.42, 0, .40, .10, .36, .16], [.30, .26, .40, .30, .50, .30], [.60, .30, .70, .26, .64, .16], [.60, .10, .58, 0, .64, 0]];
+  function edge(ctx, x0, y0, x1, y1, nx, ny, sign, m) {
+    var dx = x1 - x0, dy = y1 - y0;
+    function P(u, v) { return [x0 + dx * u + nx * v * sign * m, y0 + dy * u + ny * v * sign * m]; }
+    if (!sign) { ctx.lineTo(x1, y1); return; }
+    var p = P(TAB[0][0], 0); ctx.lineTo(p[0], p[1]);
+    for (var i = 1; i < TAB.length; i++) { var a = P(TAB[i][0], TAB[i][1]), b = P(TAB[i][2], TAB[i][3]), c = P(TAB[i][4], TAB[i][5]); ctx.bezierCurveTo(a[0], a[1], b[0], b[1], c[0], c[1]); }
+    ctx.lineTo(x1, y1);
+  }
+  function outline(ctx, c, r, ox, oy) {
+    var m = Math.min(PW, PH), x = ox, y = oy, w = PW, h = PH;
+    var top = r === 0 ? 0 : -hEdge[r - 1][c], bot = r === R - 1 ? 0 : hEdge[r][c];
+    var left = c === 0 ? 0 : -vEdge[r][c - 1], right = c === C - 1 ? 0 : vEdge[r][c];
+    ctx.beginPath(); ctx.moveTo(x, y);
+    edge(ctx, x, y, x + w, y, 0, -1, top, m);
+    edge(ctx, x + w, y, x + w, y + h, 1, 0, right, m);
+    edge(ctx, x + w, y + h, x, y + h, 0, 1, bot, m);
+    edge(ctx, x, y + h, x, y, -1, 0, left, m);
+    ctx.closePath();
+  }
+
+  // ---------- layout ----------
+  function measure() {
+    PLAYW = play.clientWidth; PLAYH = play.clientHeight;
+    var maxBH = PLAYH * .5; BW = Math.min(PLAYW, maxBH * IW / IH); BH = BW * IH / IW;
+    BX = (PLAYW - BW) / 2; BY = 0; PW = BW / C; PH = BH / R; M = Math.ceil(Math.min(PW, PH) * .32) + 2;
+    boardEl.style.left = BX + "px"; boardEl.style.top = BY + "px"; boardEl.style.width = BW + "px"; boardEl.style.height = BH + "px";
+    TRAYTOP = BH + 10; trayEl.style.top = TRAYTOP + "px";
+  }
+  function render(p) {
+    var d = Math.min(2, window.devicePixelRatio || 1), cw = PW + 2 * M, ch = PH + 2 * M, cv = p.el;
+    cv.width = Math.ceil(cw * d); cv.height = Math.ceil(ch * d); cv.style.width = cw + "px"; cv.style.height = ch + "px";
+    var ctx = cv.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0);
+    outline(ctx, p.c, p.r, M, M); ctx.save(); ctx.clip();
+    var sx = IW / BW; // image pixels per screen pixel
+    ctx.drawImage(img, (p.c * PW - M) * sx, (p.r * PH - M) * sx, cw * sx, ch * sx, 0, 0, cw, ch);
+    ctx.restore();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,240,200,.35)"; outline(ctx, p.c, p.r, M - .5, M - .5); ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,.45)"; outline(ctx, p.c, p.r, M + .5, M + .5); ctx.stroke();
+  }
+  function home(p) { return [BX + p.c * PW - M, BY + p.r * PH - M]; }
+  function move(p, x, y) { p.x = x; p.y = y; p.el.style.transform = "translate(" + x + "px," + y + "px)"; }
+
+  function scatter(list, edgesFirst) {
+    var tw = PLAYW, th = PLAYH - TRAYTOP, pw = PW + 2 * M, ph = PH + 2 * M;
+    if (edgesFirst) {
+      var isEdge = function (p) { return p.c === 0 || p.r === 0 || p.c === C - 1 || p.r === R - 1; };
+      list = list.filter(isEdge).concat(list.filter(function (p) { return !isEdge(p); }));
+      var cols = Math.max(1, Math.floor((tw - pw) / (PW * 1.02)) + 1), rows = Math.ceil(list.length / cols), stepY = Math.min(PH * .95, (th - ph) / Math.max(1, rows - 1));
+      list.forEach(function (p, i) { p.el.style.zIndex = ++zTop; move(p, (i % cols) * PW * 1.02 + 2, TRAYTOP + Math.floor(i / cols) * stepY); });
+      return;
+    }
+    list.forEach(function (p) { p.el.style.zIndex = ++zTop; move(p, Math.random() * (tw - pw), TRAYTOP + Math.random() * Math.max(1, th - ph)); });
+  }
+
+  function newGame() {
+    pieces.forEach(function (p) { p.el.remove(); }); pieces = [];
+    measure();
+    hEdge = []; vEdge = [];
+    for (var r = 0; r < R; r++) { hEdge.push([]); vEdge.push([]); for (var c = 0; c < C; c++) { hEdge[r].push(Math.random() < .5 ? 1 : -1); vEdge[r].push(Math.random() < .5 ? 1 : -1); } }
+    for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+      var el = document.createElement("canvas"); el.className = "pc"; play.appendChild(el);
+      var p = { c: c, r: r, el: el, done: false, x: 0, y: 0 }; pieces.push(p); render(p); bind(p);
+    }
+    scatter(pieces.slice().sort(function () { return Math.random() - .5; }), false);
+    placed = 0; done = false; t0 = 0; clearInterval(timer); $("win").classList.add("hidden");
+    [].forEach.call($("size").children, function (b) { b.classList.toggle("on", +b.dataset.c === C); });
+    stats();
+  }
+  function stats() { $("count").textContent = placed + " / " + C * R; $("time").textContent = fmt(t0 ? (performance.now() - t0) / 1000 : 0); }
+
+  // ---------- dragging ----------
+  function bind(p) {
+    var drag = null;
+    p.el.addEventListener("pointerdown", function (e) {
+      if (p.done || done) return;
+      // only grab where the piece actually is, so overlapping neighbours can be picked
+      var r = p.el.getBoundingClientRect(), lx = e.clientX - r.left, ly = e.clientY - r.top, ctx = p.el.getContext("2d"), d = p.el.width / r.width;
+      try { if (ctx.getImageData(Math.floor(lx * d), Math.floor(ly * d), 1, 1).data[3] < 20) { passThrough(e, p); return; } } catch (er) {}
+      e.preventDefault(); grab(p, e);
+    });
+  }
+  function passThrough(e, skip) { // find the topmost other piece under the finger
+    var best = null;
+    pieces.forEach(function (q) {
+      if (q === skip || q.done) return; var r = q.el.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      var d = q.el.width / r.width; try { if (q.el.getContext("2d").getImageData(Math.floor((e.clientX - r.left) * d), Math.floor((e.clientY - r.top) * d), 1, 1).data[3] < 20) return; } catch (er) {}
+      if (!best || +q.el.style.zIndex > +best.el.style.zIndex) best = q;
+    });
+    if (best) { e.preventDefault(); grab(best, e); }
+  }
+  var active = null;
+  function grab(p, e) {
+    if (!t0) { t0 = performance.now(); timer = setInterval(stats, 500); }
+    try { p.el.setPointerCapture(e.pointerId); } catch (er) {}
+    var pr = play.getBoundingClientRect();
+    active = { p: p, id: e.pointerId, dx: e.clientX - pr.left - p.x, dy: e.clientY - pr.top - p.y };
+    // lift the piece above the finger a little so it isn't hidden under it
+    active.dy += Math.min(28, PH * .5);
+    p.el.style.zIndex = ++zTop; p.el.classList.add("drag");
+    dragTo(e);
+  }
+  function dragTo(e) {
+    if (!active) return; var pr = play.getBoundingClientRect(), p = active.p;
+    var x = e.clientX - pr.left - active.dx, y = e.clientY - pr.top - active.dy;
+    x = Math.max(-M, Math.min(PLAYW - PW - M, x)); y = Math.max(-M, Math.min(PLAYH - PH - M, y));
+    move(p, x, y);
+  }
+  window.addEventListener("pointermove", function (e) { if (active && e.pointerId === active.id) dragTo(e); });
+  function drop(e) {
+    if (!active || e.pointerId !== active.id) return; var p = active.p; active = null; p.el.classList.remove("drag");
+    var h = home(p);
+    if (Math.abs(p.x - h[0]) < PW * .28 && Math.abs(p.y - h[1]) < PH * .28) {
+      p.done = true; p.el.classList.add("done"); p.el.style.zIndex = 1; move(p, h[0], h[1]); placed++; click(); stats();
+      if (placed === C * R) win();
+    }
+  }
+  window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
+
+  var AC; function click() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = "triangle"; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(350, t + .07); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .1); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .12); } catch (er) {} }
+  function chime() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); [659.25, 783.99, 987.77, 1318.5].forEach(function (f, i) { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * .13; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.14, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .8); }); } catch (er) {} }
+
+  function win() {
+    done = true; clearInterval(timer); var secs = (performance.now() - t0) / 1000; chime();
+    var key = "jigsawBest" + C * R, b = 0; try { b = +localStorage.getItem(key) || 0; } catch (er) {}
+    var isBest = !b || secs < b; if (isBest) { b = secs; try { localStorage.setItem(key, String(secs)); localStorage.setItem("jigsawBest", String(secs)); } catch (er) {} }
+    $("wtext").textContent = "You finished the " + C * R + "-piece Innsbruck Christmas market in " + fmt(secs) + ".";
+    $("wbest").textContent = isBest ? "🏆 New best for " + C * R + " pieces!" : "Best for " + C * R + " pieces: " + fmt(b);
+    $("win").dataset.secs = secs; setTimeout(function () { $("win").classList.remove("hidden"); }, 700);
+  }
+
+  $("size").addEventListener("click", function (e) { var c = +e.target.dataset.c, r = +e.target.dataset.r; if (!c || c === C) return; C = c; R = r; try { localStorage.setItem("jigsawSize", JSON.stringify([C, R])); } catch (er) {} newGame(); });
+  $("restart").onclick = newGame; $("again").onclick = newGame;
+  $("look").onclick = function () { $("win").classList.add("hidden"); };
+  $("ghost").onclick = function () { boardEl.classList.toggle("ghosted"); this.classList.toggle("on"); };
+  $("edges").onclick = function () { scatter(pieces.filter(function (p) { return !p.done; }), true); };
+  $("share").onclick = function () {
+    var text = "I finished our " + C * R + "-piece Innsbruck Christmas market jigsaw in " + fmt(+$("win").dataset.secs) + " 🧩🎄";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+  var rt; addEventListener("resize", function () {
+    clearTimeout(rt); rt = setTimeout(function () {
+      var oldBW = BW, oldTT = TRAYTOP, oldBX = BX; measure(); var k = BW / oldBW;
+      pieces.forEach(function (p) { render(p); if (p.done) { var h = home(p); move(p, h[0], h[1]); } else move(p, Math.min(PLAYW - PW - M, (p.x - oldBX) * k + BX), p.y > oldTT - M ? TRAYTOP + (p.y - oldTT) * k : p.y * k); });
+    }, 150);
+  });
+
+  if (img.complete) newGame(); else img.onload = newGame;
+})();
+</script>
+</body>
+</html>
