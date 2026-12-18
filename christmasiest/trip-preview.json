@@ -2639,11 +2639,19 @@
           "story": "We came back right before the market closed at 8, and a stall owner walked up and just handed it to us. A Tyrolean fried-dough round, thin in the middle and puffy at the edges, dusted with sugar."
         }
       ],
-      "share": "photos/2026-12-17-colorful-houses.jpg"
+      "share": "photos/2026-12-17-colorful-houses.jpg",
+      "games": [
+        {
+          "title": "Bergisel Jump",
+          "sub": "Fly off Innsbruck's Bergisel ski jump at night. Lean forward to fly farther, grab the golden-roof chocolates, dodge the alpine choughs and stick the Telemark landing. Lean too hard and you tumble into the snow.",
+          "src": "staging/bergisel-jump.html?embed=1",
+          "photo": "photos/thumbs/2026-12-16-bergisel-night.jpg"
+        }
+      ]
     }
   ],
-  "version": "1.42.04",
-  "updated": "Dec 18, 10:18 AM",
+  "version": "1.42.05",
+  "updated": "Dec 18, 10:39 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6725,5 +6733,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T09:18:23Z"
+  "updatedAt": "2026-12-18T09:39:33Z"
 }
