@@ -2649,15 +2649,15 @@
       "games": [
         {
           "title": "Glacier Hop",
-          "sub": "Help Innsbruck's mossy giant hop through the glaciers. Each glacier you clear is a point. Watch out for the Föhn wind.",
+          "sub": "Help Innsbruck's mossy giant hop through the glaciers. Each glacier you clear is a point.",
           "src": "staging/glacier-hop.html?embed=1",
           "photo": "photos/thumbs/2026-12-17-mossy-giant.jpg"
         }
       ]
     }
   ],
-  "version": "1.44.05",
-  "updated": "Dec 18, 2:07 PM",
+  "version": "1.44.06",
+  "updated": "Dec 18, 2:34 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6739,5 +6739,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T13:07:32Z"
+  "updatedAt": "2026-12-18T13:34:53Z"
 }
