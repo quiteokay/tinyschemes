@@ -42,9 +42,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   <p>Help Innsbruck's mossy giant hop through the glaciers.</p>
   <ul>
     <li><b>Tap</b> to hop. He's a giant, so he's heavy.</li>
-    <li>Squeeze through the gaps in the ice. Each glacier you pass is a point.</li>
-    <li>Grab a golden <b>Kiachl</b> for 3 bonus points.</li>
-    <li>Watch out for the <b>funicular</b>, the <b>alpine choughs</b> and the <b>Föhn</b> wind.</li>
+    <li>Squeeze through the gaps in the ice. Each glacier you clear is a point.</li>
+    <li>Later on, watch out for the <b>Föhn</b> wind. The windsock warns you which way it'll push.</li>
   </ul>
   <p class="small" id="ibest"></p>
   <button class="btn" id="go">Hopp! (Let's go!)</button>
@@ -111,12 +110,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     var tw = { x: nextX, y: y, gap: gap, w: 78, done: false, cracks: cracks, ic: [] };
     for (k = 0; k < 6; k++) tw.ic.push([6 + k * 12 + r() * 5, 8 + r() * 16]);
     towers.push(tw);
-    if (Math.random() < .42) extras.push({ k: "kiachl", x: nextX + tw.w / 2, y: y + (Math.random() - .5) * (gap - 70), got: false, a: Math.random() * 6 });
     var spacing = 250;
-    // the Hungerburg funicular rides a track between some towers
-    if (passed + towers.length > 5 && Math.random() < .2) extras.push({ k: "car", x: nextX + tw.w + spacing / 2, ph: Math.random() * 6, len: 150 });
-    // alpine choughs fly straight at you
-    if (passed + towers.length > 8 && Math.random() < .25) extras.push({ k: "bird", x: nextX + tw.w + spacing * .6 + 300, y: y + (Math.random() - .5) * gap * .6, ph: Math.random() * 6 });
     nextX += spacing;
   }
 
@@ -130,7 +124,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     if (slide) o.frequency.exponentialRampToValueAtTime(slide, n + d); g.gain.setValueAtTime(vol || .12, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d);
   }
   function hopSnd() { tone(150, .16, "triangle", .22, 260); }
-  function passSnd() { tone(880, .07, "sine", .06); }
+  function passSnd() { tone(988, .09, "triangle", .13); setTimeout(function () { tone(1319, .14, "triangle", .11); }, 60); }
   function dingSnd() { tone(1320, .16, "sine", .1); setTimeout(function () { tone(1760, .22, "sine", .09); }, 70); }
   function thudSnd() { tone(90, .45, "sine", .35, 40); tone(60, .5, "triangle", .2, 35); }
   function windSnd() { tone(300, .9, "sawtooth", .025, 160); }
@@ -379,7 +373,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     S = "end"; var nb = score > best; if (nb) { best = score; lsSet("glacierBest", String(score)); }
     $("escore").textContent = score;
     var why = { ice: "He bonked into the glacier", car: "The funicular got him", bird: "An alpine chough knocked him down", snow: "He flopped into the snow" }[G.why] || "Bumm";
-    $("etext").textContent = why + " after " + passed + (passed === 1 ? " glacier" : " glaciers") + (kiachl ? ", with " + kiachl + " Kiachl" : "") + ".";
+    $("etext").textContent = why + " after " + passed + (passed === 1 ? " glacier" : " glaciers") + ".";
     $("ebest").textContent = nb ? "🏆 New best!" : "Best: " + best;
     last = { score: score, passed: passed, kiachl: kiachl };
     showBest(); $("end").classList.remove("hidden");
@@ -387,7 +381,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   $("go").onclick = begin; $("again").onclick = begin;
   $("share").onclick = function () {
     if (!last) return;
-    var text = "The mossy giant of Innsbruck hopped " + last.passed + (last.passed === 1 ? " glacier" : " glaciers") + (last.kiachl ? " and grabbed " + last.kiachl + " Kiachl" : "") + ": " + last.score + " points 🧊🌿";
+    var text = "The mossy giant of Innsbruck hopped " + last.passed + (last.passed === 1 ? " glacier" : " glaciers") + " 🧊🌿";
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; }, function () {});
   };

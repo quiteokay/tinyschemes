@@ -2649,15 +2649,15 @@
       "games": [
         {
           "title": "Glacier Hop",
-          "sub": "Help Innsbruck's mossy giant hop through the glaciers. Grab the golden Kiachl and watch out for the funicular, the alpine choughs and the Föhn wind.",
+          "sub": "Help Innsbruck's mossy giant hop through the glaciers. Each glacier you clear is a point. Watch out for the Föhn wind.",
           "src": "staging/glacier-hop.html?embed=1",
           "photo": "photos/thumbs/2026-12-17-mossy-giant.jpg"
         }
       ]
     }
   ],
-  "version": "1.44.02",
-  "updated": "Dec 18, 1:37 PM",
+  "version": "1.44.03",
+  "updated": "Dec 18, 1:45 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6739,5 +6739,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T12:37:19Z"
+  "updatedAt": "2026-12-18T12:45:38Z"
 }
