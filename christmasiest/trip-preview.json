@@ -2530,7 +2530,7 @@
           "caption": "A mini car in front of a giant mountain",
           "lat": 47.2712,
           "lng": 11.3956,
-          "story": "That little box is an Opel Rocks Electric, a two-seat electric microcar about 2.4 m long that tops out at 45 km/h (a twin of the Citroën Ami). Behind it rises the Nordkette, Innsbruck's snowy wall of the Karwendel, with peaks around 2,300 m. The Hungerburg funicular's track climbs the wooded slope below it."
+          "story": "That little box is an Opel Rocks Electric, a two-seat electric microcar about 2.4 m long that tops out at 45 km/h (a twin of the Citroën Ami). Behind it rises the Nordkette, Innsbruck's snowy wall of the Karwendel, with peaks around 2,300 m."
         },
         {
           "src": "photos/2026-12-17-inn-river.jpg",
@@ -2544,13 +2544,6 @@
           "src": "photos/2026-12-17-crystal-tree-sun.jpg",
           "thumb": "photos/thumbs/2026-12-17-crystal-tree-sun.jpg",
           "caption": "The crystal tree in the winter sun",
-          "lat": 47.2687,
-          "lng": 11.3912
-        },
-        {
-          "src": "photos/2026-12-17-inn-sunset.jpg",
-          "thumb": "photos/thumbs/2026-12-17-inn-sunset.jpg",
-          "caption": "Sun over the river",
           "lat": 47.2687,
           "lng": 11.3912
         },
@@ -2569,7 +2562,7 @@
           "caption": "Snowmen in a snow globe",
           "lat": 47.2684,
           "lng": 11.3916,
-          "loop": "photos/2026-12-17-snow-globe-loop.mp4"
+          "loop": "photos/2026-12-17-snow-globe-loop2.mp4"
         },
         {
           "src": "photos/2026-12-17-carol-lantern.jpg",
@@ -2585,7 +2578,7 @@
           "caption": "Spiral potatoes and corn on the cob",
           "lat": 47.2682,
           "lng": 11.3918,
-          "story": "Cash only, with the Nordkette as a backdrop."
+          "story": "At the Marktplatz market by the Inn, with the Nordkette as a backdrop."
         },
         {
           "src": "photos/2026-12-17-max-moritz.jpg",
@@ -2613,16 +2606,18 @@
         {
           "src": "photos/2026-12-17-golden-roof.jpg",
           "thumb": "photos/thumbs/2026-12-17-golden-roof.jpg",
-          "caption": "The Golden Roof, up close",
+          "caption": "The Golden Roof",
           "lat": 47.26857,
-          "lng": 11.39325
+          "lng": 11.39325,
+          "story": "Innsbruck's most famous landmark. Emperor Maximilian I had it built between 1497 and 1500: a balcony topped with 2,657 fire-gilded copper shingles, where he and his court watched tournaments and festivals in the square below."
         },
         {
           "src": "photos/2026-12-17-reindeer-window.jpg",
           "thumb": "photos/thumbs/2026-12-17-reindeer-window.jpg",
           "caption": "Christmas with a Nordkette view",
           "lat": 47.265,
-          "lng": 11.395
+          "lng": 11.395,
+          "story": "The view from inside the Kaufhaus Tyrol mall on Maria-Theresien-Straße, which had live carolers singing."
         },
         {
           "src": "photos/2026-12-17-schlipfkrapfen.jpg",
@@ -2652,8 +2647,8 @@
       ]
     }
   ],
-  "version": "1.42.07",
-  "updated": "Dec 18, 12:12 PM",
+  "version": "1.42.08",
+  "updated": "Dec 18, 12:56 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6735,5 +6730,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T11:12:35Z"
+  "updatedAt": "2026-12-18T11:56:41Z"
 }
