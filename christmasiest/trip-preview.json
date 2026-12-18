@@ -2446,8 +2446,8 @@
       "date": "2026-12-17",
       "place": "innsbruck",
       "title": "Giants, a funicular and the colorful houses",
-      "lede": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn, then Schlipfkrapfen for dinner and a Kiachl at the Wilten market.",
-      "text": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn, then Schlipfkrapfen for dinner and a Kiachl at the Wilten market.",
+      "lede": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn. Dinner at the Wilten market just after it opened, and back again right before it closed for a surprise free Kiachl.",
+      "text": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn. Dinner at the Wilten market just after it opened, and back again right before it closed for a surprise free Kiachl.",
       "stops": [
         {
           "name": "Giants' Alley & Fairy Tale Lane",
@@ -2625,25 +2625,25 @@
         {
           "src": "photos/2026-12-17-schlipfkrapfen.jpg",
           "thumb": "photos/thumbs/2026-12-17-schlipfkrapfen.jpg",
-          "caption": "Homemade East Tyrolean Schlipfkrapfen, from Grandma's recipe",
-          "lat": 47.2684,
-          "lng": 11.3916,
+          "caption": "Dinner at the Wilten market: homemade East Tyrolean Schlipfkrapfen, from Grandma's recipe",
+          "lat": 47.259,
+          "lng": 11.399,
           "story": "Half-moon pasta filled with potato and curd cheese, topped with cheese and chives. With a Tegernseer Hell and two Fizzers for dessert."
         },
         {
           "src": "photos/2026-12-17-kiachl.jpg",
           "thumb": "photos/thumbs/2026-12-17-kiachl.jpg",
-          "caption": "A Kiachl at the Wilten market",
+          "caption": "A free Kiachl at the Wilten market",
           "lat": 47.259,
           "lng": 11.399,
-          "story": "A Tyrolean fried-dough round, thin in the middle and puffy at the edges, dusted with sugar."
+          "story": "We came back right before the market closed at 8, and a stall owner walked up and just handed it to us. A Tyrolean fried-dough round, thin in the middle and puffy at the edges, dusted with sugar."
         }
       ],
       "share": "photos/2026-12-17-colorful-houses.jpg"
     }
   ],
-  "version": "1.42.03",
-  "updated": "Dec 18, 10:17 AM",
+  "version": "1.42.04",
+  "updated": "Dec 18, 10:18 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6725,5 +6725,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T09:17:19Z"
+  "updatedAt": "2026-12-18T09:18:23Z"
 }
