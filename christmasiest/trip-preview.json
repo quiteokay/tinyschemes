@@ -2568,14 +2568,16 @@
           "thumb": "photos/thumbs/2026-12-17-snow-globe.jpg",
           "caption": "Snowmen in a snow globe",
           "lat": 47.2684,
-          "lng": 11.3916
+          "lng": 11.3916,
+          "loop": "photos/2026-12-17-snow-globe-loop.mp4"
         },
         {
           "src": "photos/2026-12-17-carol-lantern.jpg",
           "thumb": "photos/thumbs/2026-12-17-carol-lantern.jpg",
           "caption": "Carolers in a glitter lantern",
           "lat": 47.2684,
-          "lng": 11.3916
+          "lng": 11.3916,
+          "loop": "photos/2026-12-17-carol-lantern-loop.mp4"
         },
         {
           "src": "photos/2026-12-17-spiral-potatoes.jpg",
@@ -2650,8 +2652,8 @@
       ]
     }
   ],
-  "version": "1.42.06",
-  "updated": "Dec 18, 12:09 PM",
+  "version": "1.42.07",
+  "updated": "Dec 18, 12:12 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6733,5 +6735,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T11:09:09Z"
+  "updatedAt": "2026-12-18T11:12:35Z"
 }
