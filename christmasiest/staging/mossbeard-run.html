@@ -75,7 +75,7 @@ h1 { font: 700 22px/1.15 var(--serif); margin: 6px 0 8px; }
 
   var st, best = 0; try { best = +localStorage.getItem("mossbeardBest") || 0; } catch (e) {}
   function reset() {
-    st = { t: 0, x: 0, y: G, vy: 0, air: false, jumps: 0, hold: false, obs: [], gaps: [], next: 520, alive: true, deadT: 0, parts: [], zone: 0, banner: { text: "Altstadt", t: 2.2 }, flakes: [] };
+    st = { t: 0, x: 0, y: G, vy: 0, air: false, jumps: 0, hold: false, obs: [], gaps: [], next: 1100, alive: true, deadT: 0, parts: [], zone: 0, banner: { text: "Altstadt", t: 2.2 }, flakes: [] };
     for (var i = 0; i < 60; i++) st.flakes.push({ x: Math.random() * 1400, y: Math.random() * VH, s: .5 + Math.random() * 1.5 });
   }
   reset();
