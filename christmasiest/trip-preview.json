@@ -2446,8 +2446,8 @@
       "date": "2026-12-17",
       "place": "innsbruck",
       "title": "Giants, a funicular and the colorful houses",
-      "lede": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn, then Schlipfkrapfen for dinner.",
-      "text": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn, then Schlipfkrapfen for dinner.",
+      "lede": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn, then Schlipfkrapfen for dinner and a Kiachl at the Wilten market.",
+      "text": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn, then Schlipfkrapfen for dinner and a Kiachl at the Wilten market.",
       "stops": [
         {
           "name": "Giants' Alley & Fairy Tale Lane",
@@ -2629,13 +2629,21 @@
           "lat": 47.2684,
           "lng": 11.3916,
           "story": "Half-moon pasta filled with potato and curd cheese, topped with cheese and chives. With a Tegernseer Hell and two Fizzers for dessert."
+        },
+        {
+          "src": "photos/2026-12-17-kiachl.jpg",
+          "thumb": "photos/thumbs/2026-12-17-kiachl.jpg",
+          "caption": "A Kiachl at the Wilten market",
+          "lat": 47.259,
+          "lng": 11.399,
+          "story": "A Tyrolean fried-dough round, thin in the middle and puffy at the edges, dusted with sugar."
         }
       ],
       "share": "photos/2026-12-17-colorful-houses.jpg"
     }
   ],
-  "version": "1.42.02",
-  "updated": "Dec 18, 10:07 AM",
+  "version": "1.42.03",
+  "updated": "Dec 18, 10:17 AM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -2828,6 +2836,14 @@
       "name": "Hungerburg, Innsbruck",
       "lat": 47.2858,
       "lng": 11.3992,
+      "dates": [
+        "2026-12-17"
+      ]
+    },
+    {
+      "name": "Wilten (Wiltener Platzl), Innsbruck",
+      "lat": 47.259,
+      "lng": 11.399,
       "dates": [
         "2026-12-17"
       ]
@@ -6709,5 +6725,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T09:07:54Z"
+  "updatedAt": "2026-12-18T09:17:19Z"
 }
