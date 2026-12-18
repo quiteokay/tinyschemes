@@ -280,8 +280,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
       ctx.fillStyle = "rgba(10,20,40," + (.1 + dark * .55) + ")"; ctx.fillRect(X, base - h[2], h[1], h[2]);
       ctx.fillStyle = "#8a4a3a"; ctx.beginPath(); ctx.moveTo(X - 2, base - h[2]); ctx.lineTo(X + h[1] / 2, base - h[2] - 14 - h[4] * 10); ctx.lineTo(X + h[1] + 2, base - h[2]); ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.moveTo(X + h[1] * .2, base - h[2] - 4); ctx.lineTo(X + h[1] / 2, base - h[2] - 12 - h[4] * 10); ctx.lineTo(X + h[1] * .8, base - h[2] - 4); ctx.fill();
-      for (wy = base - h[2] + 12; wy < base - 16; wy += 20) for (wx = X + 6; wx < X + h[1] - 8; wx += 12) {
-        var lit = p > .45 && ((wx * 7 + wy * 3 + rep) % 5) > 1; ctx.fillStyle = lit ? "rgba(255,214,130," + Math.min(.95, (p - .45) * 3) * (.85 + .15 * Math.sin(t * 2 + wx)) + ")" : "rgba(40,60,90,.45)"; ctx.fillRect(wx, wy, 5, 8);
+      // each window has its own fixed switch-on point, so they light up one by one from dusk into night
+      for (var row = 0, wy = base - h[2] + 12; wy < base - 16; wy += 20, row++) for (var col = 0, wx = X + 6; wx < X + h[1] - 8; wx += 12, col++) {
+        ctx.fillStyle = "rgba(40,60,90,.45)"; ctx.fillRect(wx, wy, 5, 8);
+        var seed = Math.sin(i * 91.7 + row * 12.9 + col * 47.3) * 43758.5, r1 = seed - Math.floor(seed);
+        if (r1 > .78) continue; // some rooms stay dark all night
+        var on = .38 + r1 * .5, a = Math.max(0, Math.min(1, (p - on) / .025));
+        if (a > 0) { ctx.fillStyle = "rgba(255,214,130," + (.9 * a) + ")"; ctx.fillRect(wx, wy, 5, 8); }
       }
     }
     if (p > .6) { var tx = (LW * .78 - scroll * .3 % (LW + 200) + LW + 200) % (LW + 200) - 100, gl = ctx.createRadialGradient(tx, base - 40, 0, tx, base - 40, 70); gl.addColorStop(0, "rgba(190,230,255," + (p - .6) * 1.6 + ")"); gl.addColorStop(1, "rgba(190,230,255,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(tx, base - 40, 70, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(220,245,255," + (p - .6) * 2.2 + ")"; ctx.beginPath(); ctx.moveTo(tx, base - 95); ctx.lineTo(tx + 24, base - 8); ctx.lineTo(tx - 24, base - 8); ctx.fill(); for (i = 0; i < 6; i++) { ctx.fillStyle = "rgba(255,255,255," + (.5 + .5 * Math.sin(t * 4 + i * 2)) * (p - .6) * 2.5 + ")"; ctx.fillRect(tx - 14 + (i * 37 % 28), base - 80 + i * 12, 2, 2); } }
