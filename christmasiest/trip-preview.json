@@ -2612,6 +2612,14 @@
           "story": "Innsbruck's most famous landmark. Emperor Maximilian I had it built between 1497 and 1500: a balcony topped with 2,657 fire-gilded copper shingles, where he and his court watched tournaments and festivals in the square below."
         },
         {
+          "src": "photos/2026-12-17-krampus.jpg",
+          "thumb": "photos/thumbs/2026-12-17-krampus.jpg",
+          "caption": "Krampus in a shop window",
+          "lat": 47.2682,
+          "lng": 11.3932,
+          "story": "St. Nicholas's dark companion from Alpine folklore. While St. Nicholas rewards the good kids, Krampus punishes the naughty ones. On the night of December 5, people in fur costumes and masks like these parade through Tyrol's towns. The masks are hand-carved and often topped with real goat or ram horns."
+        },
+        {
           "src": "photos/2026-12-17-reindeer-window.jpg",
           "thumb": "photos/thumbs/2026-12-17-reindeer-window.jpg",
           "caption": "Christmas with a Nordkette view",
@@ -2647,8 +2655,8 @@
       ]
     }
   ],
-  "version": "1.42.08",
-  "updated": "Dec 18, 12:56 PM",
+  "version": "1.42.09",
+  "updated": "Dec 18, 1:12 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6730,5 +6738,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T11:56:41Z"
+  "updatedAt": "2026-12-18T12:12:38Z"
 }
