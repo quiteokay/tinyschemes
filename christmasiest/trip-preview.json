@@ -2586,7 +2586,8 @@
           "caption": "Max & Moritz, up to no good again",
           "lat": 47.268,
           "lng": 11.3926,
-          "story": "The two rascals from Wilhelm Busch's 1865 picture story are fishing a roast chicken out of the chimney."
+          "story": "The two rascals from Wilhelm Busch's 1865 picture story are fishing a roast chicken out of the chimney.",
+          "loop": "photos/2026-12-17-max-moritz-loop.mp4"
         },
         {
           "src": "photos/2026-12-17-munding-advent.jpg",
@@ -2655,8 +2656,8 @@
       ]
     }
   ],
-  "version": "1.42.09",
-  "updated": "Dec 18, 1:12 PM",
+  "version": "1.42.10",
+  "updated": "Dec 18, 1:14 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6738,5 +6739,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T12:12:38Z"
+  "updatedAt": "2026-12-18T12:14:02Z"
 }
