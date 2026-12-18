@@ -142,7 +142,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
   // ---------- input ----------
   function hop() {
-    if (S === "ready") { S = "play"; }
+    if (S === "ready") { S = "play"; towers = []; nextX = scroll + LW + 160; } // the first glacier always starts off-screen, however long you waited
     if (S !== "play") return;
     G.vy = -505; G.flap = 1; hopSnd();
     for (var k = 0; k < 4; k++) parts.push({ x: G.x - 4 + Math.random() * 8, y: G.y - 20 + Math.random() * 10, vx: -60 - Math.random() * 60, vy: -40 + Math.random() * 120, life: .7, c: Math.random() < .5 ? "#6f9a3a" : "#8fbf4a", s: 3 + Math.random() * 3 });
