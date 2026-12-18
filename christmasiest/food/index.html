@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>What We Ate · The Christmasiest Trip</title>
+<meta property="og:title" content="What We Ate on the Christmasiest Trip">
+<meta property="og:description" content="Every meal, snack and mug of Glühwein from Prague to Innsbruck.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #fbf6ee; --card: #ffffff; --fg: #2a211b; --muted: #7a6a5c; --accent: #b3261e; --gold: #c08a1e; --line: #eadfce; --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17120f; --card: #221b16; --fg: #f3ebe1; --muted: #b5a492; --accent: #ef6b5f; --gold: #e3b24a; --line: #3a2f27; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--sans); padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 1080px; margin: 0 auto; }
+.back { display: inline-block; margin: 16px 0 0; color: var(--muted); text-decoration: none; font-size: 14px; }
+header { text-align: center; padding: 28px 0 8px; }
+.kicker { font: 600 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(36px, 8vw, 60px)/1.02 var(--serif); margin: 8px 0 10px; text-wrap: balance; }
+h1 em { font-style: italic; font-weight: 500; color: var(--gold); }
+.lede { max-width: 34em; margin: 0 auto; color: var(--muted); font-size: 16px; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 6px; }
+.stats span { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+.stats b { color: var(--fg); }
+nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin: 10px -16px 0; padding: 10px 16px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+nav::-webkit-scrollbar { display: none; }
+nav a { flex: none; text-decoration: none; color: var(--fg); font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+section { padding-top: 26px; scroll-margin-top: 60px; }
+section h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 2px; }
+section .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.grid { columns: 3 300px; column-gap: 16px; }
+.card { break-inside: avoid; margin: 0 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.card button { display: block; width: 100%; padding: 0; border: 0; background: #ddd; cursor: zoom-in; }
+.card img { display: block; width: 100%; height: auto; }
+.card .txt { padding: 12px 14px 14px; }
+.card .date { font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+.card h3 { font: 600 18px/1.25 var(--serif); margin: 3px 0 4px; text-wrap: balance; }
+.card p { margin: 0; font-size: 14.5px; color: color-mix(in srgb, var(--fg) 82%, var(--bg)); }
+footer { text-align: center; color: var(--muted); font-size: 13px; padding-top: 30px; }
+footer a { color: var(--muted); }
+#lb { position: fixed; inset: 0; z-index: 20; background: rgba(10,8,6,.94); display: grid; place-items: center; padding: 16px; }
+#lb[hidden] { display: none; }
+#lb img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
+#lb .cap { color: #f3ebe1; text-align: center; margin-top: 10px; font: 600 17px var(--serif); max-width: 40em; }
+#lb .x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 20px; cursor: pointer; }
+#lb .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 999px; width: 44px; height: 44px; font-size: 22px; cursor: pointer; }
+#lb .prev { left: 10px; } #lb .next { right: 10px; }
+.loading { text-align: center; color: var(--muted); padding: 40px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← The Christmasiest Trip</a>
+  <header>
+    <div class="kicker">The Christmasiest Trip · Dec 2026</div>
+    <h1>What we <em>ate</em></h1>
+    <p class="lede">Every meal, market snack and mug of punch from Prague to Innsbruck, with what we wrote about it at the time.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+  <nav id="nav"></nav>
+  <main id="main"><p class="loading">Setting the table…</p></main>
+  <footer>Tap any photo to see it full size. <a href="../">Back to the whole trip</a>.</footer>
+</div>
+<div id="lb" hidden><button class="x" aria-label="Close">✕</button><button class="nav prev" aria-label="Previous">‹</button><button class="nav next" aria-label="Next">›</button><figure style="margin:0;text-align:center"><img alt=""><figcaption class="cap"></figcaption></figure></div>
+<script>
+(function () {
+  // the food and drink photos, in trip order (filenames from the trip page, so captions stay in sync)
+  var FOOD = [
+    "2026-12-04-waffle-pulled-beef", "2026-12-04-waffle-duck-pumpkin", "2026-12-04-taiyaki-softserve",
+    "2026-12-05-klobasa", "2026-12-05-san-carlo-pizza", "2026-12-05-san-carlo-lasagna",
+    "2026-12-06-ham-and-bean-soup", "2026-12-06-thai-soup", "2026-12-06-thai-noodles", "2026-12-06-buchticky",
+    "2026-12-07-vytopna-burgers", "2026-12-07-lokum", "2026-12-07-punch-stall", "2026-12-07-gingerbread-punch-cup", "2026-12-07-kofola", "2026-12-07-trdelnik-stall",
+    "2026-12-08-family-kitchen-iced-coffee", "2026-12-08-family-kitchen-platter", "2026-12-08-family-kitchen-noodles", "2026-12-08-beer-flight", "2026-12-08-goulash-dumplings", "2026-12-08-burger-and-goulash",
+    "2026-12-09-soup-with-a-view", "2026-12-09-laolao-noodles", "2026-12-09-laolao-beef-soup",
+    "2026-12-10-kaiserschmarrn-plum", "2026-12-10-kasespatzle", "2026-12-10-sette-pizza",
+    "2026-12-11-shiso-burger",
+    "2026-12-12-carrot-ginger-bread-bowl-v2", "2026-12-12-motto-am-fluss", "2026-12-12-chocolate-tools-v2", "2026-12-12-kaiserliche-suende", "2026-12-12-belvedere-punsch-selfie-v2", "2026-12-12-mtp-punsch-v2", "2026-12-12-heidi-zoepfe-v2", "2026-12-12-strudel-v2", "2026-12-12-hongshao-lamian-v2",
+    "2026-12-13-stiegl-weisse",
+    "2026-12-14-almdudler",
+    "2026-12-15-lunch", "2026-12-15-lucky-pigs", "2026-12-15-market-mug", "2026-12-15-salzburger-nockerl", "2026-12-15-beer-hall-dinner",
+    "2026-12-16-kasspatzln", "2026-12-16-lebkuchen",
+    "2026-12-17-spiral-potatoes", "2026-12-17-schlipfkrapfen", "2026-12-17-kiachl"
+  ];
+  var CITIES = [
+    { id: "prague", name: "Prague", from: "2026-12-03", to: "2026-12-08", sub: "Waffles, pho, goulash and lunch delivered by model train" },
+    { id: "vienna", name: "Vienna", from: "2026-12-09", to: "2026-12-12", sub: "Kaiserschmarrn, strudel and a thimble-sized Imperial Sin" },
+    { id: "hallstatt", name: "Hallstatt", from: "2026-12-13", to: "2026-12-14", sub: "Lakeside trout and Austria's favorite soft drink" },
+    { id: "salzburg", name: "Salzburg", from: "2026-12-15", to: "2026-12-15", sub: "Nockerl, marzipan pigs and a monastery beer hall" },
+    { id: "innsbruck", name: "Innsbruck", from: "2026-12-16", to: "2026-12-17", sub: "Cheese spätzle, Grandma's Schlipfkrapfen and a free Kiachl" }
+  ];
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function stem(src) { return (src || "").split("/").pop().replace(/\.[a-z0-9]+$/i, ""); }
+  function niceDate(d) { var dt = new Date(d + "T12:00:00"); return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+  var items = [];
+  fetch("../trip.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (T) {
+    var byStem = {};
+    T.days.forEach(function (d) { (d.photos || []).forEach(function (p) { byStem[stem(p.src)] = { p: p, date: d.date }; }); });
+    FOOD.forEach(function (s) { if (byStem[s]) items.push(byStem[s]); });
+    var html = "", navh = "", idx = 0, cities = 0;
+    CITIES.forEach(function (c) {
+      var list = items.filter(function (it) { return it.date >= c.from && it.date <= c.to; });
+      if (!list.length) return; cities++;
+      navh += '<a href="#' + c.id + '">' + c.name + " <span style=\"color:var(--muted)\">" + list.length + "</span></a>";
+      html += '<section id="' + c.id + '"><h2>' + c.name + '</h2><p class="sub">' + esc(c.sub) + '</p><div class="grid">';
+      list.forEach(function (it) {
+        var p = it.p, i = items.indexOf(it);
+        html += '<article class="card"><button data-i="' + i + '" aria-label="Open ' + esc(p.caption) + '"><img loading="lazy" decoding="async" src="../' + esc(p.thumb || p.src) + '" alt="' + esc(p.caption) + '"></button>' +
+          '<div class="txt"><div class="date">' + niceDate(it.date) + '</div><h3>' + esc(p.caption) + '</h3>' + (p.story ? '<p>' + esc(p.story) + '</p>' : '') + '</div></article>';
+      });
+      html += "</div></section>";
+    });
+    $("#main").innerHTML = html; $("#nav").innerHTML = navh;
+    $("#stats").innerHTML = "<span><b>" + items.length + "</b> things we ate and drank</span><span><b>" + cities + "</b> cities</span><span><b>15</b> days</span>";
+  }).catch(function () { $("#main").innerHTML = '<p class="loading">Couldn\'t load the photos. Try reloading.</p>'; });
+
+  // lightbox with swipe and arrows
+  var lb = $("#lb"), cur = 0;
+  function show(i) { cur = (i + items.length) % items.length; var p = items[cur].p; lb.querySelector("img").src = "../" + p.src; lb.querySelector(".cap").textContent = p.caption; lb.hidden = false; }
+  document.addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) show(+b.dataset.i); });
+  lb.querySelector(".x").onclick = function () { lb.hidden = true; };
+  lb.querySelector(".prev").onclick = function (e) { e.stopPropagation(); show(cur - 1); };
+  lb.querySelector(".next").onclick = function (e) { e.stopPropagation(); show(cur + 1); };
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.hidden = true; });
+  addEventListener("keydown", function (e) { if (lb.hidden) return; if (e.key === "Escape") lb.hidden = true; if (e.key === "ArrowLeft") show(cur - 1); if (e.key === "ArrowRight") show(cur + 1); });
+  var sx = null; lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+})();
+</script>
+</body>
+</html>
