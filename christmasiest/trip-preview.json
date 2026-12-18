@@ -2518,8 +2518,8 @@
           "story": "The old cable car station, with the Nordkette towering above."
         },
         {
-          "src": "photos/2026-12-17-train-st-nikolaus.jpg",
-          "thumb": "photos/thumbs/2026-12-17-train-st-nikolaus.jpg",
+          "src": "photos/2026-12-17-train-st-nikolaus-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-17-train-st-nikolaus-v2.jpg",
           "caption": "All aboard at the St. Nikolaus market",
           "lat": 47.2717,
           "lng": 11.3962
@@ -2656,8 +2656,8 @@
       ]
     }
   ],
-  "version": "1.44.06",
-  "updated": "Dec 18, 2:34 PM",
+  "version": "1.44.07",
+  "updated": "Dec 18, 2:37 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6739,5 +6739,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T13:34:53Z"
+  "updatedAt": "2026-12-18T13:37:38Z"
 }
