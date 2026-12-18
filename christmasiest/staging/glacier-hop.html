@@ -110,7 +110,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   }
   reset();
 
-  function gapSize() { return Math.max(162, 214 - passed * 2); }
+  function gapSize() { return Math.max(162, 214 - passed * .55); } // narrows slowly, smallest around glacier 95
   function spawnTower() {
     var gap = gapSize(), lo = 70 + gap / 2, hi = GROUND - 40 - gap / 2;
     var y = Math.max(lo, Math.min(hi, lastGap + (Math.random() - .5) * 2 * Math.min(190, 90 + passed * 6)));
