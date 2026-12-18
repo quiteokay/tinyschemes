@@ -48,9 +48,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   <p>Fly off Innsbruck's Bergisel ski jump, the one we saw lit up at night.</p>
   <ul>
     <li><b>Tap right at the lip</b> to take off.</li>
-    <li>In the air, <b>drag up to lean forward</b> and fly farther, down to lean back. Drag left and right to steer.</li>
-    <li>Grab the <b>golden-roof chocolates</b> and dodge the <b>alpine choughs</b>.</li>
-    <li>Lean too far or too fast and your balance ring turns red. Stay red and you tumble into the snow.</li>
+    <li>In the air, <b>drag up to lean forward</b>. The closer you get to flat out, the longer you fly. But lean <b>one bit too far</b> and you tumble into the snow.</li>
+    <li>Drag left and right to grab the <b>golden-roof chocolates</b> and dodge the <b>alpine choughs</b>. Birds and jerky moves shake your balance ring.</li>
     <li><b>Tap as you touch down</b> for a Telemark landing.</li>
   </ul>
   <p class="small" id="ibest" style="text-align:center"></p>
@@ -86,45 +85,46 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   }
   addEventListener("resize", resize); resize();
 
-  // ---------- the hill (metres; z forward from the take-off lip, y up) ----------
-  var D = Math.PI / 180, K = 120, HSZ = 128;
-  function ang(z) { if (z < 30) return (14 + 22 * Math.pow(Math.max(0, z) / 30, .7)) * D; if (z < 95) return 36 * D; if (z < 140) return 36 * D * (1 - (z - 95) / 45); return 0; }
-  var HY = [], HSv = [], N = 4000; // 0.1 m steps, 0..400 m
+  // ---------- the hill (world metres; z forward from the take-off lip, y up) ----------
+  // The flight is stretched to about half a minute, so the hill is long and the distance you see is scaled
+  // back to Bergisel-sized metres (SCALE). K-line 120 m, hill size 128 m.
+  var D = Math.PI / 180, K = 120, HSZ = 128, SCALE = .144, EDGE = .95, ZEND = 1000;
+  function ang(z) { if (z < 30) return (14 + 18 * Math.pow(Math.max(0, z) / 30, .7)) * D; if (z < ZEND) return 32 * D; if (z < ZEND + 60) return 32 * D * (1 - (z - ZEND) / 60); return 0; }
+  var HY = [], HSv = [], N = 14000; // 0.1 m steps, 0..1400 m
   (function () { var y = -3, s = 0; for (var i = 0; i <= N; i++) { HY.push(y); HSv.push(s); var a = ang(i * .1); y -= Math.tan(a) * .1; s += .1 / Math.cos(a); } })();
   function tab(T, z) { var u = Math.max(0, Math.min(N - 1, z * 10)), i = Math.floor(u), f = u - i; return T[i] + (T[i + 1] - T[i]) * f; }
   function hill(z) { return tab(HY, z); }
-  function dist(z) { return tab(HSv, z); }
-  function zAt(s) { var lo = 0, hi = N; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (HSv[m] < s) lo = m; else hi = m; } return lo / 10; }
+  function dist(z) { return tab(HSv, z) * SCALE; } // shown metres
+  function zAt(m) { var s = m / SCALE, lo = 0, hi = N; while (hi - lo > 1) { var k = (lo + hi) >> 1; if (HSv[k] < s) lo = k; else hi = k; } return lo / 10; }
   // in-run: 35° ramp easing to an 11° table at the lip
   var START = -62;
   function inAng(z) { return z < -14 ? 35 * D : (35 - 24 * (z + 14) / 14) * D; }
   var IY = []; (function () { var y = 0; for (var i = 0; i <= 700; i++) { IY.push(y); var z = -i * .1; y += Math.tan(inAng(z)) * .1; } })();
   function inrun(z) { var u = Math.max(0, Math.min(699, -z * 10)), i = Math.floor(u), f = u - i; return IY[i] + (IY[i + 1] - IY[i]) * f; }
   function surface(z) { return z < 0 ? inrun(z) : hill(z); }
-  var END_Y = hill(400);
+  var END_Y = hill(1400);
 
-  // ---------- flight physics ----------
-  function coef(lean) { return [0.0022 + 0.0012 * lean, 0.0034 - 0.0012 * lean]; }
-  function step(b, lean, dt, crash) {
-    var sp = Math.hypot(b.vz, b.vy) || 1, uz = b.vz / sp, uy = b.vy / sp, c = coef(lean), cL = crash ? 0 : c[0], cD = crash ? .006 : c[1], q = sp * sp;
-    b.vz += (-cD * q * uz - cL * q * uy) * dt; b.vy += (-9.81 - cD * q * uy + cL * q * uz) * dt;
-    b.z += b.vz * dt; b.y += b.vy * dt;
+  // ---------- flight: your height above the snow sinks slower the flatter you lean ----------
+  function sink(l) { return .11 + .5 * Math.pow(Math.max(0, 1 - Math.min(l, EDGE)), 1.2); }
+  function fstep(b, lean, dt, crash) {
+    if (crash) b.vh -= 9 * dt; else b.vh += (-sink(lean) - b.vh) * Math.min(1, dt / .6);
+    b.h += b.vh * dt; b.v += (28 - b.v) * dt * .1; b.z += b.v * Math.cos(ang(b.z)) * dt; b.y = hill(b.z) + b.h;
   }
-  function launch(v, q) { var a = -11 * D, imp = 2.6 * q; return { z: 0, y: 0, vz: v * Math.cos(a) - imp * Math.sin(a), vy: v * Math.sin(a) + imp * Math.cos(a) }; }
-  function nominal(q, lean) { var b = launch(25, q), out = []; for (var t = 0; t < 8 && b.y > hill(b.z); t += 1 / 60) { out.push([b.z, b.y - hill(b.z)]); for (var k = 0; k < 2; k++) step(b, lean, 1 / 120); } return out; }
+  function launch(b, q) { b.z = 0; b.h = 3; b.y = 0; b.vh = .8 + 2.4 * q; }
+  function nominal(q, lean) { var b = { v: 25 }, out = []; launch(b, q); for (var t = 0; t < 60 && b.h > 0; t += 1 / 30) { out.push([b.z, b.h]); fstep(b, lean, 1 / 30); } return out; }
   function hAt(tr, z) { for (var i = 1; i < tr.length; i++) if (tr[i][0] >= z) return tr[i][1]; return null; }
-  var LOW = nominal(.6, .3), HIGH = nominal(1, .82);
+  var LOW = nominal(.6, .45), HIGH = nominal(1, .93);
 
   // ---------- scenery (seeded so it's the same every time) ----------
   function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
   var R0 = rng(1717), CITY = [], STARS = [], MTN = [];
-  for (var i = 0; i < 520; i++) { var cz = 230 + Math.pow(R0(), .7) * 650, cx = (R0() - .5) * (160 + cz * 1.1); CITY.push([cx, END_Y - 6 - R0() * 4, cz, R0() < .82 ? (R0() < .5 ? "#ffd58a" : "#ffb95e") : (R0() < .5 ? "#cfe6ff" : "#ff8a6a"), .6 + R0() * 1.3]); }
+  for (var i = 0; i < 520; i++) { var cz = ZEND + 120 + Math.pow(R0(), .7) * 650, cx = (R0() - .5) * (160 + cz * 1.1); CITY.push([cx, END_Y - 6 - R0() * 4, cz, R0() < .82 ? (R0() < .5 ? "#ffd58a" : "#ffb95e") : (R0() < .5 ? "#cfe6ff" : "#ff8a6a"), .6 + R0() * 1.3]); }
   for (i = 0; i < 90; i++) STARS.push([R0(), R0() * .5, R0() * 1.2 + .3, R0()]);
   (function () { var x = 0, h = .5; while (x < 1.2) { MTN.push([x, h]); x += .015 + R0() * .03; h = Math.max(.15, Math.min(1, h + (R0() - .5) * .35)); } })();
   var FLAKES = []; for (i = 0; i < 90; i++) FLAKES.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .5, s: Math.random() * .5 + .5 });
 
   // ---------- game state ----------
-  var S = "intro", J, objs, cam = { x: 0, y: 0, z: 0, p: .5 }, lean = 0, leanT = 0, xT = 0, wob = 0, tapZ = null, q = 0, chocs = 0, msgs = [], t0 = 0, landInfo = null, endT = 0, spin = 0, telemark = false, hits = 0, lastHit = -9, clock = 0;
+  var edgeT = 0, S = "intro", J, objs, cam = { x: 0, y: 0, z: 0, p: .5 }, lean = 0, leanT = 0, xT = 0, wob = 0, tapZ = null, q = 0, chocs = 0, msgs = [], t0 = 0, landInfo = null, endT = 0, spin = 0, telemark = false, hits = 0, lastHit = -9, clock = 0;
   var best = +ls("bergiselBest") || 0, bestScore = +ls("bergiselBestScore") || 0;
   function showBest() { $("ibest").textContent = best ? "Your best: " + best.toFixed(1) + " m · " + bestScore.toFixed(1) + " points" : ""; }
   showBest();
@@ -132,13 +132,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   function makeObjects() {
     var o = [], r = Math.random, z, lo, hi, h, n;
     // chocolates: spread through the band between a lazy and a bold flight; the far ones only a bold flight reaches
-    for (z = 14; z < 112; z += 6 + r() * 5) {
+    for (z = 14; z < ZEND - 20; z += 16 + r() * 14) {
       lo = hAt(LOW, z); hi = hAt(HIGH, z); if (hi == null) break;
       if (lo == null) lo = .6; h = lo + (hi - lo) * (r() * .9 + .05);
       o.push({ k: "c", z: z, x: (r() - .5) * 8, h: Math.max(.7, h), a: r() * 6, got: false });
     }
     // alpine choughs, gliding across
-    for (n = 0, z = 22 + r() * 8; z < 108; z += 13 + r() * 10, n++) {
+    for (n = 0, z = 40 + r() * 20; z < ZEND - 30; z += 38 + r() * 30, n++) {
       lo = hAt(LOW, z); hi = hAt(HIGH, z); if (hi == null) break; if (lo == null) lo = 1;
       o.push({ k: "b", z: z, x0: (r() - .5) * 10, A: 2 + r() * 3, w: .5 + r() * .7, ph: r() * 6, h: lo + (hi - lo) * (.15 + r() * .7), hit: false, x: 0 });
     }
@@ -146,7 +146,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   }
 
   function reset() {
-    J = { z: START, y: inrun(START), x: 0, v: 0, vz: 0, vy: 0 };
+    J = { z: START, y: inrun(START), x: 0, v: 0, h: 0, vh: 0 }; edgeT = 0;
     objs = makeObjects(); lean = 0; leanT = 0; xT = 0; wob = 0; tapZ = null; q = 0; chocs = 0; msgs = []; landInfo = null; spin = 0; telemark = false; hits = 0; lastHit = -9; clock = 0;
     cam = { x: 0, y: J.y + 2.6, z: J.z - 8, p: .55 };
   }
@@ -179,7 +179,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
       tapZ = J.z;
     } else if (S === "flight") {
       var h = J.y - hill(J.z);
-      if (h < 2.8 && J.vy < 0 && !telemark) { telemark = true; }
+      if (h < Math.max(.6, -J.vh * 1.1) && J.vh < 0 && !telemark) { telemark = true; }
     }
   }
   cv.addEventListener("pointerdown", function (e) {
@@ -189,9 +189,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   });
   cv.addEventListener("pointermove", function (e) {
     if (!drag || e.pointerId !== drag.id) return;
-    var px = Math.min(W, H) / 3.6; // a third of a small screen swings you from upright to flat out
+    var px = Math.min(W, H) / 1.6; // fine control: most of a phone's width per unit of lean
     leanT = Math.max(-1, Math.min(1, drag.l - (e.clientY - drag.y) / px));
-    xT = Math.max(-9, Math.min(9, drag.xt + (e.clientX - drag.x) / (px / 3.2)));
+    xT = Math.max(-9, Math.min(9, drag.xt + (e.clientX - drag.x) / (Math.min(W, H) / 11.5)));
   });
   function up(e) { if (drag && e.pointerId === drag.id) drag = null; }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
@@ -205,8 +205,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   // ---------- update ----------
   function update(dt) {
     clock += dt;
-    if (keys.ArrowUp) leanT = Math.min(1, leanT + 1.3 * dt);
-    if (keys.ArrowDown) leanT = Math.max(-1, leanT - 1.3 * dt);
+    if (keys.ArrowUp) leanT = Math.min(1, leanT + .5 * dt);
+    if (keys.ArrowDown) leanT = Math.max(-1, leanT - .5 * dt);
     if (keys.ArrowLeft) xT = Math.max(-9, xT - 9 * dt);
     if (keys.ArrowRight) xT = Math.min(9, xT + 9 * dt);
     for (var i = msgs.length - 1; i >= 0; i--) { msgs[i].life -= dt; if (msgs[i].life <= 0) msgs.splice(i, 1); }
@@ -217,19 +217,20 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
         var d = tapZ == null ? null : -tapZ, word;
         if (d == null) { q = .15; word = ["Late!", "#ff8a6a"]; } else if (d <= 3.5) { q = 1; word = ["Perfect take-off!", "#8ff0a4"]; } else if (d <= 7) { q = 1 - (d - 3.5) / 3.5 * .3; word = ["Good take-off", "#cfe8ff"]; } else { q = .7 - (d - 7) / 7 * .35; word = ["A bit early", "#ffd27a"]; }
         say(word[0], word[1]);
-        var b = launch(J.v, q); J.vz = b.vz; J.vy = b.vy; J.z = 0; J.y = 0; S = "flight"; leanT = Math.max(leanT, .2); lean = leanT;
+        launch(J, q); S = "flight"; leanT = Math.max(leanT, .2); lean = leanT;
       }
     } else if (S === "flight" || S === "tumble") {
       var crash = S === "tumble";
       if (!crash) {
         var prev = lean, mv = 4.5 * dt; lean += Math.max(-mv, Math.min(mv, leanT - lean));
         var rate = Math.abs(lean - prev) / dt;
-        wob += dt * (Math.max(0, lean - .65) * 3.5 + Math.max(0, rate - 2.2) * .2 - .28);
+        wob += dt * (Math.max(0, rate - 2.2) * .2 - .28);
+        if (lean > EDGE) { edgeT += dt; if (edgeT > .12) { wob = 1; say("Too far forward!", "#ff6a5a"); } } else edgeT = 0;
         wob = Math.max(0, wob);
         J.x += Math.max(-7 * dt, Math.min(7 * dt, xT - J.x));
       } else spin += dt * 9;
       var pz = J.z;
-      for (var k = 0; k < 2; k++) step(J, crash ? 0 : lean, dt / 2, crash);
+      fstep(J, lean, dt, crash);
       // objects
       for (i = 0; i < objs.length; i++) {
         var o = objs[i], oy = hill(o.z) + o.h;
@@ -242,18 +243,17 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
         }
       }
       if (!crash && wob >= 1) { S = "tumble"; spin = 0; say("Whoa!", "#ff6a5a", true); tone(300, .5, "sawtooth", .08, 80); }
-      var g = hill(J.z);
-      if (J.y <= g) {
-        J.y = g; var s = Math.round(dist(J.z) * 2) / 2;
+      if (J.h <= 0) {
+        J.h = 0; J.y = hill(J.z); var s = Math.round(dist(J.z) * 2) / 2;
         thud();
-        if (crash) { landInfo = { fell: true, s: s }; S = "fallen"; endT = 1.8; J.v = Math.hypot(J.vz, J.vy) * .5; }
+        if (crash) { landInfo = { fell: true, s: s }; S = "fallen"; endT = 1.8; J.v *= .5; }
         else {
           var shaky = wob > .7;
           landInfo = { fell: false, s: s, tele: telemark, shaky: shaky };
           say(s.toFixed(1) + " m", "#fff", true);
           if (telemark) say("Telemark!", "#8ff0a4"); else say("Two-footed landing", "#cfe8ff");
           if (s >= HSZ) cheer();
-          S = "landed"; endT = 2.4; J.v = Math.hypot(J.vz, J.vy) * Math.cos(Math.atan2(-J.vy, J.vz) - ang(J.z));
+          S = "landed"; endT = 2.4;
         }
       }
     } else if (S === "landed" || S === "fallen") {
@@ -266,12 +266,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     if (S !== "intro") {
       var back = S === "inrun" ? 6 : 8.5, k2 = Math.min(1, dt * 5);
       cam.x += (J.x * .75 - cam.x) * k2; cam.z = J.z - back;
-      var ty = Math.max(J.y + 2.7, surface(cam.z) + (S === "inrun" ? 2 : 2.2));
+      var ty = Math.max(J.y + 2.7, surface(cam.z) + (S === "inrun" ? 2 : 3.2));
       cam.y += (ty - cam.y) * Math.min(1, dt * 12); cam.y = Math.max(cam.y, surface(cam.z) + 1.2);
       var tp = Math.atan2(cam.y - J.y, back) - (S === "inrun" ? .12 : .1);
+      if (S !== "inrun") tp = Math.max(tp, ang(Math.max(0, J.z)) + .06); // look down the slope, not along the horizon
       cam.p += (tp - cam.p) * Math.min(1, dt * 4);
     }
-    if (windG) { var sp = S === "flight" || S === "tumble" ? Math.hypot(J.vz, J.vy) : S === "inrun" ? J.v : 0; windG.gain.setTargetAtTime(Math.min(.09, sp * sp / 9000), AC.currentTime, .1); }
+    if (windG) { var sp = S === "flight" || S === "tumble" || S === "inrun" ? J.v : 0; windG.gain.setTargetAtTime(Math.min(.09, sp * sp / 9000), AC.currentTime, .1); }
   }
 
   // ---------- drawing ----------
@@ -312,7 +313,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     ctx.globalAlpha = 1;
   }
 
-  function hillWidth(z) { return z < 140 ? 13 + z * .03 : 17 + (z - 140) * .08; }
+  function hillWidth(z) { return z < ZEND ? 13 + Math.min(z, 140) * .03 : 17 + (z - ZEND) * .08; }
   function drawHill() {
     var zN = Math.max(cam.z + .8, 0), zF = cam.z + 220, z = zF, dz;
     var bestZ = best ? zAt(best) : -1, kZ = zAt(K), hsZ = zAt(HSZ);
@@ -334,13 +335,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
       ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, wdt * a[2]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       if (label && a[2] > (label.length > 2 ? 7 : 3)) { ctx.fillStyle = lcol || col; ctx.font = "700 " + Math.max(9, Math.min(22, a[2] * .9)) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillText(label, a[0] - 4, a[1] + 4); if (label.length < 3) { ctx.textAlign = "left"; ctx.fillText(label, b[0] + 4, b[1] + 4); } }
     }
-    for (var s = 50; s <= 140; s += 10) { var zs = zAt(s); if (zs > zN && zs < zF && s !== K) line(zs, "rgba(30,60,140,.35)", .06, String(s), "rgba(200,220,255,.85)"); }
+    for (var s = 30; s <= 160; s += 10) { var zs = zAt(s); if (zs > zN && zs < zF && s !== K) line(zs, "rgba(30,60,140,.35)", .06, String(s), "rgba(200,220,255,.85)"); }
     if (kZ > zN) line(kZ, "rgba(210,20,40,.9)", .15, "K", "#ff8a8a");
     if (hsZ > zN) line(hsZ, "rgba(255,150,30,.9)", .12, "HS", "#ffc070");
     if (best && bestZ > zN) line(bestZ, "rgba(242,207,91,.95)", .1, "Best", "#f2cf5b");
     // flood-light masts
-    for (var mz = 5; mz < 160; mz += 26) {
-      if (mz < zN) continue;
+    for (var mz = 5; mz < ZEND + 60; mz += 26) {
+      if (mz < zN || mz > zF) continue;
       for (var sd = -1; sd <= 1; sd += 2) {
         var mx = sd * (hillWidth(mz) + 6), my = hill(mz), b0 = P(mx, my, mz), t = P(mx, my + 20, mz); if (!b0 || !t) continue;
         ctx.strokeStyle = "rgba(120,130,150,.7)"; ctx.lineWidth = Math.max(1, .25 * t[2]); ctx.beginPath(); ctx.moveTo(b0[0], b0[1]); ctx.lineTo(t[0], t[1]); ctx.stroke();
@@ -439,15 +440,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     function yOf(l) { return gy + (1 - (l + 1) / 2) * gh; }
     ctx.fillStyle = "rgba(10,18,32,.6)"; ctx.fillRect(gx - 4, gy - 22, w + 8, gh + 44);
     ctx.fillStyle = "#355"; ctx.fillRect(gx, yOf(1), w, gh);
-    ctx.fillStyle = "#3a8a5a"; ctx.fillRect(gx, yOf(.65), w, yOf(-.2) - yOf(.65));
-    ctx.fillStyle = "#b63a3a"; ctx.fillRect(gx, yOf(1), w, yOf(.65) - yOf(1));
+    ctx.fillStyle = "#3a8a5a"; var gg = ctx.createLinearGradient(0, yOf(EDGE), 0, yOf(-.2)); gg.addColorStop(0, "#7be39a"); gg.addColorStop(1, "#2f6a48"); ctx.fillStyle = gg; ctx.fillRect(gx, yOf(EDGE), w, yOf(-.2) - yOf(EDGE));
+    ctx.fillStyle = "#b63a3a"; ctx.fillRect(gx, yOf(1), w, yOf(EDGE) - yOf(1));
     ctx.fillStyle = "#fff"; ctx.fillRect(gx - 4, yOf(lean) - 2, w + 8, 4);
     ctx.font = "700 10px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.8)";
     ctx.fillText("▲", gx + w / 2, gy - 8); ctx.fillText("▼", gx + w / 2, gy + gh + 15);
   }
 
   function drawFlakes(dt) {
-    var sp = S === "flight" || S === "tumble" ? Math.hypot(J.vz, J.vy) : S === "inrun" ? J.v : 3;
+    var sp = S === "flight" || S === "tumble" || S === "inrun" ? J.v : 3;
     ctx.fillStyle = "rgba(255,255,255,.8)";
     for (var i = 0; i < FLAKES.length; i++) {
       var f = FLAKES[i], dx = f.x - .5, dy = f.y - .42;
@@ -468,8 +469,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     ctx.globalAlpha = 1;
     var prompt = null;
     if (S === "inrun" && tapZ == null) prompt = J.z > -9 ? "TAP!" : "Tap at the lip to jump";
-    if (S === "flight" && !telemark && J.vy < 0 && J.y - hill(J.z) < 2.8) prompt = "TAP to land!";
-    if (S === "flight" && clock < 99 && J.z < 18 && !drag) prompt = prompt || "Drag ▲ to lean forward";
+    if (S === "flight" && !telemark && J.vh < 0 && J.h < Math.max(.6, -J.vh * 1.1)) prompt = "TAP to land!";
+    if (S === "flight" && J.z < 60 && !drag) prompt = prompt || "Drag ▲ to lean forward";
     if (prompt) { ctx.font = "700 " + (prompt.length < 6 ? 44 : 24) + "px Inter, system-ui, sans-serif"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(5,10,20,.75)"; var py = H * .78; ctx.strokeText(prompt, W / 2, py); ctx.fillStyle = prompt.length < 6 || /land/.test(prompt) ? "#f2cf5b" : "#fff"; ctx.fillText(prompt, W / 2, py); }
   }
 
@@ -483,12 +484,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     var jumperDrawn = false;
     for (i = 0; i < list.length; i++) {
       o = list[i];
-      if (!jumperDrawn && o.z < J.z) { shadow(J.x, J.z, J.y - hill(J.z), .8); drawJumper(); jumperDrawn = true; }
+      if (!jumperDrawn && o.z < J.z) { shadow(J.x, J.z, J.h, .8); drawJumper(); jumperDrawn = true; }
       shadow(o.x, o.z, o.h, .45);
       var p = P(o.x, hill(o.z) + o.h, o.z); if (!p) continue;
       if (o.k === "c") drawChoc(p, o); else { if (o.hit) { ctx.globalAlpha = .5; } drawBird(p, o); ctx.globalAlpha = 1; }
     }
-    if (!jumperDrawn) { shadow(J.x, J.z, J.y - hill(J.z), .8); drawJumper(); }
+    if (!jumperDrawn) { shadow(J.x, J.z, S === "inrun" ? 0 : J.h, .8); drawJumper(); }
     drawFlakes(dt); drawLeanGauge(); drawMsgs();
     if (S === "inrun") $("h1").textContent = Math.round(J.v * 3.6) + " km/h";
     else if (S === "flight" || S === "tumble") $("h1").textContent = Math.max(0, Math.round(dist(Math.max(0, J.z)))) + " m";
@@ -505,16 +506,16 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     S = "end"; $("hud").classList.add("hidden");
     var L = landInfo, s = L.s, dp = Math.max(0, 60 + 1.8 * (s - K)), style = L.fell ? 0 : L.tele ? 18.5 : 15, rows = [];
     if (!L.fell && L.shaky) style -= 3;
-    var choc = chocs * 2, total = L.fell ? 0 : Math.round((dp + style + choc) * 10) / 10;
+    var choc = chocs, total = L.fell ? 0 : Math.round((dp + style + choc) * 10) / 10;
     $("edist").textContent = s.toFixed(1) + " m";
     if (L.fell) {
       $("etitle").textContent = "Gestürzt! (You fell!)";
-      $("etext").textContent = hits ? "A chough knocked you off balance and you tumbled into the snow. Falls don't count for your best." : "You leaned too hard and tumbled into the snow. Falls don't count for your best.";
+      $("etext").textContent = hits ? "A chough knocked you off balance and you tumbled into the snow. Falls don't count for your best." : "You leaned one bit too far and tumbled into the snow. Falls don't count for your best.";
       $("erows").innerHTML = "<div><span>Chocolates</span><span>🍫 " + chocs + "</span></div><div><span>Score</span><span>0</span></div>";
     } else {
       $("etitle").textContent = s >= HSZ ? "Über die Hill Size! (Past hill size!)" : s >= K ? "Gelandet! (Landed past the K-line!)" : "Gelandet! (Landed!)";
       $("etext").textContent = (L.tele ? "A clean Telemark landing" : "A two-footed landing") + (L.shaky ? ", a bit wobbly" : "") + (hits ? ", despite " + hits + (hits === 1 ? " bird" : " birds") : "") + ".";
-      $("erows").innerHTML = "<div><span>Distance points</span><span>" + dp.toFixed(1) + "</span></div><div><span>Style (" + (L.tele ? "Telemark" : "no Telemark") + (L.shaky ? ", wobbly" : "") + ")</span><span>" + style.toFixed(1) + "</span></div><div><span>Chocolates 🍫 " + chocs + " × 2</span><span>" + choc + "</span></div><div><span>Total</span><span>" + total.toFixed(1) + " points</span></div>";
+      $("erows").innerHTML = "<div><span>Distance points</span><span>" + dp.toFixed(1) + "</span></div><div><span>Style (" + (L.tele ? "Telemark" : "no Telemark") + (L.shaky ? ", wobbly" : "") + ")</span><span>" + style.toFixed(1) + "</span></div><div><span>Chocolates 🍫 " + chocs + "</span><span>" + choc + "</span></div><div><span>Total</span><span>" + total.toFixed(1) + " points</span></div>";
     }
     var nb = [];
     if (!L.fell) {

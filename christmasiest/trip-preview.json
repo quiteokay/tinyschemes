@@ -2527,10 +2527,10 @@
         {
           "src": "photos/2026-12-17-hans-brenner-platz.jpg",
           "thumb": "photos/thumbs/2026-12-17-hans-brenner-platz.jpg",
-          "caption": "Spot the funicular",
+          "caption": "A mini car in front of a giant mountain",
           "lat": 47.2712,
           "lng": 11.3956,
-          "story": "Look closely: its track climbs the hillside under the Nordkette."
+          "story": "That little box is an Opel Rocks Electric, a two-seat electric microcar about 2.4 m long that tops out at 45 km/h (a twin of the Citroën Ami). Behind it rises the Nordkette, Innsbruck's snowy wall of the Karwendel, with peaks around 2,300 m. The Hungerburg funicular's track climbs the wooded slope below it."
         },
         {
           "src": "photos/2026-12-17-inn-river.jpg",
@@ -2650,8 +2650,8 @@
       ]
     }
   ],
-  "version": "1.42.05",
-  "updated": "Dec 18, 10:39 AM",
+  "version": "1.42.06",
+  "updated": "Dec 18, 12:09 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6733,5 +6733,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T09:39:33Z"
+  "updatedAt": "2026-12-18T11:09:09Z"
 }
