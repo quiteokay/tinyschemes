@@ -2441,10 +2441,223 @@
         }
       ],
       "share": "photos/2026-12-16-golden-roof-tree.jpg"
+    },
+    {
+      "date": "2026-12-17",
+      "place": "innsbruck",
+      "title": "Giants, a funicular and the colorful houses",
+      "lede": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn. Dinner at the Wilten market just after it opened, and back again right before it closed for a surprise free Kiachl.",
+      "text": "Our full Innsbruck day: the giants and fairy-tale figures of the old town, the funicular up to the Hungerburg, the St. Nikolaus market and the colorful houses along the Inn. Dinner at the Wilten market just after it opened, and back again right before it closed for a surprise free Kiachl.",
+      "stops": [
+        {
+          "name": "Giants' Alley & Fairy Tale Lane",
+          "lat": 47.268,
+          "lng": 11.393
+        },
+        {
+          "name": "Hungerburg",
+          "lat": 47.2858,
+          "lng": 11.3992
+        },
+        {
+          "name": "St. Nikolaus market",
+          "lat": 47.2717,
+          "lng": 11.3962
+        },
+        {
+          "name": "Inn Bridge",
+          "lat": 47.2687,
+          "lng": 11.3912
+        }
+      ],
+      "photos": [
+        {
+          "src": "photos/2026-12-17-hard-rock.jpg",
+          "thumb": "photos/thumbs/2026-12-17-hard-rock.jpg",
+          "caption": "Alt Insprugg, 1577",
+          "lat": 47.2662,
+          "lng": 11.394,
+          "story": "A grand old house on Maria-Theresien-Straße, with a Hard Rock Cafe downstairs. The signs in the windows say it's closed for good."
+        },
+        {
+          "src": "photos/2026-12-17-st-annes-column.jpg",
+          "thumb": "photos/thumbs/2026-12-17-st-annes-column.jpg",
+          "caption": "Maria-Theresien-Straße and St. Anne's Column",
+          "lat": 47.2655,
+          "lng": 11.3943,
+          "story": "The column celebrates the Bavarian army's retreat from Tyrol on St. Anne's Day in 1703, with the Nordkette behind it."
+        },
+        {
+          "src": "photos/2026-12-17-frau-hitt.jpg",
+          "thumb": "photos/thumbs/2026-12-17-frau-hitt.jpg",
+          "caption": "A giant queen with her lantern",
+          "lat": 47.2681,
+          "lng": 11.3937,
+          "story": "She stands over a passage in Giants' Alley, one of five giants from Tyrolean legends hidden around the old town."
+        },
+        {
+          "src": "photos/2026-12-17-mossy-giant.jpg",
+          "thumb": "photos/thumbs/2026-12-17-mossy-giant.jpg",
+          "caption": "Anthony and a giant with a mossy beard",
+          "lat": 47.268,
+          "lng": 11.394
+        },
+        {
+          "src": "photos/2026-12-17-funicular.jpg",
+          "thumb": "photos/thumbs/2026-12-17-funicular.jpg",
+          "caption": "The Hungerburg funicular, with Innsbruck below",
+          "lat": 47.281,
+          "lng": 11.3985
+        },
+        {
+          "src": "photos/2026-12-17-hungerburg.jpg",
+          "thumb": "photos/thumbs/2026-12-17-hungerburg.jpg",
+          "caption": "Up at the Hungerburg",
+          "lat": 47.2858,
+          "lng": 11.3992,
+          "story": "The old cable car station, with the Nordkette towering above."
+        },
+        {
+          "src": "photos/2026-12-17-train-st-nikolaus-v2.jpg",
+          "thumb": "photos/thumbs/2026-12-17-train-st-nikolaus-v2.jpg",
+          "caption": "All aboard at the St. Nikolaus market",
+          "lat": 47.2717,
+          "lng": 11.3962
+        },
+        {
+          "src": "photos/2026-12-17-hans-brenner-platz.jpg",
+          "thumb": "photos/thumbs/2026-12-17-hans-brenner-platz.jpg",
+          "caption": "A mini car in front of a giant mountain",
+          "lat": 47.2712,
+          "lng": 11.3956,
+          "story": "That little box is an Opel Rocks Electric, a two-seat electric microcar about 2.4 m long that tops out at 45 km/h (a twin of the Citroën Ami). Behind it rises the Nordkette, Innsbruck's snowy wall of the Karwendel, with peaks around 2,300 m."
+        },
+        {
+          "src": "photos/2026-12-17-inn-river.jpg",
+          "thumb": "photos/thumbs/2026-12-17-inn-river.jpg",
+          "caption": "The Inn, straight from the mountains",
+          "lat": 47.2687,
+          "lng": 11.3912,
+          "story": "The milky green-blue color comes from glacier water."
+        },
+        {
+          "src": "photos/2026-12-17-crystal-tree-sun.jpg",
+          "thumb": "photos/thumbs/2026-12-17-crystal-tree-sun.jpg",
+          "caption": "The crystal tree in the winter sun",
+          "lat": 47.2687,
+          "lng": 11.3912
+        },
+        {
+          "src": "photos/2026-12-17-colorful-houses.jpg",
+          "thumb": "photos/thumbs/2026-12-17-colorful-houses.jpg",
+          "caption": "The colorful houses of Mariahilf",
+          "lat": 47.2687,
+          "lng": 11.3912,
+          "story": "The classic Innsbruck postcard, across the Inn Bridge that gave the city its name.",
+          "cover": true
+        },
+        {
+          "src": "photos/2026-12-17-snow-globe.jpg",
+          "thumb": "photos/thumbs/2026-12-17-snow-globe.jpg",
+          "caption": "Snowmen in a snow globe",
+          "lat": 47.2684,
+          "lng": 11.3916,
+          "loop": "photos/2026-12-17-snow-globe-loop2.mp4"
+        },
+        {
+          "src": "photos/2026-12-17-carol-lantern.jpg",
+          "thumb": "photos/thumbs/2026-12-17-carol-lantern.jpg",
+          "caption": "Carolers in a glitter lantern",
+          "lat": 47.2684,
+          "lng": 11.3916,
+          "loop": "photos/2026-12-17-carol-lantern-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-17-spiral-potatoes.jpg",
+          "thumb": "photos/thumbs/2026-12-17-spiral-potatoes.jpg",
+          "caption": "Spiral potatoes and corn on the cob",
+          "lat": 47.2682,
+          "lng": 11.3918,
+          "story": "At the Marktplatz market by the Inn, with the Nordkette as a backdrop."
+        },
+        {
+          "src": "photos/2026-12-17-max-moritz.jpg",
+          "thumb": "photos/thumbs/2026-12-17-max-moritz.jpg",
+          "caption": "Max & Moritz, up to no good again",
+          "lat": 47.268,
+          "lng": 11.3926,
+          "story": "The two rascals from Wilhelm Busch's 1865 picture story are fishing a roast chicken out of the chimney.",
+          "loop": "photos/2026-12-17-max-moritz-loop.mp4"
+        },
+        {
+          "src": "photos/2026-12-17-munding-advent.jpg",
+          "thumb": "photos/thumbs/2026-12-17-munding-advent.jpg",
+          "caption": "Café Munding's advent calendar",
+          "lat": 47.2677,
+          "lng": 11.3929,
+          "story": "Tyrol's oldest café, since 1803, turns its windows into a giant advent calendar."
+        },
+        {
+          "src": "photos/2026-12-17-pinocchio.jpg",
+          "thumb": "photos/thumbs/2026-12-17-pinocchio.jpg",
+          "caption": "Pinocchio's very long nose",
+          "lat": 47.2679,
+          "lng": 11.3922
+        },
+        {
+          "src": "photos/2026-12-17-golden-roof.jpg",
+          "thumb": "photos/thumbs/2026-12-17-golden-roof.jpg",
+          "caption": "The Golden Roof",
+          "lat": 47.26857,
+          "lng": 11.39325,
+          "story": "Innsbruck's most famous landmark. Emperor Maximilian I had it built between 1497 and 1500: a balcony topped with 2,657 fire-gilded copper shingles, where he and his court watched tournaments and festivals in the square below."
+        },
+        {
+          "src": "photos/2026-12-17-krampus.jpg",
+          "thumb": "photos/thumbs/2026-12-17-krampus.jpg",
+          "caption": "Krampus in a shop window",
+          "lat": 47.2682,
+          "lng": 11.3932,
+          "story": "St. Nicholas's dark companion from Alpine folklore. While St. Nicholas rewards the good kids, Krampus punishes the naughty ones. On the night of December 5, people in fur costumes and masks like these parade through Tyrol's towns. The masks are hand-carved and often topped with real goat or ram horns."
+        },
+        {
+          "src": "photos/2026-12-17-reindeer-window.jpg",
+          "thumb": "photos/thumbs/2026-12-17-reindeer-window.jpg",
+          "caption": "Christmas with a Nordkette view",
+          "lat": 47.265,
+          "lng": 11.395,
+          "story": "The view from inside the Kaufhaus Tyrol mall on Maria-Theresien-Straße, which had live carolers singing."
+        },
+        {
+          "src": "photos/2026-12-17-schlipfkrapfen.jpg",
+          "thumb": "photos/thumbs/2026-12-17-schlipfkrapfen.jpg",
+          "caption": "Dinner at the Wilten market: homemade East Tyrolean Schlipfkrapfen, from Grandma's recipe",
+          "lat": 47.259,
+          "lng": 11.399,
+          "story": "Half-moon pasta filled with potato and curd cheese, topped with cheese and chives. With a Tegernseer Hell and two Fizzers for dessert."
+        },
+        {
+          "src": "photos/2026-12-17-kiachl.jpg",
+          "thumb": "photos/thumbs/2026-12-17-kiachl.jpg",
+          "caption": "A free Kiachl at the Wilten market",
+          "lat": 47.259,
+          "lng": 11.399,
+          "story": "We came back right before the market closed at 8, and a stall owner walked up and just handed it to us. A Tyrolean fried-dough round, thin in the middle and puffy at the edges, dusted with sugar."
+        }
+      ],
+      "share": "photos/2026-12-17-colorful-houses.jpg",
+      "games": [
+        {
+          "title": "Glacier Hop",
+          "sub": "Help Innsbruck's mossy giant hop through the glaciers. Each glacier you clear is a point.",
+          "src": "staging/glacier-hop.html?embed=1",
+          "photo": "photos/thumbs/2026-12-17-mossy-giant.jpg"
+        }
+      ]
     }
   ],
-  "version": "1.44",
-  "updated": "Dec 18, 1:36 PM",
+  "version": "1.45",
+  "updated": "Dec 18, 4:22 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -2631,6 +2844,22 @@
       "lng": 11.3914,
       "dates": [
         "2026-12-16"
+      ]
+    },
+    {
+      "name": "Hungerburg, Innsbruck",
+      "lat": 47.2858,
+      "lng": 11.3992,
+      "dates": [
+        "2026-12-17"
+      ]
+    },
+    {
+      "name": "Wilten (Wiltener Platzl), Innsbruck",
+      "lat": 47.259,
+      "lng": 11.399,
+      "dates": [
+        "2026-12-17"
       ]
     }
   ],
@@ -6510,5 +6739,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T12:36:28Z"
+  "updatedAt": "2026-12-18T15:22:02Z"
 }
