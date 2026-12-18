@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#8fc3e8">
+<title>Glacier Hop (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #8fc3e8; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: none; overscroll-behavior: none; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); font-size: 13px; pointer-events: none; }
+.top a { pointer-events: auto; color: #fff; text-decoration: none; background: rgba(16,30,48,.55); padding: 4px 10px; border-radius: 999px; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+.overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(10,22,40,.45); overflow-y: auto; }
+.card { max-width: 360px; width: 100%; text-align: center; padding: 18px 18px 20px; border-radius: 22px; background: rgba(16,30,50,.93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(160,220,255,.4); }
+.card img { width: 100%; height: 170px; object-fit: cover; object-position: 50% 12%; border-radius: 14px; display: block; margin-bottom: 12px; }
+.card h1, .card h2 { font: 700 30px/1.1 var(--serif); margin: 0 0 8px; color: #bfe6ff; }
+.card p { margin: 6px 0; font-size: 15px; opacity: .92; }
+.card ul { text-align: left; font-size: 13.5px; margin: 8px 0; padding-left: 18px; opacity: .9; }
+.card li { margin: 3px 0; }
+.card .small { font-size: 13px; opacity: .78; }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1d2420; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); margin-top: 8px; }
+.big { font: 700 52px/1 var(--serif); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><a href="../" id="back">← The Christmasiest Trip</a><span class="tag" id="stag">Staging</span></div>
+
+<div class="overlay" id="intro"><div class="card">
+  <img src="../photos/thumbs/2026-12-17-mossy-giant.jpg" alt="Anthony next to the mossy giant in Innsbruck">
+  <h1>Glacier Hop</h1>
+  <p>Help Innsbruck's mossy giant hop through the glaciers.</p>
+  <ul>
+    <li><b>Tap</b> to hop. He's a giant, so he's heavy.</li>
+    <li>Squeeze through the gaps in the ice. Each glacier you pass is a point.</li>
+    <li>Grab a golden <b>Kiachl</b> for 3 bonus points.</li>
+    <li>Watch out for the <b>funicular</b>, the <b>alpine choughs</b> and the <b>Föhn</b> wind.</li>
+  </ul>
+  <p class="small" id="ibest"></p>
+  <button class="btn" id="go">Hopp! (Let's go!)</button>
+</div></div>
+
+<div class="overlay hidden" id="end"><div class="card">
+  <h2>Bumm!</h2>
+  <div class="big" id="escore">0</div>
+  <p id="etext"></p>
+  <p class="small" id="ebest"></p>
+  <button class="btn" id="again">Hop again</button>
+  <button class="btn ghost" id="share">Share my score</button>
+  <button class="btn ghost" id="allg" style="display:none">All games</button>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) { $("stag").remove(); $("back").textContent = "✕ Close"; $("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); }; $("allg").style.display = ""; }
+  $("allg").onclick = function () { parent.postMessage("openGames", location.origin); };
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  // the world is 640 units tall; the width is whatever the screen gives us
+  var cv = $("c"), ctx = cv.getContext("2d"), W, H, DPR, SC, LW, GH = 640, GROUND = 592;
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    SC = H / GH; LW = W / SC;
+  }
+  addEventListener("resize", resize); resize();
+
+  // ---------- scenery (seeded) ----------
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+  var R0 = rng(1217), MTN = [], HOUSES = [], STARS = [], FLAKES = [];
+  (function () { var x = 0, h = .55; while (x < 1400) { MTN.push([x, h]); x += 18 + R0() * 34; h = Math.max(.25, Math.min(1, h + (R0() - .5) * .38)); } })();
+  var HCOL = ["#e0564b", "#f0b43c", "#e98a3a", "#7fb2d8", "#9cc47a", "#f2d9a0", "#d9776b", "#c9a3d6", "#f4e6c4"];
+  (function () { var x = 0; while (x < 1200) { var w = 34 + R0() * 22; HOUSES.push([x, w, 70 + R0() * 55, HCOL[Math.floor(R0() * HCOL.length)], R0()]); x += w + 1; } })();
+  for (var i = 0; i < 70; i++) STARS.push([R0(), R0() * .5, R0() * 1.3 + .4, R0()]);
+  for (i = 0; i < 70; i++) FLAKES.push([Math.random(), Math.random(), Math.random() * 1.8 + .6, Math.random() * .6 + .4]);
+
+  // ---------- state ----------
+  var S = "intro", G, towers, extras, parts, msgs, speed, scroll, score, passed, kiachl, nextX, lastGap, gustT, gust, gustWarn, nextGust, deadT, t, crashT;
+  var best = +ls("glacierBest") || 0;
+  function showBest() { $("ibest").textContent = best ? "Your best: " + best : ""; }
+  showBest();
+
+  function reset() {
+    G = { x: Math.min(LW * .3, 150), y: 300, vy: 0, rot: 0, flap: 0 };
+    towers = []; extras = []; parts = []; msgs = []; speed = 165; scroll = 0; score = 0; passed = 0; kiachl = 0; t = 0;
+    nextX = LW + 120; lastGap = 300; gust = 0; gustT = 0; gustWarn = 0; nextGust = 14; deadT = 0; crashT = 0;
+  }
+  reset();
+
+  function gapSize() { return Math.max(162, 214 - passed * 2); }
+  function spawnTower() {
+    var gap = gapSize(), lo = 70 + gap / 2, hi = GROUND - 40 - gap / 2;
+    var y = Math.max(lo, Math.min(hi, lastGap + (Math.random() - .5) * 2 * Math.min(190, 90 + passed * 6)));
+    lastGap = y;
+    var r = rng((Math.random() * 1e9) | 0), cracks = [];
+    for (var k = 0; k < 5; k++) cracks.push([r() * 60 + 9, r(), r() * 40 + 20, r() < .5 ? -1 : 1]);
+    var tw = { x: nextX, y: y, gap: gap, w: 78, done: false, cracks: cracks, ic: [] };
+    for (k = 0; k < 6; k++) tw.ic.push([6 + k * 12 + r() * 5, 8 + r() * 16]);
+    towers.push(tw);
+    if (Math.random() < .42) extras.push({ k: "kiachl", x: nextX + tw.w / 2, y: y + (Math.random() - .5) * (gap - 70), got: false, a: Math.random() * 6 });
+    var spacing = 250;
+    // the Hungerburg funicular rides a track between some towers
+    if (passed + towers.length > 5 && Math.random() < .2) extras.push({ k: "car", x: nextX + tw.w + spacing / 2, ph: Math.random() * 6, len: 150 });
+    // alpine choughs fly straight at you
+    if (passed + towers.length > 8 && Math.random() < .25) extras.push({ k: "bird", x: nextX + tw.w + spacing * .6 + 300, y: y + (Math.random() - .5) * gap * .6, ph: Math.random() * 6 });
+    nextX += spacing;
+  }
+
+  function say(text, color, big) { msgs.push({ t: text, c: color || "#fff", life: 1.3, big: !!big }); }
+
+  // ---------- sound ----------
+  var AC = null;
+  function audioOn() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  function tone(f, d, type, vol, slide) {
+    if (!AC) return; var o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f, n);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, n + d); g.gain.setValueAtTime(vol || .12, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d);
+  }
+  function hopSnd() { tone(150, .16, "triangle", .22, 260); }
+  function passSnd() { tone(880, .07, "sine", .06); }
+  function dingSnd() { tone(1320, .16, "sine", .1); setTimeout(function () { tone(1760, .22, "sine", .09); }, 70); }
+  function thudSnd() { tone(90, .45, "sine", .35, 40); tone(60, .5, "triangle", .2, 35); }
+  function windSnd() { tone(300, .9, "sawtooth", .025, 160); }
+
+  // ---------- input ----------
+  function hop() {
+    if (S === "ready") { S = "play"; }
+    if (S !== "play") return;
+    G.vy = -505; G.flap = 1; hopSnd();
+    for (var k = 0; k < 4; k++) parts.push({ x: G.x - 4 + Math.random() * 8, y: G.y - 20 + Math.random() * 10, vx: -60 - Math.random() * 60, vy: -40 + Math.random() * 120, life: .7, c: Math.random() < .5 ? "#6f9a3a" : "#8fbf4a", s: 3 + Math.random() * 3 });
+  }
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); audioOn(); hop(); });
+  addEventListener("keydown", function (e) { if (e.key === " " || e.key === "ArrowUp" || e.key === "Enter") { if (S === "play" || S === "ready") { e.preventDefault(); audioOn(); hop(); } } });
+
+  // ---------- collision helpers ----------
+  function circRect(cx, cy, r, x, y, w, h) { var nx = Math.max(x, Math.min(cx, x + w)), ny = Math.max(y, Math.min(cy, y + h)); return (cx - nx) * (cx - nx) + (cy - ny) * (cy - ny) < r * r; }
+  function hitCircles() { // head and body, following the giant's tilt
+    var c = Math.cos(G.rot), s = Math.sin(G.rot);
+    return [[G.x + 28 * s, G.y - 28 * c, 16], [G.x - 7 * s, G.y + 9 * c, 21]];
+  }
+  function carPos(e) { var u = (Math.sin(t * .9 + e.ph) + 1) / 2, x0 = e.x - 70, y0 = GROUND - 10, x1 = e.x + 70, y1 = GROUND - 10 - 470; return [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]; }
+
+  function crash(why) {
+    if (S !== "play") return; S = "dying"; crashT = 0; thudSnd(); say("Bumm!", "#ffe08a", true);
+    G.vy = Math.min(G.vy, -120); G.why = why;
+  }
+
+  // ---------- update ----------
+  function update(dt) {
+    t += dt;
+    for (var i = msgs.length - 1; i >= 0; i--) { msgs[i].life -= dt; if (msgs[i].life <= 0) msgs.splice(i, 1); }
+    for (i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; if (p.life <= 0) parts.splice(i, 1); }
+    G.flap = Math.max(0, G.flap - dt * 3);
+    if (S === "ready" || S === "intro") { G.y = 300 + Math.sin(t * 3) * 12; G.rot = 0; scroll += 60 * dt; return; }
+    if (S === "play") {
+      scroll += speed * dt;
+      // Föhn gusts once you're going
+      if (passed >= 12) {
+        nextGust -= dt;
+        if (nextGust <= 1.3 && !gustWarn && !gustT) { gustWarn = 1.3; gust = Math.random() < .5 ? -1 : 1; say(gust < 0 ? "Föhn! ⬆" : "Föhn! ⬇", "#ffd27a"); windSnd(); }
+        if (gustWarn) { gustWarn -= dt; if (gustWarn <= 0) { gustWarn = 0; gustT = 1.4; } }
+        if (gustT) { gustT = Math.max(0, gustT - dt); G.vy += gust * 520 * dt; if (!gustT) nextGust = 10 + Math.random() * 8; }
+      }
+      G.vy = Math.min(720, G.vy + 1650 * dt); G.y += G.vy * dt;
+      if (G.y < 26) { G.y = 26; G.vy = Math.max(0, G.vy); }
+      G.rot += (Math.max(-.42, Math.min(1.1, G.vy / 650)) - G.rot) * Math.min(1, dt * 10);
+      while (nextX - scroll < LW + 400) spawnTower();
+      var hc = hitCircles();
+      for (i = 0; i < towers.length; i++) {
+        var tw = towers[i], x = tw.x - scroll, top = tw.y - tw.gap / 2, bot = tw.y + tw.gap / 2;
+        for (var k = 0; k < 2; k++) { var c = hc[k], r = c[2] * .9; if (circRect(c[0], c[1], r, x, -50, tw.w, top + 50) || circRect(c[0], c[1], r, x, bot, tw.w, GROUND - bot + 50)) crash("ice"); }
+        if (!tw.done && x + tw.w < G.x - 10) {
+          tw.done = true; passed++; score++; passSnd();
+          if (passed % 10 === 0) { speed = Math.min(260, speed * 1.05); say("Giant step! " + passed, "#bfe6ff", true); }
+        }
+      }
+      for (i = 0; i < extras.length; i++) {
+        var e = extras[i];
+        if (e.k === "kiachl" && !e.got) { var ex = e.x - scroll; if (Math.hypot(ex - G.x, e.y - (G.y - 10)) < 34) { e.got = true; kiachl++; score += 3; dingSnd(); say("Kiachl! +3", "#f2cf5b"); } }
+        if (e.k === "car") { var cp = carPos(e); if (circRect(hc[0][0], hc[0][1], hc[0][2] * .85, cp[0] - scroll - 24, cp[1] - 30, 48, 30) || circRect(hc[1][0], hc[1][1], hc[1][2] * .85, cp[0] - scroll - 24, cp[1] - 30, 48, 30)) crash("car"); }
+        if (e.k === "bird") { e.x -= 110 * dt; var by = e.y + Math.sin(t * 2 + e.ph) * 14, bx = e.x - scroll; for (k = 0; k < 2; k++) if (Math.hypot(bx - hc[k][0], by - hc[k][1]) < hc[k][2] + 10) crash("bird"); }
+      }
+      if (G.y + 46 >= GROUND) { G.y = GROUND - 46; crash("snow"); }
+      towers = towers.filter(function (tw) { return tw.x - scroll > -120; });
+      extras = extras.filter(function (e) { return e.x - scroll > -200; });
+    } else if (S === "dying") {
+      crashT += dt; G.vy = Math.min(900, G.vy + 1900 * dt); G.y = Math.min(GROUND - 34, G.y + G.vy * dt); G.rot += (1.45 - G.rot) * Math.min(1, dt * 6);
+      if (G.y >= GROUND - 34 && !deadT) { deadT = 1; for (var q = 0; q < 14; q++) parts.push({ x: G.x + (Math.random() - .5) * 40, y: GROUND - 6, vx: (Math.random() - .5) * 200, vy: -80 - Math.random() * 160, life: .8, c: "#ffffff", s: 3 + Math.random() * 4 }); }
+      if (crashT > 1.1) finish();
+    }
+  }
+
+  // ---------- drawing ----------
+  function lerpC(a, b, u) { return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * u) + "," + Math.round(a[1] + (b[1] - a[1]) * u) + "," + Math.round(a[2] + (b[2] - a[2]) * u) + ")"; }
+  function phase() { return Math.min(1, passed / 40); } // 0 day → .5 dusk → 1 night
+  function skyCols() {
+    var p = phase(), day = [[120, 180, 230], [205, 230, 248]], dusk = [[70, 70, 130], [245, 160, 120]], night = [[8, 14, 34], [30, 44, 80]];
+    if (p < .5) { var u = p / .5; return [lerpC(day[0], dusk[0], u), lerpC(day[1], dusk[1], u)]; }
+    u = (p - .5) / .5; return [lerpC(dusk[0], night[0], u), lerpC(dusk[1], night[1], u)];
+  }
+  function drawBack() {
+    var sc = skyCols(), g = ctx.createLinearGradient(0, 0, 0, GROUND); g.addColorStop(0, sc[0]); g.addColorStop(1, sc[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, LW, GH);
+    var p = phase();
+    if (p > .55) { ctx.fillStyle = "#fff"; for (var i = 0; i < STARS.length; i++) { var s = STARS[i]; ctx.globalAlpha = (p - .55) * 2 * (.5 + .5 * Math.sin(t * 1.3 + s[3] * 8)); ctx.fillRect(s[0] * LW, s[1] * GROUND * .6, s[2], s[2]); } ctx.globalAlpha = 1; }
+    // Nordkette, far
+    var off = -(scroll * .08) % 1400, dark = Math.min(1, p * 1.4);
+    ctx.fillStyle = lerpC([110, 130, 160], [26, 34, 56], dark); ctx.beginPath(); ctx.moveTo(0, GROUND);
+    for (var rep = 0; rep < 3; rep++) for (i = 0; i < MTN.length; i++) { var X = off + rep * 1400 + MTN[i][0]; if (X > -60 && X < LW + 60) ctx.lineTo(X, 330 - MTN[i][1] * 190); }
+    ctx.lineTo(LW, GROUND); ctx.closePath(); ctx.fill();
+    // snowy tops
+    ctx.strokeStyle = lerpC([250, 252, 255], [120, 130, 160], dark); ctx.lineWidth = 6; ctx.lineJoin = "round"; ctx.beginPath(); var first = true;
+    for (rep = 0; rep < 3; rep++) for (i = 0; i < MTN.length; i++) { X = off + rep * 1400 + MTN[i][0]; if (X > -60 && X < LW + 60) { var Y = 330 - MTN[i][1] * 190 + 3; if (first) { ctx.moveTo(X, Y); first = false; } else ctx.lineTo(X, Y); } }
+    ctx.stroke();
+    // the colourful houses along the Inn
+    off = -(scroll * .3) % 1200;
+    var base = 470;
+    for (rep = 0; rep < 3; rep++) for (i = 0; i < HOUSES.length; i++) {
+      var h = HOUSES[i]; X = off + rep * 1200 + h[0]; if (X > LW + 10 || X + h[1] < -10) continue;
+      ctx.fillStyle = h[3]; ctx.globalAlpha = 1; ctx.fillRect(X, base - h[2], h[1], h[2]);
+      ctx.fillStyle = "rgba(10,20,40," + (.1 + dark * .55) + ")"; ctx.fillRect(X, base - h[2], h[1], h[2]);
+      ctx.fillStyle = "#8a4a3a"; ctx.beginPath(); ctx.moveTo(X - 2, base - h[2]); ctx.lineTo(X + h[1] / 2, base - h[2] - 14 - h[4] * 10); ctx.lineTo(X + h[1] + 2, base - h[2]); ctx.fill();
+      ctx.fillStyle = p > .45 ? "rgba(255,214,130," + Math.min(.95, (p - .45) * 3) + ")" : "rgba(40,60,90,.45)";
+      for (var wy = base - h[2] + 12; wy < base - 16; wy += 20) for (var wx = X + 6; wx < X + h[1] - 8; wx += 12) ctx.fillRect(wx, wy, 5, 8);
+    }
+    // crystal tree glowing at night
+    if (p > .6) { var tx = (LW * .78 - scroll * .3 % (LW + 200) + LW + 200) % (LW + 200) - 100, gl = ctx.createRadialGradient(tx, base - 40, 0, tx, base - 40, 70); gl.addColorStop(0, "rgba(190,230,255," + (p - .6) * 1.6 + ")"); gl.addColorStop(1, "rgba(190,230,255,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(tx, base - 40, 70, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(220,245,255," + (p - .6) * 2.2 + ")"; ctx.beginPath(); ctx.moveTo(tx, base - 95); ctx.lineTo(tx + 24, base - 8); ctx.lineTo(tx - 24, base - 8); ctx.fill(); }
+    // the Inn
+    var ig = ctx.createLinearGradient(0, base, 0, base + 70); ig.addColorStop(0, lerpC([110, 175, 170], [20, 50, 60], dark)); ig.addColorStop(1, lerpC([80, 150, 150], [14, 34, 44], dark));
+    ctx.fillStyle = ig; ctx.fillRect(0, base, LW, GROUND - base);
+    ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1.5;
+    for (i = 0; i < 8; i++) { var rx = ((i * 137 - scroll * .5) % (LW + 80) + LW + 80) % (LW + 80) - 40, ry = base + 14 + (i % 4) * 22; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + 26, ry); ctx.stroke(); }
+  }
+  function drawGround() {
+    var dark = Math.min(1, phase() * 1.4);
+    ctx.fillStyle = lerpC([240, 246, 252], [150, 165, 195], dark); ctx.fillRect(0, GROUND, LW, GH - GROUND + 10);
+    ctx.fillStyle = lerpC([205, 220, 238], [110, 125, 160], dark);
+    for (var i = 0; i < 30; i++) { var x = ((i * 61 - scroll) % (LW + 60) + LW + 60) % (LW + 60) - 30; ctx.beginPath(); ctx.ellipse(x, GROUND + 8 + (i % 3) * 9, 18, 4, 0, 0, 7); ctx.fill(); }
+  }
+  function drawTower(tw) {
+    var x = tw.x - scroll, top = tw.y - tw.gap / 2, bot = tw.y + tw.gap / 2, w = tw.w, dark = Math.min(1, phase() * 1.4);
+    function block(y0, y1, cap) {
+      var g = ctx.createLinearGradient(x, 0, x + w, 0);
+      g.addColorStop(0, lerpC([170, 220, 245], [80, 120, 170], dark)); g.addColorStop(.45, lerpC([238, 250, 255], [150, 190, 230], dark)); g.addColorStop(1, lerpC([120, 185, 225], [50, 85, 135], dark));
+      ctx.fillStyle = g; ctx.beginPath();
+      if (cap === "down") { ctx.moveTo(x, y0); ctx.lineTo(x + w, y0); ctx.lineTo(x + w, y1 - 6); ctx.lineTo(x + w - 4, y1); ctx.lineTo(x + 4, y1); ctx.lineTo(x, y1 - 6); }
+      else { ctx.moveTo(x, y1); ctx.lineTo(x, y0 + 10); ctx.lineTo(x + 12, y0 + 2); ctx.lineTo(x + 26, y0 + 8); ctx.lineTo(x + 40, y0 - 6); ctx.lineTo(x + 56, y0 + 4); ctx.lineTo(x + 68, y0 - 2); ctx.lineTo(x + w, y0 + 9); ctx.lineTo(x + w, y1); }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = lerpC([90, 160, 210], [40, 70, 120], dark); ctx.lineWidth = 2; ctx.stroke();
+      // glowing cracks
+      ctx.strokeStyle = "rgba(120,210,255," + (.35 + .25 * Math.sin(t * 2 + tw.x)) + ")"; ctx.lineWidth = 1.5;
+      for (var k = 0; k < tw.cracks.length; k++) { var c = tw.cracks[k], cy = y0 + (y1 - y0) * c[1]; if (Math.abs(y1 - y0) < 30) continue; ctx.beginPath(); ctx.moveTo(x + c[0], cy); ctx.lineTo(x + c[0] + c[3] * 8, cy + c[2] * .4); ctx.lineTo(x + c[0] - c[3] * 4, cy + c[2]); ctx.stroke(); }
+    }
+    block(-10, top, "down"); block(bot, GROUND + 4, "up");
+    // icicles under the top glacier
+    ctx.fillStyle = lerpC([225, 245, 255], [140, 180, 220], dark);
+    for (var k = 0; k < tw.ic.length; k++) { var ic = tw.ic[k]; ctx.beginPath(); ctx.moveTo(x + ic[0] - 4, top - 1); ctx.lineTo(x + ic[0] + 4, top - 1); ctx.lineTo(x + ic[0], top + ic[1]); ctx.fill(); }
+    // snow on the lower glacier
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(x + w / 2, bot + 4, w / 2 + 2, 6, 0, Math.PI, 0); ctx.fill();
+  }
+  function drawCar(e) {
+    var x0 = e.x - 70 - scroll, y0 = GROUND - 10, x1 = e.x + 70 - scroll, y1 = GROUND - 480;
+    ctx.strokeStyle = "rgba(60,70,90,.85)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.strokeStyle = "rgba(60,70,90,.4)"; ctx.lineWidth = 2; for (var u = 0; u <= 1; u += .1) { var sx = x0 + (x1 - x0) * u, sy = y0 + (y1 - y0) * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, Math.min(GROUND, sy + 30)); ctx.stroke(); }
+    var cp = carPos(e), cx = cp[0] - scroll, cy = cp[1];
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.atan2(y1 - y0, x1 - x0) * .25);
+    ctx.fillStyle = "#e9edf2"; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(26, 0); ctx.lineTo(26, -22); ctx.quadraticCurveTo(10, -34, -20, -30); ctx.lineTo(-26, -24); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#7d8794"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#3a5878"; ctx.fillRect(-20, -22, 12, 10); ctx.fillRect(-4, -24, 12, 12); ctx.fillRect(12, -22, 10, 10);
+    ctx.fillStyle = "#c8102e"; ctx.fillRect(-26, -6, 52, 3);
+    ctx.restore();
+  }
+  function drawBird(e) {
+    var x = e.x - scroll, y = e.y + Math.sin(t * 2 + e.ph) * 14, f = Math.sin(t * 14 + e.ph) * .7;
+    ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1);
+    ctx.strokeStyle = "#0b0b10"; ctx.fillStyle = "#0b0b10"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-16, -12 * f); ctx.quadraticCurveTo(-8, -6 - 10 * f, 0, 0); ctx.quadraticCurveTo(8, -6 - 10 * f, 16, -12 * f); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 2, 10, 5, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(9, 0, 4, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffd21a"; ctx.beginPath(); ctx.moveTo(12, -1); ctx.lineTo(18, 1); ctx.lineTo(12, 2); ctx.fill();
+    ctx.restore();
+  }
+  function drawKiachl(e) {
+    var x = e.x - scroll, y = e.y + Math.sin(t * 3 + e.a) * 4;
+    var g = ctx.createRadialGradient(x, y, 0, x, y, 30); g.addColorStop(0, "rgba(255,220,120,.55)"); g.addColorStop(1, "rgba(255,220,120,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 30, 0, 7); ctx.fill();
+    ctx.fillStyle = "#d9973a"; ctx.beginPath(); ctx.ellipse(x, y, 17, 14, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f0c46a"; ctx.beginPath(); ctx.ellipse(x, y, 9, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.85)"; for (var k = 0; k < 7; k++) { var a = k * .9 + e.a; ctx.fillRect(x + Math.cos(a) * 11, y + Math.sin(a) * 9, 2, 2); }
+  }
+
+  // the mossy giant, after the one in Giants' Alley
+  function drawGiant() {
+    ctx.save(); ctx.translate(G.x, G.y); ctx.rotate(G.rot); ctx.scale(1.18, 1.18);
+    var kick = G.flap, legA = -.2 - kick * .5, legB = .25 + kick * .4;
+    // legs + wooden block shoes
+    function leg(ang, dx) {
+      ctx.save(); ctx.translate(dx, 18); ctx.rotate(ang);
+      ctx.fillStyle = "#5b3c28"; ctx.fillRect(-6, 0, 12, 18);
+      ctx.fillStyle = "#7a5a3c"; ctx.beginPath(); ctx.ellipse(0, 19, 9, 4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#d9b27a"; ctx.fillRect(-7, 22, 16, 9); ctx.strokeStyle = "#9b7448"; ctx.lineWidth = 1; ctx.strokeRect(-7, 22, 16, 9);
+      ctx.restore();
+    }
+    leg(legA, -7); leg(legB, 7);
+    // tunic
+    ctx.fillStyle = "#c8a46a"; ctx.beginPath(); ctx.moveTo(-15, -12); ctx.lineTo(15, -12); ctx.lineTo(19, 22); ctx.lineTo(-19, 22); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#8a6b4a"; ctx.beginPath(); ctx.moveTo(-19, 22); ctx.lineTo(-12, 17); ctx.lineTo(-4, 22); ctx.lineTo(4, 17); ctx.lineTo(12, 22); ctx.lineTo(19, 22); ctx.lineTo(19, 25); ctx.lineTo(-19, 25); ctx.fill();
+    // fur collar
+    ctx.fillStyle = "#9a8268"; ctx.beginPath(); ctx.ellipse(4, -11, 14, 5, -.2, 0, 7); ctx.fill();
+    // belt with a bark buckle
+    ctx.fillStyle = "#5b3c28"; ctx.fillRect(-17, 4, 34, 6); ctx.fillStyle = "#e7dccb"; ctx.fillRect(-5, 3, 10, 8); ctx.strokeStyle = "#8a7a64"; ctx.lineWidth = 1; ctx.strokeRect(-5, 3, 10, 8);
+    // arms (grey sleeves) flap up when he hops
+    [[-15, -1], [15, 1]].forEach(function (a) {
+      ctx.save(); ctx.translate(a[0], -8); ctx.rotate(-a[1] * (.35 + kick * 1.6));
+      ctx.fillStyle = "#b9b2a6"; ctx.fillRect(-4, 0, 9, 20); ctx.fillStyle = "#2b2b2b"; ctx.beginPath(); ctx.arc(0.5, 22, 5, 0, 7); ctx.fill();
+      ctx.restore();
+    });
+    // mossy head
+    ctx.fillStyle = "#5f8a2e"; ctx.beginPath(); ctx.arc(0, -27, 15, 0, 7); ctx.fill();
+    ctx.fillStyle = "#7aa63c"; for (var k = 0; k < 9; k++) { var a = k * .7; ctx.beginPath(); ctx.arc(Math.cos(a) * 11, -27 + Math.sin(a) * 11 - 3, 4, 0, 7); ctx.fill(); }
+    // face
+    ctx.fillStyle = "#e9a083"; ctx.beginPath(); ctx.ellipse(2, -27, 10, 9, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f07a8c"; ctx.beginPath(); ctx.arc(-4, -24, 3.6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(9, -24, 3.6, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-1, -31, 3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(6, -31, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(-.3, -31, 1.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(6.7, -31, 1.5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#e86a7e"; ctx.beginPath(); ctx.ellipse(3, -25, 4.5, 4, 0, 0, 7); ctx.fill();
+    // moss beard, flapping
+    var bf = Math.sin(t * 12) * 2 * (S === "play" ? 1 : .4) + kick * 3;
+    ctx.fillStyle = "#6f9a3a"; ctx.beginPath(); ctx.moveTo(-7, -21); ctx.quadraticCurveTo(-6 - bf, -8, 2 - bf, -4); ctx.quadraticCurveTo(9 - bf, -8, 11, -21); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#8fbf4a"; for (k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(-3 + k * 3 - bf * .5, -14 + (k % 2) * 4, 2, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
+  function drawUI() {
+    // score
+    ctx.textAlign = "center"; ctx.font = "700 54px Fraunces, Georgia, serif"; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(10,25,45,.55)";
+    if (S === "play" || S === "dying") { ctx.strokeText(score, LW / 2, 118); ctx.fillStyle = "#fff"; ctx.fillText(score, LW / 2, 118); }
+    var y = 190;
+    for (var i = 0; i < msgs.length; i++) { var m = msgs[i]; ctx.globalAlpha = Math.min(1, m.life * 2.5); ctx.font = "700 " + (m.big ? 34 : 22) + "px Fraunces, Georgia, serif"; ctx.lineWidth = 4; ctx.strokeText(m.t, LW / 2, y); ctx.fillStyle = m.c; ctx.fillText(m.t, LW / 2, y); y += m.big ? 42 : 30; }
+    ctx.globalAlpha = 1;
+    if (S === "ready") { ctx.font = "700 26px Inter, system-ui, sans-serif"; ctx.lineWidth = 5; ctx.strokeText("Tap to hop", LW / 2, 420); ctx.fillStyle = "#fff"; ctx.fillText("Tap to hop", LW / 2, 420); }
+    // windsock warning
+    if (gustWarn || gustT) { var wx = LW - 46, wy = 150; ctx.strokeStyle = "#555"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(wx, wy - 30); ctx.lineTo(wx, wy + 30); ctx.stroke(); ctx.fillStyle = "#ff7a1a"; var wav = Math.sin(t * 20) * 3; ctx.beginPath(); ctx.moveTo(wx, wy - 28); ctx.lineTo(wx - 30, wy - 28 + gust * 22 + wav); ctx.lineTo(wx - 30, wy - 18 + gust * 22 + wav); ctx.lineTo(wx, wy - 16); ctx.fill(); }
+  }
+  function drawFlakes(dt) {
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (var i = 0; i < FLAKES.length; i++) {
+      var f = FLAKES[i]; f[1] += dt * .05 * f[3]; f[0] -= dt * (S === "play" ? speed / LW * .35 : .02) * f[3]; if (f[1] > 1) f[1] -= 1; if (f[0] < 0) f[0] += 1;
+      ctx.beginPath(); ctx.arc(f[0] * LW, f[1] * GH, f[2], 0, 7); ctx.fill();
+    }
+  }
+  function draw(dt) {
+    ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0);
+    drawBack();
+    for (var i = 0; i < extras.length; i++) if (extras[i].k === "car") drawCar(extras[i]);
+    for (i = 0; i < towers.length; i++) drawTower(towers[i]);
+    drawGround();
+    for (i = 0; i < extras.length; i++) { var e = extras[i]; if (e.k === "kiachl" && !e.got) drawKiachl(e); else if (e.k === "bird") drawBird(e); }
+    for (i = 0; i < parts.length; i++) { var p = parts[i]; ctx.globalAlpha = Math.max(0, p.life / .7); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); }
+    ctx.globalAlpha = 1;
+    drawGiant(); drawFlakes(dt); drawUI();
+  }
+
+  // ---------- flow ----------
+  var last = null;
+  function begin() { audioOn(); reset(); S = "ready"; $("intro").classList.add("hidden"); $("end").classList.add("hidden"); $("share").textContent = "Share my score"; }
+  function finish() {
+    S = "end"; var nb = score > best; if (nb) { best = score; lsSet("glacierBest", String(score)); }
+    $("escore").textContent = score;
+    var why = { ice: "He bonked into the glacier", car: "The funicular got him", bird: "An alpine chough knocked him down", snow: "He flopped into the snow" }[G.why] || "Bumm";
+    $("etext").textContent = why + " after " + passed + (passed === 1 ? " glacier" : " glaciers") + (kiachl ? ", with " + kiachl + " Kiachl" : "") + ".";
+    $("ebest").textContent = nb ? "🏆 New best!" : "Best: " + best;
+    last = { score: score, passed: passed, kiachl: kiachl };
+    showBest(); $("end").classList.remove("hidden");
+  }
+  $("go").onclick = begin; $("again").onclick = begin;
+  $("share").onclick = function () {
+    if (!last) return;
+    var text = "The mossy giant of Innsbruck hopped " + last.passed + (last.passed === 1 ? " glacier" : " glaciers") + (last.kiachl ? " and grabbed " + last.kiachl + " Kiachl" : "") + ": " + last.score + " points 🧊🌿";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; }, function () {});
+  };
+
+  var lastNow = 0;
+  function frame(now) { var dt = Math.min(.04, (now - (lastNow || now)) / 1000); lastNow = now; if (S !== "end") update(dt); else t += dt; draw(dt); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+  window.__gh = { get S() { return S; }, G: function () { return G; }, hop: hop, begin: begin, towers: function () { return towers; }, set: function (n) { passed = n; } };
+})();
+</script>
+</body>
+</html>

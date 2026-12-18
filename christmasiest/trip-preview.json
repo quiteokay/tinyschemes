@@ -2648,16 +2648,16 @@
       "share": "photos/2026-12-17-colorful-houses.jpg",
       "games": [
         {
-          "title": "Bergisel Jump",
-          "sub": "Fly off Innsbruck's Bergisel ski jump at night. Lean forward to fly farther, grab the golden-roof chocolates, dodge the alpine choughs and stick the Telemark landing. Lean too hard and you tumble into the snow.",
-          "src": "staging/bergisel-jump.html?embed=1",
-          "photo": "photos/thumbs/2026-12-16-bergisel-night.jpg"
+          "title": "Glacier Hop",
+          "sub": "Help Innsbruck's mossy giant hop through the glaciers. Grab the golden Kiachl and watch out for the funicular, the alpine choughs and the Föhn wind.",
+          "src": "staging/glacier-hop.html?embed=1",
+          "photo": "photos/thumbs/2026-12-17-mossy-giant.jpg"
         }
       ]
     }
   ],
-  "version": "1.44.01",
-  "updated": "Dec 18, 1:36 PM",
+  "version": "1.44.02",
+  "updated": "Dec 18, 1:37 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6739,5 +6739,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-18T12:36:29Z"
+  "updatedAt": "2026-12-18T12:37:19Z"
 }
