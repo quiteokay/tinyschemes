@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#16233a">
+<title>Moosbart's Run: Innsbruck (staging)</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, sans-serif; --gold: #f2cf5b; --moss: #7fae4a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #16233a; color: #fff; font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.app { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 900px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
+h1 { font: 700 22px/1.15 var(--serif); margin: 6px 0 8px; }
+.stage { position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+#c { display: block; width: 100%; }
+.hud { position: absolute; left: 10px; right: 10px; top: 8px; display: flex; justify-content: space-between; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.7); pointer-events: none; font-size: 15px; }
+.pad { flex: 1; margin-top: 10px; border-radius: 16px; border: 1px dashed rgba(255,255,255,.18); display: grid; place-items: center; text-align: center; color: rgba(255,255,255,.55); font-weight: 600; font-size: 14px; touch-action: none; min-height: 90px; }
+.overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(10,16,28,.55); }
+.card { max-width: 360px; width: 100%; text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(22,35,58,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(127,174,74,.5); }
+.card h2 { font: 700 28px/1.1 var(--serif); margin: 0 0 8px; color: var(--gold); }
+.card p { margin: 6px 0; font-size: 15px; opacity: .92; }
+.card .small { font-size: 13px; opacity: .75; }
+.btn { display: flex; width: 100%; justify-content: center; font: 700 17px var(--sans); padding: 14px 18px; border-radius: 14px; border: 0; cursor: pointer; background: var(--gold); color: #1d2420; margin-top: 12px; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); margin-top: 8px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topline"><a href="../">← The Christmasiest Trip</a><span class="tag">Staging</span></div>
+  <h1>Moosbart's Run: Innsbruck</h1>
+  <div class="stage" id="stage"><canvas id="c"></canvas><div class="hud"><span id="htime">0.0 s</span><span id="hzone">Altstadt</span><span id="hbest"></span></div></div>
+  <div class="pad" id="pad">Tap anywhere to jump.<br>Tap again in the air to jump twice.<br>Hold for a higher jump.</div>
+</div>
+<div class="overlay" id="intro"><div class="card">
+  <h2>Moosbart's Run</h2>
+  <p>Moosbart, the mossy-bearded mountain monster, is running through Innsbruck. Keep him alive as long as you can!</p>
+  <p class="small">Tap to jump, tap again in the air for a double jump, hold for a higher jump. Leap over snowdrifts, rolling Knödel and the icy Inn. Don't jump into the Alpine choughs, and watch for icicles falling from the roofs. It gets faster and harder every second.</p>
+  <p class="small" id="ibest"></p>
+  <button class="btn" id="go">Los! (Go!)</button>
+</div></div>
+<div class="overlay hidden" id="end"><div class="card">
+  <h2 id="etitle">Autsch!</h2>
+  <p id="etext"></p>
+  <p class="small" id="ebest"></p>
+  <button class="btn" id="again">Run again</button>
+  <button class="btn ghost" id="share">Share my time</button>
+</div></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("c"), ctx = cv.getContext("2d"), W, H, S, DPR;
+  var VW = 640, VH = 400, G = 330, PX = 100, Y0 = 70, VIEWH = 300; // world size, ground line, monster x; the view shows y 70..370
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    var w = $("stage").clientWidth, h = Math.min(w / 1.45, innerHeight * .6);
+    W = w; H = h; S = H / VIEWH; VW = W / S; // fixed view height, more to see ahead on wide screens
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.height = H + "px"; ctx.setTransform(DPR * S, 0, 0, DPR * S, 0, -Y0 * S * DPR);
+  }
+  addEventListener("resize", resize); resize();
+
+  // ---------- difficulty: easy at first, brutal by 90 s, nearly impossible by 120 s ----------
+  function D(t) { return t < 90 ? Math.pow(t / 90, 1.15) : 1 + (t - 90) / 18; }
+  function speed(t) { var d = D(t); return 250 + 260 * Math.min(1, d) + 160 * Math.max(0, d - 1); }
+  var GRAV = 2300, JUMP = 780, JUMP2 = 660, CUT = 330;
+
+  var st, best = 0; try { best = +localStorage.getItem("mossbeardBest") || 0; } catch (e) {}
+  function reset() {
+    st = { t: 0, x: 0, y: G, vy: 0, air: false, jumps: 0, hold: false, obs: [], gaps: [], next: 520, alive: true, deadT: 0, parts: [], zone: 0, banner: { text: "Altstadt", t: 2.2 }, flakes: [] };
+    for (var i = 0; i < 60; i++) st.flakes.push({ x: Math.random() * 1400, y: Math.random() * VH, s: .5 + Math.random() * 1.5 });
+  }
+  reset();
+  var state = "intro";
+  function bestText() { return best ? "Best: " + best.toFixed(1) + " s" : ""; }
+  $("hbest").textContent = bestText(); $("ibest").textContent = bestText();
+
+  // ---------- obstacles ----------
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(w) { var s = 0, k; for (k in w) s += w[k]; var r = Math.random() * s; for (k in w) { r -= w[k]; if (r <= 0) return k; } return k; }
+  function spawn() {
+    var t = st.t, d = D(t), x = st.x + VW + 80;
+    var w = { drift: 4, knodel: d > .06 ? 3 : 0, gap: d > .1 ? 2.5 : 0, bird: d > .18 ? 2.2 + d * 1.5 : 0, crate: d > .3 ? 2 : 0, icicle: d > .38 ? 1.6 + d : 0, combo: d > .55 ? 1.5 + d * 2.5 : 0 };
+    var k = pick(w), len = 0;
+    function add(o) { st.obs.push(o); }
+    function drift(xx) { var ww = rnd(30, 44 + 14 * Math.min(1, d)), hh = rnd(24, 34 + 8 * Math.min(1, d)); add({ k: "drift", x: xx, w: ww, h: hh }); return ww; }
+    function knodel(xx) { add({ k: "knodel", x: xx, r: 15, vx: rnd(40, 90 + 90 * Math.min(2.5, d)), rot: 0 }); return 30; }
+    function gap(xx) { var ww = rnd(70, 95 + 95 * Math.min(2.2, d)); st.gaps.push({ x: xx, w: ww }); return ww; }
+    function bird(xx) { add({ k: "bird", x: xx, y: G - rnd(88, 120), vx: rnd(50, 90 + 80 * Math.min(2.5, d)), ph: Math.random() * 6 }); return 40; }
+    function crate(xx) { add({ k: "crate", x: xx, w: 40, h: d > .8 && Math.random() < .5 ? 78 : 58 }); return 40; }
+    function icicle(xx) { add({ k: "icicle", x: xx, y: -40, vy: 0, armed: false, lead: rnd(.18, .4) }); return 30; }
+    if (k === "drift") len = drift(x);
+    else if (k === "knodel") len = knodel(x);
+    else if (k === "gap") len = gap(x);
+    else if (k === "bird") len = bird(x);
+    else if (k === "crate") len = crate(x);
+    else if (k === "icicle") len = icicle(x);
+    else { // combos: two or three hazards close together
+      var c = pick({ dd: 2, gk: 2, db: 2, gb: 1.5, cg: 1.2, kk: 1.5, ib: 1.2 }), sp = speed(t);
+      var close = function () { return sp * rnd(.42, .62); };
+      if (c === "dd") { len = drift(x); len += close(); len += drift(x + len); }
+      else if (c === "gk") { len = gap(x); len += close(); len += knodel(x + len); }
+      else if (c === "db") { len = drift(x); len += sp * rnd(.3, .5); len += bird(x + len + sp * .15); }
+      else if (c === "gb") { len = gap(x); len += close() + 40; len += bird(x + len + 60); }
+      else if (c === "cg") { len = crate(x); len += close(); len += gap(x + len); }
+      else if (c === "kk") { len = knodel(x); len += close(); len += knodel(x + len); }
+      else { len = icicle(x); len += close(); len += drift(x + len); }
+    }
+    var dd = Math.min(d, 2.8), base = 560 - 290 * Math.min(1, dd) - 110 * Math.max(0, dd - 1);
+    st.next = st.x + VW + 80 + len + base * rnd(.85, 1.35) * speed(t) / 380;
+  }
+
+  // ---------- input ----------
+  function press() {
+    if (state !== "run") return;
+    if (!st.air) { st.vy = -JUMP; st.air = true; st.jumps = 1; st.hold = true; sfx(330, .08); }
+    else if (st.jumps < 2) { st.vy = -JUMP2; st.jumps = 2; st.hold = true; sfx(440, .08); puff(PX, st.y, 6); }
+  }
+  function release() { st.hold = false; if (st.vy < -CUT) st.vy = -CUT; }
+  ["stage", "pad"].forEach(function (id) {
+    $(id).addEventListener("pointerdown", function (e) { e.preventDefault(); press(); });
+    $(id).addEventListener("pointerup", release); $(id).addEventListener("pointercancel", release);
+  });
+  addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "ArrowUp") && !e.repeat) { e.preventDefault(); press(); } });
+  addEventListener("keyup", function (e) { if (e.key === " " || e.key === "ArrowUp") release(); });
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+
+  var AC; function sfx(f, d, type) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.8, t + d); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0001, t + d + .05); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .1); } catch (e) {} }
+  function puff(x, y, n) { for (var i = 0; i < n; i++) st.parts.push({ x: x + rnd(-10, 10), y: y + rnd(-4, 4), vx: rnd(-60, 20), vy: rnd(-60, 0), life: .5, c: "#eef4fb" }); }
+
+  // ---------- simulation ----------
+  var ZONES = [[0, "Altstadt"], [30, "Inn Bridge"], [60, "Bergisel"], [90, "Nordkette"], [120, "Summit"]];
+  function overGap(wx) { for (var i = 0; i < st.gaps.length; i++) { var g = st.gaps[i]; if (wx > g.x + 6 && wx < g.x + g.w - 6) return true; } return false; }
+  function update(dt) {
+    if (state !== "run" && state !== "dying") return;
+    if (state === "dying") { st.deadT += dt; st.vy += GRAV * dt; st.y += st.vy * dt; partsUpd(dt); if (st.deadT > 1.1) endScreen(); return; }
+    st.t += dt; var sp = speed(st.t); st.x += sp * dt;
+    // monster
+    var wx = st.x + PX, onGround = !overGap(wx - 12) || !overGap(wx + 12);
+    if (st.air || !onGround) { st.vy += GRAV * (st.hold && st.vy < 0 ? .78 : 1) * dt; st.y += st.vy * dt; st.air = true; }
+    if (st.y >= G && st.vy >= 0 && onGround && st.y < G + 30) { if (st.air) puff(PX, G, 4); st.y = G; st.vy = 0; st.air = false; st.jumps = 0; }
+    if (st.y > VH + 60) return die("Splash! Into the Inn.");
+    if (!st.air && !onGround) st.air = true;
+    // spawn and move hazards
+    if (st.x >= st.next - VW - 80) spawn();
+    var mx0 = wx - 17, mx1 = wx + 17, my0 = st.y - 46, my1 = st.y - 4;
+    for (var i = 0; i < st.obs.length; i++) {
+      var o = st.obs[i];
+      if (o.k === "knodel") { o.x -= o.vx * dt; o.rot -= (o.vx + sp) * dt / o.r; if (hit(mx0, my0, mx1, my1, o.x - o.r + 4, G - 2 * o.r + 4, o.x + o.r - 4, G)) return die("Bonk! Hit by a flying Knödel."); }
+      else if (o.k === "drift") { if (hit(mx0, my0, mx1, my1, o.x + 4, G - o.h + 5, o.x + o.w - 4, G)) return die("Whump! Face-first into a snowdrift."); }
+      else if (o.k === "crate") { if (hit(mx0, my0, mx1, my1, o.x + 3, G - o.h + 3, o.x + o.w - 3, G)) return die("Crash! Into the market crates."); }
+      else if (o.k === "bird") { o.x -= o.vx * dt; o.ph += dt * 12; if (hit(mx0, my0, mx1, my1, o.x - 13, o.y - 6, o.x + 13, o.y + 7)) return die("Squawk! An Alpine chough got him."); }
+      else if (o.k === "icicle") {
+        // it drops from the rooftops and lands point-first in the snow just ahead of you: then jump it
+        if (!o.armed && o.x - wx < sp * (.66 + o.lead)) { o.armed = true; sfx(1600, .05, "sine"); }
+        if (o.armed && !o.stuck) { o.vy += 1500 * dt; o.y += o.vy * dt; if (o.y >= G - 36) { o.y = G - 36; o.stuck = true; puff(o.x - st.x, G - 4, 8); sfx(900, .06, "sine"); } }
+        if (hit(mx0, my0, mx1, my1, o.x - 6, o.y + 2, o.x + 6, o.y + 34)) return die("Clonk! An icicle from the roof.");
+      }
+    }
+    st.obs = st.obs.filter(function (o) { return o.x > st.x - 120; });
+    st.gaps = st.gaps.filter(function (g) { return g.x + g.w > st.x - 50; });
+    partsUpd(dt);
+    for (var z = ZONES.length - 1; z >= 0; z--) if (st.t >= ZONES[z][0]) { if (z !== st.zone) { st.zone = z; st.banner = { text: ZONES[z][1], t: 2.2 }; sfx(520, .2, "sine"); } break; }
+    if (st.banner) { st.banner.t -= dt; if (st.banner.t <= 0) st.banner = null; }
+    $("htime").textContent = st.t.toFixed(1) + " s"; $("hzone").textContent = ZONES[st.zone][1];
+  }
+  function partsUpd(dt) { st.parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; }); st.parts = st.parts.filter(function (p) { return p.life > 0; }); }
+  function hit(a0, b0, a1, b1, c0, d0, c1, d1) { return a0 < c1 && a1 > c0 && b0 < d1 && b1 > d0; }
+  var why = "";
+  function die(msg) { why = msg; state = "dying"; st.vy = -500; sfx(160, .35, "square"); for (var i = 0; i < 14; i++) st.parts.push({ x: PX, y: st.y - 25, vx: rnd(-160, 160), vy: rnd(-260, -40), life: .9, c: i % 2 ? "#7fae4a" : "#5b3a24" }); }
+
+  // ---------- drawing ----------
+  function hash(n) { var x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
+  function sky() {
+    var tt = Math.min(1, st.t / 120), g = ctx.createLinearGradient(0, 0, 0, VH);
+    g.addColorStop(.15, tt < .5 ? "#6d9ccc" : "#2a3560"); g.addColorStop(.55, tt < .5 ? "#f3c29a" : "#9a5a7a"); g.addColorStop(1, "#f8e2c4"); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  }
+  function mountains() { // Nordkette: jagged and snowy, slow parallax
+    var off = st.x * .08;
+    ctx.fillStyle = "#4b5a7a"; ctx.beginPath(); ctx.moveTo(0, VH);
+    for (var x = -40; x <= VW + 40; x += 20) { var i = Math.floor((x + off) / 20); var h = 125 + 55 * hash(i) + 22 * Math.sin((x + off) / 160); ctx.lineTo(x - ((off) % 20), h); }
+    ctx.lineTo(VW, VH); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath();
+    for (x = -40; x <= VW + 40; x += 20) { i = Math.floor((x + off) / 20); h = 125 + 55 * hash(i) + 22 * Math.sin((x + off) / 160); var px = x - (off % 20), py = h; ctx.moveTo(px - 10, py + 22); ctx.lineTo(px, py); ctx.lineTo(px + 10, py + 22); ctx.lineTo(px + 4, py + 16); ctx.lineTo(px - 3, py + 24); ctx.closePath(); }
+    ctx.fill();
+    // Bergisel ski jump on the hills
+    var bx = 900 - (st.x * .08) % 1600; if (bx > -200 && bx < VW + 100) { ctx.fillStyle = "#56627a"; ctx.beginPath(); ctx.moveTo(bx, VH - 150); ctx.quadraticCurveTo(bx + 60, VH - 230, bx + 110, VH - 300); ctx.lineTo(bx + 120, VH - 300); ctx.quadraticCurveTo(bx + 70, VH - 220, bx + 20, VH - 150); ctx.fill(); ctx.fillRect(bx + 104, VH - 330, 10, 34); ctx.fillRect(bx + 96, VH - 340, 30, 12); }
+  }
+  var FACADE = ["#e8b96a", "#d97a5e", "#9cc0a0", "#e6d4a8", "#c9a0c8", "#f0e0c0", "#e89a8a", "#a9c4dc"];
+  function town() { // colourful Inn-riverside houses, the Golden Roof now and then
+    var off = st.x * .35, bw = 58, first = Math.floor(off / bw) - 1;
+    for (var i = first; i < first + Math.ceil(VW / bw) + 3; i++) {
+      var x = i * bw - off, h = 62 + 52 * hash(i * 3.1), y = G - 30 - h, col = FACADE[Math.floor(hash(i * 7.7) * FACADE.length)];
+      ctx.fillStyle = col; ctx.fillRect(x, y, bw - 2, h + 30);
+      ctx.fillStyle = "#7a3b2e"; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x + bw / 2 - 1, y - 18 - 14 * hash(i)); ctx.lineTo(x + bw + 1, y); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(x - 3, y - 2, bw + 4, 4);
+      ctx.fillStyle = "rgba(255,220,140,.85)";
+      for (var r = 0; r < Math.floor((h + 10) / 30); r++) for (var c = 0; c < 3; c++) if (hash(i * 13 + r * 5 + c) > .35) ctx.fillRect(x + 7 + c * 17, y + 12 + r * 30, 9, 12);
+      if (i % 11 === 5) { // the Golden Roof bay
+        ctx.fillStyle = "#e9c46a"; ctx.beginPath(); ctx.moveTo(x + 8, y + 40); ctx.lineTo(x + bw / 2 - 1, y + 14); ctx.lineTo(x + bw - 10, y + 40); ctx.fill();
+        ctx.strokeStyle = "#b8902e"; ctx.lineWidth = 1; for (var k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x + 12 + k * 7, y + 38); ctx.lineTo(x + bw / 2 - 1, y + 16); ctx.stroke(); }
+        ctx.fillStyle = "#f6e8cf"; ctx.fillRect(x + 10, y + 40, bw - 22, 30);
+      }
+      if (i % 17 === 9) { // onion-dome church tower
+        ctx.fillStyle = "#e6d4a8"; ctx.fillRect(x + 16, y - 70, 24, 70); ctx.fillStyle = "#3f6a4e"; ctx.beginPath(); ctx.ellipse(x + 28, y - 80, 14, 14, 0, 0, 7); ctx.fill(); ctx.fillRect(x + 27, y - 104, 2, 12);
+      }
+    }
+  }
+  function ground() {
+    var off = st.x;
+    ctx.fillStyle = "#eef3f8"; ctx.fillRect(0, G, VW, VH - G);
+    ctx.fillStyle = "#c9d6e3"; for (var i = Math.floor(off / 26); i < (off + VW) / 26 + 1; i++) { var x = i * 26 - off; ctx.fillRect(x, G + 14 + (i % 2) * 12, 18, 4); }
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, G - 2, VW, 4);
+    st.gaps.forEach(function (g) { // the icy Inn showing through a gap
+      var x = g.x - off; if (x > VW || x + g.w < 0) return;
+      var gr = ctx.createLinearGradient(0, G, 0, VH); gr.addColorStop(0, "#3d6f8c"); gr.addColorStop(1, "#1d3a50"); ctx.fillStyle = gr; ctx.fillRect(x, G - 2, g.w, VH - G + 2);
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; for (var k = 0; k < 3; k++) { var yy = G + 18 + k * 18, ph = (st.t * 60 + k * 30) % 40; ctx.beginPath(); ctx.moveTo(x + 6 + ph * .3, yy); ctx.lineTo(x + Math.min(g.w - 6, 26 + ph * .3), yy); ctx.stroke(); }
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(x, G, 7, 6, 0, 0, 7); ctx.ellipse(x + g.w, G, 7, 6, 0, 0, 7); ctx.fill();
+    });
+  }
+  function drawObs() {
+    st.obs.forEach(function (o) {
+      var x = o.x - st.x; if (x < -80 || x > VW + 80) return;
+      if (o.k === "drift") {
+        ctx.fillStyle = "#dfe9f3"; ctx.beginPath(); ctx.moveTo(x, G); ctx.quadraticCurveTo(x + o.w * .1, G - o.h, x + o.w * .5, G - o.h); ctx.quadraticCurveTo(x + o.w * .95, G - o.h * .9, x + o.w, G); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(x + o.w * .42, G - o.h + 5, o.w * .25, 4, -.1, 0, 7); ctx.fill();
+        ctx.fillStyle = "rgba(120,150,180,.35)"; ctx.beginPath(); ctx.ellipse(x + o.w * .7, G - 6, o.w * .25, 5, 0, 0, 7); ctx.fill();
+      } else if (o.k === "crate") {
+        for (var yy = G - o.h; yy < G - 2; yy += o.h / Math.round(o.h / 28)) { var hh = o.h / Math.round(o.h / 28); ctx.fillStyle = "#a8743f"; ctx.fillRect(x, yy, o.w, hh - 1); ctx.strokeStyle = "#6e4622"; ctx.lineWidth = 2; ctx.strokeRect(x + 1, yy + 1, o.w - 2, hh - 3); ctx.beginPath(); ctx.moveTo(x + 2, yy + 2); ctx.lineTo(x + o.w - 2, yy + hh - 3); ctx.stroke(); }
+        ctx.fillStyle = "#fff"; ctx.fillRect(x - 2, G - o.h - 4, o.w + 4, 6);
+        ctx.fillStyle = "#c8102e"; ctx.fillRect(x + o.w / 2 - 2, G - o.h - 4, 4, 6);
+      } else if (o.k === "knodel") {
+        ctx.save(); ctx.translate(x, G - o.r); ctx.rotate(o.rot);
+        ctx.fillStyle = "#e7cf9c"; ctx.beginPath(); ctx.arc(0, 0, o.r, 0, 7); ctx.fill();
+        ctx.fillStyle = "#c9a96a"; [[-5, -4], [6, 2], [-2, 7], [4, -8]].forEach(function (q) { ctx.beginPath(); ctx.arc(q[0], q[1], 2.2, 0, 7); ctx.fill(); });
+        ctx.fillStyle = "#7a9c4a"; ctx.beginPath(); ctx.arc(-7, 5, 1.6, 0, 7); ctx.arc(8, -3, 1.4, 0, 7); ctx.fill(); // parsley
+        ctx.restore();
+        ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + o.r + 4, G - 8); ctx.lineTo(x + o.r + 16, G - 8); ctx.moveTo(x + o.r + 6, G - 18); ctx.lineTo(x + o.r + 14, G - 18); ctx.stroke();
+      } else if (o.k === "bird") { // Alpine chough: black with a yellow beak and red legs
+        var f = Math.sin(o.ph) * 8;
+        ctx.fillStyle = "#1a1a22"; ctx.beginPath(); ctx.ellipse(x, o.y, 12, 6, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - 2, o.y - 2); ctx.lineTo(x + 10, o.y - 6 - f); ctx.lineTo(x + 4, o.y + 1); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - 4, o.y - 2); ctx.lineTo(x - 14, o.y - 4 - f * .8); ctx.lineTo(x - 2, o.y + 1); ctx.fill();
+        ctx.beginPath(); ctx.arc(x - 11, o.y - 2, 4.5, 0, 7); ctx.fill();
+        ctx.fillStyle = "#f2cf3b"; ctx.beginPath(); ctx.moveTo(x - 15, o.y - 3); ctx.lineTo(x - 21, o.y - 1); ctx.lineTo(x - 15, o.y); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x - 12, o.y - 3, 1.2, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#d2232a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + 2, o.y + 5); ctx.lineTo(x + 6, o.y + 9); ctx.stroke();
+        ctx.strokeStyle = "#1a1a22"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 10, o.y); ctx.lineTo(x + 18, o.y + 2); ctx.stroke();
+      } else if (o.k === "icicle") {
+        if (!o.armed) { ctx.fillStyle = "rgba(255,255,255," + (.4 + .4 * Math.sin(st.t * 20)) + ")"; ctx.beginPath(); ctx.arc(x, Y0 + 8, 4, 0, 7); ctx.fill(); }
+        ctx.fillStyle = "rgba(60,80,110,.25)"; var sh = o.armed ? Math.min(1, (o.y + 40) / G) : .2; ctx.beginPath(); ctx.ellipse(x, G + 2, 10 * sh + 3, 3, 0, 0, 7); ctx.fill();
+        { var g2 = ctx.createLinearGradient(x - 7, 0, x + 7, 0); g2.addColorStop(0, "#bfe3f5"); g2.addColorStop(.5, "#ffffff"); g2.addColorStop(1, "#8cc3e0"); ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(x - 8, o.y); ctx.lineTo(x + 8, o.y); ctx.lineTo(x + 1, o.y + 36); ctx.lineTo(x - 1, o.y + 36); ctx.closePath(); ctx.fill(); }
+      }
+    });
+  }
+  function monster() { // Moosbart: shaggy brown mountain monster with a mossy green beard
+    var x = PX, y = st.y, run = st.air ? 0 : Math.sin(st.t * 22), lean = st.air ? -.08 : .05;
+    ctx.save(); ctx.translate(x, y); if (state === "dying") ctx.rotate(st.deadT * 6);
+    ctx.fillStyle = "rgba(40,50,70,.25)"; if (state !== "dying") { ctx.beginPath(); ctx.ellipse(0, G - y + 2, 18, 4, 0, 0, 7); ctx.fill(); }
+    ctx.rotate(lean);
+    // legs
+    ctx.fillStyle = "#4a2f1d"; ctx.beginPath(); ctx.ellipse(-8 + run * 5, -4, 6, 7, 0, 0, 7); ctx.ellipse(8 - run * 5, -4, 6, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2e1d12"; ctx.fillRect(-14 + run * 5, -2, 12, 3); ctx.fillRect(2 - run * 5, -2, 12, 3);
+    // shaggy body
+    ctx.fillStyle = "#6b4529"; ctx.beginPath();
+    for (var a = 0; a <= 24; a++) { var ang = a / 24 * Math.PI * 2, rr = (a % 2 ? 22 : 25); ctx.lineTo(Math.cos(ang) * rr, -28 + Math.sin(ang) * rr * 1.05); }
+    ctx.fill();
+    ctx.fillStyle = "#86593a"; ctx.beginPath(); ctx.ellipse(-4, -36, 14, 10, -.3, 0, 7); ctx.fill();
+    // horns
+    ctx.fillStyle = "#e8dcc0"; ctx.beginPath(); ctx.moveTo(-12, -48); ctx.quadraticCurveTo(-20, -60, -14, -66); ctx.quadraticCurveTo(-12, -56, -6, -50); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10, -49); ctx.quadraticCurveTo(18, -60, 14, -67); ctx.quadraticCurveTo(10, -57, 4, -51); ctx.fill();
+    // arm
+    ctx.fillStyle = "#5a3a22"; ctx.beginPath(); ctx.ellipse(-16 - run * 3, -22, 6, 9, .5, 0, 7); ctx.fill();
+    // eyes
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(4, -38, 6, 7, 0, 0, 7); ctx.ellipse(16, -37, 5, 6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#1b1b1b"; ctx.beginPath(); ctx.arc(6, -37, 3, 0, 7); ctx.arc(17.5, -36, 2.6, 0, 7); ctx.fill();
+    if (state === "dying") { ctx.strokeStyle = "#1b1b1b"; ctx.lineWidth = 2; [[4, -38], [16, -37]].forEach(function (e) { ctx.beginPath(); ctx.moveTo(e[0] - 4, e[1] - 4); ctx.lineTo(e[0] + 4, e[1] + 4); ctx.moveTo(e[0] + 4, e[1] - 4); ctx.lineTo(e[0] - 4, e[1] + 4); ctx.stroke(); }); }
+    ctx.fillStyle = "#3a2516"; ctx.beginPath(); ctx.ellipse(13, -30, 5, 3, 0, 0, 7); ctx.fill(); // nose
+    // mossy beard: green clumps hanging from the chin, swaying as he runs
+    var sway = st.air ? 4 : run * 2;
+    var BE = [[0, -22, 7], [9, -20, 8], [18, -21, 6], [-6, -18, 6], [4, -13, 7], [13, -12, 6], [21, -14, 5], [-2, -7, 5], [8, -5, 5], [16, -6, 4], [3, 1, 4], [11, 2, 3.5]];
+    BE.forEach(function (b, k) { var dy = b[1] + 22; ctx.fillStyle = k % 3 === 0 ? "#5f8c35" : k % 3 === 1 ? "#7fae4a" : "#4d7a2b"; ctx.beginPath(); ctx.arc(b[0] - sway * dy / 24, b[1], b[2], 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#a6cf6a"; [[2, -20], [12, -16], [6, -8], [17, -19]].forEach(function (q) { ctx.beginPath(); ctx.arc(q[0] - sway * .5, q[1], 1.6, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#e46aa0"; ctx.beginPath(); ctx.arc(19 - sway * .4, -12, 2, 0, 7); ctx.fill(); // a tiny alpine flower in the moss
+    ctx.restore();
+  }
+  function draw() {
+    ctx.save(); sky(); mountains();
+    ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(0, 0, VW, VH);
+    town(); ground(); drawObs(); monster();
+    st.parts.forEach(function (p) { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(255,255,255,.8)"; st.flakes.forEach(function (f) { var x = ((f.x - st.x * .6 * f.s) % (VW + 20) + VW + 20) % (VW + 20) - 10, y = (f.y + st.t * 30 * f.s) % VH; ctx.beginPath(); ctx.arc(x, y, f.s, 0, 7); ctx.fill(); });
+    if (st.banner && state === "run") { var a = Math.min(1, st.banner.t * 2); ctx.globalAlpha = a; ctx.fillStyle = "rgba(22,35,58,.6)"; ctx.fillRect(VW / 2 - 110, Y0 + 40, 220, 40); ctx.fillStyle = "#f2cf5b"; ctx.font = "700 24px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(st.banner.text, VW / 2, Y0 + 60); ctx.globalAlpha = 1; }
+    ctx.restore();
+  }
+
+  function endScreen() {
+    if (state === "end") return; state = "end"; var t = st.t, isBest = t > best;
+    if (isBest) { best = t; try { localStorage.setItem("mossbeardBest", String(t)); } catch (e) {} }
+    $("etext").textContent = why + " Moosbart lasted " + t.toFixed(1) + " seconds and reached " + ZONES[st.zone][1] + ".";
+    $("ebest").textContent = isBest ? "🏆 New best!" : bestText();
+    $("hbest").textContent = bestText(); $("end").classList.remove("hidden");
+  }
+  function begin() { reset(); state = "run"; $("intro").classList.add("hidden"); $("end").classList.add("hidden"); sfx(500, .15, "sine"); }
+  $("go").onclick = begin; $("again").onclick = begin;
+  $("share").onclick = function () {
+    var text = "Moosbart the moss-bearded monster survived " + st.t.toFixed(1) + " seconds running through Innsbruck (" + ZONES[st.zone][1] + ") 🌿👹";
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
+  };
+  var last = 0;
+  function frame(ms) { var dt = last ? Math.min(.033, (ms - last) / 1000) : 1 / 60; last = ms; update(dt); draw(); requestAnimationFrame(frame); }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
