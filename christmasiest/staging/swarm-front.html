@@ -178,6 +178,23 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   function tileOf(v) { return Math.floor(v / T); }
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
+
+  // ---------------------------------------------------------------- artwork (sprites and ground textures)
+  var ART = "img/swarm/", IMG = {}, artReady = false;
+  var SPR_UNITS = ["rifle", "at", "ifv", "mbt", "samv", "harv", "fpv", "uav", "recon"], SPR_BLDS = ["hq", "power", "refinery", "barracks", "factory", "dronehub", "turret", "samsite", "jammer"];
+  // how big each sprite is drawn, in world pixels along its longest side (1 tile = 32)
+  var SIZE = { rifle: 15, at: 16, ifv: 33, mbt: 37, samv: 33, harv: 38, fpv: 22, uav: 46, recon: 26 };
+  function loadArt(done) {
+    var list = [];
+    SPR_UNITS.concat(SPR_BLDS).forEach(function (k) { list.push([k + "-b", k + "-b"]); list.push([k + "-r", k + "-r"]); });
+    ["lithium", "depleted", "rocks", "bush"].forEach(function (k) { list.push([k, k + "-b"]); });
+    ["grass", "dirt", "concrete", "scrub"].forEach(function (k) { list.push(["tex-" + k, k]); });
+    var left = list.length;
+    list.forEach(function (it) { var im = new Image(); im.onload = function () { IMG[it[0]] = im; if (--left === 0) { artReady = true; done(); } }; im.onerror = function () { if (--left === 0) { artReady = Object.keys(IMG).length > 30; done(); } }; im.src = ART + it[1] + ".webp"; });
+  }
+  function sprite(type, tm) { return IMG[type + (tm ? "-r" : "-b")]; }
+  var PAT = {};
+  function pattern(c, k) { var m = c.__pat || (c.__pat = {}); if (!m[k]) m[k] = c.createPattern(IMG["tex-" + k], "repeat"); return m[k]; }
   // ---------------------------------------------------------------- map
   function genMap(seed) {
     var R = rng(seed), n = MW * MH, i, x, y;
@@ -207,20 +224,75 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     var reach = new Uint8Array(n), q = [idx(10, MH - 11)]; reach[q[0]] = 1;
     while (q.length) { var c = q.pop(), cx2 = c % MW, cy2 = (c - cx2) / MW; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (dd) { var nx = cx2 + dd[0], ny = cy2 + dd[1]; if (!inMap(nx, ny)) return; var ni = idx(nx, ny); if (!reach[ni] && terr[ni] === 0) { reach[ni] = 1; q.push(ni); } }); }
     for (i = 0; i < n; i++) if (terr[i] === 0 && !reach[i]) { terr[i] = 2; ore[i] = 0; }
+    oreOrig = ore.slice();
     // pre-render the ground
     terrCanvas = document.createElement("canvas"); terrCanvas.width = MW * T; terrCanvas.height = MH * T;
     var tc = terrCanvas.getContext("2d"), R2 = rng(seed + 7);
+    if (artReady) { paintGround(tc, R2); return; }
     for (y = 0; y < MH; y++) for (x = 0; x < MW; x++) {
       var t = terr[idx(x, y)], px = x * T, py = y * T;
-      if (t === 0) { var g = 95 + Math.floor(R2() * 14); tc.fillStyle = "rgb(" + (g - 30) + "," + (g + 18) + "," + (g - 45) + ")"; tc.fillRect(px, py, T, T); for (var s = 0; s < 3; s++) { tc.fillStyle = "rgba(30,50,20,.25)"; tc.fillRect(px + R2() * T, py + R2() * T, 2, 2); } }
-      else if (t === 1) { tc.fillStyle = "#1f4f73"; tc.fillRect(px, py, T, T); tc.fillStyle = "rgba(255,255,255,.07)"; tc.fillRect(px + R2() * 20, py + R2() * 28, 10, 2); }
-      else { tc.fillStyle = "#5d5a52"; tc.fillRect(px, py, T, T); tc.fillStyle = "#77736a"; tc.beginPath(); tc.moveTo(px + 4, py + 26); tc.lineTo(px + 10 + R2() * 6, py + 6); tc.lineTo(px + 24, py + 9 + R2() * 5); tc.lineTo(px + 29, py + 27); tc.fill(); tc.fillStyle = "rgba(0,0,0,.25)"; tc.fillRect(px + 4, py + 26, 25, 3); }
+      if (t === 0) { var g = 95 + Math.floor(R2() * 14); tc.fillStyle = "rgb(" + (g - 30) + "," + (g + 18) + "," + (g - 45) + ")"; tc.fillRect(px, py, T, T); }
+      else if (t === 1) { tc.fillStyle = "#1f4f73"; tc.fillRect(px, py, T, T); }
+      else { tc.fillStyle = "#5d5a52"; tc.fillRect(px, py, T, T); }
     }
-    // soft shorelines
-    tc.strokeStyle = "rgba(200,220,170,.25)"; tc.lineWidth = 2;
-    for (y = 0; y < MH; y++) for (x = 0; x < MW; x++) if (terr[idx(x, y)] === 1) { [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nx = x + d[0], ny = y + d[1]; if (inMap(nx, ny) && terr[idx(nx, ny)] === 0) { tc.beginPath(); if (d[0]) { var ex = d[0] > 0 ? (x + 1) * T : x * T; tc.moveTo(ex, y * T); tc.lineTo(ex, (y + 1) * T); } else { var ey = d[1] > 0 ? (y + 1) * T : y * T; tc.moveTo(x * T, ey); tc.lineTo((x + 1) * T, ey); } tc.stroke(); } }); }
   }
 
+
+  var oreOrig;
+  // a smooth 0..1 field sampled from one value per tile, so edges blend instead of looking like squares
+  function fieldCanvas(fn, res) {
+    var W2 = MW * res, H2 = MH * res, c = document.createElement("canvas"); c.width = W2; c.height = H2;
+    var x = c.getContext("2d"), im = x.createImageData(W2, H2), d = im.data;
+    function at(tx, ty) { tx = Math.max(0, Math.min(MW - 1, tx)); ty = Math.max(0, Math.min(MH - 1, ty)); return fn(tx, ty); }
+    for (var py = 0; py < H2; py++) for (var px = 0; px < W2; px++) {
+      var fx = (px + .5) / res - .5, fy = (py + .5) / res - .5, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+      var v = at(x0, y0) * (1 - ax) * (1 - ay) + at(x0 + 1, y0) * ax * (1 - ay) + at(x0, y0 + 1) * (1 - ax) * ay + at(x0 + 1, y0 + 1) * ax * ay;
+      var o = (py * W2 + px) * 4; d[o + 3] = Math.max(0, Math.min(255, v * 255));
+    }
+    x.putImageData(im, 0, 0); return c;
+  }
+  function maskedTexture(tc, k, mask) {
+    var c = document.createElement("canvas"); c.width = MW * T; c.height = MH * T; var x = c.getContext("2d");
+    x.fillStyle = pattern(x, k); x.fillRect(0, 0, c.width, c.height);
+    x.globalCompositeOperation = "destination-in"; x.imageSmoothingEnabled = true; x.drawImage(mask, 0, 0, c.width, c.height);
+    tc.drawImage(c, 0, 0);
+  }
+  function paintGround(tc, R) {
+    PAT = {};
+    tc.fillStyle = pattern(tc, "grass"); tc.fillRect(0, 0, MW * T, MH * T);
+    // big soft patches of scrub and dirt for variety
+    var nz = [], i, x, y; for (i = 0; i < 4; i++) nz.push([R() * 10, R() * 10, .18 + R() * .1]);
+    function noise(x, y, k) { var a = nz[k]; return .5 + .25 * Math.sin(x * a[2] + a[0]) * Math.cos(y * a[2] * 1.3 + a[1]) + .25 * Math.sin((x + y) * a[2] * .7 + a[1]); }
+    maskedTexture(tc, "scrub", fieldCanvas(function (x, y) { return Math.max(0, (noise(x, y, 0) - .55) * 3); }, 2));
+    maskedTexture(tc, "dirt", fieldCanvas(function (x, y) {
+      var v = Math.max(0, (noise(x, y, 1) - .66) * 3);
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var t = inMap(x + dx, y + dy) ? terr[idx(x + dx, y + dy)] : 0; if (t === 2) v = Math.max(v, dx || dy ? .55 : 1); if (t === 1) v = Math.max(v, dx || dy ? .45 : .8); }
+      if (oreOrig[idx(x, y)] > 0) v = Math.max(v, .35);
+      return Math.min(1, v);
+    }, 4));
+    // water: drawn from a smooth field so lakes have round shores
+    var res = 12, W2 = MW * res, H2 = MH * res, wc = document.createElement("canvas"); wc.width = W2; wc.height = H2;
+    var wx = wc.getContext("2d"), im = wx.createImageData(W2, H2), d = im.data;
+    function wat(tx, ty) { tx = Math.max(0, Math.min(MW - 1, tx)); ty = Math.max(0, Math.min(MH - 1, ty)); return terr[idx(tx, ty)] === 1 ? 1 : 0; }
+    for (var py = 0; py < H2; py++) for (var px = 0; px < W2; px++) {
+      var fx = (px + .5) / res - .5, fy = (py + .5) / res - .5, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+      var v = wat(x0, y0) * (1 - ax) * (1 - ay) + wat(x0 + 1, y0) * ax * (1 - ay) + wat(x0, y0 + 1) * (1 - ax) * ay + wat(x0 + 1, y0 + 1) * ax * ay, o = (py * W2 + px) * 4;
+      if (v > .05 && v < .95) v += .09 * Math.sin(fx * 2.3 + fy * 1.1) + .07 * Math.cos(fy * 2.9 - fx * .7); // wobbly, natural shoreline
+      var wa = Math.max(0, Math.min(1, (v - .47) / .06)), deep = Math.max(0, Math.min(1, (v - .5) * 2.2)), foam = Math.max(0, 1 - Math.abs(v - .55) / .05);
+      if (wa > 0) { d[o] = 38 - 18 * deep + 90 * foam; d[o + 1] = 92 - 30 * deep + 70 * foam; d[o + 2] = 104 - 14 * deep + 50 * foam; d[o + 3] = 255 * wa; }
+      else if (v > .36) { d[o] = 92; d[o + 1] = 82; d[o + 2] = 58; d[o + 3] = 150 * (v - .36) / .11; }
+    }
+    wx.putImageData(im, 0, 0); tc.imageSmoothingEnabled = true; tc.drawImage(wc, 0, 0, MW * T, MH * T);
+    tc.strokeStyle = "rgba(255,255,255,.06)"; tc.lineWidth = 2;
+    for (y = 0; y < MH; y++) for (x = 0; x < MW; x++) if (terr[idx(x, y)] === 1 && R() < .35) { tc.beginPath(); var sx = x * T + R() * 20, sy = y * T + 6 + R() * 20; tc.moveTo(sx, sy); tc.quadraticCurveTo(sx + 6, sy - 3, sx + 12, sy); tc.stroke(); }
+    // boulders on rock tiles (these block movement), small bushes elsewhere (just decoration)
+    var rocks = IMG.rocks, bush = IMG.bush;
+    for (y = 0; y < MH; y++) for (x = 0; x < MW; x++) {
+      var t = terr[idx(x, y)];
+      if (t === 2 && rocks) { var sz = T * (1.5 + R() * .4), a = (R() - .5) * 1.2; tc.save(); tc.translate((x + .5) * T + (R() - .5) * 4, (y + .5) * T + (R() - .5) * 4); tc.rotate(a); tc.drawImage(rocks, -sz / 2 * rocks.width / rocks.height, -sz / 2, sz * rocks.width / rocks.height, sz); tc.restore(); }
+      else if (t === 0 && bush && !oreOrig[idx(x, y)] && R() < .05) { var bs = 12 + R() * 12; tc.drawImage(bush, x * T + R() * (T - bs), y * T + R() * (T - bs), bs, bs * bush.height / bush.width); }
+    }
+  }
   // ---------------------------------------------------------------- entities
   function team(t) { return G.teams[t]; }
   function addUnit(type, tm, x, y) {
@@ -662,6 +734,20 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) { var t = terr[idx(x, y)]; c.fillStyle = t === 1 ? "#1f4f73" : t === 2 ? "#5d5a52" : "#4f6a3a"; c.fillRect(x, y, 1, 1); }
   }
   function drawUnit(c, type, tm, ang, tur, sc, t) {
+    var im = artReady && sprite(type, tm);
+    if (im) {
+      c.save(); c.scale(sc, sc);
+      var L = SIZE[type], k = L / Math.max(im.width, im.height), w = im.width * k, h = im.height * k;
+      if (type === "rifle" || type === "at") {
+        var pos = type === "rifle" ? [[-2, -6], [5, 0], [-3, 6]] : [[0, -5], [1, 5]];
+        pos.forEach(function (p) { var ca = Math.cos(ang), sa = Math.sin(ang); c.save(); c.translate(p[0] * ca - p[1] * sa, p[0] * sa + p[1] * ca); c.rotate(ang + Math.PI / 2); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); });
+      } else {
+        var face = type === "harv" ? ang : (type === "mbt" || type === "ifv" || type === "samv") ? tur : ang;
+        if (type === "fpv" || type === "recon") { var bob = 1 + Math.sin((t || 0) * 9) * .03; c.scale(bob, bob); }
+        c.rotate(face + Math.PI / 2); c.drawImage(im, -w / 2, -h / 2, w, h);
+      }
+      c.restore(); return;
+    }
     var col = TEAMCOL[tm], dark = TEAMDARK[tm]; c.save(); c.scale(sc, sc);
     if (type === "rifle" || type === "at") {
       c.rotate(ang); for (var i = 0; i < (type === "rifle" ? 3 : 2); i++) { var ox = [-2, 4, -3][i], oy = [-5, 0, 5][i]; c.fillStyle = "#3f4a2f"; c.beginPath(); c.arc(ox, oy, 3.4, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(ox, oy, 2.2, 0, 7); c.fill(); c.fillStyle = "#222"; c.fillRect(ox + 1, oy - .6, type === "at" ? 7 : 5, type === "at" ? 2 : 1.2); }
@@ -693,6 +779,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     c.restore();
   }
   function drawBld(c, e, sc) {
+    var im = artReady && sprite(e.type, e.team);
+    if (im) {
+      var fw = e.w * T, fh = e.h * T, k = Math.min(fw * 1.14 / im.width, fh * 1.14 / im.height) * sc, w = im.width * k, h = im.height * k;
+      if (!e.icon) { c.save(); c.scale(sc, sc); c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(-fw / 2 - 2, -fh / 2 + 2, fw + 6, fh + 4); c.fillStyle = pattern(c, "concrete"); c.globalAlpha = .9; c.fillRect(-fw / 2 - 3, -fh / 2 - 3, fw + 6, fh + 6); c.globalAlpha = 1; c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 1; c.strokeRect(-fw / 2 - 3, -fh / 2 - 3, fw + 6, fh + 6); c.restore(); }
+      c.drawImage(im, -w / 2, -h / 2 - (e.icon ? 0 : 2), w, h);
+      if (e.flash) { c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = Math.min(.6, e.flash * 4); c.drawImage(im, -w / 2, -h / 2 - 2, w, h); c.restore(); }
+      if (e.type === "jammer" && !e.icon && G && lowPower(e.team)) { c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.fill(); }
+      return;
+    }
     var tm = e.team, col = TEAMCOL[tm], dark = TEAMDARK[tm], w = e.w * T, h = e.h * T, x = -w / 2, y = -h / 2, ty = e.type;
     c.save(); c.scale(sc, sc);
     c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(x + 4, y + 5, w, h);
@@ -721,7 +816,16 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     ctx.drawImage(terrCanvas, 0, 0);
     var x0 = Math.max(0, Math.floor(cam.x / T)), y0 = Math.max(0, Math.floor(cam.y / T)), x1 = Math.min(MW - 1, Math.ceil((cam.x + VWp / z) / T)), y1 = Math.min(MH - 1, Math.ceil((cam.y + VHp / z) / T)), x, y;
     // lithium ore
-    for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) { var o = ore[idx(x, y)]; if (o < 5 || !explored[idx(x, y)]) continue; var n = Math.min(5, 1 + Math.floor(o / 140)); for (var k = 0; k < n; k++) { var hx = x * T + 5 + ((k * 37 + x * 13) % 22), hy = y * T + 5 + ((k * 23 + y * 7) % 22); ctx.fillStyle = "#3b6e7a"; ctx.beginPath(); ctx.moveTo(hx, hy - 5); ctx.lineTo(hx + 4, hy); ctx.lineTo(hx, hy + 5); ctx.lineTo(hx - 4, hy); ctx.fill(); ctx.fillStyle = "#7ee0e8"; ctx.beginPath(); ctx.moveTo(hx, hy - 5); ctx.lineTo(hx + 2, hy); ctx.lineTo(hx, hy + 1); ctx.lineTo(hx - 2, hy - 1); ctx.fill(); } }
+    for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) {
+      var ii = idx(x, y), o = ore[ii]; if (!explored[ii] || occ[ii]) continue;
+      if (artReady && IMG.lithium) {
+        var jx = ((x * 7 + y * 13) % 9 - 4), jy = ((x * 11 + y * 5) % 9 - 4);
+        if (o >= 5) { var sz = 15 + 15 * Math.min(1, o / 600), im = IMG.lithium; ctx.drawImage(im, (x + .5) * T + jx - sz / 2, (y + .5) * T + jy - sz / 2, sz, sz * im.height / im.width); }
+        else if (oreOrig[ii] > 0) { var im2 = IMG.depleted; ctx.drawImage(im2, (x + .5) * T + jx - 9, (y + .5) * T + jy - 7, 18, 18 * im2.height / im2.width); }
+        continue;
+      }
+      if (o < 5) continue; var n = Math.min(5, 1 + Math.floor(o / 140)); for (var k = 0; k < n; k++) { var hx = x * T + 5 + ((k * 37 + x * 13) % 22), hy = y * T + 5 + ((k * 23 + y * 7) % 22); ctx.fillStyle = "#3b6e7a"; ctx.beginPath(); ctx.moveTo(hx, hy - 5); ctx.lineTo(hx + 4, hy); ctx.lineTo(hx, hy + 5); ctx.lineTo(hx - 4, hy); ctx.fill(); ctx.fillStyle = "#7ee0e8"; ctx.beginPath(); ctx.moveTo(hx, hy - 5); ctx.lineTo(hx + 2, hy); ctx.lineTo(hx, hy + 1); ctx.lineTo(hx - 2, hy - 1); ctx.fill(); }
+    }
     var selSet = {}; sel.forEach(function (id) { selSet[id] = 1; });
     // jammer bubbles
     G.jammers.forEach(function (j) { if (j.hp <= 0 || !visible(j) || lowPower(j.team)) return; ctx.strokeStyle = j.team ? "rgba(239,68,68,.25)" : "rgba(147,197,253,.25)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(j.x, j.y, j.def.jam * T, 0, 7); ctx.stroke(); ctx.setLineDash([]); });
@@ -735,7 +839,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     // ground units, then shots, then everything in the air
     var drawU = function (air) { G.ents.forEach(function (e) {
       if (e.kind !== "u" || !!e.air !== air || !visible(e)) return;
-      if (selSet[e.id]) { ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(e.x, e.y, e.def.r + 3, 0, 7); ctx.stroke(); }
+      if (selSet[e.id]) { ctx.strokeStyle = "rgba(125,230,255,.95)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(e.x, e.y, e.def.r + 4, 0, 7); ctx.stroke(); }
+      else if (!e.air) { ctx.strokeStyle = e.team ? "rgba(239,68,68,.55)" : "rgba(96,165,250,.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(e.x, e.y, e.def.r + 2, .4, 2.75); ctx.stroke(); }
       if (air) { ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(e.x + 8, e.y + 12, e.def.r * .8, e.def.r * .4, 0, 0, 7); ctx.fill(); }
       ctx.save(); ctx.translate(e.x, e.y); drawUnit(ctx, e.type, e.team, e.ang, e.tur, e.type === "rifle" || e.type === "at" ? 1.1 : 1, G.t + e.id);
       if (e.flash) { ctx.fillStyle = "rgba(255,255,255," + e.flash * 4 + ")"; ctx.beginPath(); ctx.arc(0, 0, e.def.r, 0, 7); ctx.fill(); }
@@ -755,21 +860,25 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
       else if (f.k === "smoke" || f.k === "puff") { ctx.fillStyle = "rgba(60,60,60," + Math.min(.45, f.life * .35) + ")"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
       ctx.globalAlpha = 1;
     });
-    // fog of war
-    for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) { var i2 = idx(x, y); if (!explored[i2]) { ctx.fillStyle = "#05070a"; ctx.fillRect(x * T - .5, y * T - .5, T + 1, T + 1); } else if (!vis[i2]) { ctx.fillStyle = "rgba(5,7,10,.45)"; ctx.fillRect(x * T, y * T, T, T); } }
+    // fog of war: one pixel per tile, stretched with smoothing for soft edges
+    if (!fogC) { fogC = document.createElement("canvas"); fogC.width = MW; fogC.height = MH; fogX = fogC.getContext("2d"); fogI = fogX.createImageData(MW, MH); }
+    for (var fi = 0, fd = fogI.data; fi < MW * MH; fi++) { var fa = !explored[fi] ? 255 : !vis[fi] ? 125 : 0; fd[fi * 4] = 5; fd[fi * 4 + 1] = 8; fd[fi * 4 + 2] = 12; fd[fi * 4 + 3] = fa; }
+    fogX.putImageData(fogI, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(fogC, -T / 2, -T / 2, MW * T + T, MH * T + T);
+    ctx.fillStyle = "#05070a"; ctx.fillRect(-2000, -2000, 2000, MH * T + 4000); ctx.fillRect(MW * T, -2000, 2000, MH * T + 4000); ctx.fillRect(0, -2000, MW * T, 2000); ctx.fillRect(0, MH * T, MW * T, 2000);
     // placement ghost
     if (placing && pointerWorld) {
       var d = B[placing], tx = Math.floor(pointerWorld.x / T - d.w / 2 + .5), ty = Math.floor(pointerWorld.y / T - d.h / 2 + .5), ok = validPlace(MY, placing, tx, ty);
       G.ghost = { tx: tx, ty: ty, ok: ok };
       ctx.fillStyle = ok ? "rgba(34,197,94,.35)" : "rgba(239,68,68,.35)"; ctx.fillRect(tx * T, ty * T, d.w * T, d.h * T);
       ctx.strokeStyle = ok ? "#22c55e" : "#ef4444"; ctx.lineWidth = 2; ctx.strokeRect(tx * T, ty * T, d.w * T, d.h * T);
-      ctx.save(); ctx.globalAlpha = .7; ctx.translate((tx + d.w / 2) * T, (ty + d.h / 2) * T); drawBld(ctx, { team: MY, type: placing, w: d.w, h: d.h, def: d, tur: -1.57 }, 1); ctx.restore();
+      ctx.save(); ctx.globalAlpha = .7; ctx.translate((tx + d.w / 2) * T, (ty + d.h / 2) * T); drawBld(ctx, { team: MY, type: placing, w: d.w, h: d.h, def: d, tur: -1.57, icon: true }, 1); ctx.restore();
     }
     if (marker && marker.life > 0) { ctx.strokeStyle = marker.atk ? "rgba(239,68,68," + marker.life + ")" : "rgba(134,239,172," + marker.life + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(marker.x, marker.y, 14 * (1.4 - marker.life * .4), 0, 7); ctx.stroke(); }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (boxRect) { ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(boxRect.x, boxRect.y, boxRect.w, boxRect.h); ctx.setLineDash([]); ctx.fillStyle = "rgba(248,250,252,.08)"; ctx.fillRect(boxRect.x, boxRect.y, boxRect.w, boxRect.h); }
     drawMini();
   }
+  var fogC, fogX, fogI;
   function visibleXY(x, y) { var tx = tileOf(x), ty = tileOf(y); return inMap(tx, ty) && vis[idx(tx, ty)]; }
   function drawMini() {
     var s = mini.width / MW; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.imageSmoothingEnabled = false; mctx.drawImage(miniBase, 0, 0, mini.width, mini.height);
@@ -783,7 +892,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   function icon(kind, type) {
     var key = kind + type + MY; if (iconCache[key]) return iconCache[key];
     var c = document.createElement("canvas"); c.width = 88; c.height = 88; var x = c.getContext("2d"); x.translate(44, 44);
-    if (kind === "b") { var d = B[type], sc = 70 / (Math.max(d.w, d.h) * T); drawBld(x, { team: MY, type: type, w: d.w, h: d.h, def: d, tur: -.6 }, sc); }
+    var im = artReady && sprite(type, MY);
+    if (im) { var k = 80 / Math.max(im.width, im.height); x.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); }
+    else if (kind === "b") { var d = B[type], sc = 70 / (Math.max(d.w, d.h) * T); drawBld(x, { team: MY, type: type, w: d.w, h: d.h, def: d, tur: -.6, icon: true }, sc); }
     else drawUnit(x, type, MY, -Math.PI / 4, -Math.PI / 4, type === "rifle" || type === "at" ? 3.6 : 2.4, 0);
     iconCache[key] = c.toDataURL(); return iconCache[key];
   }
@@ -1142,6 +1253,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     requestAnimationFrame(frame);
   }
   resize();
+  $("start").disabled = true; $("start").textContent = "Loading graphics…";
+  loadArt(function () { $("start").disabled = false; $("start").textContent = "Play vs computer"; iconCache = {}; });
+
 
   requestAnimationFrame(frame);
 })();
