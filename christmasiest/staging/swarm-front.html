@@ -67,6 +67,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 #banner span { opacity: .75; font-size: 13px; } #banner i { font-style: normal; font-weight: 800; }
 #banner .bb { display: flex; gap: 6px; justify-content: center; margin-top: 8px; } #banner .bb button { border: 1px solid var(--line); background: rgba(255,255,255,.08); border-radius: 10px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
 .setrow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+/* iOS 27 Home Screen apps lay a frosted blur over the top of the screen that pages can't turn off,
+   so there the money/power/clock bar moves down into the build panel */
+.top.inpanel { position: static; padding: 0 0 2px; background: none; border: 0; gap: 5px; font-size: 13px; }
+.top.inpanel .chip { padding: 3px 7px; } .top.inpanel .tb { padding: 4px 7px; }
+body.sa .toast { top: calc(env(safe-area-inset-top, 0px) + 70px); }
+body.sa #banner { top: calc(env(safe-area-inset-top, 0px) + 70px); }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -826,10 +832,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     return h;
   }
   addEventListener("orientationchange", function () { setTimeout(resize, 300); });
+  var SA = (navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) && /iPhone|iPod|iPad/.test(navigator.userAgent);
+  if (SA) { document.body.classList.add("sa"); var topBar = document.querySelector(".top"); topBar.classList.add("inpanel"); $("panel").insertBefore(topBar, $("panel").firstChild); }
   function resize() {
     DPR = Math.min(3, window.devicePixelRatio || 1);
     var AH = appHeight(); document.documentElement.style.setProperty("--appH", AH + "px");
-    var ph = innerWidth > 700 ? 140 : 150; document.documentElement.style.setProperty("--panel", ph + "px");
+    var ph = (innerWidth > 700 ? 140 : 150) + (SA ? 40 : 0); document.documentElement.style.setProperty("--panel", ph + "px");
     VWp = innerWidth; VHp = Math.round($("panel").getBoundingClientRect().top) || (AH - ph); cv.width = Math.round(VWp * DPR); cv.height = Math.round(VHp * DPR); cv.style.width = VWp + "px"; cv.style.height = VHp + "px";
     var ms = innerWidth > 700 ? 150 : 104; mini.width = ms * DPR; mini.height = ms * DPR; mini.style.width = ms + "px"; mini.style.height = ms + "px";
     if (G) { clampCam(); drawMiniBase(); }
@@ -1466,7 +1474,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.05", soundOn = true;
+  var VERSION = "0.06", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
   function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
