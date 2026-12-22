@@ -89,7 +89,7 @@ body.touch .ctl-mouse, body:not(.touch) .ctl-touch { display: none; }
 #tut .tt { font-weight: 700; font-size: 15px; margin: 3px 0 8px; line-height: 1.35; }
 #tut .tb2 { display: flex; gap: 8px; justify-content: flex-end; } #tut .tb2 button { border: 1px solid var(--line); background: rgba(255,255,255,.06); border-radius: 9px; padding: 6px 12px; font-weight: 700; cursor: pointer; } #tut .tb2 button.go { background: var(--gold); color: #111; border-color: var(--gold); }
 #tut .bar { height: 3px; background: rgba(255,255,255,.1); border-radius: 2px; margin-top: 8px; overflow: hidden; } #tut .bar i { display: block; height: 100%; background: var(--gold); transition: width .3s; }
-body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px) + 175px) !important; }
+body.tutoring .toast { top: var(--tutb, 220px) !important; }
 .tutglow { box-shadow: 0 0 0 3px #f2c94c, 0 0 16px 2px rgba(242,201,76,.8) !important; animation: tg 1s ease-in-out infinite alternate; } @keyframes tg { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 .tutoffer { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; padding: 9px 10px; border-radius: 12px; background: rgba(242,201,76,.12); border: 1px solid rgba(242,201,76,.4); font-weight: 700; font-size: 13px; } .tutoffer span { flex: 1; } .tutoffer button { border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 800; cursor: pointer; } .tutoffer .go { background: var(--gold); color: #111; } .tutoffer .no { background: none; opacity: .6; }
 .gsec { margin: 14px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
@@ -98,6 +98,10 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
 #tip { position: fixed; left: 8px; right: 8px; max-width: 420px; margin: 0 auto; top: calc(var(--appH, 100vh) - var(--panel, 150px) - var(--sab, env(safe-area-inset-bottom, 0px)) - 8px); transform: translateY(-100%); z-index: 7; background: rgba(21,28,36,.97); border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px 8px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
 #tip .gcard { border: 0; } #tip .tipb { display: flex; gap: 8px; justify-content: flex-end; } #tip .tipb button { border: 1px solid var(--line); background: rgba(255,255,255,.06); border-radius: 9px; padding: 5px 12px; font-weight: 700; cursor: pointer; }
 body.sa #installb { display: none; }
+.toast { white-space: normal !important; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; text-align: center; border-radius: 16px !important; }
+.top .tb { flex: none; } .top .chip { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 480px) { .top { gap: 5px; padding-left: 8px; padding-right: 8px; font-size: 14px; } .top .chip { padding: 3px 7px; } .top .tb { padding: 5px 9px; } }
+.selbar { pointer-events: none; } .selbar > button { pointer-events: auto; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -471,7 +475,7 @@ body.sa #installb { display: none; }
     var start = idx(sx, sy), gi = idx(gx, gy); gScore[start] = 0; fromArr[start] = -1;
     heapArr = [[h(sx, sy), start]]; var best = start, bestH = h(sx, sy), exp = 0;
     function h(x, y) { var dx = Math.abs(x - gx), dy = Math.abs(y - gy); return Math.max(dx, dy) + .414 * Math.min(dx, dy); }
-    while (heapArr.length && exp < 3500) {
+    while (heapArr.length && exp < n) {
       var cur = hpop(), c = cur[1]; if (closed[c]) continue; closed[c] = 1; exp++;
       if (c === gi) { best = c; break; }
       var cx = c % MW, cy = (c - cx) / MW, hh = h(cx, cy); if (hh < bestH) { bestH = hh; best = c; }
@@ -720,12 +724,35 @@ body.sa #installb { display: none; }
   function producers(tm, cat) { return blds(tm, cat === "inf" ? "barracks" : cat === "veh" ? "factory" : "dronehub"); }
   function spawnUnit(tm, cat, type) {
     var ps = producers(tm, cat); if (!ps.length) return; var p = ps[G.spawnRot++ % ps.length];
-    var sx = (p.tx + p.w / 2) * T, sy = (p.ty + p.h + .5) * T, f = nearestFree(tileOf(sx), tileOf(sy), 6) || [p.tx, p.ty + p.h];
+    var sx = (p.tx + p.w / 2) * T, sy = (p.ty + p.h + .5) * T, f = exitTile(tileOf(sx), tileOf(sy)) || [p.tx, p.ty + p.h];
     var e = addUnit(type, tm, (f[0] + .5) * T, (f[1] + .5) * T);
     if (U[type].air) { e.x = p.x; e.y = p.y; }
     var rally = team(tm).rally;
     if (human(tm) && type !== "harv") { var rx = rally ? rally.x : e.x + (Math.random() - .5) * 2 * T, ry = rally ? rally.y : e.y + T * 1.2 + Math.random() * T; orderMove([e], rx, ry); }
     if (tm === MY) { sfx("unit"); unitReady(e); }
+  }
+  function placeTile(type, w) { var d = B[type]; return [Math.max(0, Math.min(MW - d.w, Math.floor(w.x / T - d.w / 2 + .5))), Math.max(0, Math.min(MH - d.h, Math.floor(w.y / T - d.h / 2 + .5)))]; }
+  // every tile a ground unit can walk to from the middle of the map
+  function openGround() {
+    var r = new Uint8Array(MW * MH), c = nearestFree(MW >> 1, MH >> 1, 12); if (!c) return null; var q = [idx(c[0], c[1])]; r[q[0]] = 1;
+    function go(x, y) { if (blocked(x, y)) return; var i = idx(x, y); if (!r[i]) { r[i] = 1; q.push(i); } }
+    while (q.length) { var i = q.pop(), x = i % MW, y = (i - x) / MW; go(x + 1, y); go(x - 1, y); go(x, y + 1); go(x, y - 1); }
+    return r;
+  }
+  // would this building wall in ground units, lithium or a sizeable patch of land?
+  function sealsOff(type, tx, ty) {
+    var d = B[type], a = openGround(), x, y, cells = []; if (!a) return false;
+    for (y = ty; y < ty + d.h; y++) for (x = tx; x < tx + d.w; x++) { cells.push(idx(x, y)); occ[idx(x, y)] = -1; }
+    var b = openGround(); cells.forEach(function (i) { occ[i] = 0; }); if (!b) return true;
+    var lost = 0, bad = false;
+    for (var i = 0; i < a.length; i++) if (a[i] && !b[i] && cells.indexOf(i) < 0) { lost++; if (ore[i] > 5) bad = true; }
+    if (!bad && lost) bad = G.ents.some(function (e) { if (e.kind !== "u" || e.air || e.hp <= 0) return false; var k = idx(tileOf(e.x), tileOf(e.y)); return a[k] && !b[k]; });
+    return bad || lost > 6;
+  }
+  // free tile closest to a building's door that isn't inside a walled-in pocket
+  function exitTile(tx, ty) {
+    var r = openGround(); if (r) for (var d = 0; d <= 10; d++) for (var dy = -d; dy <= d; dy++) for (var dx = -d; dx <= d; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) === d && inMap(tx + dx, ty + dy) && r[idx(tx + dx, ty + dy)]) return [tx + dx, ty + dy]; }
+    return nearestFree(tx, ty, 6);
   }
   function validPlace(tm, type, tx, ty) {
     var d = B[type];
@@ -848,8 +875,15 @@ body.sa #installb { display: none; }
     if (left.length <= 1) { G.winner = left.length ? left[0] : -1; endGame(G.winner === MY); return; }
     if (!G.iLost && left.indexOf(MY) < 0 && blds(MY).length === 0 && G.t > 1) { G.iLost = true; if (G.nt > 2 && ROLE) showDefeatWatch(); else { G.winner = -1; endGame(false); } }
   }
-  function centerOn(x, y) { cam.x = x - VWp / cam.z / 2; cam.y = y - VHp / cam.z / 2; clampCam(); }
-  function clampCam() { var vw = VWp / cam.z, vh = VHp / cam.z; cam.x = Math.max(-T, Math.min(MW * T - vw + T, cam.x)); cam.y = Math.max(-T * 2, Math.min(MH * T - vh + T, cam.y)); }
+  // screen pixels covered by the top bar, minimap and buttons: the map can scroll clear of all of them
+  function insets() {
+    var top = document.querySelector(".top").getBoundingClientRect().bottom + 10, m = mini.getBoundingClientRect(), sb = $("selbar").getBoundingClientRect(), side = VHp < 360;
+    var tu = $("tut"); if (tu && !tu.classList.contains("hidden") && !side) top = tu.getBoundingClientRect().bottom + 10;
+    return { l: 24, t: top, r: side ? VWp - m.left + 10 : 24, b: Math.max(24, VHp - (side ? sb.top : Math.min(m.top, sb.top)) + 10) };
+  }
+  function centerOn(x, y) { var i = insets(); cam.x = x - VWp / cam.z / 2; cam.y = y - (i.t + VHp - i.b) / 2 / cam.z; clampCam(); }
+  function clampAxis(v, lo, hi) { return hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)); }
+  function clampCam() { var i = insets(), z = cam.z; cam.x = clampAxis(cam.x, -i.l / z, MW * T - (VWp - i.r) / z); cam.y = clampAxis(cam.y, -i.t / z, MH * T - (VHp - i.b) / z); }
 
   function step(dt) {
     if (G.over) return;
@@ -890,7 +924,7 @@ body.sa #installb { display: none; }
     var AH = appHeight(); document.documentElement.style.setProperty("--appH", AH + "px");
     var ph = (innerWidth > 700 ? 140 : 150) + 0; document.documentElement.style.setProperty("--panel", ph + "px");
     VWp = innerWidth; VHp = Math.round($("panel").getBoundingClientRect().top) || (AH - ph); cv.width = Math.round(VWp * DPR); cv.height = Math.round(VHp * DPR); cv.style.width = VWp + "px"; cv.style.height = VHp + "px";
-    var ms = innerWidth > 700 ? 150 : 104; mini.width = ms * DPR; mini.height = ms * DPR; mini.style.width = ms + "px"; mini.style.height = ms + "px";
+    var ms = VHp < 360 ? 90 : innerWidth > 700 ? 150 : 104; mini.width = ms * DPR; mini.height = ms * DPR; mini.style.width = ms + "px"; mini.style.height = ms + "px";
     if (G) { clampCam(); drawMiniBase(); }
   }
   addEventListener("resize", resize);
@@ -1032,8 +1066,9 @@ body.sa #installb { display: none; }
     fogX.putImageData(fogI, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(fogC, -T / 2, -T / 2, MW * T + T, MH * T + T);
     ctx.fillStyle = "#05070a"; ctx.fillRect(-2000, -2000, 2000, MH * T + 4000); ctx.fillRect(MW * T, -2000, 2000, MH * T + 4000); ctx.fillRect(0, -2000, MW * T, 2000); ctx.fillRect(0, MH * T, MW * T, 2000);
     // placement ghost
+    ctx.strokeStyle = "rgba(160,185,210,.35)"; ctx.lineWidth = 2 / cam.z; ctx.strokeRect(0, 0, MW * T, MH * T); // map edge
     if (placing && pointerWorld) {
-      var d = B[placing], tx = Math.floor(pointerWorld.x / T - d.w / 2 + .5), ty = Math.floor(pointerWorld.y / T - d.h / 2 + .5), ok = validPlace(MY, placing, tx, ty);
+      var d = B[placing], pt = placeTile(placing, pointerWorld), tx = pt[0], ty = pt[1], ok = validPlace(MY, placing, tx, ty);
       G.ghost = { tx: tx, ty: ty, ok: ok };
       ctx.fillStyle = ok ? "rgba(34,197,94,.35)" : "rgba(239,68,68,.35)"; ctx.fillRect(tx * T, ty * T, d.w * T, d.h * T);
       ctx.strokeStyle = ok ? "#22c55e" : "#ef4444"; ctx.lineWidth = 2; ctx.strokeRect(tx * T, ty * T, d.w * T, d.h * T);
@@ -1158,8 +1193,8 @@ body.sa #installb { display: none; }
   }
   function tapAt(sx, sy, mouseRight) {
     audioOn();
-    var w = toWorld(sx, sy);
-    if (placing) { var ptx = Math.floor(w.x / T - B[placing].w / 2 + .5), pty = Math.floor(w.y / T - B[placing].h / 2 + .5); if (team(MY).q.bld.ready && validPlace(MY, placing, ptx, pty)) { cmd({ c: "place", tx: ptx, ty: pty }); placing = null; updateSelBar(); refreshItems(); } else toast("Can't build there"); return; }
+    var w = toWorld(sx, sy); w.x = Math.max(1, Math.min(MW * T - 1, w.x)); w.y = Math.max(1, Math.min(MH * T - 1, w.y));
+    if (placing) { var pt = placeTile(placing, w), ptx = pt[0], pty = pt[1]; if (team(MY).q.bld.ready && validPlace(MY, placing, ptx, pty)) { if (sealsOff(placing, ptx, pty)) { toast("That would block the way: leave a gap"); return; } cmd({ c: "place", tx: ptx, ty: pty }); placing = null; updateSelBar(); refreshItems(); } else toast("Can't build there"); return; }
     if (G.rallyMode) { cmd({ c: "rally", x: w.x, y: w.y }); G.rallyMode = false; toast("Rally point set"); return; }
     var e = entAt(w.x, w.y), mine = sel.map(function (id) { return G.byId[id]; }).filter(function (x) { return x && x.kind === "u"; });
     if (e && e.team === MY && !mouseRight) {
@@ -1574,7 +1609,7 @@ body.sa #installb { display: none; }
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.15", soundOn = true;
+  var VERSION = "0.16", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
   function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
@@ -1609,7 +1644,7 @@ body.sa #installb { display: none; }
   // ---------------------------------------------------------------- flow
   function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60; }
   function hud() {
-    var t = team(MY); $("cash").textContent = "$ " + Math.floor(t.credits).toLocaleString("en-US");
+    var t = team(MY); $("cash").textContent = "$" + (t.credits >= 1e5 ? Math.floor(t.credits / 1000).toLocaleString("en-US") + "k" : Math.floor(t.credits).toLocaleString("en-US"));
     $("pow").textContent = "⚡ " + t.drain + "/" + t.power; $("pow").classList.toggle("low", t.drain > t.power);
     $("clock").textContent = fmt(G.t);
     // explain a stalled production queue
@@ -1743,7 +1778,7 @@ body.sa #installb { display: none; }
     $("tut").classList.remove("hidden"); $("tutn").textContent = st.last ? "Tutorial complete" : "Tutorial · step " + (i + 1) + " of " + (TSTEPS.length - 1);
     $("tutt").textContent = st.t; $("tutbar").style.width = Math.round(i / (TSTEPS.length - 1) * 100) + "%";
     $("tutnext").classList.toggle("hidden", !st.last); $("tutnext").textContent = "Play a real battle"; $("tutskip").classList.toggle("hidden", !!st.last);
-    TUT.wait = 0; document.body.classList.add("tutoring");
+    TUT.wait = 0; document.body.classList.add("tutoring"); document.documentElement.style.setProperty("--tutb", Math.round($("tut").getBoundingClientRect().bottom + 8) + "px");
   }
   function tutTick() {
     if (!G || !G.tut) { endTutUI(); return; }
