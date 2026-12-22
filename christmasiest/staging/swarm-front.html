@@ -1150,7 +1150,10 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   function local(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   cv.addEventListener("pointerdown", function (e) {
     e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    // a new gesture (first finger down) wipes any finger iOS forgot to tell us was lifted
+    if (e.isPrimary || e.pointerType === "mouse") { pts = {}; pinch = null; }
     var p = local(e); pts[e.pointerId] = p; var ids = Object.keys(pts);
+    if (ids.length > 2) { pts = {}; pts[e.pointerId] = p; ids = [String(e.pointerId)]; pinch = null; }
     if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, cx: cam.x, cy: cam.y }; drag = null; boxRect = null; return; }
     drag = { sx: p.x, sy: p.y, cx: cam.x, cy: cam.y, btn: e.button, mouse: e.pointerType === "mouse", moved: false };
     if (e.pointerType === "mouse") pointerWorld = toWorld(p.x, p.y);
@@ -1171,13 +1174,22 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   });
   function up(e) {
     var p = pts[e.pointerId]; delete pts[e.pointerId];
-    if (pinch) { if (Object.keys(pts).length < 2) pinch = null; drag = null; return; }
+    if (pinch) {
+      var rest = Object.keys(pts); if (rest.length < 2) pinch = null;
+      // one finger still down after a pinch: keep panning with it instead of freezing
+      if (rest.length === 1) { var q = pts[rest[0]]; drag = { sx: q.x, sy: q.y, cx: cam.x, cy: cam.y, btn: 0, mouse: false, moved: true }; } else drag = null;
+      return;
+    }
     if (!drag) return;
     if (boxRect) { boxSelect(boxRect); boxRect = null; if (boxMode && !drag.mouse) { boxMode = false; updateSelBar(); } }
     else if (!drag.moved && p) tapAt(p.x, p.y, drag.mouse && drag.btn === 2);
     drag = null;
   }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("lostpointercapture", function (e) { if (pts[e.pointerId]) up(e); });
+  function resetTouches() { pts = {}; pinch = null; drag = null; boxRect = null; }
+  addEventListener("blur", resetTouches); addEventListener("pagehide", resetTouches); document.addEventListener("visibilitychange", resetTouches);
+  addEventListener("touchend", function (e) { if (e.touches && e.touches.length === 0) setTimeout(function () { if (Object.keys(pts).length || pinch) { pts = {}; pinch = null; if (drag && !drag.mouse) drag = null; } }, 80); }, true);
   cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   cv.addEventListener("wheel", function (e) { e.preventDefault(); var p = local(e), w = toWorld(p.x, p.y); cam.z = Math.max(.35, Math.min(2, cam.z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); cam.x = w.x - p.x / cam.z; cam.y = w.y - p.y / cam.z; clampCam(); }, { passive: false });
   function miniJump(e) { var r = mini.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; centerOn(fx * MW * T, fy * MH * T); }
@@ -1522,7 +1534,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.11", soundOn = true;
+  var VERSION = "0.12", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
   function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; $("dropv").textContent = DROP; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
@@ -1695,6 +1707,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   $("tutyes").onclick = startTutorial; $("helptut").onclick = startTutorial; $("settut").onclick = startTutorial;
   $("tutno").onclick = function () { try { localStorage.setItem("swarmTut", "1"); } catch (e) {} $("tutoffer").classList.add("hidden"); };
   try { if (!localStorage.getItem("swarmTut")) $("tutoffer").classList.remove("hidden"); } catch (e) {}
+
 
 
   requestAnimationFrame(frame);
