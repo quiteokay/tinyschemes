@@ -45,8 +45,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 .it .pg { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--gold); }
 .it .q { position: absolute; right: 4px; top: 3px; font-size: 11px; font-weight: 800; color: var(--gold); }
 .it.dis { opacity: .35; }
-.it.ready { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
-.it.ready .cs { color: var(--gold); opacity: 1; font-weight: 800; }
+.it.ready { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset, 0 0 14px rgba(242,201,76,.6); animation: tg 1s ease-in-out infinite alternate; }
+.it.ready.placing { animation: none; background: rgba(242,201,76,.18); }
+.it.ready .cs { color: var(--gold); opacity: 1; font-weight: 800; font-size: 11px; white-space: nowrap; }
 .toast { position: fixed; left: 50%; top: calc(44px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6; background: rgba(12,17,23,.92); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; font-weight: 700; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
 .toast.on { opacity: 1; }
 .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: rgba(5,8,12,.7); }
@@ -712,7 +713,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
       var pay = Math.min(rate * dt, d.cost - q.paid, t.credits); if (pay <= 0 && q.paid < d.cost) return;
       t.credits -= pay; q.paid += pay;
       if (q.paid >= d.cost - .01) {
-        if (cat === "bld") { q.ready = true; if (tm === MY) { toast(d.name + " ready: tap the map to place it"); sfx("ready"); } }
+        if (cat === "bld") { q.ready = true; if (tm === MY) { toast(readyMsg(d.name)); sfx("ready"); } }
         else { spawnUnit(tm, cat, q.type); q.type = q.list && q.list.length ? q.list.shift() : null; q.paid = 0; }
       }
     });
@@ -1091,11 +1092,12 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   }
   function hideTip() { $("tip").classList.add("hidden"); tipFor = null; tipTouch = false; }
   cv.addEventListener("pointerdown", hideTip);
+  function readyMsg(n) { return n + " ready: " + (TOUCH ? "tap" : "click") + " its glowing button, then the map"; }
   function clickItem(type) {
     audioOn();
     if (tab === "bld") {
       var q = team(MY).q.bld;
-      if (q.ready && q.type === type) { placing = type; toast("Tap the map to place the " + B[type].name); return; }
+      if (q.ready && q.type === type) { if (placing === type) { placing = null; updateSelBar(); refreshItems(); return; } placing = type; updateSelBar(); refreshItems(); toast((TOUCH ? "Tap" : "Click") + " the map to place the " + B[type].name); return; }
       if (q.type) { toast(q.type === type ? "Already building" : "One structure at a time"); return; }
       if (!canBuild(MY, type)) { toast("Needs " + REQ[type].map(function (r) { return B[r].name; }).join(" + ")); return; }
       cmd({ c: "build", cat: "bld", type: type }); sfx("click");
@@ -1115,7 +1117,8 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
       var count = (cur ? 1 : 0) + (q.list || []).filter(function (t2) { return t2 === type; }).length;
       el.querySelector(".q").textContent = cat !== "bld" && count > 0 ? count : "";
       el.classList.toggle("ready", cat === "bld" && cur && !!q.ready);
-      el.querySelector(".cs").textContent = cat === "bld" && cur && q.ready ? "READY" : "$" + d.cost;
+      el.querySelector(".cs").textContent = cat === "bld" && cur && q.ready ? (placing === type ? "Tap map ↑" : (TOUCH ? "Tap to place" : "Click to place")) : "$" + d.cost;
+      el.classList.toggle("placing", placing === type);
     });
     [].forEach.call(document.querySelectorAll(".tabs button"), function (b) { var c = b.dataset.tab, qq = team(MY).q[c]; b.classList.toggle("on", c === tab); b.style.color = c === "bld" && qq.ready ? "#f2c94c" : ""; });
   }
@@ -1306,7 +1309,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
     G.t = m.t; G.lastSnap = performance.now(); setNetBanner(null);
     var wasReady = !!team(MY).q.bld.ready;
     m.tm.forEach(function (t, i) { var T2 = G.teams[i]; T2.credits = t.c; T2.power = t.p; T2.drain = t.d; T2.q = t.q; T2.rally = t.r; ["bld", "inf", "veh", "drone"].forEach(function (c) { T2.q[c] = T2.q[c] || {}; }); });
-    if (!wasReady && team(MY).q.bld.ready) { toast(B[team(MY).q.bld.type].name + " ready: tap the map to place it"); sfx("ready"); }
+    if (!wasReady && team(MY).q.bld.ready) { toast(readyMsg(B[team(MY).q.bld.type].name)); sfx("ready"); }
     G.stats = m.st; G.human = m.hu || G.human;
     var seenNow = {}, attacked = false;
     m.e.forEach(function (r) {
@@ -1573,7 +1576,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.13", soundOn = true;
+  var VERSION = "0.14", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
   function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; $("dropv").textContent = DROP; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
@@ -1710,7 +1713,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
       glow: TOUCH ? ['#selbar [data-a="box"]'] : [], init: function () { sel = []; updateSelBar(); tutFocus(army()); }, ring: function () { return army(); }, done: function () { return TF.box; }, reset: "box" },
     { t: (TOUCH ? "Tap" : "Click") + " Army to select your whole army in one go (Harvesters stay at work).",
       glow: ['#selbar [data-a="army"]'], init: function () { sel = []; updateSelBar(); }, done: function () { return TF.army; }, reset: "army" },
-    { t: TOUCH ? "Let's build. Tap Structures, then Power Plant. When it says Ready, tap the ground near your base to place it." : "Let's build. Click Structures, then Power Plant. When it says Ready, click the ground near your base to place it.",
+    { t: TOUCH ? "Let's build. Tap Structures, then Power Plant. When it glows \u201cTap to place\u201d, tap it, then tap the ground near your base." : "Let's build. Click Structures, then Power Plant. When it glows \u201cClick to place\u201d, click it, then click the ground near your base.",
       glow: ['.tabs [data-tab="bld"]', '#items [data-type="power"]'], init: function () { sel = []; updateSelBar(); focusHome(); }, done: function () { return blds(MY, "power").length > 0; } },
     { t: "Now money. Build a Refinery the same way. It comes with a free Harvester.",
       glow: ['.tabs [data-tab="bld"]', '#items [data-type="refinery"]'], done: function () { return blds(MY, "refinery").length > 0; } },
@@ -1764,6 +1767,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   $("tutyes").onclick = startTutorial; $("helptut").onclick = startTutorial; $("settut").onclick = startTutorial;
   $("tutno").onclick = function () { try { localStorage.setItem("swarmTut", "1"); } catch (e) {} $("tutoffer").classList.add("hidden"); };
   try { if (!localStorage.getItem("swarmTut")) $("tutoffer").classList.remove("hidden"); } catch (e) {}
+
 
 
 
