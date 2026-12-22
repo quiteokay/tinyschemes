@@ -2656,8 +2656,8 @@
       ]
     }
   ],
-  "version": "1.58",
-  "updated": "Dec 22, 4:51 PM",
+  "version": "1.59",
+  "updated": "Dec 22, 4:56 PM",
   "markets": [
     {
       "name": "Old Town Square market",
@@ -6739,5 +6739,5 @@
       ]
     ]
   },
-  "updatedAt": "2026-12-22T15:51:35Z"
+  "updatedAt": "2026-12-22T15:56:53Z"
 }

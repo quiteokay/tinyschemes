@@ -91,6 +91,11 @@ body.touch .ctl-mouse, body:not(.touch) .ctl-touch { display: none; }
 body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px) + 175px) !important; }
 .tutglow { box-shadow: 0 0 0 3px #f2c94c, 0 0 16px 2px rgba(242,201,76,.8) !important; animation: tg 1s ease-in-out infinite alternate; } @keyframes tg { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 .tutoffer { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; padding: 9px 10px; border-radius: 12px; background: rgba(242,201,76,.12); border: 1px solid rgba(242,201,76,.4); font-weight: 700; font-size: 13px; } .tutoffer span { flex: 1; } .tutoffer button { border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 800; cursor: pointer; } .tutoffer .go { background: var(--gold); color: #111; } .tutoffer .no { background: none; opacity: .6; }
+.gsec { margin: 14px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.gcard { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.07); } .gcard img { width: 52px; height: 52px; flex: none; }
+.gcard b { font-size: 14px; } .gcard .gm { font-size: 12px; opacity: .65; font-weight: 700; } .gcard p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; } .gcard .gp { color: #7ddc8a; } .gcard .gn { color: #f08a7e; }
+#tip { position: fixed; left: 8px; right: 8px; max-width: 420px; margin: 0 auto; top: calc(var(--appH, 100vh) - var(--panel, 150px) - var(--sab, env(safe-area-inset-bottom, 0px)) - 8px); transform: translateY(-100%); z-index: 7; background: rgba(21,28,36,.97); border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px 8px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+#tip .gcard { border: 0; } #tip .tipb { display: flex; gap: 8px; justify-content: flex-end; } #tip .tipb button { border: 1px solid var(--line); background: rgba(255,255,255,.06); border-radius: 9px; padding: 5px 12px; font-weight: 700; cursor: pointer; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -108,6 +113,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
 <div id="banner" class="hidden"></div>
 <canvas id="mini" width="120" height="120"></canvas>
 <div class="selbar" id="selbar"></div>
+<div id="tip" class="hidden"></div>
 <div id="tut" class="hidden"><div class="tn" id="tutn"></div><div class="tt" id="tutt"></div><div class="tb2"><button id="tutskip">Skip tutorial</button><button class="go hidden" id="tutnext">Next</button></div><div class="bar"><i id="tutbar"></i></div></div>
 <div class="toast" id="toast"></div>
 <div class="panel" id="panel">
@@ -134,14 +140,15 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
 <div class="overlay hidden" id="help"><div class="card">
   <h2>How to play</h2>
   <p>A real-time strategy battle in the spirit of the classic 90s base-builders, brought up to date with drones, jammers and air defence. Up to 8 armies, every base for itself.</p>
+  <p><b>Making money:</b> build a Power Plant, then a Refinery. Each Refinery comes with a Harvester that drives to the blue lithium crystals, fills up and unloads back at the Refinery, adding cash each trip. More Harvesters (from the War Factory) mean faster money. When the cash runs out, building pauses until more comes in. Fields run dry over time, so expand toward new crystals.</p>
   <ul>
-    <li>Build Power and a Refinery: Harvesters mine lithium for cash.</li>
     <li>Drones crush tanks. Air defence and jammers crush drones. Tanks crush infantry and air defence. Anti-tank teams are cheap tank killers.</li>
     <li>Destroy every enemy building to win.</li>
   </ul>
   <p class="ctl-touch" style="font-size:13px;opacity:.85">Tap a unit to select it, double-tap to select all of that type, then tap the ground to move or an enemy to attack. Drag to scroll, pinch to zoom, and use <b>Box</b> to drag-select a group.</p>
   <p class="ctl-mouse" style="font-size:13px;opacity:.85">Drag to box-select, left- or right-click to give orders, mouse wheel to zoom, arrow keys or WASD to scroll.</p>
   <p style="font-size:13px;opacity:.85">Online: friends join with your 4-letter code. If someone drops out, the battle pauses and waits for them to come back.</p>
+  <div id="guide"></div>
   <button class="btn ghost" id="helptut">Play the tutorial</button>
   <button class="btn" id="helpclose">Got it</button>
 </div></div>
@@ -159,6 +166,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   <div class="setrow"><span>App version</span><b id="verl"></b></div>
   <div class="setrow"><span>Updates</span><button class="tb" id="updb">Check for updates</button></div>
   <p id="updstat" style="font-size:13px;opacity:.8;min-height:1em;margin:8px 0 0"></p>
+  <div class="setrow"><span>Instructions</span><button class="tb" id="sethelp">How to play</button></div>
   <div class="setrow"><span>Tutorial</span><button class="tb" id="settut">Play tutorial</button></div>
   <button class="btn ghost" id="installb">Add to iPhone Home Screen</button>
   <button class="btn" id="setclose">Done</button>
@@ -226,6 +234,26 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
     turret: { name: "Gun Turret", w: 1, h: 1, hp: 500, cost: 550, pow: -20, sight: 7, time: 7, w8: "tgun" },
     samsite: { name: "SAM Site", w: 1, h: 1, hp: 420, cost: 700, pow: -30, sight: 9, time: 8, w8: "samsite" },
     jammer: { name: "EW Jammer", w: 1, h: 1, hp: 380, cost: 800, pow: -50, sight: 6, time: 9, jam: 5.5 }
+  };
+  var INFO = {
+    hq: ["Your main base. Lose every building and you're out.", "", ""],
+    power: ["Makes power. Every other building uses some. Keep the ⚡ number on top at or above what you use.", "Cheap, quick to build", "Low power halves build speed and slows defences"],
+    refinery: ["Your money maker. Comes with a free Harvester that mines lithium and unloads it here for cash.", "Steady income", "Enemies love to hunt Harvesters"],
+    barracks: ["Trains infantry: Rifle Squads and AT Teams.", "Unlocks turrets and SAM sites", ""],
+    factory: ["Builds vehicles: IFVs, Battle Tanks, SAM Trucks and extra Harvesters.", "Your heavy hitters", "Needs a Refinery first"],
+    dronehub: ["Launches drones: FPV, Strike UAV and Recon.", "Fast flying units", "Needs a Barracks first"],
+    turret: ["A fixed gun that guards your base against ground attacks.", "Stopping tanks, vehicles and infantry", "Can't hit drones"],
+    samsite: ["A fixed missile launcher with long range that only shoots at drones.", "Shooting down every kind of drone", "Can't hit anything on the ground"],
+    jammer: ["Scrambles enemy drones in its circle: they slow down and take damage.", "Breaking up drone swarms", "Switches off on low power"],
+    rifle: ["Cheap infantry with rifles. Fires at ground and air.", "Infantry, FPV drones", "Tanks and IFVs"],
+    at: ["Anti-tank missile team.", "Tanks, vehicles, buildings", "Infantry, drones (can't hit air)"],
+    ifv: ["Fast armoured car with an autocannon that also hits drones.", "Infantry, drones", "Battle Tanks"],
+    mbt: ["Heavy armour and a big gun.", "Vehicles, buildings", "AT Teams, Strike UAVs, FPV drones"],
+    samv: ["Mobile anti-air missiles that keep drones off your army.", "Every kind of drone", "Anything on the ground (it can't shoot back)"],
+    harv: ["Mines lithium and brings it to a Refinery for cash. A second Harvester means faster money.", "More income", "Unarmed: protect it"],
+    fpv: ["One-way attack drone: dives into its target and explodes.", "Tanks, vehicles, Harvesters", "Air defence, IFVs, jammers"],
+    uav: ["Armed drone that fires missiles from the air.", "Tanks, vehicles", "SAM sites, SAM Trucks, IFVs"],
+    recon: ["Unarmed drone that sees very far, to scout enemy bases.", "Spotting", "Has no weapon"]
   };
   var BLD_LIST = ["power", "refinery", "barracks", "factory", "dronehub", "turret", "samsite", "jammer"];
   var UNIT_LIST = { inf: ["rifle", "at"], veh: ["ifv", "mbt", "samv", "harv"], drone: ["fpv", "uav", "recon"] };
@@ -1043,15 +1071,26 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
     list.forEach(function (type) {
       var d = tab === "bld" ? B[type] : U[type], el = document.createElement("div"); el.className = "it"; el.dataset.type = type;
       el.innerHTML = '<img src="' + icon(tab === "bld" ? "b" : "u", type) + '" style="width:44px;height:44px;display:block;margin:0 auto"><div class="nm">' + d.name + '</div><div class="cs">$' + d.cost + '</div><div class="pg"></div><div class="q"></div>';
-      var lp = null;
-      el.addEventListener("pointerdown", function () { lp = setTimeout(function () { lp = "long"; cmd({ c: "cancel", cat: tab, type: type }); refreshItems(); toast("Cancelled"); }, 550); });
-      el.addEventListener("pointerup", function () { if (lp === "long") { lp = null; return; } clearTimeout(lp); lp = null; clickItem(type); });
-      el.addEventListener("pointerleave", function () { if (lp && lp !== "long") clearTimeout(lp); lp = null; });
+      var lp = null, hv = null, kind = tab === "bld" ? "b" : "u", cat = tab;
+      el.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button !== 0) return; lp = setTimeout(function () { lp = "long"; showTip(kind, type, cat, true); }, 450); });
+      el.addEventListener("pointerup", function (e) { if (e.pointerType === "mouse" && e.button !== 0) return; if (lp === "long") { lp = null; return; } clearTimeout(lp); lp = null; if (e.pointerType !== "mouse") hideTip(); clickItem(type); });
+      el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hv = setTimeout(function () { showTip(kind, type, cat, false); }, 350); });
+      el.addEventListener("pointerleave", function (e) { if (lp && lp !== "long") clearTimeout(lp); lp = null; clearTimeout(hv); if (e.pointerType === "mouse" && !tipTouch) hideTip(); });
+      el.addEventListener("pointercancel", function () { if (lp && lp !== "long") clearTimeout(lp); lp = null; });
       el.addEventListener("contextmenu", function (e) { e.preventDefault(); cmd({ c: "cancel", cat: tab, type: type }); refreshItems(); });
       box.appendChild(el);
     });
     refreshItems();
   }
+  var tipFor = null, tipTouch = false;
+  function showTip(kind, type, cat, touch) {
+    var q = team(MY) && team(MY).q[cat], queued = q && (q.type === type || (q.list && q.list.indexOf(type) >= 0));
+    $("tip").innerHTML = gcard(kind, type) + (touch ? "<div class='tipb'>" + (queued ? "<button id='tipcan'>Cancel " + (cat === "bld" ? "build" : "training") + "</button>" : "") + "<button id='tipok'>OK</button></div>" : "");
+    $("tip").classList.remove("hidden"); tipFor = type; tipTouch = touch;
+    if (touch) { $("tipok").onclick = hideTip; if (queued) $("tipcan").onclick = function () { cmd({ c: "cancel", cat: cat, type: type }); refreshItems(); toast("Cancelled"); hideTip(); }; }
+  }
+  function hideTip() { $("tip").classList.add("hidden"); tipFor = null; tipTouch = false; }
+  cv.addEventListener("pointerdown", hideTip);
   function clickItem(type) {
     audioOn();
     if (tab === "bld") {
@@ -1321,7 +1360,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
     if (ROLE === "guest") { toHost({ k: "cmd", c: { c: "pause", on: on } }); return; }
     G.pause = on ? { by: by } : null; updatePauseUI();
   }
-  function simFrozen() { return !!(G && (G.pause || anyAway())); }
+  function simFrozen() { return !!(G && (G.pause || anyAway() || (!ROLE && (!$("settings").classList.contains("hidden") || !$("help").classList.contains("hidden"))))); }
   function updatePauseUI() {
     $("pauseb").textContent = G && G.pause ? "▶" : "❚❚";
     var b = $("banner"), html = "";
@@ -1534,7 +1573,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.12", soundOn = true;
+  var VERSION = "0.13", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
   function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; $("dropv").textContent = DROP; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
@@ -1597,7 +1636,20 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   $("joingo").onclick = function () { audioOn(); joinOnline(); $("speedb").classList.add("hidden"); };
   $("codein").addEventListener("keydown", function (e) { if (e.key === "Enter") $("joingo").click(); });
   $("cancelnet").onclick = function () { leaveOnline(); openLobby(); };
-  $("helpb").onclick = function () { $("help").classList.remove("hidden"); };
+  function gcard(kind, type) {
+    var d = kind === "b" ? B[type] : U[type], inf = INFO[type], meta = "$" + d.cost;
+    if (kind === "b" && d.pow) meta += " · " + (d.pow > 0 ? "+" : "") + d.pow + " ⚡";
+    if (kind === "b" && REQ[type]) meta += " · needs " + REQ[type].map(function (r) { return B[r].name; }).join(" + ");
+    if (kind === "u") meta += " · from " + { inf: "Barracks", veh: "War Factory", drone: "Drone Hub" }[d.cat];
+    return "<div class='gcard'><img alt='' src='" + icon(kind, type) + "'><div><b>" + d.name + "</b> <span class='gm'>" + meta + "</span><p>" + inf[0] + "</p>" + (inf[1] ? "<p class='gp'>" + (kind === "b" ? "Good for: " : "Good against: ") + inf[1] + "</p>" : "") + (inf[2] ? "<p class='gn'>" + (kind === "b" ? "Watch out: " : "Weak to: ") + inf[2] + "</p>" : "") + "</div></div>";
+  }
+  function renderGuide() {
+    var h = "<div class='gsec'>Field guide · Structures</div>" + BLD_LIST.map(function (t) { return gcard("b", t); }).join("");
+    [["inf", "Infantry (Barracks)"], ["veh", "Vehicles (War Factory)"], ["drone", "Drones (Drone Hub)"]].forEach(function (c) { h += "<div class='gsec'>" + c[1] + "</div>" + UNIT_LIST[c[0]].map(function (t) { return gcard("u", t); }).join(""); });
+    $("guide").innerHTML = h;
+  }
+  function openHelp() { renderGuide(); $("settings").classList.add("hidden"); $("help").classList.remove("hidden"); $("help").querySelector(".card").scrollTop = 0; }
+  $("helpb").onclick = openHelp; $("sethelp").onclick = openHelp;
   $("helpclose").onclick = function () { $("help").classList.add("hidden"); };
   if ("ontouchstart" in window || navigator.maxTouchPoints > 0) document.body.classList.add("touch");
   $("again").onclick = quitToMenu;
@@ -1660,7 +1712,12 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
       glow: ['#selbar [data-a="army"]'], init: function () { sel = []; updateSelBar(); }, done: function () { return TF.army; }, reset: "army" },
     { t: TOUCH ? "Let's build. Tap Structures, then Power Plant. When it says Ready, tap the ground near your base to place it." : "Let's build. Click Structures, then Power Plant. When it says Ready, click the ground near your base to place it.",
       glow: ['.tabs [data-tab="bld"]', '#items [data-type="power"]'], init: function () { sel = []; updateSelBar(); focusHome(); }, done: function () { return blds(MY, "power").length > 0; } },
-    { t: "Power runs your base. Now build a Barracks the same way, so you can train soldiers.",
+    { t: "Now money. Build a Refinery the same way. It comes with a free Harvester.",
+      glow: ['.tabs [data-tab="bld"]', '#items [data-type="refinery"]'], done: function () { return blds(MY, "refinery").length > 0; } },
+    { t: "Watch your Harvester (ringed): it drives to the blue lithium crystals, fills up, then unloads at the Refinery. Your $ goes up each time. Wait for the first delivery.",
+      init: function (S) { S.m = G.stats[MY].mined; S.c = 0; tutFocus(units(MY, "harv").concat(blds(MY, "refinery"))); }, ring: function () { return units(MY, "harv"); },
+      done: function (S) { return G.stats[MY].mined > S.m; } },
+    { t: "Cash ✓ Keep Harvesters safe: no Harvesters, no money. Now build a Barracks so you can train soldiers.",
       glow: ['.tabs [data-tab="bld"]', '#items [data-type="barracks"]'], done: function () { return blds(MY, "barracks").length > 0; } },
     { t: (TOUCH ? "Tap" : "Click") + " Infantry, then Rifle Squad. New soldiers walk out of the Barracks when they're trained.",
       glow: ['.tabs [data-tab="inf"]', '#items [data-type="rifle"]'], init: function (S) { S.n = units(MY, "rifle").length; }, done: function (S) { return units(MY, "rifle").length > S.n; } },
@@ -1672,7 +1729,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
         for (var i = 0; i < 3; i++) { var f = addUnit("rifle", 1, cx + (i - 1) * 22 - vy * 10, cy + (i - 1) * 14 + vx * 10); f.hp = f.maxhp = Math.round(f.maxhp * .5); S.foes.push(f); }
         tutFocus(S.foes.concat(army())); updateVis();
       }, ring: function (S) { return S.foes.filter(function (f) { return f.hp > 0; }); }, done: function (S) { return S.foes.every(function (f) { return f.hp <= 0; }); } },
-    { t: "Victory! In a real battle: build a Refinery so Harvesters earn cash, mix tanks, drones and air defence, and destroy every enemy building to win.", last: true }
+    { t: "Victory! You know the basics. In a real battle, mix tanks, drones and air defence and destroy every enemy building to win. Hold any build button to see what it does, or open ⚙ → How to play for the full Field Guide.", last: true }
   ];
   function startTutorial() {
     if (G && running && !G.over && !G.tut && ROLE && !confirm("Leave this online battle to play the tutorial?")) return;
@@ -1707,6 +1764,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   $("tutyes").onclick = startTutorial; $("helptut").onclick = startTutorial; $("settut").onclick = startTutorial;
   $("tutno").onclick = function () { try { localStorage.setItem("swarmTut", "1"); } catch (e) {} $("tutoffer").classList.add("hidden"); };
   try { if (!localStorage.getItem("swarmTut")) $("tutoffer").classList.remove("hidden"); } catch (e) {}
+
 
 
 
