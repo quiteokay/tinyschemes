@@ -18,21 +18,21 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0b0f14; color: #e8eef5; font: 14px/1.35 var(--sans); overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touch-callout: none; }
-#game { position: fixed; left: 0; top: 0; right: 0; bottom: var(--panel, 150px); display: block; touch-action: none; }
-.top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px; background: linear-gradient(rgba(10,14,19,.92), rgba(10,14,19,.55)); font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+#game { position: fixed; left: 0; top: 0; display: block; touch-action: none; }
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px; background: #0b0f14; border-bottom: 1px solid rgba(255,255,255,.06); font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 .top > * { pointer-events: auto; }
-.top a { color: #e8eef5; text-decoration: none; opacity: .8; font-weight: 600; }
-.chip { background: rgba(255,255,255,.08); border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.top a { color: #e8eef5; text-decoration: none; font-weight: 700; font-size: 18px; padding: 0 4px; }
+.chip { color: #fff; background: rgba(255,255,255,.1); border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
 .chip.low { border-color: #ef4444; color: #fca5a5; }
 .sp { flex: 1; }
 .tb { border: 1px solid var(--line); background: rgba(255,255,255,.08); border-radius: 9px; padding: 4px 9px; font-weight: 700; cursor: pointer; }
 .tb.on { background: rgba(242,201,76,.22); border-color: var(--gold); }
-#mini { position: fixed; right: 8px; bottom: calc(var(--panel, 150px) + 8px); z-index: 4; border: 1px solid var(--line); border-radius: 6px; background: #000; touch-action: none; }
-.selbar { position: fixed; left: 8px; bottom: calc(var(--panel, 150px) + 8px); z-index: 4; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 150px); }
+#mini { position: fixed; right: 8px; top: calc(var(--appH, 100vh) - var(--panel, 150px) - env(safe-area-inset-bottom, 0px) - 8px); transform: translateY(-100%); z-index: 4; border: 1px solid var(--line); border-radius: 6px; background: #000; touch-action: none; }
+.selbar { position: fixed; left: 8px; top: calc(var(--appH, 100vh) - var(--panel, 150px) - env(safe-area-inset-bottom, 0px) - 8px); transform: translateY(-100%); z-index: 4; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 150px); }
 .selbar button { border: 1px solid var(--line); background: rgba(12,17,23,.85); border-radius: 10px; padding: 7px 10px; font-weight: 700; cursor: pointer; }
 .selbar button.on { border-color: var(--gold); background: rgba(242,201,76,.2); }
 .selbar .info { padding: 7px 10px; border-radius: 10px; background: rgba(12,17,23,.85); border: 1px solid var(--line); font-weight: 600; }
-.panel { position: fixed; left: 0; right: 0; bottom: 0; height: var(--panel, 150px); z-index: 5; background: var(--ui); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 6px; }
+.panel { position: fixed; left: 0; right: 0; top: calc(var(--appH, 100vh) - var(--panel, 150px) - env(safe-area-inset-bottom, 0px)); height: calc(var(--panel, 150px) + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--ui); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 6px; }
 .tabs { display: flex; gap: 6px; }
 .tabs button { flex: 1; border: 1px solid var(--line); background: rgba(255,255,255,.05); border-radius: 9px; padding: 5px 4px; font-weight: 700; cursor: pointer; font-size: 13px; }
 .tabs button.on { background: rgba(242,201,76,.18); border-color: var(--gold); color: #fff; }
@@ -813,10 +813,22 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   }
 
   // ---------------------------------------------------------------- drawing
+  // iPhone Home Screen apps with a see-through status bar sometimes report a window that's too short,
+  // which left a dead strip at the bottom; use the real screen height there instead.
+  function appHeight() {
+    var h = window.innerHeight;
+    try {
+      var sa = navigator.standalone === true, ios = /iPhone|iPod/.test(navigator.userAgent);
+      if (sa && ios) { var land = Math.abs(window.orientation || 0) === 90 || innerWidth > innerHeight, sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height); if (sh > h && sh - h < 140) h = sh; }
+    } catch (e) {}
+    return h;
+  }
+  addEventListener("orientationchange", function () { setTimeout(resize, 300); });
   function resize() {
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    DPR = Math.min(3, window.devicePixelRatio || 1);
+    var AH = appHeight(); document.documentElement.style.setProperty("--appH", AH + "px");
     var ph = innerWidth > 700 ? 140 : 150; document.documentElement.style.setProperty("--panel", ph + "px");
-    VWp = innerWidth; VHp = innerHeight - ph; cv.width = Math.round(VWp * DPR); cv.height = Math.round(VHp * DPR); cv.style.width = VWp + "px"; cv.style.height = VHp + "px";
+    VWp = innerWidth; VHp = Math.round($("panel").getBoundingClientRect().top) || (AH - ph); cv.width = Math.round(VWp * DPR); cv.height = Math.round(VHp * DPR); cv.style.width = VWp + "px"; cv.style.height = VHp + "px";
     var ms = innerWidth > 700 ? 150 : 104; mini.width = ms * DPR; mini.height = ms * DPR; mini.style.width = ms + "px"; mini.style.height = ms + "px";
     if (G) { clampCam(); drawMiniBase(); }
   }
@@ -1452,7 +1464,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.03", soundOn = true;
+  var VERSION = "0.04", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
   function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
@@ -1543,6 +1555,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   $("start").disabled = true; $("start").textContent = "Loading graphics…";
   loadArt(function () { $("start").disabled = false; $("start").textContent = "Play vs computer"; iconCache = {}; });
   showResume(); renderSettings(); checkUpdate(false); setTimeout(function () { showInstall(false); }, 600);
+
 
 
   requestAnimationFrame(frame);
