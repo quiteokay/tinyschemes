@@ -76,7 +76,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 .top { padding-top: calc(6px + env(safe-area-inset-top, 0px) + var(--drop, 0px)) !important; }
 body.sa .toast { top: calc(44px + env(safe-area-inset-top, 0px) + var(--drop, 0px)); }
 body.sa #banner { top: calc(48px + env(safe-area-inset-top, 0px) + var(--drop, 0px)); }
-.setrow.dropr { display: none; } body.sa .setrow.dropr { display: flex; }
+
 .lrow { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.07); font-weight: 700; }
 .lrow i { width: 12px; height: 12px; border-radius: 50%; flex: none; } .lrow .nm { flex: 1; min-width: 0; } .lrow .nm small { font-weight: 600; opacity: .6; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; } .seg button { border: 0; background: none; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; opacity: .6; } .seg button.on { background: rgba(242,201,76,.2); color: var(--gold); opacity: 1; }
@@ -97,6 +97,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
 .gcard b { font-size: 14px; } .gcard .gm { font-size: 12px; opacity: .65; font-weight: 700; } .gcard p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; } .gcard .gp { color: #7ddc8a; } .gcard .gn { color: #f08a7e; }
 #tip { position: fixed; left: 8px; right: 8px; max-width: 420px; margin: 0 auto; top: calc(var(--appH, 100vh) - var(--panel, 150px) - var(--sab, env(safe-area-inset-bottom, 0px)) - 8px); transform: translateY(-100%); z-index: 7; background: rgba(21,28,36,.97); border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px 8px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
 #tip .gcard { border: 0; } #tip .tipb { display: flex; gap: 8px; justify-content: flex-end; } #tip .tipb button { border: 1px solid var(--line); background: rgba(255,255,255,.06); border-radius: 9px; padding: 5px 12px; font-weight: 700; cursor: pointer; }
+body.sa #installb { display: none; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -163,12 +164,10 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
 <div class="overlay hidden" id="settings"><div class="card">
   <h2>Settings</h2>
   <div class="setrow"><span>Sound effects</span><button class="tb" id="sndb">On</button></div>
-  <div class="setrow dropr"><span>Top bar height</span><span><button class="tb" id="dropm">−</button> <b id="dropv" style="display:inline-block;min-width:2.2em;text-align:center"></b> <button class="tb" id="dropp">+</button></span></div>
+  <div class="setrow"><span>Instructions</span><button class="tb" id="sethelp">How to play</button></div>
   <div class="setrow"><span>App version</span><b id="verl"></b></div>
   <div class="setrow"><span>Updates</span><button class="tb" id="updb">Check for updates</button></div>
   <p id="updstat" style="font-size:13px;opacity:.8;min-height:1em;margin:8px 0 0"></p>
-  <div class="setrow"><span>Instructions</span><button class="tb" id="sethelp">How to play</button></div>
-  <div class="setrow"><span>Tutorial</span><button class="tb" id="settut">Play tutorial</button></div>
   <button class="btn ghost" id="installb">Add to iPhone Home Screen</button>
   <button class="btn" id="setclose">Done</button>
 </div></div>
@@ -885,8 +884,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   addEventListener("orientationchange", function () { setTimeout(resize, 300); });
   var SA = (navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) && /iPhone|iPod|iPad/.test(navigator.userAgent);
   var DROP = 0;
-  function setDrop(v) { DROP = Math.max(0, Math.min(120, v)); document.documentElement.style.setProperty("--drop", DROP + "px"); if ($("dropv")) $("dropv").textContent = DROP; }
-  if (SA) { document.body.classList.add("sa"); var dv = 15; try { var sv = localStorage.getItem("swarmDrop2"); if (sv !== null) dv = +sv; } catch (e) {} setDrop(dv); }
+  if (SA) { document.body.classList.add("sa"); DROP = 15; document.documentElement.style.setProperty("--drop", DROP + "px"); }
   function resize() {
     DPR = Math.min(3, window.devicePixelRatio || 1);
     var AH = appHeight(); document.documentElement.style.setProperty("--appH", AH + "px");
@@ -1576,13 +1574,11 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.14", soundOn = true;
+  var VERSION = "0.15", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
-  function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; $("dropv").textContent = DROP; }
+  function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
   $("setclose").onclick = function () { $("settings").classList.add("hidden"); };
-  function bumpDrop(d) { setDrop(DROP + d); try { localStorage.setItem("swarmDrop2", DROP); } catch (e) {} resize(); }
-  $("dropm").onclick = function () { bumpDrop(-5); }; $("dropp").onclick = function () { bumpDrop(5); };
   $("sndb").onclick = function () { soundOn = !soundOn; try { localStorage.setItem("swarmSound", soundOn ? "on" : "off"); } catch (e) {} renderSettings(); if (soundOn) { audioOn(); sfx("ready"); } };
   $("updb").onclick = function () { this.textContent = "Checking…"; checkUpdate(true); };
   $("installb").onclick = function () { $("settings").classList.add("hidden"); showInstall(true); };
@@ -1764,7 +1760,7 @@ body.tutoring .toast { top: calc(env(safe-area-inset-top, 0px) + var(--drop, 0px
   function endTutUI() { TUT = null; document.body.classList.remove("tutoring"); $("tut").classList.add("hidden"); [].forEach.call(document.querySelectorAll(".tutglow"), function (el) { el.classList.remove("tutglow"); }); }
   $("tutskip").onclick = function () { quitToMenu(); };
   $("tutnext").onclick = function () { quitToMenu(); };
-  $("tutyes").onclick = startTutorial; $("helptut").onclick = startTutorial; $("settut").onclick = startTutorial;
+  $("tutyes").onclick = startTutorial; $("helptut").onclick = startTutorial;
   $("tutno").onclick = function () { try { localStorage.setItem("swarmTut", "1"); } catch (e) {} $("tutoffer").classList.add("hidden"); };
   try { if (!localStorage.getItem("swarmTut")) $("tutoffer").classList.remove("hidden"); } catch (e) {}
 
