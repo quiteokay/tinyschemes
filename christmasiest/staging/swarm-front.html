@@ -69,17 +69,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 .setrow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
 /* iOS 27 Home Screen apps lay a frosted blur over the top of the screen that pages can't turn off,
    so there the money/power/clock bar moves down into the build panel */
-.top.inpanel { position: static; padding: 0 0 2px; background: none; border: 0; gap: 5px; font-size: 13px; }
-.top.inpanel .chip { padding: 3px 7px; } .top.inpanel .tb { padding: 4px 7px; }
-body.sa .toast { top: calc(env(safe-area-inset-top, 0px) + 70px); }
-body.sa #banner { top: calc(env(safe-area-inset-top, 0px) + 70px); }
+/* iOS Home Screen apps lay a frosted blur over the top of the screen that pages can't turn off,
+   so there the top bar drops below it, over a plain dark strip (blur of a flat colour is invisible) */
+.top { padding-top: calc(6px + env(safe-area-inset-top, 0px) + var(--drop, 0px)) !important; }
+body.sa .toast { top: calc(44px + env(safe-area-inset-top, 0px) + var(--drop, 0px)); }
+body.sa #banner { top: calc(48px + env(safe-area-inset-top, 0px) + var(--drop, 0px)); }
+.setrow.dropr { display: none; } body.sa .setrow.dropr { display: flex; }
 .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div class="top">
-  <a href="../">←</a>
   <span class="chip" id="cash">$ 0</span>
   <span class="chip" id="pow">⚡ 0/0</span>
   <span class="chip" id="clock">0:00</span>
@@ -136,6 +137,7 @@ body.sa #banner { top: calc(env(safe-area-inset-top, 0px) + 70px); }
 <div class="overlay hidden" id="settings"><div class="card">
   <h2>Settings</h2>
   <div class="setrow"><span>Sound effects</span><button class="tb" id="sndb">On</button></div>
+  <div class="setrow dropr"><span>Top bar height</span><span><button class="tb" id="dropm">−</button> <b id="dropv" style="display:inline-block;min-width:2.2em;text-align:center"></b> <button class="tb" id="dropp">+</button></span></div>
   <div class="setrow"><span>App version</span><b id="verl"></b></div>
   <div class="setrow"><span>Updates</span><button class="tb" id="updb">Check for updates</button></div>
   <p id="updstat" style="font-size:13px;opacity:.8;min-height:1em;margin:8px 0 0"></p>
@@ -833,11 +835,13 @@ body.sa #banner { top: calc(env(safe-area-inset-top, 0px) + 70px); }
   }
   addEventListener("orientationchange", function () { setTimeout(resize, 300); });
   var SA = (navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) && /iPhone|iPod|iPad/.test(navigator.userAgent);
-  if (SA) { document.body.classList.add("sa"); var topBar = document.querySelector(".top"); topBar.classList.add("inpanel"); $("panel").insertBefore(topBar, $("panel").firstChild); }
+  var DROP = 0;
+  function setDrop(v) { DROP = Math.max(0, Math.min(120, v)); document.documentElement.style.setProperty("--drop", DROP + "px"); if ($("dropv")) $("dropv").textContent = DROP; }
+  if (SA) { document.body.classList.add("sa"); var dv = 40; try { var sv = localStorage.getItem("swarmDrop"); if (sv !== null) dv = +sv; } catch (e) {} setDrop(dv); }
   function resize() {
     DPR = Math.min(3, window.devicePixelRatio || 1);
     var AH = appHeight(); document.documentElement.style.setProperty("--appH", AH + "px");
-    var ph = (innerWidth > 700 ? 140 : 150) + (SA ? 40 : 0); document.documentElement.style.setProperty("--panel", ph + "px");
+    var ph = (innerWidth > 700 ? 140 : 150) + 0; document.documentElement.style.setProperty("--panel", ph + "px");
     VWp = innerWidth; VHp = Math.round($("panel").getBoundingClientRect().top) || (AH - ph); cv.width = Math.round(VWp * DPR); cv.height = Math.round(VHp * DPR); cv.style.width = VWp + "px"; cv.style.height = VHp + "px";
     var ms = innerWidth > 700 ? 150 : 104; mini.width = ms * DPR; mini.height = ms * DPR; mini.style.width = ms + "px"; mini.style.height = ms + "px";
     if (G) { clampCam(); drawMiniBase(); }
@@ -1474,11 +1478,13 @@ body.sa #banner { top: calc(env(safe-area-inset-top, 0px) + 70px); }
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.06", soundOn = true;
+  var VERSION = "0.07", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
-  function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; }
+  function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; $("dropv").textContent = DROP; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
   $("setclose").onclick = function () { $("settings").classList.add("hidden"); };
+  function bumpDrop(d) { setDrop(DROP + d); try { localStorage.setItem("swarmDrop", DROP); } catch (e) {} resize(); }
+  $("dropm").onclick = function () { bumpDrop(-10); }; $("dropp").onclick = function () { bumpDrop(10); };
   $("sndb").onclick = function () { soundOn = !soundOn; try { localStorage.setItem("swarmSound", soundOn ? "on" : "off"); } catch (e) {} renderSettings(); if (soundOn) { audioOn(); sfx("ready"); } };
   $("updb").onclick = function () { this.textContent = "Checking…"; checkUpdate(true); };
   $("installb").onclick = function () { $("settings").classList.add("hidden"); showInstall(true); };
