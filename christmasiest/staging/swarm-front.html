@@ -27,12 +27,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 .sp { flex: 1; }
 .tb { border: 1px solid var(--line); background: rgba(255,255,255,.08); border-radius: 9px; padding: 4px 9px; font-weight: 700; cursor: pointer; }
 .tb.on { background: rgba(242,201,76,.22); border-color: var(--gold); }
-#mini { position: fixed; right: 8px; top: calc(var(--appH, 100vh) - var(--panel, 150px) - env(safe-area-inset-bottom, 0px) - 8px); transform: translateY(-100%); z-index: 4; border: 1px solid var(--line); border-radius: 6px; background: #000; touch-action: none; }
-.selbar { position: fixed; left: 8px; top: calc(var(--appH, 100vh) - var(--panel, 150px) - env(safe-area-inset-bottom, 0px) - 8px); transform: translateY(-100%); z-index: 4; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 150px); }
+#mini { position: fixed; right: 8px; top: calc(var(--appH, 100vh) - var(--panel, 150px) - var(--sab, env(safe-area-inset-bottom, 0px)) - 8px); transform: translateY(-100%); z-index: 4; border: 1px solid var(--line); border-radius: 6px; background: #000; touch-action: none; }
+.selbar { position: fixed; left: 8px; top: calc(var(--appH, 100vh) - var(--panel, 150px) - var(--sab, env(safe-area-inset-bottom, 0px)) - 8px); transform: translateY(-100%); z-index: 4; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 150px); }
 .selbar button { border: 1px solid var(--line); background: rgba(12,17,23,.85); border-radius: 10px; padding: 7px 10px; font-weight: 700; cursor: pointer; }
 .selbar button.on { border-color: var(--gold); background: rgba(242,201,76,.2); }
 .selbar .info { padding: 7px 10px; border-radius: 10px; background: rgba(12,17,23,.85); border: 1px solid var(--line); font-weight: 600; }
-.panel { position: fixed; left: 0; right: 0; top: calc(var(--appH, 100vh) - var(--panel, 150px) - env(safe-area-inset-bottom, 0px)); height: calc(var(--panel, 150px) + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--ui); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 6px; }
+.panel { position: fixed; left: 0; right: 0; top: calc(var(--appH, 100vh) - var(--panel, 150px) - var(--sab, env(safe-area-inset-bottom, 0px))); height: calc(var(--panel, 150px) + var(--sab, env(safe-area-inset-bottom, 0px))); z-index: 5; background: var(--ui); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + var(--sab, env(safe-area-inset-bottom, 0px))); display: flex; flex-direction: column; gap: 6px; }
 .tabs { display: flex; gap: 6px; }
 .tabs button { flex: 1; border: 1px solid var(--line); background: rgba(255,255,255,.05); border-radius: 9px; padding: 5px 4px; font-weight: 700; cursor: pointer; font-size: 13px; }
 .tabs button.on { background: rgba(242,201,76,.18); border-color: var(--gold); color: #fff; }
@@ -813,14 +813,16 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   }
 
   // ---------------------------------------------------------------- drawing
-  // iPhone Home Screen apps with a see-through status bar sometimes report a window that's too short,
-  // which left a dead strip at the bottom; use the real screen height there instead.
+  // iOS 26+ Home Screen apps leave a strip at the very bottom that web pages can't draw into (WebKit bug 313800).
+  // That strip already sits under the home bar, so when it's there, don't add the home-bar padding a second time.
   function appHeight() {
-    var h = window.innerHeight;
+    var h = window.innerHeight, sab = "";
     try {
-      var sa = navigator.standalone === true, ios = /iPhone|iPod/.test(navigator.userAgent);
-      if (sa && ios) { var land = Math.abs(window.orientation || 0) === 90 || innerWidth > innerHeight, sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height); if (sh > h && sh - h < 140) h = sh; }
+      var sa = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches), land = innerWidth > innerHeight;
+      var sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+      if (sa && /iPhone|iPod/.test(navigator.userAgent) && sh - h > 30) sab = "0px";
     } catch (e) {}
+    document.documentElement.style.setProperty("--sab", sab || "env(safe-area-inset-bottom, 0px)");
     return h;
   }
   addEventListener("orientationchange", function () { setTimeout(resize, 300); });
@@ -1464,7 +1466,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   }
 
   // ---------------------------------------------------------------- settings, version and updates
-  var VERSION = "0.04", soundOn = true;
+  var VERSION = "0.05", soundOn = true;
   try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
   function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; }
   $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
@@ -1555,6 +1557,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   $("start").disabled = true; $("start").textContent = "Loading graphics…";
   loadArt(function () { $("start").disabled = false; $("start").textContent = "Play vs computer"; iconCache = {}; });
   showResume(); renderSettings(); checkUpdate(false); setTimeout(function () { showInstall(false); }, 600);
+
 
 
 
