@@ -6,7 +6,13 @@
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta name="theme-color" content="#11161c">
 <title>Swarm Front (staging)</title>
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/swarm/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="img/swarm/icon-180.png">
+<link rel="manifest" href="swarm-front.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Swarm Front">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root { --ui: #11161c; --line: rgba(255,255,255,.14); --gold: #f2c94c; --blue: #3b82f6; --red: #dc2626; --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
 * { box-sizing: border-box; }
@@ -54,6 +60,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 .card .row button.on { border-color: var(--gold); background: rgba(242,201,76,.18); }
 .btn { display: block; width: 100%; margin-top: 12px; border: 0; border-radius: 12px; padding: 13px; font-weight: 800; font-size: 16px; background: var(--gold); color: #1b1b1b; cursor: pointer; }
 .btn.ghost { background: transparent; color: #e8eef5; border: 1px solid var(--line); margin-top: 8px; }
+.pl { display: inline-flex; align-items: center; gap: 6px; border: 1px solid; border-radius: 999px; padding: 3px 10px 3px 6px; margin: 3px 4px 0 0; font-weight: 700; font-size: 13px; }
+.pl i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.step { display: inline-flex; align-items: center; gap: 8px; } .step button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); font-weight: 800; font-size: 18px; cursor: pointer; } .step b { min-width: 18px; text-align: center; font-size: 18px; }
+#banner { position: fixed; left: 50%; top: calc(48px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 8; background: rgba(12,17,23,.94); border: 1px solid var(--gold); border-radius: 14px; padding: 10px 14px; text-align: center; max-width: 92vw; font-size: 14px; }
+#banner span { opacity: .75; font-size: 13px; } #banner i { font-style: normal; font-weight: 800; }
+#banner .bb { display: flex; gap: 6px; justify-content: center; margin-top: 8px; } #banner .bb button { border: 1px solid var(--line); background: rgba(255,255,255,.08); border-radius: 10px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+.setrow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -67,7 +80,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   <span class="sp"></span>
   <button class="tb" id="speedb">1×</button>
   <button class="tb" id="pauseb">❚❚</button>
+  <button class="tb" id="setb" aria-label="Settings">⚙</button>
 </div>
+<div id="banner" class="hidden"></div>
 <canvas id="mini" width="120" height="120"></canvas>
 <div class="selbar" id="selbar"></div>
 <div class="toast" id="toast"></div>
@@ -77,22 +92,30 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 </div>
 
 <div class="overlay" id="intro"><div class="card">
-  <h1>SWARM <span>FRONT</span></h1>
-  <p>A real-time strategy battle in the spirit of the classic 90s base-builders, brought up to date with drones, jammers and air defence. You command the Blue Coalition against the computer's Red Pact.</p>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h1>SWARM <span>FRONT</span></h1><button class="tb" id="setb2" aria-label="Settings">⚙</button></div>
+  <p>A real-time strategy battle in the spirit of the classic 90s base-builders, brought up to date with drones, jammers and air defence. Up to 8 armies, every base for itself.</p>
+  <div id="resumebox"></div>
   <ul>
     <li>Build Power and a Refinery: Harvesters mine lithium for cash.</li>
     <li>Drones crush tanks. Air defence and jammers crush drones. Tanks crush infantry and air defence. Anti-tank teams are cheap tank killers.</li>
-    <li>Destroy every enemy building to win. Lose all of yours and it's over.</li>
+    <li>Destroy every enemy building to win.</li>
   </ul>
   <p style="font-size:13px;opacity:.75;margin-top:8px"><b>Phone:</b> tap a unit to select it, double-tap to select all of that type, then tap the ground to move or an enemy to attack. Drag to scroll, pinch to zoom, use <b>Box</b> to drag-select. <b>Computer:</b> drag to box-select, left- or right-click to order, wheel to zoom, arrows/WASD to scroll.</p>
+  <div class="setrow" style="border:0;padding:6px 0 0"><span style="font-weight:700">Computer opponents</span><span class="step"><button id="foeminus">−</button><b id="foecount">1</b><button id="foeplus">+</button></span></div>
   <div class="row" id="diff"><button data-d="0">Easy</button><button data-d="1" class="on">Normal</button><button data-d="2">Hard</button></div>
   <button class="btn" id="start">Play vs computer</button>
   <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)">
-    <p style="margin:0 0 4px;font-weight:700">Play online vs a friend</p>
-    <p style="font-size:13px;opacity:.75;margin:0">One of you hosts and reads out the 4-letter code; the other joins with it. The host plays Blue, the guest plays Red. Keep the game on screen while you play.</p>
+    <p style="margin:0 0 4px;font-weight:700">Play online with friends (up to 8)</p>
+    <p style="font-size:13px;opacity:.75;margin:0">One person hosts and reads out the 4-letter code; everyone else joins with it. If someone drops out, the battle pauses and waits for them to come back.</p>
     <div class="row"><button id="hostb">Host a game</button><button id="joinb">Join a game</button></div>
-    <div id="hostbox" class="hidden" style="text-align:center;margin-top:10px"><div style="font-size:13px;opacity:.75">Your game code</div><div id="codebox" style="font-size:38px;font-weight:800;letter-spacing:.18em;color:#f2c94c"></div></div>
+    <div id="hostbox" class="hidden" style="margin-top:10px">
+      <div style="text-align:center"><div style="font-size:13px;opacity:.75">Your game code</div><div id="codebox" style="font-size:38px;font-weight:800;letter-spacing:.18em;color:#f2c94c"></div></div>
+      <div id="lobbylist"></div>
+      <div class="setrow" style="border:0"><span style="font-weight:700">Add computer players</span><span class="step"><button id="aiminus">−</button><b id="aicount">0</b><button id="aiplus">+</button></span></div>
+      <button class="btn" id="hoststart" disabled>Waiting for players…</button>
+    </div>
     <div id="joinbox" class="hidden" style="margin-top:10px;display:flex;gap:6px"><input id="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" style="flex:1;min-width:0;font:800 22px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0b0f14;color:#fff;user-select:text;-webkit-user-select:text"><button id="joingo" class="tb" style="padding:0 16px">Join</button></div>
+    <div id="guestbox" class="hidden" style="margin-top:10px"><div id="guestlist"></div></div>
     <p id="netmsg" style="font-size:13px;color:#f2c94c;margin:8px 0 0;min-height:1em"></p>
     <button class="btn ghost" id="cancelnet" style="margin-top:4px">Cancel online</button>
   </div>
@@ -100,8 +123,25 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 <div class="overlay hidden" id="end"><div class="card">
   <h2 id="etitle">Victory</h2>
   <p id="etext"></p>
+  <button class="btn hidden" id="watchb">Keep watching</button>
   <button class="btn" id="again">Play again</button>
   <button class="btn ghost" id="share">Share result</button>
+</div></div>
+<div class="overlay hidden" id="settings"><div class="card">
+  <h2>Settings</h2>
+  <div class="setrow"><span>Sound effects</span><button class="tb" id="sndb">On</button></div>
+  <div class="setrow"><span>App version</span><b id="verl"></b></div>
+  <div class="setrow"><span>Updates</span><button class="tb" id="updb">Check for updates</button></div>
+  <p id="updstat" style="font-size:13px;opacity:.8;min-height:1em;margin:8px 0 0"></p>
+  <button class="btn ghost" id="installb">Add to iPhone Home Screen</button>
+  <button class="btn" id="setclose">Done</button>
+</div></div>
+<div class="overlay hidden" id="install"><div class="card" style="text-align:center">
+  <img src="img/swarm/icon-180.png" alt="" style="width:88px;height:88px;border-radius:20px;display:block;margin:0 auto 10px">
+  <h2>Play from your Home Screen</h2>
+  <p>Add Swarm Front to your iPhone's Home Screen and it opens full screen, like an app.</p>
+  <p style="text-align:left;font-size:15px;line-height:1.6">1. Tap the <b>Share</b> button <svg width="16" height="20" viewBox="0 0 16 20" style="vertical-align:-3px"><path d="M8 1v12M3.5 5.5 8 1l4.5 4.5" stroke="#60a5fa" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="1" y="8" width="14" height="11" rx="2" stroke="#60a5fa" stroke-width="2" fill="none"/></svg> in Safari's toolbar.<br>2. Scroll down and tap <b>Add to Home Screen</b>.<br>3. Tap <b>Add</b>.</p>
+  <button class="btn" id="instok">Got it</button>
 </div></div>
 
 <script>
@@ -110,7 +150,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   var $ = function (id) { return document.getElementById(id); };
   var cv = $("game"), ctx = cv.getContext("2d"), mini = $("mini"), mctx = mini.getContext("2d");
   var T = 32, MW = 64, MH = 64, DPR = 1, VWp = 0, VHp = 0;
-  var TEAMCOL = ["#3b82f6", "#dc2626"], TEAMDARK = ["#1e3a8a", "#7f1d1d"], TEAMLIGHT = ["#93c5fd", "#fca5a5"];
+  var TEAMS = [{ n: "Blue", c: "#3b82f6", d: "#1e3a8a", h: 225 }, { n: "Red", c: "#dc2626", d: "#7f1d1d", h: 0 }, { n: "Green", c: "#22c55e", d: "#14532d", h: 125 }, { n: "Gold", c: "#eab308", d: "#713f12", h: 48 },
+    { n: "Purple", c: "#a855f7", d: "#4c1d95", h: 275 }, { n: "Orange", c: "#f97316", d: "#7c2d12", h: 24 }, { n: "White", c: "#e5e7eb", d: "#4b5563", h: -1 }, { n: "Pink", c: "#ec4899", d: "#831843", h: 325 }];
+  var TEAMCOL = TEAMS.map(function (t) { return t.c; }), TEAMDARK = TEAMS.map(function (t) { return t.d; });
+  function tname(tm) { return TEAMS[tm].n; }
+  function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
 
   // ---------------------------------------------------------------- data
   // armour classes: inf, light, heavy, bld, air
@@ -167,7 +211,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   var cam = { x: 0, y: 0, z: 1 };
   var sel = [], placing = null, boxMode = false, tab = "bld", speedMul = 1, paused = false, diff = 1;
   var MY = 0, ROLE = null; // ROLE: null = vs computer, "host" or "guest" online
-  function human(tm) { return ROLE ? true : tm === MY; }
+  function human(tm) { return G && G.human ? !!G.human[tm] : tm === MY; }
+  function allJammers() { return G.ents.filter(function (e) { return e.kind === "b" && e.type === "jammer" && e.hp > 0; }); }
+  function alive(tm) { return G.ents.some(function (e) { return e.kind === "b" && e.team === tm && e.hp > 0; }); }
 
   function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
   function idx(tx, ty) { return ty * MW + tx; }
@@ -192,36 +238,72 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     var left = list.length;
     list.forEach(function (it) { var im = new Image(); im.onload = function () { IMG[it[0]] = im; if (--left === 0) { artReady = true; done(); } }; im.onerror = function () { if (--left === 0) { artReady = Object.keys(IMG).length > 30; done(); } }; im.src = ART + it[1] + ".webp"; });
   }
-  function sprite(type, tm) { return IMG[type + (tm ? "-r" : "-b")]; }
+  function sprite(type, tm) {
+    if (tm < 2) return IMG[type + (tm ? "-r" : "-b")];
+    var k = type + "-t" + tm; if (!IMG[k] && IMG[type + "-b"]) IMG[k] = recolor(IMG[type + "-b"], TEAMS[tm].h); return IMG[k];
+  }
+  function recolor(src, hue) { // same idea as the kit's team-palette.js: move the cobalt team markings to another colour
+    var c = document.createElement("canvas"); c.width = src.width; c.height = src.height; var x = c.getContext("2d"); x.drawImage(src, 0, 0);
+    var im = x.getImageData(0, 0, c.width, c.height), p = im.data;
+    for (var i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue; var r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      if (d < .12 || mx === 0 || d / mx < .28) continue;
+      var h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); if (h < 0) h += 360;
+      if (h < 201 || h > 257) continue;
+      if (hue < 0) { var l = (mx + mn) / 2 * 255 * 1.25 + 30; p[i] = p[i + 1] = p[i + 2] = Math.min(255, l); continue; }
+      var nh = (h - 225 + hue + 360) % 360, sec = nh / 60, X = d * (1 - Math.abs(sec % 2 - 1)), rr, gg, bb;
+      if (sec < 1) { rr = d; gg = X; bb = 0; } else if (sec < 2) { rr = X; gg = d; bb = 0; } else if (sec < 3) { rr = 0; gg = d; bb = X; } else if (sec < 4) { rr = 0; gg = X; bb = d; } else if (sec < 5) { rr = X; gg = 0; bb = d; } else { rr = d; gg = 0; bb = X; }
+      p[i] = 255 * (rr + mn); p[i + 1] = 255 * (gg + mn); p[i + 2] = 255 * (bb + mn);
+    }
+    x.putImageData(im, 0, 0); return c;
+  }
   var PAT = {};
   function pattern(c, k) { var m = c.__pat || (c.__pat = {}); if (!m[k]) m[k] = c.createPattern(IMG["tex-" + k], "repeat"); return m[k]; }
   // ---------------------------------------------------------------- map
-  function genMap(seed) {
+  function mapSize(nt) { return nt <= 2 ? 64 : nt <= 4 ? 80 : 96; }
+  function basePoints(nt) {
+    var m = 10, a = [[m, MH - 1 - m], [MW - 1 - m, m], [m, m], [MW - 1 - m, MH - 1 - m], [m, MH >> 1], [MW - 1 - m, MH >> 1], [MW >> 1, m], [MW >> 1, MH - 1 - m]];
+    if (nt === 3) return [a[0], a[1], a[2]];
+    return a.slice(0, Math.max(2, nt));
+  }
+  function genMap(seed, nt) {
+    nt = nt || 2; MW = MH = mapSize(nt); gScore = null; fogC = null; BASES = basePoints(nt);
     var R = rng(seed), n = MW * MH, i, x, y;
     terr = new Uint8Array(n); ore = new Float32Array(n); occ = new Int32Array(n);
     // lakes
-    for (var l = 0; l < 7; l++) {
+    for (var l = 0; l < Math.round(7 * MW * MH / 4096); l++) {
       var cx = 8 + R() * (MW - 16), cy = 8 + R() * (MH - 16), rr = 2.5 + R() * 4;
       for (y = 0; y < MH; y++) for (x = 0; x < MW; x++) { var d = Math.hypot(x - cx, (y - cy) * 1.2) + Math.sin(x * .7 + l) * .8 + Math.cos(y * .6) * .8; if (d < rr) terr[idx(x, y)] = 1; }
     }
     // rock clusters
-    for (var k = 0; k < 26; k++) { var rx = Math.floor(R() * MW), ry = Math.floor(R() * MH), m = 2 + Math.floor(R() * 5); for (var j = 0; j < m; j++) { var ax = rx + Math.floor(R() * 3) - 1, ay = ry + Math.floor(R() * 3) - 1; if (inMap(ax, ay)) terr[idx(ax, ay)] = 2; rx = ax; ry = ay; } }
+    for (var k = 0; k < Math.round(26 * MW * MH / 4096); k++) { var rx = Math.floor(R() * MW), ry = Math.floor(R() * MH), m = 2 + Math.floor(R() * 5); for (var j = 0; j < m; j++) { var ax = rx + Math.floor(R() * 3) - 1, ay = ry + Math.floor(R() * 3) - 1; if (inMap(ax, ay)) terr[idx(ax, ay)] = 2; rx = ax; ry = ay; } }
     // keep bases and a few corridors open
     function clearDisk(cx, cy, r) { for (y = Math.floor(cy - r); y <= cy + r; y++) for (x = Math.floor(cx - r); x <= cx + r; x++) if (inMap(x, y) && Math.hypot(x - cx, y - cy) <= r) terr[idx(x, y)] = 0; }
-    clearDisk(10, MH - 11, 9); clearDisk(MW - 11, 10, 9);
+    var C = [MW / 2, MH / 2];
+    BASES.forEach(function (bp) { clearDisk(bp[0], bp[1], 9); });
     function corridor(x0, y0, x1, y1, w) { var steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (var s = 0; s <= steps; s++) clearDisk(x0 + (x1 - x0) * s / steps, y0 + (y1 - y0) * s / steps, w); }
-    corridor(10, MH - 11, MW - 11, 10, 1.6); corridor(10, MH - 11, MW / 2, 12, 1.2); corridor(MW / 2, MH - 12, MW - 11, 10, 1.2); corridor(10, MH - 11, MW - 10, MH - 14, 1.2); corridor(10, 12, MW - 11, 10, 1.2);
+    var ring = BASES.slice().sort(function (p, q) { return Math.atan2(p[1] - C[1], p[0] - C[0]) - Math.atan2(q[1] - C[1], q[0] - C[0]); });
+    BASES.forEach(function (bp) { corridor(bp[0], bp[1], C[0], C[1], 1.6); });
+    ring.forEach(function (bp, k) { var q = ring[(k + 1) % ring.length]; if (ring.length > 2 || k === 0) corridor(bp[0], bp[1], q[0], q[1], 1.2); });
+    if (BASES.length === 2) { corridor(BASES[0][0], BASES[0][1], MW / 2, 12, 1.2); corridor(MW / 2, MH - 12, BASES[1][0], BASES[1][1], 1.2); }
     // ore fields
-    var fields = [[17, MH - 6], [5, MH - 20], [MW - 18, 5], [MW - 6, 19], [MW / 2, MH / 2], [MW / 2 - 10, MH / 2 + 8], [MW / 2 + 10, MH / 2 - 8], [12, 14], [MW - 13, MH - 14]];
+    var fields = [], near = [];
+    BASES.forEach(function (bp) { // two fields beside every base, one part-way to the middle
+      var vx = C[0] - bp[0], vy = C[1] - bp[1], L = Math.hypot(vx, vy) || 1; vx /= L; vy /= L; var px = -vy, py = vx;
+      [[px * 7 + vx * 2, py * 7 + vy * 2], [-px * 7 + vx * 2, -py * 7 + vy * 2]].forEach(function (o) { near.push([Math.max(4, Math.min(MW - 5, bp[0] + o[0])), Math.max(4, Math.min(MH - 5, bp[1] + o[1]))]); });
+      fields.push([bp[0] + vx * L * .48, bp[1] + vy * L * .48]);
+    });
+    fields = near.concat([[C[0], C[1]]], fields);
+    if (BASES.length === 2) fields.push([12, 14], [MW - 13, MH - 14]);
     fields.forEach(function (f, fi) {
-      var r = fi < 4 ? 3.2 : 3.8;
+      var r = fi < near.length ? 3.2 : 3.8;
       for (y = Math.floor(f[1] - r); y <= f[1] + r; y++) for (x = Math.floor(f[0] - r); x <= f[0] + r; x++) {
         if (!inMap(x, y)) continue; var dd = Math.hypot(x - f[0], y - f[1]); if (dd > r || R() < .18) continue;
         terr[idx(x, y)] = 0; ore[idx(x, y)] = 250 + 400 * (1 - dd / r) + R() * 120;
       }
     });
     // anything not reachable from the player base becomes rock, so nobody walks into a dead end
-    var reach = new Uint8Array(n), q = [idx(10, MH - 11)]; reach[q[0]] = 1;
+    var reach = new Uint8Array(n), q = [idx(BASES[0][0], BASES[0][1])]; reach[q[0]] = 1;
     while (q.length) { var c = q.pop(), cx2 = c % MW, cy2 = (c - cx2) / MW; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (dd) { var nx = cx2 + dd[0], ny = cy2 + dd[1]; if (!inMap(nx, ny)) return; var ni = idx(nx, ny); if (!reach[ni] && terr[ni] === 0) { reach[ni] = 1; q.push(ni); } }); }
     for (i = 0; i < n; i++) if (terr[i] === 0 && !reach[i]) { terr[i] = 2; ore[i] = 0; }
     oreOrig = ore.slice();
@@ -238,7 +320,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   }
 
 
-  var oreOrig;
+  var oreOrig, BASES = [];
   // a smooth 0..1 field sampled from one value per tile, so edges blend instead of looking like squares
   function fieldCanvas(fn, res) {
     var W2 = MW * res, H2 = MH * res, c = document.createElement("canvas"); c.width = W2; c.height = H2;
@@ -296,7 +378,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   // ---------------------------------------------------------------- entities
   function team(t) { return G.teams[t]; }
   function addUnit(type, tm, x, y) {
-    var d = U[type], e = { id: nextId++, kind: "u", type: type, def: d, team: tm, x: x, y: y, hp: d.hp, maxhp: d.hp, ang: tm ? Math.PI * .75 : -Math.PI * .25, tur: 0, path: null, pi: 0, order: { t: "idle" }, cd: Math.random(), scan: Math.random() * .4, carry: 0, hstate: "seek", air: !!d.air, alt: d.air ? 1 : 0, stuck: 0, lastx: x, lasty: y, flash: 0 };
+    var d = U[type], e = { id: nextId++, kind: "u", type: type, def: d, team: tm, x: x, y: y, hp: d.hp, maxhp: d.hp, ang: Math.atan2(MH * T / 2 - y, MW * T / 2 - x), tur: 0, path: null, pi: 0, order: { t: "idle" }, cd: Math.random(), scan: Math.random() * .4, carry: 0, hstate: "seek", air: !!d.air, alt: d.air ? 1 : 0, stuck: 0, lastx: x, lasty: y, flash: 0 };
     e.tur = e.ang; G.ents.push(e); G.byId[e.id] = e;
     if (type === "harv") e.order = { t: "harvest" };
     return e;
@@ -327,7 +409,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     return null;
   }
   function findPath(sx, sy, gx, gy) {
-    var n = MW * MH; if (!gScore) { gScore = new Float32Array(n); fromArr = new Int32Array(n); closed = new Uint8Array(n); }
+    var n = MW * MH; if (!gScore || gScore.length !== n) { gScore = new Float32Array(n); fromArr = new Int32Array(n); closed = new Uint8Array(n); }
     var goal = nearestFree(gx, gy, 10); if (!goal) return null; gx = goal[0]; gy = goal[1];
     if (blocked(sx, sy)) { var s2 = nearestFree(sx, sy, 3); if (!s2) return null; sx = s2[0]; sy = s2[1]; }
     gScore.fill(1e9); closed.fill(0);
@@ -390,7 +472,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     t.hp = 0; boom(t.x, t.y, t.kind === "b" ? 2.2 : t.def.armor === "heavy" ? 1.3 : t.air ? .7 : .8);
     if (t.kind === "b") { for (var y = t.ty; y < t.ty + t.h; y++) for (var x = t.tx; x < t.tx + t.w; x++) occ[idx(x, y)] = 0; recalcPower(t.team); G.stats[t.team].blost++; }
     else G.stats[t.team].ulost++;
-    if (src) G.stats[1 - t.team].kills++;
+    if (src && src.team != null && G.stats[src.team]) G.stats[src.team].kills++;
   }
   function fire(e, t, w) {
     var a = Math.atan2(t.y - e.y, t.x - e.x); e.tur = a; e.flash2 = .08;
@@ -515,7 +597,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     }
     if (e.hstate === "unload") {
       e.ut += dt; var rf2 = G.byId[e.ref]; if (!rf2 || rf2.hp <= 0) { e.hstate = "return"; return; }
-      if (e.ut > .2) { e.ut = 0; var m = Math.min(70, e.carry); e.carry -= m; team(e.team).credits += m * (e.team === 1 ? AIINC[diff] : 1); G.stats[e.team].mined += m; }
+      if (e.ut > .2) { e.ut = 0; var m = Math.min(70, e.carry); e.carry -= m; team(e.team).credits += m * (human(e.team) ? 1 : AIINC[diff]); G.stats[e.team].mined += m; }
       if (e.carry <= 0) { e.hstate = "seek"; e.path = null; }
     }
   }
@@ -588,7 +670,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     if (U[type].air) { e.x = p.x; e.y = p.y; }
     var rally = team(tm).rally;
     if (human(tm) && type !== "harv") { var rx = rally ? rally.x : e.x + (Math.random() - .5) * 2 * T, ry = rally ? rally.y : e.y + T * 1.2 + Math.random() * T; orderMove([e], rx, ry); }
-    if (tm === MY) sfx("unit");
+    if (tm === MY) { sfx("unit"); unitReady(e); }
   }
   function validPlace(tm, type, tx, ty) {
     var d = B[type];
@@ -602,7 +684,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   function place(tm, tx, ty) {
     var q = queueFor(tm, "bld"); if (!q.ready || !validPlace(tm, q.type, tx, ty)) return false;
     var b = addBld(q.type, tm, tx, ty); q.type = null; q.ready = false; q.paid = 0; if (tm === MY) sfx("place");
-    G.jammers = blds(0, "jammer").concat(blds(1, "jammer"));
+    G.jammers = allJammers();
     return b;
   }
 
@@ -613,7 +695,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     { first: 190, gap: 115, wave: 9, grow: 4, mix: 2 }
   ];
   function aiThink(tm) {
-    var A = G.ai[tm], P = AIP[diff], t = team(tm), foe = 1 - tm;
+    var A = G.ai[tm], P = AIP[diff], t = team(tm);
+    var home0 = blds(tm, "hq")[0] || blds(tm)[0]; if (!home0) return;
+    if (A.foe == null || !alive(A.foe) || G.t > (A.foeT || 0)) { var bestF = null, bd = 1e9; for (var f = 0; f < G.nt; f++) { if (f === tm || !alive(f)) continue; var fb = blds(f), d0 = Math.min.apply(null, fb.map(function (b) { return dist(home0, b); })); if (d0 < bd) { bd = d0; bestF = f; } } A.foe = bestF; A.foeT = G.t + 60; }
+    var foe = A.foe; if (foe == null) return;
     var order = ["power", "refinery", "barracks", "power", "factory", "dronehub", "turret", "samsite", "power", "refinery", "jammer", "power", "turret", "samsite", "power", "factory", "turret", "samsite", "power"];
     var counts = {}; blds(tm).forEach(function (b) { counts[b.type] = (counts[b.type] || 0) + 1; });
     // build the next structure in the plan (or more power when short)
@@ -628,7 +713,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     var hv = units(tm, "harv").length, refs = counts.refinery || 0, vq = t.q.veh;
     if (refs && hv < Math.min(4, refs * 2) && has(tm, "factory") && vq.type !== "harv" && !(vq.list || []).includes("harv") && t.credits > 1200) startItem(tm, "veh", "harv");
     // army: react to what the player fields
-    var foeU = units(foe), air = foeU.filter(function (u) { return u.air; }).length, heavy = foeU.filter(function (u) { return u.def.armor === "heavy" && u.type !== "harv"; }).length, inf = foeU.filter(function (u) { return u.def.armor === "inf"; }).length;
+    var foeU = G.ents.filter(function (e) { return e.kind === "u" && e.team !== tm && e.hp > 0; }), air = foeU.filter(function (u) { return u.air; }).length, heavy = foeU.filter(function (u) { return u.def.armor === "heavy" && u.type !== "harv"; }).length, inf = foeU.filter(function (u) { return u.def.armor === "inf"; }).length;
     function want2(cat, opts) { var q = t.q[cat]; if (q.type && (q.list || []).length >= 1) return; var pick = opts[Math.floor(Math.random() * opts.length)]; if (canMake(tm, pick) && t.credits > U[pick].cost + 250) startItem(tm, cat, pick); }
     if (has(tm, "barracks")) want2("inf", heavy > inf ? ["at", "at", "rifle"] : ["rifle", "rifle", "at"]);
     if (has(tm, "factory")) want2("veh", air > 3 ? ["samv", "ifv", "mbt"] : inf > 6 ? ["ifv", "mbt", "mbt"] : ["mbt", "ifv", "samv", "mbt"]);
@@ -639,7 +724,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     if (intruders.length) army.forEach(function (u) { if (u.order.t === "idle" || u.order.t === "guard" || (u.order.t === "move" && !A.attacking[u.id])) { var tg = intruders.reduce(function (a, b) { return dist(u, a) < dist(u, b) ? a : b; }); if (dist(u, tg) < 18 * T) orderAttack([u], tg); } });
     // waves
     var hq = blds(tm, "hq")[0] || mine[0]; if (!hq) return;
-    var front = { x: hq.x + (tm === 1 ? -6 : 6) * T, y: hq.y + (tm === 1 ? 6 : -6) * T };
+    var cvx = MW * T / 2 - hq.x, cvy = MH * T / 2 - hq.y, cl = Math.hypot(cvx, cvy) || 1, front = { x: hq.x + cvx / cl * 6 * T, y: hq.y + cvy / cl * 6 * T };
     var idle = army.filter(function (u) { return !A.attacking[u.id] && (u.order.t === "idle" || u.order.t === "guard"); });
     idle.forEach(function (u) { if (dist(u, front) > 5 * T && Math.random() < .3) orderMove([u], front.x, front.y); });
     if (G.t > A.next && idle.length >= A.size) {
@@ -647,22 +732,22 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
       var tgt = targets.reduce(function (a, b) { return dist(hq, a) < dist(hq, b) ? a : b; });
       idle.forEach(function (u) { A.attacking[u.id] = 1; });
       orderMove(idle, tgt.x, tgt.y, true);
-      A.next = G.t + P.gap; A.size += P.grow; if (tm === 1) toast("Enemy attack wave incoming!");
+      A.next = G.t + P.gap; A.size += P.grow; if (foe === MY) toast(tname(tm) + " attack wave incoming!");
     }
     // keep attackers pushing toward the nearest building
-    army.forEach(function (u) { if (A.attacking[u.id] && (u.order.t === "guard" || u.order.t === "idle")) { var bs = blds(foe); if (bs.length) { var b = bs.reduce(function (a, c) { return dist(u, a) < dist(u, c) ? a : c; }); orderMove([u], b.x, b.y, true); } } });
+    army.forEach(function (u) { if (A.attacking[u.id] && (u.order.t === "guard" || u.order.t === "idle")) { var bs = blds(foe); if (!bs.length) bs = G.ents.filter(function (b) { return b.kind === "b" && b.team !== tm && b.hp > 0; }); if (bs.length) { var b = bs.reduce(function (a, c) { return dist(u, a) < dist(u, c) ? a : c; }); orderMove([u], b.x, b.y, true); } } });
     // recon drones scout, strike drones hunt
     units(tm, "recon").forEach(function (u) { if (u.order.t === "idle") orderMove([u], Math.random() * MW * T, Math.random() * MH * T); });
   }
   function findSpot(tm, type) {
     var hq = blds(tm, "hq")[0] || blds(tm)[0]; if (!hq) return null; var d = B[type], cx = hq.tx, cy = hq.ty;
-    var defensive = type === "turret" || type === "samsite" || type === "jammer", dir = tm === 1 ? [-1, 1] : [1, -1];
+    var defensive = type === "turret" || type === "samsite" || type === "jammer", dl = Math.hypot(MW / 2 - cx, MH / 2 - cy) || 1, dir = [(MW / 2 - cx) / dl, (MH / 2 - cy) / dl];
     for (var r = 2; r < 14; r++) {
       var cands = [];
       for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; var x = cx + dx, y = cy + dy; if (!validPlace(tm, type, x, y)) continue;
         // leave a gap around buildings so units can drive through
         var ok = true; for (var yy = y - 1; yy <= y + d.h && ok; yy++) for (var xx = x - 1; xx <= x + d.w && ok; xx++) if (inMap(xx, yy) && occ[idx(xx, yy)]) ok = false;
-        if (ok) cands.push([x, y, defensive ? -(dx * dir[0] + dy * dir[1]) + Math.random() * 2 : Math.random()]); }
+        if (ok) cands.push([x, y, defensive ? -(dx * dir[0] + dy * dir[1]) * 2 + Math.random() * 2 : Math.random()]); }
       if (cands.length) { cands.sort(function (a, b) { return a[2] - b[2]; }); return cands[0]; }
     }
     return null;
@@ -670,6 +755,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 
   // ---------------------------------------------------------------- fog of war (player's view)
   function updateVis() {
+    if (G.watching) { vis.fill(1); explored.fill(1); return; }
     vis.fill(0);
     G.ents.forEach(function (e) {
       if (e.team !== MY || e.hp <= 0) return; var r = e.def.sight, cx = e.x / T, cy = e.y / T;
@@ -678,26 +764,33 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     G.ents.forEach(function (e) { if (e.kind === "b" && e.team !== MY) { for (var y = e.ty; y < e.ty + e.h; y++) for (var x = e.tx; x < e.tx + e.w; x++) if (vis[idx(x, y)]) seenB[e.id] = 1; } });
   }
   var seenB = {};
-  function visible(e) { if (e.team === MY) return true; if (e.kind === "b") return seenB[e.id]; var tx = tileOf(e.x), ty = tileOf(e.y); return inMap(tx, ty) && vis[idx(tx, ty)]; }
+  function visible(e) { if (e.team === MY || G.watching) return true; if (e.kind === "b") return seenB[e.id]; var tx = tileOf(e.x), ty = tileOf(e.y); return inMap(tx, ty) && vis[idx(tx, ty)]; }
 
   // ---------------------------------------------------------------- game setup
   function newGame(opts) {
-    oreDirty = {}; seenB = {};
-    nextId = 1;
-    G = { t: 0, ents: [], byId: {}, projs: [], fx: [], jammers: [], spawnRot: 0, over: false, harvTarget: {}, ai: {},
-      teams: [0, 1].map(function () { return { credits: 4000, power: 0, drain: 0, q: { bld: {}, inf: {}, veh: {}, drone: {} }, rally: null }; }),
-      stats: [0, 1].map(function () { return { kills: 0, ulost: 0, blost: 0, mined: 0 }; }) };
-    genMap(G.seed = opts && opts.seed || 1000 + Math.floor(Math.random() * 1e6));
+    opts = opts || {}; oreDirty = {}; seenB = {}; nextId = 1;
+    var nt = opts.nt || 2;
+    G = { t: 0, ents: [], byId: {}, projs: [], fx: [], jammers: [], spawnRot: 0, over: false, harvTarget: {}, ai: {}, nt: nt, human: opts.human || [true],
+      teams: [], stats: [] };
+    for (var i = 0; i < nt; i++) { G.teams.push({ credits: 4000, power: 0, drain: 0, q: { bld: {}, inf: {}, veh: {}, drone: {} }, rally: null }); G.stats.push({ kills: 0, ulost: 0, blost: 0, mined: 0 }); }
+    genMap(G.seed = opts.seed || 1000 + Math.floor(Math.random() * 1e6), nt);
     vis = new Uint8Array(MW * MH); explored = new Uint8Array(MW * MH);
-    var p = addBld("hq", 0, 8, MH - 13), a = addBld("hq", 1, MW - 11, 9);
-    [[0, p], [1, a]].forEach(function (z) { var tm = z[0], h = z[1], sx = tm ? -1 : 1, sy = tm ? 1 : -1;
-      addUnit("ifv", tm, h.x + sx * 2.8 * T, h.y + sy * .2 * T); addUnit("rifle", tm, h.x + sx * 2.5 * T, h.y + sy * 2.4 * T); addUnit("rifle", tm, h.x + sx * 1.5 * T, h.y + sy * 2.7 * T); addUnit("at", tm, h.x + sx * 3.2 * T, h.y + sy * 1.8 * T); });
-    if (!ROLE) G.ai[1] = { next: AIP[diff].first, size: AIP[diff].wave, attacking: {} };
+    BASES.forEach(function (bp, tm) {
+      var h = addBld("hq", tm, bp[0] - 1, bp[1] - 1), vx = MW * T / 2 - h.x, vy = MH * T / 2 - h.y, L = Math.hypot(vx, vy); vx /= L; vy /= L; var px = -vy, py = vx;
+      function put(type, f, s2) { addUnit(type, tm, h.x + vx * f * T + px * s2 * T, h.y + vy * f * T + py * s2 * T); }
+      put("ifv", 2.8, 0); put("rifle", 2.6, 1.4); put("rifle", 2.6, -1.4); put("at", 3.6, .8);
+      if (!G.human[tm] || (window.__autoBlue && !ROLE)) G.ai[tm] = { next: AIP[diff].first + Math.random() * 40, size: AIP[diff].wave, attacking: {} };
+    });
     G.ev = ROLE === "host" ? [] : null;
-    if (window.__autoBlue && !ROLE) G.ai[0] = { next: AIP[diff].first, size: AIP[diff].wave, attacking: {} };
     sel = []; placing = null; G.thinkT = 0; G.visT = 0;
-    resize(); cam.z = Math.max(.5, Math.min(1.25, VWp / (T * 10))); var mine0 = MY ? a : p; centerOn(mine0.x + (MY ? -3 : 3) * T, mine0.y + (MY ? 2 : -2) * T);
+    resize(); cam.z = Math.max(.5, Math.min(1.25, VWp / (T * 10))); focusHome();
     updateVis(); buildItems(); updateSelBar(); drawMiniBase();
+  }
+  function focusHome() { var hq = blds(MY, "hq")[0] || blds(MY)[0]; if (!hq) return; var vx = MW * T / 2 - hq.x, vy = MH * T / 2 - hq.y, L = Math.hypot(vx, vy) || 1; centerOn(hq.x + vx / L * 3 * T, hq.y + vy / L * 3 * T); }
+  function checkEnd() {
+    var left = []; for (var tm = 0; tm < G.nt; tm++) if (alive(tm)) left.push(tm);
+    if (left.length <= 1) { G.winner = left.length ? left[0] : -1; endGame(G.winner === MY); return; }
+    if (!G.iLost && left.indexOf(MY) < 0 && blds(MY).length === 0 && G.t > 1) { G.iLost = true; if (G.nt > 2 && ROLE) showDefeatWatch(); else { G.winner = -1; endGame(false); } }
   }
   function centerOn(x, y) { cam.x = x - VWp / cam.z / 2; cam.y = y - VHp / cam.z / 2; clampCam(); }
   function clampCam() { var vw = VWp / cam.z, vh = VHp / cam.z; cam.x = Math.max(-T, Math.min(MW * T - vw + T, cam.x)); cam.y = Math.max(-T * 2, Math.min(MH * T - vh + T, cam.y)); }
@@ -707,16 +800,16 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     G.t += dt;
     for (var i = 0; i < G.ents.length; i++) { var e = G.ents[i]; if (e.hp <= 0) continue; if (e.kind === "u") stepUnit(e, dt); else stepBld(e, dt); }
     stepProjs(dt); separate();
-    [0, 1].forEach(function (tm) { stepProd(tm, dt); });
-    G.thinkT -= dt; if (G.thinkT <= 0) { G.thinkT = .8; if (G.ai[1]) aiThink(1); if (G.ai[0]) aiThink(0); }
+    for (var tm = 0; tm < G.nt; tm++) stepProd(tm, dt);
+    G.thinkT -= dt; if (G.thinkT <= 0) { G.thinkT = .8; for (tm = 0; tm < G.nt; tm++) if (G.ai[tm]) aiThink(tm); }
     // regrow a little ore
     if (Math.random() < dt * 3) { var k = Math.floor(Math.random() * MW * MH); if (ore[k] > 0 && ore[k] < 600) setOre(k, ore[k] + 40); }
     G.fx.forEach(function (f) { f.life -= dt; if (f.k === "spark") { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .92; f.vy *= .92; } if (f.k === "ring") f.r += (f.rmax - f.r) * Math.min(1, dt * 10); if (f.k === "smoke" || f.k === "puff") { f.r += dt * 8; f.y -= dt * 10; } });
     G.fx = G.fx.filter(function (f) { return f.life > 0; });
     var before = G.ents.length; G.ents = G.ents.filter(function (e) { if (e.hp > 0) return true; delete G.byId[e.id]; return false; });
-    if (G.ents.length !== before) { sel = sel.filter(function (id) { return G.byId[id]; }); updateSelBar(); G.jammers = blds(0, "jammer").concat(blds(1, "jammer")); }
+    if (G.ents.length !== before) { sel = sel.filter(function (id) { return G.byId[id]; }); updateSelBar(); G.jammers = allJammers(); }
     G.visT -= dt; if (G.visT <= 0) { G.visT = .25; updateVis(); }
-    if (!blds(1 - MY).length) endGame(true); else if (!blds(MY).length) endGame(false);
+    checkEnd();
   }
 
   // ---------------------------------------------------------------- drawing
@@ -828,7 +921,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     }
     var selSet = {}; sel.forEach(function (id) { selSet[id] = 1; });
     // jammer bubbles
-    G.jammers.forEach(function (j) { if (j.hp <= 0 || !visible(j) || lowPower(j.team)) return; ctx.strokeStyle = j.team ? "rgba(239,68,68,.25)" : "rgba(147,197,253,.25)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(j.x, j.y, j.def.jam * T, 0, 7); ctx.stroke(); ctx.setLineDash([]); });
+    G.jammers.forEach(function (j) { if (j.hp <= 0 || !visible(j) || lowPower(j.team)) return; ctx.strokeStyle = rgba(TEAMCOL[j.team], .3); ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(j.x, j.y, j.def.jam * T, 0, 7); ctx.stroke(); ctx.setLineDash([]); });
     G.ents.forEach(function (e) {
       if (e.kind !== "b" || !visible(e)) return; ctx.save(); ctx.translate(e.x, e.y); var s = .6 + .4 * e.built; drawBld(ctx, e, s); ctx.restore();
       if (selSet[e.id]) { ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.5; ctx.strokeRect(e.tx * T + 1, e.ty * T + 1, e.w * T - 2, e.h * T - 2); }
@@ -840,7 +933,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     var drawU = function (air) { G.ents.forEach(function (e) {
       if (e.kind !== "u" || !!e.air !== air || !visible(e)) return;
       if (selSet[e.id]) { ctx.strokeStyle = "rgba(125,230,255,.95)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(e.x, e.y, e.def.r + 4, 0, 7); ctx.stroke(); }
-      else if (!e.air) { ctx.strokeStyle = e.team ? "rgba(239,68,68,.55)" : "rgba(96,165,250,.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(e.x, e.y, e.def.r + 2, .4, 2.75); ctx.stroke(); }
+      else if (!e.air) { ctx.strokeStyle = rgba(TEAMCOL[e.team], .6); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(e.x, e.y, e.def.r + 2, .4, 2.75); ctx.stroke(); }
       if (air) { ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(e.x + 8, e.y + 12, e.def.r * .8, e.def.r * .4, 0, 0, 7); ctx.fill(); }
       ctx.save(); ctx.translate(e.x, e.y); drawUnit(ctx, e.type, e.team, e.ang, e.tur, e.type === "rifle" || e.type === "at" ? 1.1 : 1, G.t + e.id);
       if (e.flash) { ctx.fillStyle = "rgba(255,255,255," + e.flash * 4 + ")"; ctx.beginPath(); ctx.arc(0, 0, e.def.r, 0, 7); ctx.fill(); }
@@ -854,7 +947,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     drawU(true);
     G.fx.forEach(function (f) {
       if (!visibleXY(f.x, f.y)) return;
-      if (f.k === "tracer") { ctx.strokeStyle = f.team ? "rgba(255,180,160,.9)" : "rgba(255,240,170,.9)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x2, f.y2); ctx.stroke(); }
+      if (f.k === "tracer") { ctx.strokeStyle = f.team === MY ? "rgba(255,240,170,.9)" : "rgba(255,190,160,.9)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x2, f.y2); ctx.stroke(); }
       else if (f.k === "spark") { ctx.fillStyle = f.c; ctx.globalAlpha = Math.min(1, f.life * 2); ctx.fillRect(f.x - 1.5, f.y - 1.5, 3, 3); }
       else if (f.k === "ring") { ctx.strokeStyle = "rgba(255,200,120," + f.life * 2 + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.stroke(); }
       else if (f.k === "smoke" || f.k === "puff") { ctx.fillStyle = "rgba(60,60,60," + Math.min(.45, f.life * .35) + ")"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
@@ -883,7 +976,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   function drawMini() {
     var s = mini.width / MW; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.imageSmoothingEnabled = false; mctx.drawImage(miniBase, 0, 0, mini.width, mini.height);
     mctx.fillStyle = "#05070a"; for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) if (!explored[idx(x, y)]) mctx.fillRect(x * s, y * s, s + .5, s + .5);
-    G.ents.forEach(function (e) { if (!visible(e)) return; mctx.fillStyle = e.team ? "#ef4444" : "#60a5fa"; if (e.kind === "b") mctx.fillRect(e.tx * s, e.ty * s, e.w * s, e.h * s); else mctx.fillRect(e.x / T * s - 1, e.y / T * s - 1, 2.5, 2.5); });
+    G.ents.forEach(function (e) { if (!visible(e)) return; mctx.fillStyle = TEAMCOL[e.team]; if (e.kind === "b") mctx.fillRect(e.tx * s, e.ty * s, e.w * s, e.h * s); else mctx.fillRect(e.x / T * s - 1, e.y / T * s - 1, 2.5, 2.5); });
     mctx.strokeStyle = "#fff"; mctx.lineWidth = 1; mctx.strokeRect(cam.x / T * s, cam.y / T * s, VWp / cam.z / T * s, VHp / cam.z / T * s);
   }
 
@@ -1045,7 +1138,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   mini.addEventListener("pointerdown", function (e) { e.preventDefault(); miniJump(e); mini.setPointerCapture(e.pointerId); mini.onpointermove = miniJump; });
   mini.addEventListener("pointerup", function () { mini.onpointermove = null; });
   var keys = {};
-  addEventListener("keydown", function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true; if (e.key === "Escape") { placing = null; sel = []; G.rallyMode = false; updateSelBar(); } if (e.key === " ") { paused = !paused; $("pauseb").textContent = paused ? "▶" : "❚❚"; } });
+  addEventListener("keydown", function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true; if (e.key === "Escape") { placing = null; sel = []; G.rallyMode = false; updateSelBar(); } });
   addEventListener("keyup", function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
   document.addEventListener("touchmove", function (e) { if (!e.target.closest(".items, .card")) e.preventDefault(); }, { passive: false });
   ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
@@ -1055,7 +1148,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   function audioOn() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} }
   var lastS = {};
   function sfx(k) {
-    if (!AC) return; var t = AC.currentTime; if (lastS[k] && t - lastS[k] < (k === "shot" ? .07 : .05)) return; lastS[k] = t;
+    if (!AC || !soundOn) return; var t = AC.currentTime; if (lastS[k] && t - lastS[k] < (k === "shot" ? .07 : .05)) return; lastS[k] = t;
     var o = AC.createOscillator(), g = AC.createGain(), f = { shot: 900, missile: 300, cannon: 120, boom: 70, click: 660, ready: 880, place: 330, unit: 520, sel: 740, ack: 600 }[k] || 440, dur = { boom: .5, cannon: .18, missile: .3, ready: .25 }[k] || .06, vol = { shot: .02, boom: .12, cannon: .06, missile: .04 }[k] || .05;
     o.type = k === "boom" || k === "cannon" ? "sawtooth" : k === "shot" ? "square" : "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (k === "ready" ? 1.5 : .5), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02);
@@ -1064,10 +1157,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
 
 
   // ---------------------------------------------------------------- online play
-  // The host runs the whole battle and sends a picture of it ten times a second; the guest just sends orders.
+  // The host's phone runs the whole battle and sends a picture of it ten times a second; every guest just sends orders.
   function ids(list) { return list.map(function (e) { return e.id; }); }
-  function cmd(c) { if (ROLE === "guest") send({ k: "cmd", c: c }); else if (G) execCmd(MY, c); }
+  function cmd(c) { if (ROLE === "guest") toHost({ k: "cmd", c: c }); else if (G) execCmd(MY, c); }
   function execCmd(tm, c) {
+    if (!G || G.over || tm == null) return;
     var list = (c.ids || []).map(function (id) { return G.byId[id]; }).filter(function (e) { return e && e.team === tm && e.kind === "u" && e.hp > 0; });
     if (c.c === "move") orderMove(list, +c.x, +c.y, !!c.am);
     else if (c.c === "attack") { var t = G.byId[c.tid]; if (t && t.team !== tm) orderAttack(list, t); }
@@ -1078,39 +1172,40 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     else if (c.c === "place") place(tm, c.tx | 0, c.ty | 0);
     else if (c.c === "sell") { var b = G.byId[c.id]; if (b && b.team === tm && b.kind === "b" && b.type !== "hq") { team(tm).credits += Math.floor(b.def.cost / 2); kill(b, null); G.stats[tm].blost--; } }
     else if (c.c === "rally") team(tm).rally = { x: +c.x, y: +c.y };
+    else if (c.c === "pause") setPause(!!c.on, tm);
   }
   var TYPES = Object.keys(U).concat(Object.keys(B));
   function r2(v) { return Math.round(v * 100) / 100; }
-  function sendSnap(final) {
+  function sendSnap() {
     var ents = G.ents.filter(function (e) { return e.hp > 0; }).map(function (e) {
       return e.kind === "u" ? [e.id, 0, TYPES.indexOf(e.type), e.team, Math.round(e.x), Math.round(e.y), r2(e.ang), r2(e.tur), Math.ceil(e.hp), Math.round(e.carry || 0), e.jammed ? 1 : 0]
         : [e.id, 1, TYPES.indexOf(e.type), e.team, e.tx, e.ty, Math.ceil(e.hp), r2(e.tur), r2(e.built)];
     });
     var o = []; for (var k in oreDirty) o.push([+k, Math.round(ore[k])]); oreDirty = {};
-    send({ k: "snap", t: r2(G.t), e: ents, p: G.projs.map(function (p) { return [p.k === "missile" ? 1 : 0, Math.round(p.x), Math.round(p.y), r2(p.ang), Math.round(p.spd)]; }),
-      ev: G.ev.splice(0), o: o, st: G.stats, over: G.over ? 1 : 0, w: G.winner,
+    var aw = []; for (var a in G.away) aw.push([+a, Math.round((performance.now() - G.away[a]) / 1000)]);
+    broadcast({ k: "snap", t: r2(G.t), e: ents, p: G.projs.map(function (p) { return [p.k === "missile" ? 1 : 0, Math.round(p.x), Math.round(p.y), r2(p.ang), Math.round(p.spd)]; }),
+      ev: G.ev.splice(0), o: o, st: G.stats, over: G.over ? 1 : 0, w: G.winner, pz: G.pause ? G.pause.by : -1, aw: aw, hu: G.human,
       tm: G.teams.map(function (t) { return { c: Math.floor(t.credits), p: t.power, d: t.drain, q: t.q, r: t.rally }; }) });
   }
-  function guestStart(seed) {
-    G = { t: 0, ents: [], byId: {}, projs: [], fx: [], jammers: [], over: false, ev: null, seed: seed,
-      teams: [0, 1].map(function () { return { credits: 0, power: 0, drain: 0, q: { bld: {}, inf: {}, veh: {}, drone: {} }, rally: null }; }),
-      stats: [0, 1].map(function () { return { kills: 0, ulost: 0, blost: 0, mined: 0 }; }) };
-    oreDirty = {}; seenB = {}; sel = []; placing = null; genMap(seed);
+  function guestStart(m) {
+    G = { t: 0, ents: [], byId: {}, projs: [], fx: [], jammers: [], over: false, ev: null, seed: m.seed, nt: m.nt, human: m.human, away: {}, pause: null, teams: [], stats: [] };
+    for (var i = 0; i < m.nt; i++) { G.teams.push({ credits: 0, power: 0, drain: 0, q: { bld: {}, inf: {}, veh: {}, drone: {} }, rally: null }); G.stats.push({ kills: 0, ulost: 0, blost: 0, mined: 0 }); }
+    oreDirty = {}; seenB = {}; sel = []; placing = null; genMap(m.seed, m.nt);
     vis = new Uint8Array(MW * MH); explored = new Uint8Array(MW * MH);
-    resize(); cam.z = Math.max(.5, Math.min(1.25, VWp / (T * 10))); centerOn((MW - 10) * T, 11 * T);
+    resize(); cam.z = Math.max(.5, Math.min(1.25, VWp / (T * 10))); var bp = BASES[MY] || [MW / 2, MH / 2]; centerOn(bp[0] * T, bp[1] * T);
     buildItems(); updateSelBar(); drawMiniBase(); G.lastSnap = performance.now(); G.firstSnap = true;
   }
   function applySnap(m) {
-    G.t = m.t; G.lastSnap = performance.now();
+    G.t = m.t; G.lastSnap = performance.now(); setNetBanner(null);
     var wasReady = !!team(MY).q.bld.ready;
     m.tm.forEach(function (t, i) { var T2 = G.teams[i]; T2.credits = t.c; T2.power = t.p; T2.drain = t.d; T2.q = t.q; T2.rally = t.r; ["bld", "inf", "veh", "drone"].forEach(function (c) { T2.q[c] = T2.q[c] || {}; }); });
     if (!wasReady && team(MY).q.bld.ready) { toast(B[team(MY).q.bld.type].name + " ready: tap the map to place it"); sfx("ready"); }
-    G.stats = m.st;
+    G.stats = m.st; G.human = m.hu || G.human;
     var seenNow = {}, attacked = false;
     m.e.forEach(function (r) {
       var id = r[0], e = G.byId[id], type = TYPES[r[2]]; seenNow[id] = 1;
       if (r[1] === 0) {
-        if (!e) { e = { id: id, kind: "u", type: type, def: U[type], team: r[3], x: r[4], y: r[5], ang: r[6], tur: r[7], hp: r[8], maxhp: U[type].hp, air: !!U[type].air, flash: 0 }; G.byId[id] = e; if (r[3] === MY) sfx("unit"); }
+        if (!e) { e = { id: id, kind: "u", type: type, def: U[type], team: r[3], x: r[4], y: r[5], ang: r[6], tur: r[7], hp: r[8], maxhp: U[type].hp, air: !!U[type].air, flash: 0 }; G.byId[id] = e; if (r[3] === MY && !G.firstSnap) { sfx("unit"); unitReady(e); } }
         e.x0 = e.x; e.y0 = e.y; e.a0 = e.ang; e.t0 = e.tur; e.x1 = r[4]; e.y1 = r[5]; e.a1 = r[6]; e.t1 = r[7]; e.ia = 0;
         if (r[8] < e.hp) e.flash = .12; e.hp = r[8]; e.carry = r[9]; e.jammed = r[10] ? .2 : 0; e.order = e.order || { t: "idle" };
       } else {
@@ -1122,7 +1217,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     G.ents.forEach(function (e) { if (!seenNow[e.id]) delete G.byId[e.id]; });
     G.ents = Object.keys(G.byId).map(function (k) { return G.byId[k]; });
     occ.fill(0); G.ents.forEach(function (e) { if (e.kind === "b") for (var y = e.ty; y < e.ty + e.h; y++) for (var x = e.tx; x < e.tx + e.w; x++) occ[idx(x, y)] = e.id; });
-    G.jammers = blds(0, "jammer").concat(blds(1, "jammer"));
+    G.jammers = allJammers();
     var before = sel.length; sel = sel.filter(function (id) { return G.byId[id]; }); if (sel.length !== before) updateSelBar();
     if (attacked && G.t - (G.lastWarn || -99) > 12) { G.lastWarn = G.t; toast("Our base is under attack!"); }
     G.projs = m.p.map(function (p) { return { k: p[0] ? "missile" : "shell", x: p[1], y: p[2], ang: p[3], spd: p[4] }; });
@@ -1132,7 +1227,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
       else if (v[0] === "b") boom(v[1], v[2], v[3]);
       else if (v[0] === "s") sfx(v[1]);
     });
-    if (G.firstSnap) { G.firstSnap = false; var hq = blds(MY, "hq")[0]; if (hq) centerOn(hq.x - 3 * T, hq.y + 2 * T); updateVis(); buildItems(); }
+    G.pause = m.pz >= 0 ? { by: m.pz } : null; G.away = {}; (m.aw || []).forEach(function (a) { G.away[a[0]] = performance.now() - a[1] * 1000; });
+    if (G.firstSnap) { G.firstSnap = false; focusHome(); updateVis(); buildItems(); }
+    if (!G.iLost && G.t > 2 && !blds(MY).length && !m.over) { G.iLost = true; showDefeatWatch(); }
     if (m.over && !G.over) { G.winner = m.w; endGame(m.w === MY); }
   }
   function guestTick(dt) {
@@ -1142,73 +1239,250 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
       e.ia = Math.min(1, e.ia + dt / .1); e.x = e.x0 + (e.x1 - e.x0) * e.ia; e.y = e.y0 + (e.y1 - e.y0) * e.ia;
       e.ang = e.a0 + angDiff(e.a0, e.a1) * e.ia; e.tur = e.t0 + angDiff(e.t0, e.t1) * e.ia;
     });
-    G.projs.forEach(function (p) { p.x += Math.cos(p.ang) * p.spd * dt; p.y += Math.sin(p.ang) * p.spd * dt; if (p.k === "missile" && Math.random() < .5) G.fx.push({ k: "puff", x: p.x, y: p.y, r: 3, life: .5 }); });
+    if (!G.pause && !anyAway()) G.projs.forEach(function (p) { p.x += Math.cos(p.ang) * p.spd * dt; p.y += Math.sin(p.ang) * p.spd * dt; if (p.k === "missile" && Math.random() < .5) G.fx.push({ k: "puff", x: p.x, y: p.y, r: 3, life: .5 }); });
     G.fx.forEach(function (f) { f.life -= dt; if (f.k === "spark") { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .92; f.vy *= .92; } if (f.k === "ring") f.r += (f.rmax - f.r) * Math.min(1, dt * 10); if (f.k === "smoke" || f.k === "puff") { f.r += dt * 8; f.y -= dt * 10; } });
     G.fx = G.fx.filter(function (f) { return f.life > 0; });
     G.visT = (G.visT || 0) - dt; if (G.visT <= 0) { G.visT = .25; updateVis(); }
-    if (!G.over && performance.now() - G.lastSnap > 6000) lost("Lost the connection to the host.");
   }
+  function unitReady(e) { if (e.type === "harv") return; var now = performance.now(); if (now - (G.lastReadyToast || 0) > 2500) { G.lastReadyToast = now; toast(e.def.name + " ready"); } }
 
-  // transport: PeerJS (WebRTC, straight between the two browsers) or, for testing on one computer, a BroadcastChannel
-  var peer = null, conn = null, bc = null, LOCAL = /[?&]local=1/.test(location.search), lastHeard = 0, pingT = null;
-  function send(m) { try { if (bc) bc.postMessage({ from: ROLE, m: m }); else if (conn && conn.open) conn.send(m); } catch (e) {} }
-  function onMsg(m) {
-    lastHeard = performance.now();
-    if (m.k === "hello" && ROLE === "guest" && !G) { netStatus(""); $("intro").classList.add("hidden"); guestStart(m.seed); running = true; }
-    else if (m.k === "snap" && ROLE === "guest" && G) applySnap(m);
-    else if (m.k === "cmd" && ROLE === "host" && G && !G.over) execCmd(1, m.c);
-    else if (m.k === "join" && ROLE === "host" && !G) hostBegin();
-    else if (m.k === "bye") lost("Your opponent left the game.");
+  // ---------------------------------------------------------------- pause and waiting for players who dropped out
+  function anyAway() { if (!G || !G.away) return false; for (var k in G.away) return true; return false; }
+  function setPause(on, by) {
+    if (!G || G.over) return;
+    if (ROLE === "guest") { toHost({ k: "cmd", c: { c: "pause", on: on } }); return; }
+    G.pause = on ? { by: by } : null; updatePauseUI();
   }
-  function code4() { var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c = ""; for (var i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; }
+  function simFrozen() { return !!(G && (G.pause || anyAway())); }
+  function updatePauseUI() {
+    $("pauseb").textContent = G && G.pause ? "▶" : "❚❚";
+    var b = $("banner"), html = "";
+    if (G && !G.over && G.netLost) html = "<b>Reconnecting to the host…</b><br><span>The battle is paused until the host is back.</span><div class='bb'><button data-b='leave'>Leave game</button></div>";
+    else if (G && !G.over && anyAway()) {
+      var names = Object.keys(G.away).map(function (k) { var s2 = Math.max(0, Math.round((performance.now() - G.away[k]) / 1000)); return "<i style='color:" + TEAMCOL[k] + "'>" + tname(+k) + "</i> (" + fmt(s2) + ")"; }).join(", ");
+      html = "<b>Waiting for " + names + " to reconnect</b><br><span>The battle is paused.</span>" + (ROLE === "host" ? "<div class='bb'><button data-b='drop'>Continue without them</button><button data-b='end'>End game</button></div>" : "");
+    } else if (G && !G.over && G.pause) html = "<b>Paused by <i style='color:" + TEAMCOL[G.pause.by] + "'>" + (G.pause.by === MY ? "you" : tname(G.pause.by)) + "</i></b><div class='bb'><button data-b='resume'>Resume</button></div>";
+    b.innerHTML = html; b.classList.toggle("hidden", !html);
+  }
+  $("banner").addEventListener("click", function (e) {
+    var a = e.target.dataset && e.target.dataset.b; if (!a) return;
+    if (a === "resume") { if (ROLE) setPause(false, MY); else { G.pause = null; updatePauseUI(); } }
+    else if (a === "drop" && ROLE === "host") { for (var k in G.away) { var tm = +k; G.human[tm] = false; G.ai[tm] = { next: G.t + 60, size: AIP[diff].wave, attacking: {} }; toast(tname(tm) + " is now played by the computer"); } G.away = {}; updatePauseUI(); }
+    else if (a === "end" || a === "leave") { quitToMenu(); }
+  });
+
+  // ---------------------------------------------------------------- transport
+  // PeerJS (WebRTC straight between browsers, with PeerJS's free server only used to find each other) or,
+  // for testing several tabs on one computer, a BroadcastChannel (?local=1).
+  var LOCAL = /[?&]local=1/.test(location.search), peer = null, bc = null, hostConn = null, clients = {}, CODE = null, LOBBY = null, pingT = null, retryT = null;
+  var TOKEN = (function () { var k = "swarmToken", st = LOCAL ? sessionStorage : localStorage, t, q = /[?&]tok=(\w+)/.exec(location.search); if (q) return q[1]; try { t = st.getItem(k); if (!t) { t = Math.random().toString(36).slice(2, 10); st.setItem(k, t); } } catch (e) { t = Math.random().toString(36).slice(2, 10); } return t; })();
+  function toHost(m) { try { if (bc) bc.postMessage({ from: TOKEN, to: "host", m: m }); else if (hostConn && hostConn.open) hostConn.send(m); } catch (e) {} }
+  function toClient(tok, m) { try { if (bc) bc.postMessage({ from: "host", to: tok, m: m }); else { var c = clients[tok]; if (c && c.conn && c.conn.open) c.conn.send(m); } } catch (e) {} }
+  function broadcast(m) { if (bc) { try { bc.postMessage({ from: "host", to: "*", m: m }); } catch (e) {} } else for (var t in clients) toClient(t, m); }
   function loadPeer(cb) { if (window.Peer) return cb(); var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"; sc.onload = cb; sc.onerror = function () { netStatus("Couldn't load the online play library. Check your connection."); }; document.head.appendChild(sc); }
   var PEERCFG = { config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] } };
   function netStatus(t) { $("netmsg").textContent = t; }
-  function hostOnline() {
-    leaveOnline(); ROLE = "host"; MY = 0; var code = code4(); G = null;
-    $("codebox").textContent = code; $("hostbox").classList.remove("hidden"); $("joinbox").classList.add("hidden");
-    if (LOCAL) { bc = new BroadcastChannel("swarm-" + code); bc.onmessage = function (ev) { if (ev.data.from !== ROLE) onMsg(ev.data.m); }; netStatus("Waiting for your opponent to join…"); return; }
+  function code4() { var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c = ""; for (var i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; }
+
+  // ---- host
+  function hostOnline(resume) {
+    leaveOnline(); ROLE = "host"; MY = 0; G = null; clients = {};
+    CODE = resume ? resume.code : code4(); LOBBY = { players: [TOKEN], ai: 0 };
+    $("codebox").textContent = CODE; showPanel("hostbox"); renderLobby();
+    if (resume) { restoreGame(resume); running = true; $("intro").classList.add("hidden"); for (var tok in G.tokens) if (tok !== TOKEN && G.human[G.tokens[tok]]) G.away[G.tokens[tok]] = performance.now(); updatePauseUI(); }
+    if (LOCAL) { bc = new BroadcastChannel("swarm-" + CODE); bc.onmessage = function (ev) { var d = ev.data; if (d.from !== "host" && d.to === "host") onHostMsg(d.from, d.m); }; netStatus(resume ? "" : "Waiting for players to join…"); startPing(); return; }
     netStatus("Setting up…");
     loadPeer(function () {
-      peer = new Peer("swarmfront-" + code.toLowerCase(), PEERCFG);
-      peer.on("open", function () { netStatus("Waiting for your opponent to join…"); });
+      peer = new Peer("swarmfront-" + CODE.toLowerCase(), PEERCFG);
+      peer.on("open", function () { netStatus(G ? "" : "Waiting for players to join…"); });
       peer.on("connection", function (c) {
-        if (conn) { c.close(); return; } conn = c;
-        c.on("open", function () { hostBegin(); });
-        c.on("data", onMsg); c.on("close", function () { lost("Your opponent left the game."); });
+        c.on("data", function (m) { if (m && m.k === "join") { c.__tok = m.token; clients[m.token] = clients[m.token] || {}; if (clients[m.token].conn && clients[m.token].conn !== c) try { clients[m.token].conn.close(); } catch (e) {} clients[m.token].conn = c; } if (c.__tok) onHostMsg(c.__tok, m); });
+        c.on("close", function () { var t = c.__tok; if (t && clients[t] && clients[t].conn === c) { clients[t].conn = null; dropped(t); } });
       });
-      peer.on("error", function (e) { if (e.type === "unavailable-id") { hostOnline(); return; } netStatus("Online error: " + (e.type || e.message)); });
+      peer.on("disconnected", function () { setTimeout(function () { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
+      peer.on("error", function (e) { if (e.type === "unavailable-id" && !resume) { hostOnline(); return; } if (e.type === "unavailable-id") { netStatus("That game code is still in use; trying again…"); setTimeout(function () { try { peer.destroy(); } catch (er) {} hostOnline(resume); }, 4000); return; } if (e.type !== "peer-unavailable") netStatus("Online error: " + (e.type || e.message)); });
     });
+    startPing();
   }
-  function hostBegin() {
+  function onHostMsg(tok, m) {
+    clients[tok] = clients[tok] || {}; clients[tok].last = performance.now();
+    if (m.k === "join") {
+      if (!G) {
+        if (LOBBY.players.indexOf(tok) < 0) { if (LOBBY.players.length + LOBBY.ai >= 8) { toClient(tok, { k: "full", msg: "This game is full (8 players)." }); return; } LOBBY.players.push(tok); }
+        renderLobby(); sendLobby(); return;
+      }
+      var tm = G.tokens[tok];
+      if (tm == null) { toClient(tok, { k: "full", msg: "That battle has already started." }); return; }
+      G.human[tm] = true; if (G.ai[tm] && G.ai[tm].dropIn) delete G.ai[tm];
+      delete G.away[tm]; updatePauseUI(); toast(tname(tm) + " is back");
+      toClient(tok, { k: "hello", seed: G.seed, nt: G.nt, you: tm, human: G.human });
+      return;
+    }
+    var tm2 = G && G.tokens ? G.tokens[tok] : null;
+    if (m.k === "cmd" && tm2 != null) { if (m.c.c === "pause" || !simFrozen()) execCmd(tm2, m.c); }
+    else if (m.k === "bye") dropped(tok);
+  }
+  function dropped(tok) {
+    if (!LOBBY) return;
+    if (!G) { var i = LOBBY.players.indexOf(tok); if (i > 0) { LOBBY.players.splice(i, 1); renderLobby(); sendLobby(); } return; }
+    var tm = G.tokens[tok]; if (tm == null || G.over || !G.human[tm] || G.away[tm]) return;
+    G.away[tm] = performance.now(); updatePauseUI();
+  }
+  function sendLobby() { broadcast({ k: "lobby", players: LOBBY.players.map(function (t, i) { return { tok: t, team: i }; }), ai: LOBBY.ai }); }
+  function renderLobby() {
+    var n = LOBBY.players.length, tot = n + LOBBY.ai;
+    $("lobbylist").innerHTML = LOBBY.players.map(function (t, i) { return "<span class='pl' style='border-color:" + TEAMCOL[i] + "'><i style='background:" + TEAMCOL[i] + "'></i>" + tname(i) + (t === TOKEN ? " (you)" : "") + "</span>"; }).join("") +
+      Array.apply(null, Array(LOBBY.ai)).map(function (_, j) { var i = n + j; return "<span class='pl' style='border-color:" + TEAMCOL[i] + "'><i style='background:" + TEAMCOL[i] + "'></i>" + tname(i) + " (computer)</span>"; }).join("");
+    $("aicount").textContent = LOBBY.ai; $("hoststart").disabled = tot < 2; $("hoststart").textContent = tot < 2 ? "Waiting for players…" : "Start battle (" + tot + " players)";
+  }
+  $("aiminus").onclick = function () { if (LOBBY && LOBBY.ai > 0) { LOBBY.ai--; renderLobby(); sendLobby(); } };
+  $("aiplus").onclick = function () { if (LOBBY && LOBBY.players.length + LOBBY.ai < 8) { LOBBY.ai++; renderLobby(); sendLobby(); } };
+  $("hoststart").onclick = function () {
+    if (!LOBBY || ROLE !== "host" || G) return; var n = LOBBY.players.length, nt = n + LOBBY.ai; if (nt < 2) return;
+    var human = []; for (var i = 0; i < nt; i++) human.push(i < n);
     var seed = 1000 + Math.floor(Math.random() * 1e6);
-    send({ k: "hello", seed: seed }); netStatus(""); $("intro").classList.add("hidden");
-    newGame({ seed: seed }); running = true; lastHeard = performance.now(); startPing();
+    newGame({ seed: seed, nt: nt, human: human }); G.tokens = {}; G.away = {}; G.pause = null;
+    LOBBY.players.forEach(function (t, i) { G.tokens[t] = i; if (t !== TOKEN) toClient(t, { k: "hello", seed: seed, nt: nt, you: i, human: human }); });
+    netStatus(""); $("intro").classList.add("hidden"); running = true; saveGame();
+  };
+
+  // ---- guest
+  function joinOnline(code) {
+    code = (code || $("codein").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); if (code.length !== 4) { netStatus("Type the 4-letter code from the host."); return; }
+    leaveOnline(); ROLE = "guest"; MY = 1; G = null; CODE = code;
+    try { localStorage.setItem("swarmLastJoin", JSON.stringify({ code: code, when: Date.now() })); } catch (e) {}
+    netStatus("Connecting…"); connectHost(); startPing();
   }
-  function joinOnline() {
-    var code = ($("codein").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); if (code.length !== 4) { netStatus("Type the 4-letter code from the host."); return; }
-    leaveOnline(); ROLE = "guest"; MY = 1; G = null;
-    if (LOCAL) { bc = new BroadcastChannel("swarm-" + code); bc.onmessage = function (ev) { if (ev.data.from !== ROLE) onMsg(ev.data.m); }; send({ k: "join" }); netStatus("Joining…"); startPing(); return; }
-    netStatus("Connecting…");
+  function connectHost() {
+    if (LOCAL) { if (!bc) { bc = new BroadcastChannel("swarm-" + CODE); bc.onmessage = function (ev) { var d = ev.data; if (d.from === "host" && (d.to === TOKEN || d.to === "*")) onGuestMsg(d.m); }; } toHost({ k: "join", token: TOKEN }); return; }
     loadPeer(function () {
-      peer = new Peer(PEERCFG);
-      peer.on("open", function () {
-        conn = peer.connect("swarmfront-" + code.toLowerCase(), { reliable: true, serialization: "json" });
-        conn.on("open", function () { netStatus("Connected. Starting…"); startPing(); });
-        conn.on("data", onMsg); conn.on("close", function () { lost("The host left the game."); });
-      });
-      peer.on("error", function (e) { netStatus(e.type === "peer-unavailable" ? "No game with that code. Check it and try again." : "Online error: " + (e.type || e.message)); });
+      function go() { try { if (hostConn) hostConn.close(); } catch (e) {} hostConn = peer.connect("swarmfront-" + CODE.toLowerCase(), { reliable: true, serialization: "json" }); var hc = hostConn;
+        hc.on("open", function () { if (hc === hostConn) toHost({ k: "join", token: TOKEN }); }); hc.on("data", function (m) { if (hc === hostConn) onGuestMsg(m); }); hc.on("close", function () { if (hc === hostConn) hostGone(); }); }
+      if (!peer || peer.destroyed) { peer = new Peer(PEERCFG); peer.on("open", go); peer.on("error", function (e) { if (e.type === "peer-unavailable") { if (G) hostGone(); else netStatus("No game with that code. Check it and try again."); } else if (!G) netStatus("Online error: " + (e.type || e.message)); }); peer.on("disconnected", function () { try { peer.reconnect(); } catch (er) {} }); }
+      else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} setTimeout(go, 800); }
+      else go();
     });
   }
-  function startPing() { clearInterval(pingT); pingT = setInterval(function () { send({ k: "ping" }); if (ROLE === "host" && G && !G.over && performance.now() - lastHeard > 9000) lost("Lost the connection to your opponent."); }, 2000); }
-  function lost(msg) { if (!G || G.over || !ROLE) return; G.over = true; $("etitle").textContent = "Disconnected"; $("etext").textContent = msg; $("end").classList.remove("hidden"); clearInterval(pingT); }
-  function leaveOnline() {
-    if (ROLE) send({ k: "bye" }); clearInterval(pingT);
-    try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} try { if (bc) bc.close(); } catch (e) {}
-    conn = peer = bc = null; ROLE = null; MY = 0; iconCache = {};
-    $("speedb").classList.remove("hidden"); $("pauseb").classList.remove("hidden");
+  function onGuestMsg(m) {
+    if (m.k === "lobby") { var me = null; m.players.forEach(function (p) { if (p.tok === TOKEN) me = p.team; }); MY = me == null ? MY : me; showPanel("guestbox"); $("guestlist").innerHTML = m.players.map(function (p) { return "<span class='pl' style='border-color:" + TEAMCOL[p.team] + "'><i style='background:" + TEAMCOL[p.team] + "'></i>" + tname(p.team) + (p.tok === TOKEN ? " (you)" : "") + "</span>"; }).join("") + Array.apply(null, Array(m.ai)).map(function (_, j) { var i = m.players.length + j; return "<span class='pl' style='border-color:" + TEAMCOL[i] + "'><i style='background:" + TEAMCOL[i] + "'></i>" + tname(i) + " (computer)</span>"; }).join(""); netStatus("You're " + tname(MY) + ". Waiting for the host to start…"); }
+    else if (m.k === "hello") { MY = m.you; iconCache = {}; if (!G || G.seed !== m.seed) { netStatus(""); $("intro").classList.add("hidden"); guestStart(m); running = true; } G.netLost = false; G.human = m.human; updatePauseUI(); clearInterval(retryT); retryT = null; }
+    else if (m.k === "snap" && G) { G.netLost = false; applySnap(m); updatePauseUI(); }
+    else if (m.k === "full") netStatus(m.msg);
+    else if (m.k === "ended" && G) { G.over = true; $("etitle").textContent = "Game ended"; $("etext").textContent = "The host ended the battle."; $("end").classList.remove("hidden"); setNetBanner(null); }
   }
-  addEventListener("pagehide", function () { if (ROLE) send({ k: "bye" }); });
+  function hostGone() {
+    if (!G || G.over || ROLE !== "guest") return;
+    G.netLost = true; updatePauseUI();
+    if (!retryT) retryT = setInterval(function () { if (!G || G.over || ROLE !== "guest") { clearInterval(retryT); retryT = null; return; } connectHost(); }, 3000);
+  }
+  function setNetBanner() {}
+  function startPing() {
+    clearInterval(pingT);
+    pingT = setInterval(function () {
+      if (ROLE === "guest") { toHost({ k: "ping" }); if (G && !G.over && !G.netLost && performance.now() - G.lastSnap > 4000) hostGone(); }
+      else if (ROLE === "host" && G && !G.over) { for (var t in G.tokens) { var tm = G.tokens[t]; if (t === TOKEN || !G.human[tm] || G.away[tm]) continue; var c = clients[t]; if (!c || !c.last || performance.now() - c.last > 6000) dropped(t); } if (anyAway()) updatePauseUI(); }
+    }, 1000);
+  }
+  function leaveOnline() {
+    if (ROLE === "guest") toHost({ k: "bye" }); if (ROLE === "host" && G && !G.over) broadcast({ k: "ended" });
+    clearInterval(pingT); clearInterval(retryT); retryT = null;
+    try { if (hostConn) hostConn.close(); } catch (e) {} for (var t in clients) try { if (clients[t].conn) clients[t].conn.close(); } catch (e) {}
+    try { if (peer) peer.destroy(); } catch (e) {} try { if (bc) bc.close(); } catch (e) {}
+    hostConn = peer = bc = null; clients = {}; ROLE = null; MY = 0; LOBBY = null; iconCache = {};
+    $("speedb").classList.remove("hidden");
+  }
+  addEventListener("pagehide", function () { saveGame(); if (ROLE === "guest") toHost({ k: "bye" }); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { saveGame(); return; }
+    if (ROLE === "host" && peer && peer.disconnected) try { peer.reconnect(); } catch (e) {}
+    if (ROLE === "guest" && G && !G.over && performance.now() - (G.lastSnap || 0) > 3000) hostGone();
+    if (!running || !G || G.over) checkUpdate(false);
+  });
+  function showPanel(id) { ["hostbox", "joinbox", "guestbox"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); }); $("cancelnet").classList.toggle("hidden", !id); }
+  showPanel("");
+
+  // ---------------------------------------------------------------- saving and resuming
+  var SAVEKEY = "swarmSave";
+  function saveGame() {
+    if (!G || G.over || ROLE === "guest" || !G.teams || G.t < 3 || window.__autoBlue) return;
+    try {
+      var ents = G.ents.filter(function (e) { return e.hp > 0; }).map(function (e) { var o = {}; for (var k in e) if (k !== "def") o[k] = e[k]; return o; });
+      var ex = ""; for (var i = 0; i < explored.length; i++) ex += explored[i] ? "1" : "0";
+      var data = { v: 1, ver: VERSION, when: Date.now(), role: ROLE || "solo", code: CODE, tokens: G.tokens || null, nt: G.nt, diff: diff, seed: G.seed, my: MY, human: G.human, t: G.t, nextId: nextId,
+        ents: ents, teams: G.teams, stats: G.stats, ai: G.ai, ore: Array.prototype.map.call(ore, function (v) { return Math.round(v); }), explored: ex, seen: seenB };
+      localStorage.setItem(SAVEKEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+  function loadSave() { try { var s = JSON.parse(localStorage.getItem(SAVEKEY) || "null"); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
+  function clearSave() { try { localStorage.removeItem(SAVEKEY); } catch (e) {} }
+  function restoreGame(s) {
+    diff = s.diff; MY = s.my; oreDirty = {}; seenB = s.seen || {};
+    G = { t: s.t, ents: [], byId: {}, projs: [], fx: [], jammers: [], spawnRot: 0, over: false, harvTarget: {}, ai: s.ai || {}, nt: s.nt, human: s.human, teams: s.teams, stats: s.stats, tokens: s.tokens || null, away: {}, pause: null, seed: s.seed };
+    genMap(s.seed, s.nt);
+    for (var i = 0; i < ore.length; i++) ore[i] = s.ore[i] || 0;
+    vis = new Uint8Array(MW * MH); explored = new Uint8Array(MW * MH); for (i = 0; i < explored.length; i++) explored[i] = s.explored.charCodeAt(i) === 49 ? 1 : 0;
+    nextId = s.nextId;
+    s.ents.forEach(function (o) { o.def = o.kind === "u" ? U[o.type] : B[o.type]; G.ents.push(o); G.byId[o.id] = o; if (o.kind === "b") for (var y = o.ty; y < o.ty + o.h; y++) for (var x = o.tx; x < o.tx + o.w; x++) occ[idx(x, y)] = o.id; });
+    for (var tm = 0; tm < G.nt; tm++) recalcPower(tm);
+    G.jammers = allJammers(); G.ev = ROLE === "host" ? [] : null;
+    sel = []; placing = null; G.thinkT = 0; G.visT = 0;
+    resize(); cam.z = Math.max(.5, Math.min(1.25, VWp / (T * 10))); focusHome(); updateVis(); buildItems(); updateSelBar(); drawMiniBase();
+  }
+  function ago(ms) { var m = Math.round(ms / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; }
+  function showResume() {
+    var s = loadSave(), j = null; try { j = JSON.parse(localStorage.getItem("swarmLastJoin") || "null"); } catch (e) {}
+    var html = "";
+    if (s && Date.now() - s.when < 7 * 864e5) html += '<button class="btn" id="resumeb">Resume ' + (s.role === "host" ? "online game " + s.code + " (you host)" : "game vs computer") + '<br><small style="font-weight:600;opacity:.75">' + fmt(s.t) + " played · saved " + ago(Date.now() - s.when) + "</small></button>";
+    if (j && Date.now() - j.when < 6 * 3600e3) html += '<button class="btn ghost" id="rejoinb">Rejoin online game ' + j.code + "</button>";
+    $("resumebox").innerHTML = html;
+    if ($("resumeb")) $("resumeb").onclick = function () { audioOn(); if (s.role === "host") { hostOnline(s); $("speedb").classList.add("hidden"); } else { leaveOnline(); restoreGame(s); $("intro").classList.add("hidden"); running = true; } };
+    if ($("rejoinb")) $("rejoinb").onclick = function () { audioOn(); showPanel("guestbox"); joinOnline(j.code); $("speedb").classList.add("hidden"); };
+  }
+  setInterval(function () { if (running && G && !G.over) saveGame(); }, 10000);
+
+  function showDefeatWatch() {
+    $("etitle").textContent = "Defeated"; $("etext").textContent = "Your last building has fallen. You can keep watching the rest of the battle.";
+    $("watchb").classList.remove("hidden"); $("again").textContent = "Leave game"; $("end").classList.remove("hidden");
+  }
+  $("watchb").onclick = function () { $("end").classList.add("hidden"); G.watching = true; updateVis(); };
+  function quitToMenu() {
+    $("end").classList.add("hidden"); $("banner").classList.add("hidden"); running = false;
+    if (G && !G.over && ROLE !== "guest") clearSave();
+    leaveOnline(); G = null; showPanel(""); netStatus(""); $("intro").classList.remove("hidden"); showResume();
+  }
+
+  // ---------------------------------------------------------------- settings, version and updates
+  var VERSION = "0.03", soundOn = true;
+  try { soundOn = localStorage.getItem("swarmSound") !== "off"; } catch (e) {}
+  function renderSettings() { $("sndb").textContent = soundOn ? "On" : "Off"; $("sndb").classList.toggle("on", soundOn); $("verl").textContent = "v" + VERSION; }
+  $("setb").onclick = $("setb2").onclick = function () { renderSettings(); $("settings").classList.remove("hidden"); };
+  $("setclose").onclick = function () { $("settings").classList.add("hidden"); };
+  $("sndb").onclick = function () { soundOn = !soundOn; try { localStorage.setItem("swarmSound", soundOn ? "on" : "off"); } catch (e) {} renderSettings(); if (soundOn) { audioOn(); sfx("ready"); } };
+  $("updb").onclick = function () { this.textContent = "Checking…"; checkUpdate(true); };
+  $("installb").onclick = function () { $("settings").classList.add("hidden"); showInstall(true); };
+  function checkUpdate(force) {
+    fetch("swarm-version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
+      var newer = v.version && v.version !== VERSION, inGame = running && G && !G.over;
+      $("updb").textContent = "Check for updates";
+      if (newer && (force || !inGame)) {
+        var tried = null; try { tried = sessionStorage.getItem("swarmTried"); } catch (e) {}
+        if (tried === v.version && !force) return;
+        try { sessionStorage.setItem("swarmTried", v.version); } catch (e) {}
+        if (inGame) saveGame();
+        $("updstat").textContent = "Updating to v" + v.version + "…"; location.replace(location.pathname + "?v=" + v.version + (LOCAL ? "&local=1" : ""));
+      } else if (newer) $("updstat").textContent = "v" + v.version + " is ready. It loads next time you open the game, or tap Check for updates (your battle is saved).";
+      else if (force) $("updstat").textContent = "You have the latest version.";
+    }).catch(function () { $("updb").textContent = "Check for updates"; if (force) $("updstat").textContent = "Couldn't check. Are you online?"; });
+  }
+
+  // ---------------------------------------------------------------- iPhone: add to Home Screen
+  function isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function standalone() { return navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
+  function showInstall(force) {
+    if (!force) { if (window.top !== window || standalone() || !isIOS()) return; try { if (localStorage.getItem("swarmA2HS")) return; } catch (e) {} }
+    $("install").classList.remove("hidden");
+  }
+  $("instok").onclick = function () { $("install").classList.add("hidden"); try { localStorage.setItem("swarmA2HS", "1"); } catch (e) {} };
 
   // ---------------------------------------------------------------- flow
   function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60; }
@@ -1216,36 +1490,49 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
     var t = team(MY); $("cash").textContent = "$ " + Math.floor(t.credits).toLocaleString("en-US");
     $("pow").textContent = "⚡ " + t.drain + "/" + t.power; $("pow").classList.toggle("low", t.drain > t.power);
     $("clock").textContent = fmt(G.t);
+    // explain a stalled production queue
+    var stalled = ["inf", "veh", "drone", "bld"].some(function (c) { var q = t.q[c]; return q.type && !q.ready && t.credits < 1; });
+    if (stalled && performance.now() - (G.lastBrokeToast || 0) > 15000) { G.lastBrokeToast = performance.now(); toast(has(MY, "refinery") ? "Out of money: production waits for the harvesters" : "Out of money: build a Refinery to mine lithium"); }
+    if (anyAway()) updatePauseUI();
   }
   function endGame(won) {
-    if (G.over) return; G.over = true; var s = G.stats[MY]; if (G.winner == null) G.winner = won ? MY : 1 - MY;
-    if (ROLE === "host") sendSnap(true); clearInterval(pingT);
+    if (G.over) return; G.over = true; var s = G.stats[MY]; if (G.winner == null) G.winner = won ? MY : -1;
+    if (ROLE === "host") sendSnap(); clearSave();
+    $("watchb").classList.add("hidden"); $("again").textContent = "Play again"; $("banner").classList.add("hidden");
     $("etitle").textContent = won ? "Victory" : "Defeat";
-    $("etext").textContent = (won ? "The enemy's last building has fallen. " : "Your last building has fallen. ") + "Time " + fmt(G.t) + (ROLE ? " in an online battle" : " on " + ["Easy", "Normal", "Hard"][diff]) + ". Enemy units and buildings destroyed: " + s.kills + ". Lithium mined: $" + Math.floor(s.mined).toLocaleString("en-US") + ".";
+    var who = won ? "You're the last base standing. " : G.winner >= 0 ? tname(G.winner) + " is the last base standing. " : "Your last building has fallen. ";
+    $("etext").textContent = who + "Time " + fmt(G.t) + (ROLE ? " in an online battle" : " on " + ["Easy", "Normal", "Hard"][diff]) + ". Enemy units and buildings destroyed: " + s.kills + ". Lithium mined: $" + Math.floor(s.mined).toLocaleString("en-US") + ".";
     $("end").classList.remove("hidden"); G.won = won;
     if (won && !ROLE) { try { var k = "swarmBest" + diff, b = +localStorage.getItem(k) || 0; if (!b || G.t < b) localStorage.setItem(k, String(G.t)); } catch (e) {} }
   }
   $("share").onclick = function () {
-    var text = "Swarm Front (" + (ROLE ? "online" : ["Easy", "Normal", "Hard"][diff]) + "): " + (G.won ? "won" : "lost") + " in " + fmt(G.t) + ", " + G.stats[MY].kills + " enemy units and buildings destroyed";
+    var text = "Swarm Front (" + (ROLE ? G.nt + "-player online" : ["Easy", "Normal", "Hard"][diff] + ", " + (G.nt - 1) + " computer" + (G.nt > 2 ? "s" : "")) + "): " + (G.won ? "won" : "lost") + " in " + fmt(G.t) + ", " + G.stats[MY].kills + " enemy units and buildings destroyed";
     if (navigator.share) navigator.share({ text: text }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied ✓"; });
   };
   $("diff").addEventListener("click", function (e) { var d = e.target.dataset.d; if (d == null) return; diff = +d; [].forEach.call($("diff").children, function (b) { b.classList.toggle("on", +b.dataset.d === diff); }); });
-  $("start").onclick = function () { audioOn(); leaveOnline(); $("intro").classList.add("hidden"); newGame(); running = true; };
-  $("hostb").onclick = function () { audioOn(); hostOnline(); $("speedb").classList.add("hidden"); $("pauseb").classList.add("hidden"); };
-  $("joinb").onclick = function () { audioOn(); $("joinbox").classList.remove("hidden"); $("hostbox").classList.add("hidden"); setTimeout(function () { $("codein").focus(); }, 50); };
-  $("joingo").onclick = function () { audioOn(); joinOnline(); $("speedb").classList.add("hidden"); $("pauseb").classList.add("hidden"); };
+  var foes = 1;
+  $("foeminus").onclick = function () { foes = Math.max(1, foes - 1); $("foecount").textContent = foes; };
+  $("foeplus").onclick = function () { foes = Math.min(7, foes + 1); $("foecount").textContent = foes; };
+  $("start").onclick = function () { audioOn(); leaveOnline(); clearSave(); $("intro").classList.add("hidden"); var human = [true]; for (var i = 0; i < foes; i++) human.push(false); newGame({ nt: foes + 1, human: human }); G.away = {}; G.pause = null; running = true; };
+  $("hostb").onclick = function () { audioOn(); hostOnline(); $("speedb").classList.add("hidden"); };
+  $("joinb").onclick = function () { audioOn(); leaveOnline(); showPanel("joinbox"); setTimeout(function () { $("codein").focus(); }, 50); };
+  $("joingo").onclick = function () { audioOn(); joinOnline(); $("speedb").classList.add("hidden"); };
   $("codein").addEventListener("keydown", function (e) { if (e.key === "Enter") $("joingo").click(); });
-  $("cancelnet").onclick = function () { leaveOnline(); $("hostbox").classList.add("hidden"); $("joinbox").classList.add("hidden"); netStatus(""); };
-  $("again").onclick = function () { $("end").classList.add("hidden"); $("intro").classList.remove("hidden"); running = false; leaveOnline(); };
+  $("cancelnet").onclick = function () { leaveOnline(); showPanel(""); netStatus(""); };
+  $("again").onclick = quitToMenu;
   $("speedb").onclick = function () { speedMul = speedMul === 1 ? 2 : speedMul === 2 ? 3 : 1; this.textContent = speedMul + "×"; };
-  $("pauseb").onclick = function () { paused = !paused; this.textContent = paused ? "▶" : "❚❚"; };
+  $("pauseb").onclick = function () { if (!G || G.over) return; if (ROLE) setPause(!G.pause, MY); else { G.pause = G.pause ? null : { by: MY }; } updatePauseUI(); };
+  addEventListener("keydown", function (e) { if (e.key === " " && G && running && !G.over) { e.preventDefault(); $("pauseb").click(); } });
 
   var running = false, last = 0, uiT = 0;
   function frame(ms) {
     var dt = last ? Math.min(.05, (ms - last) / 1000) : 1 / 60; last = ms;
     if (G && running) {
       if (ROLE === "guest") guestTick(dt);
-      else if (!paused) { var steps = ROLE ? 1 : speedMul, sdt = dt; for (var i = 0; i < steps; i++) step(sdt); if (ROLE === "host") { G.sendT = (G.sendT || 0) - dt; if (G.sendT <= 0) { G.sendT = .1; sendSnap(false); } } }
+      else {
+        if (!simFrozen()) { var steps = ROLE ? 1 : speedMul; for (var i = 0; i < steps; i++) step(dt); }
+        if (ROLE === "host") { G.sendT = (G.sendT || 0) - dt; if (G.sendT <= 0) { G.sendT = .1; sendSnap(); } }
+      }
       var ps = 600 * dt / cam.z; if (keys.ArrowLeft || keys.a && !sel.length) cam.x -= ps; if (keys.ArrowRight || keys.d) cam.x += ps; if (keys.ArrowUp || keys.w) cam.y -= ps; if (keys.ArrowDown || keys.s) cam.y += ps; clampCam();
       if (marker) marker.life -= dt * 1.5;
       draw(); uiT -= dt; if (uiT <= 0) { uiT = .15; hud(); refreshItems(); }
@@ -1255,6 +1542,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-touc
   resize();
   $("start").disabled = true; $("start").textContent = "Loading graphics…";
   loadArt(function () { $("start").disabled = false; $("start").textContent = "Play vs computer"; iconCache = {}; });
+  showResume(); renderSettings(); checkUpdate(false); setTimeout(function () { showInstall(false); }, 600);
 
 
   requestAnimationFrame(frame);
