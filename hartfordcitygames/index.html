@@ -9,7 +9,7 @@
 <meta property="og:title" content="Hartford City Games"><meta property="og:description" content="Card games for family and friends: Golf and Shanghai."><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><meta property="og:type" content="website">
 <meta name="theme-color" content="#2b7d50">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HC Games">
-<link rel="apple-touch-icon" href="/hartfordcitygames/img/icon-180.png?v=0.09"><link rel="icon" href="/hartfordcitygames/img/icon-192.png?v=0.09"><link rel="manifest" href="/hartfordcitygames/app.webmanifest">
+<link rel="apple-touch-icon" href="/hartfordcitygames/img/icon-180.png?v=0.10"><link rel="icon" href="/hartfordcitygames/img/icon-192.png?v=0.10"><link rel="manifest" href="/hartfordcitygames/app.webmanifest">
 <style>@font-face{font-family:Baloo;font-weight:800;src:url(/hartfordcitygames/fonts/baloo-800.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Nun;font-weight:200 1000;src:url(/hartfordcitygames/fonts/nunito.woff2) format('woff2');font-display:swap}
 :root{--bg:#2b7d50;--bg2:#23694324;--cream:#fff8e9;--ink:#27343b;--mut:#5b6a71;--pink:#d62e67;--gold:#ffc93c;--line:#e9dfca;--cw:80px;--ch:108px;--mw:16px;--mh:22px;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--drop:0px;--back:url(/hartfordcitygames/img/back-family.webp)}
@@ -116,6 +116,7 @@ table{width:100%;border-collapse:collapse;font-size:15.5px}th,td{padding:7px 2px
 .pets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.pets button{padding:0;border-radius:50%;border:4px solid transparent}.pets .av{width:100%;height:auto;aspect-ratio:1}.pets .on{border-color:var(--pink);box-shadow:0 0 0 3px var(--gold)}.lab{display:block;font-weight:800;margin-bottom:6px}
 .adds .hid{display:none}.pets b{display:block;font-size:15px;margin-top:2px}.pets button[disabled]{opacity:.3}
 #champ{margin:0 auto}
+.hr .pc{touch-action:none}.hr .pc.dr{opacity:.25}.pc.ghost{z-index:20;transform-origin:50% 60%;box-shadow:0 8px 20px rgba(0,0,0,.4);transition:none}
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:15.5px}th,td{padding:7px 2px
  </div></div>
  <div id="lobby" class="scr hid"><div class="scroll">
   <div class="hero" style="padding-bottom:10px"><button class="ic" data-a="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.300l2.1 2.100M16.6 16.600l2.1 2.100M5.3 18.700l2.1-2.100M16.6 7.400l2.1-2.1"/></svg></button><h1 style="font-size:44px" id="lname"></h1></div>
-  <div id="learn"></div><div class="panel"><div id="mode"></div><div id="seats"></div><div class="adds"><button id="adde" data-a="adde"><img class="av" alt="" src="/hartfordcitygames/img/av-gma.webp?v=0.09" style="width:48px;height:48px">+ Grandma Nancy<small>Easy</small></button><button id="addh" data-a="addh"><img class="av" alt="" src="/hartfordcitygames/img/av-gpa.webp?v=0.09" style="width:48px;height:48px">+ Grandpa Arlan<small>Hard</small></button><button id="adda" data-a="adda"><img class="av" alt="" src="/hartfordcitygames/img/av-dog.webp?v=0.09" style="width:48px;height:48px">+ Animal<small>Easy or hard</small></button></div></div>
+  <div id="learn"></div><div class="panel"><div id="mode"></div><div id="seats"></div><div class="adds"><button id="adde" data-a="adde"><img class="av" alt="" src="/hartfordcitygames/img/av-gma.webp?v=0.10" style="width:48px;height:48px">+ Grandma Nancy<small>Easy</small></button><button id="addh" data-a="addh"><img class="av" alt="" src="/hartfordcitygames/img/av-gpa.webp?v=0.10" style="width:48px;height:48px">+ Grandpa Arlan<small>Hard</small></button><button id="adda" data-a="adda"><img class="av" alt="" src="/hartfordcitygames/img/av-dog.webp?v=0.10" style="width:48px;height:48px">+ Animal<small>Easy or hard</small></button></div></div>
   <button class="btn" id="go" data-a="go">Tee off!</button>
   <div class="panel" style="margin-top:18px;text-align:center"><p id="wait" style="margin:0 0 8px"></p><div id="inv"><div style="font-size:15px;color:var(--mut)">Table code <span class="code" id="code"></span></div><button class="btn sec" data-a="invite" style="margin-top:12px">Send an invite</button></div></div>
   <button class="btn pl" data-a="leave" style="color:#fff">Back</button>
@@ -507,7 +508,7 @@ var Net = (function () {
 })();
 (function () {
   'use strict';
-  var VERSION = '0.09', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
+  var VERSION = '0.10', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
   var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy', 'Grandma Nancy'], gpa: ['Grandpa', 'hard', 'Grandpa Arlan'] };
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
@@ -827,7 +828,11 @@ var Net = (function () {
     var r = X.rank(c), s = X.suit(c); return '<div class="pc ' + 's' + s + (r === 9 ? ' ten' : '') + ' ' + (cl || '') + '" ' + (at || '') + '><b>' + RK[r] + '</b><i class="su su' + s + '"></i>' + (COURT[r] ? '<img class="crt' + (r > 10 ? ' cr' : '') + '" alt="" src="' + pic(COURT[r][s]) + '">' : '<i class="su mid su' + s + '"></i>') + '</div>';
   }
   function back(at, cl) { return '<div class="pc bk0 ' + (cl || '') + '" ' + (at || '') + '></div>'; }
+  // my own order: { key: which round, l: card ids }. It lasts until Sort is tapped or a new round is dealt
+  var ord = get('ord', null), drag = null, dragEnd = 0;
+  function mine() { return ord && ord.key === stKey ? ord.l : null; }
   function sorted(h) {
+    var o = mine(); if (o) return h.slice().sort(function (a, b) { return o.indexOf(a) - o.indexOf(b); });
     var byRun = get('sort', 'set') === 'run'; return h.slice().sort(function (a, b) { var ja = X.joker(a), jb = X.joker(b); if (ja !== jb) return ja ? 1 : -1; if (ja) return a - b; var ra = X.rank(a) || 13, rb = X.rank(b) || 13; return byRun ? X.suit(a) - X.suit(b) || ra - rb || a - b : ra - rb || X.suit(a) - X.suit(b) || a - b; });
   }
   function con() { return X.CON[T.hole - 1]; }
@@ -837,8 +842,31 @@ var Net = (function () {
   function allIn() { var m = stagedAll(); return m && last7() && m.reduce(function (a, c) { return a + c.length; }, 0) !== T.hands[mySeat()].length ? null : m; }
   function tidy(i) { // forget picked and placed cards that are no longer in the hand
     var key = T.code + T.g + '/' + T.hole; if (key !== stKey) { stKey = key; staged = {}; pickd = []; fresh = {}; } var h = T.hands[i]; pickd = pickd.filter(function (c) { return h.indexOf(c) >= 0; });
+    if (mine()) { var l = ord.l.filter(function (c) { return h.indexOf(c) >= 0; }); h.forEach(function (c) { if (l.indexOf(c) < 0) l.push(c); }); if (l.join() !== ord.l.join()) { ord.l = l; keepOrd(); } }
     for (var k in staged) if (T.down[i] || !staged[k].every(function (c) { return h.indexOf(c) >= 0; })) delete staged[k];
   }
+  function keepOrd() { if (T && !T.tut) put('ord', ord); }
+  // drag a card along the hand: the others make room while it moves
+  function dragMove(x, y) {
+    var rows = [].slice.call(document.querySelectorAll('#mine .hr')); if (!rows.length) return; var c = drag.c, box = rows.map(function (q) { return q.getBoundingClientRect(); });
+    if (y < box[0].top - 70) return; var ri = rows.length > 1 && y > box[1].top ? 1 : 0, el = null, cs = [].slice.call(rows[ri].children);
+    cs.forEach(function (e) { if (e.getBoundingClientRect().left <= x) el = e; }); el = el || cs[0]; var to = +el.dataset.c; if (to === c) return;
+    var l = sorted(T.hands[mySeat()]), a = l.indexOf(c), b = l.indexOf(to); l.splice(a, 1); l.splice(b, 0, c); ord = { key: stKey, l: l }; keepOrd(); draw();
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.isPrimary && !e.button && e.target.closest && e.target.closest('#mine [data-a=hc]'); if (!b || !isSh(T) || T.phase !== 'play' || paused() || drag) return;
+    var q = b.getBoundingClientRect(); drag = { c: +b.dataset.c, id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - q.left, dy: e.clientY - q.top, w: q.width, h: q.height, g: null };
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return; if (!drag.g) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return; if (!T || !isSh(T) || T.phase !== 'play' || T.hands[mySeat()].indexOf(drag.c) < 0) { drag = null; return; }
+      var w = document.createElement('div'); w.innerHTML = pc(drag.c, 'fly ghost'); var g = drag.g = w.firstChild; g.style.cssText = 'left:0;top:0;width:' + drag.w + 'px;height:' + drag.h + 'px;--pw:' + drag.w + 'px'; document.body.appendChild(g); draw();
+    }
+    drag.g.style.transform = 'translate(' + (e.clientX - drag.dx) + 'px,' + (e.clientY - drag.dy - 14) + 'px) scale(1.1)'; if (T && isSh(T) && T.phase === 'play' && T.hands[mySeat()].indexOf(drag.c) >= 0) dragMove(e.clientX, e.clientY); else dragStop();
+  });
+  function dragStop() { if (!drag) return; var g = drag.g; drag = null; if (!g) return; g.remove(); dragEnd = Date.now(); if (T && view === 'table') draw(); sfx('put'); }
+  ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function (e) { if (drag && e.pointerId === drag.id) dragStop(); }); });
+  document.addEventListener('dragstart', function (e) { e.preventDefault(); });
   function drawSh(prev) {
     var S = T, i = Math.max(0, mySeat()), L = S.last || {}, N = S.seats.length, moved = prev && prev !== S && isSh(prev) && G.cmp(prev, S) !== 0, from = moved ? rects() : null; tidy(i); mayClock();
     if (moved && prev.hole === S.hole) { if (L.s === i && L.t === 'toss') fresh = {}; S.hands[i].forEach(function (c) { if (prev.hands[i].indexOf(c) < 0) fresh[c] = 1; }); }
@@ -851,8 +879,8 @@ var Net = (function () {
     var slots = down ? '<div class="dn"><b>You’re down!</b>Add cards to any set or run.</div>' : '<div class="ct">You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</div><div class="sls">' + c.split('').map(function (t, k) { var g = staged[k]; return '<button class="sl' + (g ? ' ok' : '') + (!g && pickd.length > 2 ? ' glow' : '') + '" data-a="slot" data-i="' + k + '">' + (g ? '<span class="fan">' + (t === 'S' ? X.asSet(g) : X.asRun(g)).c.map(function (x) { return pc(x, 'm'); }).join('') + '</span>' : (t === 'S' ? 'Set<small>3 the same</small>' : 'Run<small>4 in a row</small>')) + '</button>'; }).join('') + '</div>';
     paint($('mid'), '<div class="sp"><div class="pile">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', drawing ? 'glow' : '') + '<div class="lb">Deck</div></div><div class="pile">' + (top === undefined ? '<div class="pc none" data-r="disc" data-a="disc"></div>' : pc(top, taking || (one && S.hands[i].length > 1) || may ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile"')) + '<div class="lb">Discard</div></div><div class="con">' + slots + '</div></div>' +
       '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') : '<p>Sets and runs on the table show up here</p>') + '</div>');
-    var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = n > 8 ? Math.ceil(n / 2) : n, row = function (a) { return '<div class="hr" style="--k:' + Math.max(1, a.length - 1) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
-    paint($('mine'), '<div class="h">' + av(me.k) + '<div class="me">' + esc(me.name) + '<small>' + (down ? 'You’re down' : 'May I? ' + (X.MAYI - S.buys[i]) + ' left') + '</small></div><button class="srt" data-a="sort">Sort: ' + (get('sort', 'set') === 'run' ? 'suits' : 'numbers') + '</button><span>Total<i>' + G.total(S, i) + '</i></span></div>' + (n ? row(h.slice(0, r1)) + (n > r1 ? row(h.slice(r1)) : '') : ''));
+    var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = n > 8 ? Math.ceil(n / 2) : n, row = function (a) { return '<div class="hr" style="--k:' + Math.max(1, a.length - 1) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : '') + (drag && drag.g && drag.c === x ? ' dr' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
+    paint($('mine'), '<div class="h">' + av(me.k) + '<div class="me">' + esc(me.name) + '<small>' + (down ? 'You’re down' : 'May I? ' + (X.MAYI - S.buys[i]) + ' left') + '</small></div><button class="srt" data-a="sort">' + (mine() ? 'My order' : 'Sort: ' + (get('sort', 'set') === 'run' ? 'suits' : 'numbers')) + '</button><span>Total<i>' + G.total(S, i) + '</i></span></div>' + (n ? row(h.slice(0, r1)) + (n > r1 ? row(h.slice(r1)) : '') : ''));
     msgSh(); layout(); if (from) animSh(prev, from, i); if (tut) tutGlow();
     if (prev && prev !== S && yours && S.need === 'draw' && !S.want && prev.turn !== S.turn) setTimeout(function () { sfx('turn'); }, 420);
     after(prev);
@@ -878,16 +906,18 @@ var Net = (function () {
     m.className = mine ? 'me' : ''; paint(m, '<span>' + esc(t) + '</span>' + h + bar);
   }
   function spot(r, to) { var q = to[r]; if (!q || r[0] !== 'o') return q; return { left: q.left + q.width / 2 - 14, top: q.top + q.height / 2 - 20, width: 28, height: 39 }; }
+  var picked = {};
   function animSh(prev, from, i) {
     var L = T.last || {}, to = rects(), s = L.s, un, who = s === undefined ? '' : T.seats[s].name; if (L.t === 'deal') { sfx('card'); return; }
     var hr = s === i ? 'h' + L.c : 'o' + s;
     if (L.t === 'draw' || L.t === 'take' || L.t === 'may') {
-      un = hideTill(s === i ? hr : 'x'); if (L.t === 'may') { sfx('pair'); toast(s === i ? 'Yes, you may! 2 extra cards for you' : who + ': “May I?” (+2 cards)', 2400); } else sfx('card');
+      un = hideTill(s === i ? hr : 'x'); if (L.t === 'may') { sfx('pair'); toast(s === i ? 'Yes, you may! 2 extra cards for you' : who + ': “May I?” Got the ' + cname(L.c) + ' and 2 extra cards', 3000); } else sfx('card');
+      if (L.t === 'take' && s !== i) { picked = { s: s, t: Date.now(), x: who + ' picked up the ' + cname(L.c) }; toast(picked.x, 3000); }
       fly(L.t === 'draw' ? back() : pc(L.c), from[L.t === 'draw' ? 'deck' : 'disc'], spot(hr, to), 380, un);
     } else if (L.t === 'toss') { un = hideTill('disc'); fly(pc(L.c), s === i ? from[hr] : spot(hr, from), to.disc, 330, function () { un(); sfx('put'); }); }
     else if (L.t === 'keep') { if (s !== i) toast(who + ' keeps one last card', 2200); }
     else if (L.t === 'lay') { fly(pc(L.c, 'm'), s === i ? from[hr] : spot(hr, from), (function (q) { return q && { left: q.right - 34, top: q.top + 3, width: 28, height: 39 }; })(to['m' + L.m]), 340, function () { sfx('put'); }); }
-    else if (L.t === 'down') { sfx('pair'); if (s !== i) toast(who + ' lays down!', 2000); var e = el('m' + (T.melds.length - 1)); if (e) e.scrollIntoView({ block: 'nearest' }); }
+    else if (L.t === 'down') { sfx('pair'); if (s !== i) toast(picked.s === s && Date.now() - picked.t < 3000 ? picked.x + ' and lays down!' : who + ' lays down!', 3000); var e = el('m' + (T.melds.length - 1)); if (e) e.scrollIntoView({ block: 'nearest' }); }
     if (prev.phase === 'play' && T.phase !== 'play') setTimeout(function () { sfx('end'); }, 450);
   }
   // the "May I?" counter starts the moment a card is thrown away
@@ -904,7 +934,7 @@ var Net = (function () {
   function moveSh(a) { if (tut) return tutAct(a); return act(a); }
   function tapSh(a, b) {
     var S = T, i = mySeat(), yours = S.phase === 'play' && S.turn === i, c = +b.dataset.c, k = +b.dataset.i; if (paused() || S.phase !== 'play') return;
-    if (a === 'hc') { var at = pickd.indexOf(c); if (at >= 0) pickd.splice(at, 1); else { if (yours && S.need === 'play' && S.down[i]) pickd = []; pickd.push(c); } return draw(); }
+    if (a === 'hc') { if (Date.now() - dragEnd < 350) return; var at = pickd.indexOf(c); if (at >= 0) pickd.splice(at, 1); else { if (yours && S.need === 'play' && S.down[i]) pickd = []; pickd.push(c); } return draw(); }
     if (a === 'deck') { if (yours && S.need === 'draw' && !S.want) moveSh({ t: 'deck' }); else toast(!yours ? 'It’s ' + S.seats[S.turn].name + '’s turn' : S.want ? 'You’ll get a card in a moment' : 'You already have a new card'); return; }
     if (a === 'mayi' || (a === 'disc' && !yours && X.canMay(S, i) && S.may[i] === undefined)) return moveSh({ t: 'may' }); if (a === 'nope') return moveSh({ t: 'pass' });
     if (a === 'disc') {
@@ -925,7 +955,7 @@ var Net = (function () {
   function rulesSh() {
     var q = function (s) { return s.split(' ').map(function (x) { return x === '*' ? 52 : 'shdc'.indexOf(x[x.length - 1]) * 13 + RK.indexOf(x.slice(0, -1)); }); }, ex = function (s, t) { return '<div class="dwn"><span class="fan">' + q(s).map(function (x) { return pc(x, 'm'); }).join('') + '</span><div>' + t + '</div></div>'; };
     sheet('rules', head('Shanghai rules') + '<p>Seven rounds. In each one you lay down certain sets and runs, then get rid of your cards. The <b>lowest</b> total wins.</p>' + ex('7s 7h 7d', '<b>Set:</b> 3 or more of the same number') + ex('4h 5h 6h 7h', '<b>Run:</b> 4 or more in a row, same suit') + ex('Js Qs * As', '<b>Jokers</b> can be any card. At least half of each set or run must be real cards.') +
-      '<h3 style="font-size:23px;margin:16px 0 6px">The rounds</h3><table>' + X.CON.map(function (_, k) { return '<tr><td>Round ' + (k + 1) + '</td><td>' + conText(k) + '</td><td style="text-align:right">' + X.DEAL[k] + ' cards</td></tr>'; }).join('') + '</table><p style="margin-top:12px">In round 7 you can only lay down when every card in your hand fits in your 3 runs. That ends the game, and everyone else counts all their cards.</p><p><b>Your turn:</b> take the top card from the deck or the discard pile. Then throw one card away.</p><p><b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. After that you can add cards to any set or run on the table, yours or anyone’s.</p>' +
+      '<h3 style="font-size:23px;margin:16px 0 6px">The rounds</h3><table>' + X.CON.map(function (_, k) { return '<tr><td>Round ' + (k + 1) + '</td><td>' + conText(k) + '</td><td style="text-align:right">' + X.DEAL[k] + ' cards</td></tr>'; }).join('') + '</table><p style="margin-top:12px">In round 7 you can only lay down when every card in your hand fits in your 3 runs. That ends the game, and everyone else counts all their cards.</p><p><b>Your turn:</b> take the top card from the deck or the discard pile. Then throw one card away.</p><p><b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. Drag cards to put your hand in any order. After that you can add cards to any set or run on the table, yours or anyone’s.</p>' +
       '<p><b>May I?</b> Want the discard when it isn’t your turn? Say “May I?” The player whose turn it is can always take it first. If they want the deck instead, they wait a few seconds so others can ask. Then you get it plus 2 extra cards from the deck. You can do this twice each round, until you lay down. If two people ask, the next in turn order gets it.</p><p><b>The end of a round:</b> when someone has no cards left. You can’t throw away your last card: it has to go on the table. If it doesn’t fit, your turn ends and you try again next time. Everyone else adds up the cards in their hand.</p><table><tr><td>2 to 9</td><td style="text-align:right">5 points</td></tr><tr><td>10, jack, queen, king</td><td style="text-align:right">10 points</td></tr><tr><td>Ace (high or low)</td><td style="text-align:right">25 points</td></tr><tr><td>Joker</td><td style="text-align:right">50 points</td></tr></table><p style="margin-top:12px">Two decks with jokers, or three decks for five or six players.</p><button class="btn" data-a="tut" data-g="shanghai">Show me with the tutorial</button>');
   }
   function qc(s) { return s === '*' ? 52 : 'shdc'.indexOf(s[s.length - 1]) * 13 + RK.indexOf(s.slice(0, -1)); }
@@ -1080,7 +1110,7 @@ var Net = (function () {
   ];
   function steps() { return T && T.game === 'shanghai' ? SSTEPS : STEPS; }
   function startTut(g) {
-    g = CFG[g] ? g : gid(T); closeSheet(); leaveLobby(); if (T && !T.tut) { save(); unsit(); } if (g === 'shanghai') { T = tutShState(); tut = { i: 0 }; show('table'); draw(); return tutStep(0); } if (T && !T.tut) { save(); unsit(); } var S = G.lobby('TUTR.x', me.k, me.name); S.seats.push({ k: 'gma', name: 'Grandma', ai: 'easy' }); S = G.start(S); S.tut = 1; S.first = S.turn = 0; S.phase = 'tee'; S.last = {}; S.held = null; S.need = 'src'; S.n = 0;
+    g = CFG[g] ? g : gid(T); closeSheet(); leaveLobby(); if (T && !T.tut) { save(); unsit(); } if (g === 'shanghai') { ord = null; T = tutShState(); tut = { i: 0 }; show('table'); draw(); return tutStep(0); } if (T && !T.tut) { save(); unsit(); } var S = G.lobby('TUTR.x', me.k, me.name); S.seats.push({ k: 'gma', name: 'Grandma', ai: 'easy' }); S = G.start(S); S.tut = 1; S.first = S.turn = 0; S.phase = 'tee'; S.last = {}; S.held = null; S.need = 'src'; S.n = 0;
     S.hands = [[8, 3, 10, 6, 5, 12, 2, 7], [4, 9, 6, 11, 0, 7, 3, 5]]; S.up = [0, 9]; S.disc = [10]; S.deck = [4, 7, 2, 9, 6, 1, 12, 3, 5, 0, 11, 9, 1, 8];
     T = S; tut = { i: 0 }; show('table'); draw(); tutStep(0);
   }
@@ -1110,7 +1140,7 @@ var Net = (function () {
       if (mv) { if (tut) tutAct(mv); else act(mv); } else if (!tut && S.phase === 'play') { if (S.turn !== i) toast('It’s ' + S.seats[S.turn].name + '’s turn'); else if (S.need === 'src') toast('Take a card from the deck or the discard pile first'); } return;
     }
     var F = {
-      new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: closeSheet, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
+      new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: closeSheet, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
       snd: function () { sound = !sound; put('sound', sound); if (sound) { audioOn(); setTimeout(function () { sfx('pair'); }, 120); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.'))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
       more: function () { moreSaves = true; drawHome(); }, invite: invite, 

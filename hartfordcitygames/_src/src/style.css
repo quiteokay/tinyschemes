@@ -104,3 +104,4 @@ table{width:100%;border-collapse:collapse;font-size:15.5px}th,td{padding:7px 2px
 .pets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.pets button{padding:0;border-radius:50%;border:4px solid transparent}.pets .av{width:100%;height:auto;aspect-ratio:1}.pets .on{border-color:var(--pink);box-shadow:0 0 0 3px var(--gold)}.lab{display:block;font-weight:800;margin-bottom:6px}
 .adds .hid{display:none}.pets b{display:block;font-size:15px;margin-top:2px}.pets button[disabled]{opacity:.3}
 #champ{margin:0 auto}
+.hr .pc{touch-action:none}.hr .pc.dr{opacity:.25}.pc.ghost{z-index:20;transform-origin:50% 60%;box-shadow:0 8px 20px rgba(0,0,0,.4);transition:none}
