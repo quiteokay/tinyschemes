@@ -1,0 +1,1 @@
+{"name": "Family Games", "short_name": "Family Games", "id": "/family/mom/", "start_url": "/family/mom/", "scope": "/family/", "display": "standalone", "background_color": "#2b7d50", "theme_color": "#2b7d50", "icons": [{"src": "/family/img/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/family/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}

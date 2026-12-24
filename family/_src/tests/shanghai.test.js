@@ -1,0 +1,19 @@
+global.Golf=require('../src/engine.js');const G=Golf,X=require('../src/shanghai.js'),A=require('assert');
+const c=s=>{if(s[0]==='*')return 52+(+s[1]||0);const r='A23456789TJQK'.indexOf(s[0]),u='shdc'.indexOf(s[1]);return u*13+r+(s[2]?54*(+s[2]):0)},H=s=>s.split(' ').map(c);
+A(X.asSet(H('7s 7h 7d')));A(X.asSet(H('7s 7s1 *0')));A(!X.asSet(H('7s *0 *1')));A(!X.asSet(H('7s 8s 7d')));
+A(X.asRun(H('4s 5s 6s 7s')));A.equal(X.asRun(H('As 2s 3s 4s')).lo,1);A.equal(X.asRun(H('As Ks Qs Js')).lo,11);A(!X.asRun(H('Ks As 2s 3s')));A(X.asRun(H('4s *0 6s 7s')));A(X.asRun(H('4s 7s *0 *1')));A(!X.asRun(H('4s 5h 6s 7s')));A(!X.asRun(H('4s 4s1 5s 6s')));A.equal(X.asRun(H('Qs Ks As *0')).lo,11);
+let m=X.asRun(H('4s 5s 6s 7s'));A.equal(X.fits(m,c('8s')),1);A.equal(X.fits(m,c('3s')),-1);A.equal(X.fits(m,c('8h')),0);m=X.asRun(H('Ts Js Qs Ks'));A.equal(X.fits(m,c('As')),1);m=X.asRun(H('2s 3s 4s 5s'));A.equal(X.fits(m,c('As')),-1);
+A.equal(X.sum(H('As *0 Ts 9s')),15+20+10+5);
+A(X.ready(H('7s 7h 7d Ks Kh *0 2c 4d 9c Jh 5s'),'SS'));A(X.ready(H('4s 5s 6s 7s 7h 7d 7c 2h 9d Kc Qd'),'SR'));A(X.ready(H('4s 5s 6s 7s 4h 5h 6h 7h 9c *0 Jc Qc'),'RRR'));
+function play(k,ai){let S=X.lobby('S'+k,'a','A');S.seats=ai.map((l,i)=>({k:'p'+i,name:'p'+i,ai:l}));S=X.start(S);let n=0,mayi=0,dry=0,tn=[];while(S.phase!=='done'){if(S.phase==='holeend'){tn.push(S.tk/ai.length);S=X.settle(S);continue;}const T=X.act(S,S.turn,X.think(S,S.turn));A(T,JSON.stringify([S.need,S.want,X.think(S,S.turn)]));if(n%50===0)A(X.valid(T));if(T.last.t==='may')mayi++;if((T.phase==='holeend'||T.phase==='done')&&T.out<0)dry++;S=T;A(++n<40000);}return{t:S.seats.map((_,i)=>G.total(S,i)),mayi,dry,tn}}
+let w=0,N=60,may=0,dry=0,tn=[],av=[0,0,0],t0=Date.now();for(let k=0;k<N;k++){const a=k%3,ai=['easy','easy','easy'];ai[a]='hard';const r=play(k,ai);if(r.t[a]===Math.min(...r.t))w++;may+=r.mayi;dry+=r.dry;tn.push(...r.tn);r.t.forEach((x,i)=>av[(i-a+3)%3]+=x/N)}
+console.log('1 hard vs 2 easy: hard wins',(w/N*100).toFixed(0)+'% (33% = even) | avg totals',av.map(x=>x.toFixed(0)),'| May I per game',(may/N).toFixed(1),'| dead rounds',dry,'| turns each per round',(tn.reduce((a,b)=>a+b)/tn.length).toFixed(1),'| ms/game',((Date.now()-t0)/N).toFixed(0));
+for(const n of [2,4,6]){const r=play('x'+n,Array(n).fill('hard'));console.log(n,'players ok',r.t.join(' '),'dry',r.dry)}
+let slow=0;{let S=X.start((()=>{const s=X.lobby('T','a','A');s.seats=[0,1,2,3].map(i=>({k:'p'+i,name:'p',ai:'hard'}));return s})());while(S.phase!=='done'){if(S.phase==='holeend'){S=X.settle(S);continue}const t=Date.now(),a=X.think(S,S.turn);slow=Math.max(slow,Date.now()-t);S=X.act(S,S.turn,a)}}console.log('slowest computer move',slow,'ms');
+// three phones, lossy network, crossing "May I?" answers
+let bad=0,claims=0;for(let k=0;k<40;k++){const r=G.rng(k+9);let b=X.lobby('M'+k,'mom','Mom');b.seats=['mom','anthony','heidi','gpa'].map((x,i)=>({k:x,name:x,ai:i===3?'hard':null}));b=X.start(b);const ph=[0,1,2].map(()=>G.clone(b)),net=[];let it=0;
+ while(it++<90000&&!ph.every(p=>p.phase==='done')){const i=Math.floor(r()*3),S=ph[i];let T=null;
+  if(S.phase==='holeend')T=X.act(S,i,{t:'ready'});else if(S.phase==='play'){if(X.canMay(S,i)&&S.may[i]===undefined&&r()<.5){T=X.act(S,i,{t:r()<.15?'may':'pass'});}else if(S.turn===i||S.turn===3){if(!(S.want===1&&X.waiting(S).length&&r()<.8))T=X.act(S,S.turn,X.think(S,S.turn));}}
+  if(T){if(T.last.t==='may'&&T.n!==S.n)claims++;ph[i]=T;}net.push([(i+1)%3,G.clone(ph[i])],[(i+2)%3,G.clone(ph[i])]);while(net.length>4){const j=Math.floor(r()*net.length),[to,m]=net.splice(j,1)[0];if(r()<.2)continue;ph[to]=X.merge(ph[to],m);}}
+ const o=ph.map(p=>JSON.stringify(p.scores));if(!(ph.every(p=>p.phase==='done')&&o[0]===o[1]&&o[1]===o[2])){bad++;if(bad<3)console.log(ph.map(p=>[p.hole,p.phase,p.n,p.turn,p.want]))}}
+console.log('3-phone lossy games that failed to agree:',bad,'/40, May I taken',claims);

@@ -1,0 +1,30 @@
+import json,os,re,shutil,sys
+V='0.04'; DEV='--dev' in sys.argv
+R=lambda f:open('src/'+f).read()
+app=R('app.js')
+if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
+strip=lambda s,n:s.replace("if (typeof module !== 'undefined') module.exports = %s;\n"%n,'')
+js=strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+app.replace('__VER__',V)
+g=re.search(r"gear: '(.*?)'",app).group(1); p=re.search(r"pause: '(.*?)'",app).group(1)
+O='dist/family'; shutil.rmtree('dist',ignore_errors=True); os.makedirs(O+'/fonts')
+shutil.copytree('img',O+'/img'); shutil.copy('out/b.woff2',O+'/fonts/baloo-800.woff2'); shutil.copy('out/n.woff2',O+'/fonts/nunito.woff2')
+import glob
+shutil.copy(glob.glob('fonts/x/fontsource-baloo-2*/LICENSE')[0],O+'/fonts/OFL-baloo2.txt'); shutil.copy(glob.glob('fonts/x/*nunito*/LICENSE')[0],O+'/fonts/OFL-nunito.txt')
+D='Card games for family and friends: Golf and Shanghai.'
+P=((None,'Family Games',D),('mom','Family Games, for Mom','There’s a present inside. Tap to open it.'),('anthony','Family Games, for Anthony',D),('heidi','Family Games, for Heidi',D),('satia','Family Games, for Satia',D),('ayman','Family Games, for Ayman',D),('lena','Family Games, for Lena',D))
+for me,title,desc in P:
+    s=me+'/' if me else ''; d=O+'/'+s; os.makedirs(d,exist_ok=True); base='/family/'+s
+    h=R('index.html')
+    for a,b in (('__TITLE__',title),('__DESC__',desc),('__MAN__',base+'app.webmanifest'),('__CSS__',R('style.css')),('__GEAR__',g),('__PAUSE__',p),('__ME__',json.dumps(me)),('__JS__',js)): h=h.replace(a,b)
+    open(d+'index.html','w').write(h)
+    json.dump({'name':'Family Games','short_name':'Family Games','id':base,'start_url':base,'scope':'/family/','display':'standalone','background_color':'#2b7d50','theme_color':'#2b7d50','icons':[{'src':'/family/img/icon-192.png','sizes':'192x192','type':'image/png'},{'src':'/family/img/icon-512.png','sizes':'512x512','type':'image/png'}]},open(d+'app.webmanifest','w'))
+    # the first address, tinyschemes.com/golf, keeps working
+    o='dist/golf/'+s; os.makedirs(o,exist_ok=True)
+    open(o+'index.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>%s</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="https://tinyschemes.com/family/img/og.jpg"><script>var q=new URLSearchParams(location.search);q.delete("v");q=q.toString();location.replace("%s"+(q?"?"+q:""))</script><meta http-equiv="refresh" content="1;url=%s"></head><body style="background:#2b7d50;color:#fff;font:18px sans-serif;padding:40px"><a style="color:#fff" href="%s">Family Games has moved here</a></body></html>'%(title,title,desc,base,base,base))
+json.dump({'version':V},open(O+'/version.json','w')); json.dump({'version':V},open('dist/golf/version.json','w'))
+sw="""// Always tries the network first; the saved copy is only for playing offline.
+self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
+self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
+e.respondWith(fetch(e.request).then(function(r){if(r.ok){var c=r.clone();caches.open('family').then(function(k){k.put(u.pathname,c)})}return r}).catch(function(){return caches.match(u.pathname).then(function(m){return m||Response.error()})}))});
+"""
+open(O+'/sw.js','w').write(sw); open('dist/golf/sw.js','w').write("self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(self.registration.unregister())});\n")
