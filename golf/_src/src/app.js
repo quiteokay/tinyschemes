@@ -3,16 +3,23 @@
   var VERSION = '__VER__', G = Golf, $ = function (id) { return document.getElementById(id); };
   var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy'], gpa: ['Grandpa', 'hard'] };
   var LINK = window.GOLF_ME || null, T = null, view = 'home', tut = null, sheetId = '', seenAt = {}, tables = {}, changed = 0, lastPub = 0, missT = 0, holeShown = '', busyAnim = 0;
+  var PETS = ['fox', 'bunny', 'panda', 'koala', 'frog', 'penguin', 'cat', 'bear'], CUTE = 'Waffles Pickles Biscuit Noodle Muffin Peanut Pudding Button Mochi Pancake Dumpling Sprout Nugget Bubbles Twinkle Pumpkin Cupcake Pretzel Jellybean Snickers Tater Pebbles Olive Cocoa Doodle Marbles Truffle Popcorn Clover Sunny'.split(' ');
   function get(k, d) { try { var v = localStorage.getItem('golf.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function put(k, v) { try { if (v === null) localStorage.removeItem('golf.' + k); else localStorage.setItem('golf.' + k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   var UA = navigator.userAgent, IPHONE = /iPhone|iPod/.test(UA), IPAD = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   var SA = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null), led = get('ledger', {}), sound = get('sound', true);
+  var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null) || guest(), led = get('ledger', {}), sound = get('sound', true);
   var tap = window.PointerEvent ? 'click' : 'click';
 
+  function any(a) { return a[Math.random() * a.length | 0]; }
+  // no personal link: hand out a cute name and animal. ?p= carries them over when the page is added to the Home Screen
+  function guest() {
+    var c = /^(g-[a-z]+-[a-z0-9]{4,8})\.(.{1,16})$/.exec(new URLSearchParams(location.search).get('p') || ''), g = c ? { k: c[1], name: c[2] } : { k: 'g-' + any(PETS) + '-' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'), name: any(CUTE) }; put('me', g); return g;
+  }
+
   // ---------------------------------------------------------------- pictures
-  function pic(k) { return '/golf/img/av-' + (FAM[k] || AI[k] ? k : 'guest') + '.webp'; }
+  function pic(k) { var p = /^g-([a-z]+)-/.exec(k); return '/golf/img/av-' + (FAM[k] || AI[k] ? k : p && PETS.indexOf(p[1]) >= 0 ? p[1] : 'guest') + '.webp'; }
   function av(k, w) { return '<img class="av" alt="" src="' + pic(k) + '"' + (w ? ' style="width:' + w + 'px;height:' + w + 'px"' : '') + '>'; }
   function cls(v) { return v === -5 ? 'ace' : v <= 3 ? 'lo' : v <= 6 ? 'md' : v <= 9 ? 'hi2' : 'bad'; }
   function num(v) { return v < 0 ? '−' + -v : '' + v; }
@@ -63,11 +70,13 @@
     ch = cw * R; rs.setProperty('--cw', Math.floor(cw) + 'px'); rs.setProperty('--ch', Math.floor(ch) + 'px'); rs.setProperty('--mw', mw + 'px'); rs.setProperty('--mh', mh + 'px');
   }
   addEventListener('resize', layout); addEventListener('orientationchange', function () { setTimeout(layout, 300); });
-  function setBack() { document.documentElement.style.setProperty('--back', 'url(/golf/img/back-' + get('back', 'family') + '.webp)'); }
+  function backUrl(k) { return k === 'photo' ? get('photo', '') : '/golf/img/back-' + k + '.webp'; }
+  function curBack() { var b = get('back', 'family'); return b === 'photo' && !get('photo', '') ? 'family' : b; }
+  function setBack() { document.documentElement.style.setProperty('--back', 'url(' + backUrl(curBack()) + ')'); }
   function show(v) { view = v; ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); if (v !== 'table') $('coach').classList.add('hid'); }
   var tt; function toast(m, ms) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 2600); }
   function sheet(id, html, lock) { sheetId = id; $('ov').innerHTML = '<div class="sheet" id="sh-' + id + '">' + html + '</div>'; $('ov').classList.remove('hid'); $('ov').onclick = function (e) { if (!lock && e.target === $('ov')) closeSheet(); }; }
-  function closeSheet() { sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); }
+  function closeSheet() { if (sheetId === 'inst') carry(false); sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); }
   function head(t) { return '<div class="top"><h2>' + t + '</h2><button class="cl" data-a="close" aria-label="Close">✕</button></div>'; }
 
   // ---------------------------------------------------------------- game state
@@ -145,7 +154,7 @@
   var ledT = null;
   function takeLed(o, t) { var add = 0, k; for (k in o) if (!led[k] && k.length < 40 && okGame(o[k])) { led[k] = o[k]; add++; } if (add) { put('ledger', led); if (view === 'home') drawHome(); if (sheetId === 'wins') wins(); } if (t === 'wins/' + me.k && (add || Object.keys(led).length > Object.keys(o).length) && !ledT) ledT = setTimeout(function () { ledT = null; shareLed(); }, 1500); }
   function stats(fam) {
-    var r = {}; for (var id in led) { var g = led[id], hum = g.p.filter(function (p) { return !p[3]; }); if (fam ? hum.length < 2 : hum.length !== 1) continue; var min = Math.min.apply(null, g.p.map(function (p) { return p[2]; })); g.p.forEach(function (p) { if (p[3] && fam) return; var s = r[p[0]] = r[p[0]] || { k: p[0], name: p[1], w: 0, n: 0, sum: 0, best: 999 }; s.n++; s.sum += p[2]; s.best = Math.min(s.best, p[2]); if (p[2] === min) s.w++; }); } return r;
+    var r = {}; Object.keys(led).sort(function (a, b) { return led[a].t - led[b].t; }).forEach(function (id) { var g = led[id], hum = g.p.filter(function (p) { return !p[3]; }); if (fam ? hum.length < 2 : hum.length !== 1) return; var min = Math.min.apply(null, g.p.map(function (p) { return p[2]; })); g.p.forEach(function (p) { if (p[3] && fam) return; var s = r[p[0]] = r[p[0]] || { k: p[0], name: p[1], w: 0, n: 0, sum: 0, best: 999 }; s.name = p[1]; s.n++; s.sum += p[2]; s.best = Math.min(s.best, p[2]); if (p[2] === min) s.w++; }); }); return r;
   }
   function wins(fam) {
     if (fam === undefined) fam = wins.fam !== false; wins.fam = fam; var r = stats(fam); if (fam) for (var k in FAM) r[k] = r[k] || { k: k, name: FAM[k], w: 0, n: 0, sum: 0, best: 999 };
@@ -263,13 +272,43 @@
   // ---------------------------------------------------------------- settings, rules, install
   function settings() {
     sheet('set', head('Settings') + '<button class="row" data-a="snd"><span>Sound effects</span><i class="tg' + (sound ? ' on' : '') + '"></i></button>' +
-      '<button class="row" data-a="backs"><span>Card design</span><em>' + BACKS[get('back', 'family')] + ' ›</em></button><button class="row" data-a="rules"><span>Rules</span><em>›</em></button><button class="row" data-a="tut"><span>Tutorial</span><em>›</em></button>' +
-      (SA ? '' : '<button class="row" data-a="inst"><span>Add to Home Screen</span><em>›</em></button>') + (LINK ? '' : '<button class="row" data-a="who"><span>Player</span><em>' + esc(me.name) + ' ›</em></button>') +
+      '<button class="row" data-a="backs"><span>Card design</span><em>' + BACKS[curBack()] + ' ›</em></button><button class="row" data-a="rules"><span>Rules</span><em>›</em></button><button class="row" data-a="tut"><span>Tutorial</span><em>›</em></button>' +
+      (SA ? '' : '<button class="row" data-a="inst"><span>Add to Home Screen</span><em>›</em></button>') + (FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your name</span><em>' + esc(me.name) + ' ›</em></button>') +
       (T && view === 'table' && !T.tut ? '<button class="row" data-a="home"><span>Leave the table</span><em>Game is saved ›</em></button>' : '') +
       '<div class="row"><span>Version</span><em>v' + VERSION + '</em></div><button class="btn sec" data-a="upd" id="upd">Check for updates</button>');
   }
-  var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', classic: 'Classic' };
-  function backs() { var b = get('back', 'family'); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="/golf/img/back-' + k + '.webp">' + BACKS[k] + '</button>'; }).join('') + '</div>'); }
+  var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', classic: 'Classic', photo: 'Your photo' };
+  function backs() {
+    var b = curBack(), ph = get('photo', ''); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return k === 'photo' && !ph ? '<button data-a="pick"><span class="plus">+</span>Your photo</button>' : '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="' + backUrl(k) + '">' + BACKS[k] + '</button>'; }).join('') + '</div>' +
+      (ph ? '<button class="btn sec" data-a="pick">Choose a different photo</button><button class="btn pl" data-a="unphoto">Remove my photo</button>' : '') + '<p style="font-size:15px;color:var(--mut);margin:14px 0 0">Your photo stays on this phone. Only you see it.</p>');
+  }
+  // choose a photo, then drag and zoom it into the card shape
+  var crop = null;
+  function pick() {
+    var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none'; document.body.appendChild(f);
+    f.onchange = function () { var file = f.files && f.files[0]; f.remove(); if (!file) return; toast('Opening your photo…', 8000); var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { $('toast').classList.remove('on'); cropper(im); }; im.onerror = function () { URL.revokeObjectURL(u); toast('That photo couldn’t be opened. Try another one.', 3500); }; im.src = u; }; f.click();
+  }
+  function cropper(im) {
+    var W = im.naturalWidth, H = im.naturalHeight, bw = Math.min(220, (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appH')) - 330) / 1.4), bh = bw * 1.4;
+    crop = { im: im, W: W, H: H, bw: bw, bh: bh, min: Math.max(bw / W, bh / H), z: 1, x: W / 2, y: H * .45 };
+    sheet('crop', '<h2 style="text-align:center">Fit your photo</h2><p style="text-align:center;color:var(--mut)">Drag to move it. Pinch or use the slider to zoom.</p><canvas id="cropc" style="width:' + bw + 'px;height:' + bh + 'px"></canvas><input type="range" id="cropz" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><button class="btn" data-a="cropok">Use this photo</button><button class="btn pl" data-a="backs">Cancel</button>', true);
+    var c = $('cropc'), P = {}, last = 0; c.width = bw * 2; c.height = bh * 2; cropDraw(c);
+    $('cropz').oninput = function () { crop.z = +this.value; cropDraw(c); };
+    c.addEventListener('pointerdown', function (e) { if (e.isPrimary) P = {}; try { c.setPointerCapture(e.pointerId); } catch (x) {} P[e.pointerId] = [e.clientX, e.clientY]; last = 0; });
+    c.addEventListener('pointermove', function (e) { var p = P[e.pointerId]; if (!p) return; var k = Object.keys(P), s = crop.min * crop.z, n = k.length; crop.x -= (e.clientX - p[0]) / s / n; crop.y -= (e.clientY - p[1]) / s / n; P[e.pointerId] = [e.clientX, e.clientY]; if (n === 2) { var a = P[k[0]], b = P[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (last) { crop.z = Math.max(1, Math.min(4, crop.z * d / last)); $('cropz').value = crop.z; } last = d; } cropDraw(c); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { c.addEventListener(n, function (e) { delete P[e.pointerId]; last = 0; }); });
+  }
+  function cropDraw(c) {
+    var q = crop, s = q.min * q.z, w = q.bw / s, h = q.bh / s, x = c.getContext('2d'), k = c.width / 200; q.x = Math.max(w / 2, Math.min(q.W - w / 2, q.x)); q.y = Math.max(h / 2, Math.min(q.H - h / 2, q.y));
+    x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(q.im, q.x - w / 2, q.y - h / 2, w, h, 0, 0, c.width, c.height);
+    x.strokeStyle = '#fff6e3'; x.lineWidth = 9 * k; x.strokeRect(0, 0, c.width, c.height);
+  }
+  function cropOk() { var c = document.createElement('canvas'); c.width = 360; c.height = 504; cropDraw(c); put('photo', c.toDataURL('image/jpeg', .86)); URL.revokeObjectURL(crop.im.src); crop = null; if (!get('photo', '')) { toast('There’s no room to save the photo on this phone', 3500); return backs(); } put('back', 'photo'); setBack(); backs(); }
+  function nameSheet() { sheet('name', head('Your name') + '<div style="text-align:center;margin-bottom:12px">' + av(me.k, 96).replace('style="', 'style="margin:0 auto;') + '</div><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '" aria-label="Your name"><button class="btn" data-a="namego">Save</button><button class="btn pl" data-a="namernd">Surprise me</button>'); }
+  function rename(n) {
+    me.name = n; put('me', me); closeSheet(); if (view === 'home') return drawHome();
+    if (T && T.phase === 'lobby') edit(function (S) { var s = S.seats[mySeat()]; if (!s) return false; s.name = n; }); else if (T) { draw(); toast('The others see your new name from your next game', 3200); }
+  }
   function r4(n, vals, txt) { return '<div class="rule"><div class="grid" style="--n:' + n + '">' + vals.map(function (v) { return mc(v); }).join('') + '</div><div>' + txt + '</div></div>'; }
   function rules() {
     sheet('rules', head('Rules') + '<p>Nine holes. The <b>lowest</b> total score wins, just like real golf.</p><p><b>To start,</b> everyone gets 8 hidden cards in two rows of four and turns over any two.</p><p><b>On your turn,</b> take the top card from the deck or the discard pile:</p><p>• Swap it with any of your 8 cards, hidden or showing. The old card goes on the discard pile.<br>• If it came from the deck, you can throw it away instead and turn over one hidden card. With only one hidden card left, you may keep it hidden.</p><p><b>The end:</b> when someone has all 8 cards showing, everyone else gets one last turn. Then all cards are turned over and counted.</p><h3 style="font-size:23px;margin:16px 0 4px">Scoring</h3>' +
@@ -283,15 +322,16 @@
       st(I.plus, '<b>' + (safari ? 3 : 2) + '.</b> Scroll down and tap <b>Add to Home Screen</b>. If you don’t see it, tap <b>View More</b> first.') + st('<i class="tg on"></i>', '<b>' + (safari ? 4 : 3) + '.</b> Leave <b>Open as Web App</b> switched on.') + st(I.add, '<b>' + (safari ? 5 : 4) + '.</b> Tap <b>Add</b>. Then open Golf from your Home Screen.') +
       (safari ? '<p style="font-size:15px;color:var(--mut);margin:12px 0 0">No three dots? Tap the Share button (the square with an arrow) in the toolbar and carry on from step 3.</p>' : '');
     else h = '<p>On an iPhone, open this page in Safari, tap the three dots, then <b>Share</b>, then <b>Add to Home Screen</b>.</p><p>On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install</b>.</p>';
-    put('instSeen', 1); sheet('inst', '<div class="top"><img alt="" src="/golf/img/icon-180.png" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Golf on your Home Screen</h2></div>' + h + '<button class="btn ' + (first ? 'sec' : '') + '" data-a="close">' + (first ? 'Later' : 'OK') + '</button>', first);
+    put('instSeen', 1); carry(true); sheet('inst', '<div class="top"><img alt="" src="/golf/img/icon-180.png" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Golf on your Home Screen</h2></div>' + h + '<button class="btn ' + (first ? 'sec' : '') + '" data-a="close">' + (first ? 'Later' : 'OK') + '</button>', first);
   }
-  function who(first) { sheet('who', (first ? '<h2 style="text-align:center">Who’s playing?</h2>' : head('Who’s playing?')) + '<div class="stand" style="margin:14px 0">' + Object.keys(FAM).map(function (k) { return '<button data-a="iam" data-k="' + k + '" style="flex:1">' + av(k, 88).replace('style="', 'style="margin:0 auto 6px;') + FAM[k] + '</button>'; }).join('') + '</div><p style="text-align:center;color:var(--mut)">Someone else? Type your name:</p><input id="gname" maxlength="12" autocomplete="off" placeholder="Name"><button class="btn" data-a="iamg">Play</button>', first); }
+  // Home Screen apps start with empty storage, so while the install steps are open the address carries a guest's name and animal
+  function carry(on) { if (FAM[me.k] || SA) return; var m = document.querySelector('link[rel=manifest]'); if (on && m) m.remove(); try { history.replaceState(null, '', on ? '/golf/?p=' + encodeURIComponent(me.k + '.' + me.name) : '/golf/'); } catch (e) {} }
   function newer(a, b) { var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
   function check(manual) {
     if (manual) $('upd').textContent = 'Checking…';
     fetch('/golf/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (!newer(j.version, VERSION)) { if (manual && $('upd')) $('upd').textContent = 'You have the latest version ✓'; return; }
-      if (!manual && (view !== 'home' || sheetId || get('tried', '') === j.version)) return; put('tried', j.version); if (manual && $('upd')) $('upd').textContent = 'Updating to v' + j.version + '…'; save(); setTimeout(function () { location.replace(location.pathname + '?v=' + j.version); }, 400);
+      if (!manual && (view !== 'home' || sheetId || get('tried', '') === j.version)) return; put('tried', j.version); if (manual && $('upd')) $('upd').textContent = 'Updating to v' + j.version + '…'; save(); setTimeout(function () { location.replace(location.pathname + '?v=' + j.version + (FAM[me.k] ? '' : '&p=' + encodeURIComponent(me.k + '.' + me.name))); }, 400);
     }).catch(function () { if (manual && $('upd')) $('upd').textContent = 'No connection. Try again later.'; });
   }
 
@@ -342,7 +382,7 @@
       if (mv) { if (tut) tutAct(mv); else act(mv); } else if (!tut && S.phase === 'play') { if (S.turn !== i) toast('It’s ' + S.seats[S.turn].name + '’s turn'); else if (S.need === 'src') toast('Take a card from the deck or the discard pile first'); } return;
     }
     var F = {
-      new: newTable, resume: resume, home: goHome, close: closeSheet, set: settings, rules: rules, backs: backs, tut: startTut, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, who: function () { who(); }, upd: function () { check(true); },
+      new: newTable, resume: resume, home: goHome, close: closeSheet, set: settings, rules: rules, backs: backs, tut: startTut, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
       snd: function () { sound = !sound; put('sound', sound); if (sound) { audioOn(); setTimeout(function () { sfx('pair'); }, 120); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { if (!confirm('Remove this game? ' + (humans(get('table', { seats: [] })).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.'))) return; S = get('table', null); put('hidden', get('hidden', []).concat(S.code).slice(-30)); if (humans(S).length > 1) { Net.start(); T = S; cover(mySeat(), true); T = null; } put('table', null); drawHome(); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { join(b.dataset.c); }, tutno: function () { put('tutDone', true); drawHome(); },
@@ -353,9 +393,8 @@
       leave: function () { if (T) { var left = T.seats.filter(function (s) { return !s.ai && s.k !== me.k; }); if (left.length) { var s2 = G.clone(T); s2.seats = s2.seats.filter(function (s) { return s.k !== me.k; }); s2.n++; Net.pub('t/' + room(), s2, true); Net.pub('open/' + room(), { code: s2.code, phase: 'lobby', hole: 0, seats: s2.seats.map(function (s) { return [s.k, s.name]; }), ts: Date.now() }, true); } else Net.pub('open/' + room(), null, true); delete tables[room()]; } put('table', null); goHome(); },
       go: function () { if (T.seats.length < 2) return; put('mates', T.seats.filter(function (s) { return s.ai; }).map(function (s) { return s.k; })); if (humans(T).length < 2) Net.pub('open/' + room(), null, true); holeShown = ''; set(G.start(T), true); if (humans(T).length < 2) Net.pub('t/' + room(), null, true); },
       pause: function () { if (tut) return; setPause(true); }, unpause: function () { setPause(false); }, card9: scorecard, hold: function () { act({ t: 'hold' }); }, ready: function () { act({ t: 'ready' }); },
-      cover: function () { cover(+b.dataset.i, true); }, coverall: function () { missing().forEach(function (i) { cover(i, true); }); }, again: function () { holeShown = ''; closeSheet(); set(G.start(T), true); }, sharer: shareResult,
-      tutnext: function () { if (STEPS[tut.i].last) { endTut(); newTable(); } else tutStep(tut.i + 1); }, tutskip: goHome, unwrap: unwrap, ungift: function () { $('gift').classList.add('hid'); first(); },
-      iam: function () { me = { k: b.dataset.k, name: FAM[b.dataset.k] }; put('me', me); closeSheet(); boot2(); }, iamg: function () { var n = $('gname').value.trim(); if (!n) return toast('Type your name first'); me = { k: 'g-' + Math.random().toString(36).slice(2, 9), name: n.slice(0, 12) }; put('me', me); closeSheet(); boot2(); }
+      cover: function () { cover(+b.dataset.i, true); }, coverall: function () { missing().forEach(function (i) { cover(i, true); }); }, again: function () { holeShown = ''; closeSheet(); var S = G.clone(T), i = mySeat(); if (i >= 0) S.seats[i].name = me.name; set(G.start(S), true); }, sharer: shareResult,
+      tutnext: function () { if (STEPS[tut.i].last) { endTut(); newTable(); } else tutStep(tut.i + 1); }, tutskip: goHome, unwrap: unwrap, ungift: function () { $('gift').classList.add('hid'); first(); }
     };
     if (F[a]) F[a]();
   });
@@ -376,7 +415,7 @@
   function shareLedIfNew() { if (Object.keys(led).length && !ledT) shareLed(); }
   setInterval(function () { if (view === 'home' && me && !sheetId && document.visibilityState === 'visible') drawHome(); }, 15000);
   setBack(); layout();
-  if (!me) { show('home'); who(true); } else { boot2(); if (LINK === 'mom' && !SA && !get('gift', 0)) gift(); else first(); }
+  boot2(); if (LINK === 'mom' && !SA && !get('gift', 0)) gift(); else first();
   setTimeout(check, 1500);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/golf/sw.js', { scope: '/golf/' }).catch(function () {});
   /*T*/window.__g = { get T() { return T; }, set: set, act: act, seat: mySeat, G: G, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
