@@ -103,7 +103,8 @@ var Golf = (function () {
     if (c === 0 && W.phase === 'holeend') for (var k in Object.assign({}, A.ready, B.ready)) W.ready[k] = 1;
     // answers to "May I?" are kept even when they cross paths with the next move
     if (A.may && A.g === B.g && A.hole === B.hole && A.tk === B.tk) { var my = {}, kk; for (kk in B.may) my[kk] = B.may[kk]; for (kk in A.may) if (!(kk in my) || A.may[kk] > my[kk]) my[kk] = A.may[kk]; W.may = {}; Object.keys(my).sort().forEach(function (z) { W.may[z] = my[z]; }); }
-    var pa = A.meta.pause, pb = B.meta.pause; W.meta.pause = clone(pa.ts >= pb.ts ? pa : pb); 
+    var pa = A.meta.pause, pb = B.meta.pause; W.meta.pause = clone(pa.ts >= pb.ts ? pa : pb);
+    var wa = A.meta.wait, wb = B.meta.wait; if (wa || wb) W.meta.wait = clone(!wb || (wa && wa.ts >= wb.ts) ? wa : wb);
     if (A.g === B.g) { W.meta.cover = {}; [A, B].forEach(function (X) { for (var i in X.meta.cover) { var q = X.meta.cover[i]; if (!W.meta.cover[i] || q.ts > W.meta.cover[i].ts) W.meta.cover[i] = clone(q); } }); }
     return (fin || settle)(W);
   }

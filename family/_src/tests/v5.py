@@ -29,11 +29,9 @@ try:
     m.click('[data-a=fam]'); a.wait_for_timeout(1200); ok('back to family shows it',a.locator('#cards [data-a=join]').count()==1)
     # invite
     m.evaluate("()=>{window.__s=[];navigator.share=o=>{__s.push(o);return Promise.resolve()}}"); m.click('[data-a=invite]'); t=m.evaluate('__s[0].text'); print(t); code=m.inner_text('#code')
-    h=phone(b,E,'heidi'); h.goto(U('',f'join={code}&')); h.wait_for_timeout(700); h.screenshot(path='t/a4.png'); h.click('.who [data-k=heidi]'); h.wait_for_timeout(4000); ok('invite: Heidi seated '+h.url,'Heidi' in m.inner_text('#seats') and 'join=' not in h.url)
-    g=phone(b,E,'guest'); g.goto(U('',f'join={code.lower()}&')); g.wait_for_timeout(700); g.click('[data-a=whog]'); g.wait_for_timeout(3000); ok('invite: guest seated',m.locator('.seat').count()==4 and g.is_visible('#lobby'))
-    l=phone(b,E,'lena'); l.goto(U('lena/','join=ZZZZ&')); l.wait_for_timeout(13500); ok('bad code: back home',l.is_visible('#home'))
-    # gift then join
-    m2=phone(b,E,'m2'); m2.goto(U('mom/')); m2.evaluate("localStorage.removeItem('golf.gift')"); m2.goto(U('mom/',f'join={code}&')); m2.wait_for_timeout(500); ok('gift first',m2.is_visible('#gift')); m2.click('[data-a=unwrap]'); m2.click('[data-a=ungift]'); m2.wait_for_timeout(2500); ok('then the table',m2.is_visible('#lobby')); m2.context.close()
+    ok('no link in the invite','http' not in t and 'url' not in m.evaluate('Object.keys(__s[0])'))
+    h=phone(b,E,'heidi'); h.goto(U('heidi/')); h.wait_for_timeout(1500); h.click('#cards [data-a=join]'); h.wait_for_timeout(2500); ok('Heidi joins from her home screen','Heidi' in m.inner_text('#seats'))
+    g=phone(b,E,'guest'); g.goto(U('')); g.wait_for_timeout(700); g.click('[data-a=codeb]'); g.fill('#cin',code.lower()); g.click('[data-a=cgo]'); g.wait_for_timeout(3000); ok('guest joins by code',m.locator('.seat').count()==4 and g.is_visible('#lobby'))
     # results screen when someone vanishes
     for x in (h,): x.click('[data-a=leave]')
     m.wait_for_timeout(800); m.click('#go'); m.wait_for_timeout(1000)

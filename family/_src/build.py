@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.05'; DEV='--dev' in sys.argv
+V='0.06'; DEV='--dev' in sys.argv
 R=lambda f:open('src/'+f).read()
 app=R('app.js')
 if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
