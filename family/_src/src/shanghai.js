@@ -3,7 +3,7 @@ var Shanghai = (function () {
   'use strict';
   var G = Golf, clone = G.clone, isAI = G.isAI, N = 7;
   // each round: sets of 3 or more (S), runs of 4 or more (R)
-  var CON = ['SS', 'SR', 'RR', 'SSS', 'SSR', 'SRR', 'RRR'], DEAL = 11, MAYI = 2, EXTRA = 2;
+  var CON = ['SS', 'SR', 'RR', 'SSS', 'SSR', 'SRR', 'RRR'], DEAL = [9, 9, 9, 9, 11, 11, 11], MAYI = 2, EXTRA = 2;
   // card id: deck * 54 + 0..51 (suit * 13 + rank, ace = 0), 52 and 53 are jokers
   function c54(id) { return id % 54; }
   function joker(id) { return id % 54 >= 52; }
@@ -40,7 +40,7 @@ var Shanghai = (function () {
   function deal(S) {
     S.hole++; S.phase = 'play'; S.n = 0; var n = S.seats.length, d = []; if (S.hole > 1) S.first = (S.first + 1) % n;
     for (var i = 0; i < (n > 4 ? 162 : 108); i++) d.push(i); G.shuffle(d, G.rng(G.hash(S.code + '/' + S.g + '/' + S.hole)));
-    S.hands = []; for (i = 0; i < n; i++) S.hands.push(d.splice(0, DEAL)); S.disc = [d.pop()]; S.deck = d;
+    S.hands = []; for (i = 0; i < n; i++) S.hands.push(d.splice(0, DEAL[S.hole - 1])); S.disc = [d.pop()]; S.deck = d;
     S.melds = []; S.down = S.hands.map(function () { return 0; }); S.buys = S.hands.map(function () { return 0; }); S.turn = S.first; S.need = 'draw'; S.want = 0; S.may = {}; S.tk = 0; S.from = -1; S.fresh = 1; S.rs = 0; S.out = -1; S.ready = {}; S.up = []; S.held = null; S.last = { t: 'deal' }; return S;
   }
   function settle(S) { if (S.phase === 'holeend' && S.seats.every(function (s, j) { return isAI(S, j) || S.ready[j]; })) return deal(S); return S; }
@@ -150,6 +150,6 @@ var Shanghai = (function () {
       return S.hole >= 1 && S.hole <= N && S.hands.length === n && S.scores.length === n && S.down.length === n && S.buys.length === n && S.turn >= 0 && S.turn < n && typeof S.may === 'object' && all.length === max && all.every(function (c) { return Number.isInteger(c) && c >= 0 && c < max && !used[c] && (used[c] = 1); }) && S.melds.every(function (m) { return (m.t === 'S' || m.t === 'R') && m.o >= 0 && m.o < n; });
     } catch (e) { return false; }
   }
-  return { N: N, CON: CON, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
+  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
 })();
 if (typeof module !== 'undefined') module.exports = Shanghai;

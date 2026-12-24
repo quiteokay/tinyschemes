@@ -298,7 +298,7 @@ var Shanghai = (function () {
   'use strict';
   var G = Golf, clone = G.clone, isAI = G.isAI, N = 7;
   // each round: sets of 3 or more (S), runs of 4 or more (R)
-  var CON = ['SS', 'SR', 'RR', 'SSS', 'SSR', 'SRR', 'RRR'], DEAL = 11, MAYI = 2, EXTRA = 2;
+  var CON = ['SS', 'SR', 'RR', 'SSS', 'SSR', 'SRR', 'RRR'], DEAL = [9, 9, 9, 9, 11, 11, 11], MAYI = 2, EXTRA = 2;
   // card id: deck * 54 + 0..51 (suit * 13 + rank, ace = 0), 52 and 53 are jokers
   function c54(id) { return id % 54; }
   function joker(id) { return id % 54 >= 52; }
@@ -335,7 +335,7 @@ var Shanghai = (function () {
   function deal(S) {
     S.hole++; S.phase = 'play'; S.n = 0; var n = S.seats.length, d = []; if (S.hole > 1) S.first = (S.first + 1) % n;
     for (var i = 0; i < (n > 4 ? 162 : 108); i++) d.push(i); G.shuffle(d, G.rng(G.hash(S.code + '/' + S.g + '/' + S.hole)));
-    S.hands = []; for (i = 0; i < n; i++) S.hands.push(d.splice(0, DEAL)); S.disc = [d.pop()]; S.deck = d;
+    S.hands = []; for (i = 0; i < n; i++) S.hands.push(d.splice(0, DEAL[S.hole - 1])); S.disc = [d.pop()]; S.deck = d;
     S.melds = []; S.down = S.hands.map(function () { return 0; }); S.buys = S.hands.map(function () { return 0; }); S.turn = S.first; S.need = 'draw'; S.want = 0; S.may = {}; S.tk = 0; S.from = -1; S.fresh = 1; S.rs = 0; S.out = -1; S.ready = {}; S.up = []; S.held = null; S.last = { t: 'deal' }; return S;
   }
   function settle(S) { if (S.phase === 'holeend' && S.seats.every(function (s, j) { return isAI(S, j) || S.ready[j]; })) return deal(S); return S; }
@@ -445,7 +445,7 @@ var Shanghai = (function () {
       return S.hole >= 1 && S.hole <= N && S.hands.length === n && S.scores.length === n && S.down.length === n && S.buys.length === n && S.turn >= 0 && S.turn < n && typeof S.may === 'object' && all.length === max && all.every(function (c) { return Number.isInteger(c) && c >= 0 && c < max && !used[c] && (used[c] = 1); }) && S.melds.every(function (m) { return (m.t === 'S' || m.t === 'R') && m.o >= 0 && m.o < n; });
     } catch (e) { return false; }
   }
-  return { N: N, CON: CON, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
+  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
 })();
 // Online play: a tiny MQTT client that talks to several free public relays at once.
 // Phones never connect to each other directly, so it works on any mix of Wi-Fi and mobile data.
@@ -504,7 +504,7 @@ var Net = (function () {
 })();
 (function () {
   'use strict';
-  var VERSION = '0.06', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
+  var VERSION = '0.07', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
   var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy'], gpa: ['Grandpa', 'hard'] };
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
@@ -910,7 +910,7 @@ var Net = (function () {
   function rulesSh() {
     var q = function (s) { return s.split(' ').map(function (x) { return x === '*' ? 52 : 'shdc'.indexOf(x[x.length - 1]) * 13 + RK.indexOf(x.slice(0, -1)); }); }, ex = function (s, t) { return '<div class="dwn"><span class="fan">' + q(s).map(function (x) { return pc(x, 'm'); }).join('') + '</span><div>' + t + '</div></div>'; };
     sheet('rules', head('Shanghai rules') + '<p>Seven rounds. In each one you lay down certain sets and runs, then get rid of your cards. The <b>lowest</b> total wins.</p>' + ex('7s 7h 7d', '<b>Set:</b> 3 or more of the same number') + ex('4h 5h 6h 7h', '<b>Run:</b> 4 or more in a row, same suit') + ex('Js Qs * As', '<b>Jokers</b> can be any card. At least half of each set or run must be real cards.') +
-      '<h3 style="font-size:23px;margin:16px 0 6px">The rounds</h3><table>' + X.CON.map(function (_, k) { return '<tr><td>Round ' + (k + 1) + '</td><td style="text-align:right">' + conText(k) + '</td></tr>'; }).join('') + '</table><p style="margin-top:12px">Everyone gets 11 cards each round. In round 7 you can only lay down when every card in your hand fits in your 3 runs. That ends the game, and everyone else counts all their cards.</p><p><b>Your turn:</b> take the top card from the deck or the discard pile. Then throw one card away.</p><p><b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. After that you can add cards to any set or run on the table, yours or anyone’s.</p>' +
+      '<h3 style="font-size:23px;margin:16px 0 6px">The rounds</h3><table>' + X.CON.map(function (_, k) { return '<tr><td>Round ' + (k + 1) + '</td><td>' + conText(k) + '</td><td style="text-align:right">' + X.DEAL[k] + ' cards</td></tr>'; }).join('') + '</table><p style="margin-top:12px">In round 7 you can only lay down when every card in your hand fits in your 3 runs. That ends the game, and everyone else counts all their cards.</p><p><b>Your turn:</b> take the top card from the deck or the discard pile. Then throw one card away.</p><p><b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. After that you can add cards to any set or run on the table, yours or anyone’s.</p>' +
       '<p><b>May I?</b> Want the discard when it isn’t your turn? Say “May I?” The player whose turn it is can always take it first. If they want the deck instead, they wait a few seconds so others can ask. Then you get it plus 2 extra cards from the deck. You can do this twice each round, until you lay down. If two people ask, the next in turn order gets it.</p><p><b>The end of a round:</b> when someone has no cards left. You can’t throw away your last card: it has to go on the table. If it doesn’t fit, your turn ends and you try again next time. Everyone else adds up the cards in their hand.</p><table><tr><td>2 to 9</td><td style="text-align:right">5 points</td></tr><tr><td>10, jack, queen, king</td><td style="text-align:right">10 points</td></tr><tr><td>Ace (high or low)</td><td style="text-align:right">25 points</td></tr><tr><td>Joker</td><td style="text-align:right">50 points</td></tr></table><p style="margin-top:12px">Two decks with jokers, or three decks for five or six players.</p><button class="btn" data-a="tut" data-g="shanghai">Show me with the tutorial</button>');
   }
   function qc(s) { return s === '*' ? 52 : 'shdc'.indexOf(s[s.length - 1]) * 13 + RK.indexOf(s.slice(0, -1)); }
@@ -933,7 +933,7 @@ var Net = (function () {
   function tutLay(f) { var c = T.hands[0].filter(f)[0], o = c === undefined ? [] : ['h' + c]; T.melds.forEach(function (m, k) { if (c !== undefined && X.fits(m, c)) o.push('m' + k); }); return o; }
   function tutShState() {
     var S = X.lobby('TUTR.s', me.k, me.name); S.seats.push({ k: 'gma', name: 'Grandma', ai: 'easy' }, { k: 'gpa', name: 'Grandpa', ai: 'hard' }); S = X.start(S); S.tut = 1; S.turn = S.first = 0; S.buys = [0, 2, 2]; S.last = {};
-    S.hands = ['Kh Ks Kd 7c 7h 4s 5s 9d 2c Jh 6d', '7s 3s 8c 10h Ah 6c 9s 4d Qd 2h Jc', '10d 5c 8h Jd 3c 9h As 6h Qs 4c 2s'].map(function (h) { return h.split(' ').map(qc); }); S.disc = [qc('8d')];
+    S.hands = ['Kh Ks Kd 7c 7h 4s 5s 9d 2c', '7s 3s 8c 10h Ah 6c 9s 4d Qd', '10d 5c 8h Jd 3c 9h As 6h Qs'].map(function (h) { return h.split(' ').map(qc); }); S.disc = [qc('8d')];
     S.deck = '9c 5h 10s 6s Ac Kc 2d 3h * 4h Qc'.split(' ').map(qc); return S;
   }
 
