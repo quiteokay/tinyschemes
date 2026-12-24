@@ -34,12 +34,23 @@ var Shanghai = (function () {
   }
 
   function layable(S, id) { for (var i = 0; i < S.melds.length; i++) if (fits(S.melds[i], id)) return i; return -1; }
-  // a joker inside a run can be taken by playing the real card it stands for. It then has to go onto another set or run.
+  // a joker inside a run can be taken by playing the real card it stands for. It then has to go straight back onto a set or run, the same one included.
   function jokerAt(m, id) { if (!m || m.t !== 'R' || joker(id) || suit(id) !== m.s) return -1; var v = rank(id) + 1, a = v - m.lo; if (a >= 0 && a < m.c.length && joker(m.c[a])) return a; a = 14 - m.lo; return v === 1 && a < m.c.length && joker(m.c[a]) ? a : -1; }
-  function homes(S, k) { var o = []; S.melds.forEach(function (m, i) { if (i !== k && fits(m, 52)) o.push(i); }); return o; }
-  function swapable(S, id) { for (var i = 0; i < S.melds.length; i++) if (jokerAt(S.melds[i], id) >= 0) { var h = homes(S, i); if (h.length) return { m: i, to: h[0] }; } return null; }
-  function playable(S, id) { return layable(S, id) >= 0 || !!swapable(S, id); }
-  function put(M, id) { if (fits(M, id) > 0) M.c.push(id); else { M.c.unshift(id); M.lo--; } }
+  // the run once the real card has replaced its joker
+  function filled(m, id) { var n = clone(m); n.c[jokerAt(m, id)] = id; return n; }
+  // ends of a set or run that can take a joker: 1 = end, -1 = front
+  function ends(m) { var f = fits(m, 52); if (!f) return []; return m.t === 'R' && f > 0 && m.lo > 1 ? [1, -1] : [f]; }
+  // where a joker taken from run k can go: [set or run, end]
+  function homes(S, k, id) { var o = []; S.melds.forEach(function (m, i) { ends(i === k ? filled(m, id) : m).forEach(function (e) { o.push([i, e]); }); }); return o; }
+  function swapable(S, id) { return S.melds.some(function (m, i) { return jokerAt(m, id) >= 0 && homes(S, i, id).length > 0; }); }
+  function playable(S, id) { return layable(S, id) >= 0 || swapable(S, id); }
+  function put(M, id, e) { if ((e || fits(M, id)) > 0) M.c.push(id); else { M.c.unshift(id); M.lo--; } }
+  // every legal way to get this card from the hand onto the table right now
+  function ways(S, i, c) {
+    var o = [], add = function (a) { if (act(S, i, a)) o.push(a); };
+    S.melds.forEach(function (m, z) { if (joker(c)) ends(m).forEach(function (e) { add({ t: 'lay', c: c, m: z, e: e }); }); else if (fits(m, c)) add({ t: 'lay', c: c, m: z }); });
+    S.melds.forEach(function (m, z) { if (jokerAt(m, c) >= 0) homes(S, z, c).forEach(function (h) { add({ t: 'swap', c: c, m: z, to: h[0], e: h[1] }); }); }); return o;
+  }
   // the last moves, so everyone can look back at what happened
   function note(S, s, a, c) { S.log = (S.log || []).concat([c === undefined ? [s, a] : [s, a, c]]).slice(-40); }
   // A turn ends with a discard or by going out, and the last card can't be thrown away.
@@ -85,10 +96,10 @@ var Shanghai = (function () {
     // only for games saved before the rule above
     if (a.t === 'keep') { if (!stuck(S, seat)) return null; S.tk++; S.fresh = S.disc.length ? 1 : 0; S.may = {}; S.want = 0; S.need = 'draw'; S.last = { t: 'keep', s: seat }; S.turn = (seat + 1) % n; return S; }
     i = h.indexOf(a.c); if (i < 0) return null;
-    if (a.t === 'lay') { var M = S.melds[a.m], f; if (!S.down[seat] || !M || !(f = fits(M, a.c))) return null; h.splice(i, 1); put(M, a.c); S.last = { t: 'lay', s: seat, c: a.c, m: a.m }; note(S, seat, 'lay', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat); }
+    if (a.t === 'lay') { var M = S.melds[a.m], f; if (!S.down[seat] || !M || !(f = fits(M, a.c))) return null; h.splice(i, 1); if (a.e && (!joker(a.c) || ends(M).indexOf(a.e) < 0)) return null; put(M, a.c, a.e); S.last = { t: 'lay', s: seat, c: a.c, m: a.m }; note(S, seat, 'lay', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat); }
     if (a.t === 'swap') {
-      var A = S.melds[a.m], Z = S.melds[a.to], at = jokerAt(A, a.c); if (!S.down[seat] || !Z || a.m === a.to || at < 0 || !fits(Z, 52)) return null;
-      h.splice(i, 1); var J = A.c[at]; A.c[at] = a.c; put(Z, J); S.last = { t: 'swap', s: seat, c: a.c, m: a.m, to: a.to }; note(S, seat, 'swap', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat);
+      var A = S.melds[a.m], Z = S.melds[a.to], at = jokerAt(A, a.c); if (!S.down[seat] || !Z || at < 0 || !ends(a.m === a.to ? filled(A, a.c) : Z).some(function (e) { return !a.e || a.e === e; })) return null;
+      h.splice(i, 1); var J = A.c[at]; A.c[at] = a.c; put(Z, J, a.e); S.last = { t: 'swap', s: seat, c: a.c, m: a.m, to: a.to }; note(S, seat, 'swap', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat);
     }
     if (a.t === 'toss') { if (h.length < 2) return null; h.splice(i, 1); S.disc.push(a.c); S.tk++; S.from = seat; S.fresh = 1; S.may = {}; S.want = 0; S.last = { t: 'toss', s: seat, c: a.c }; note(S, seat, 'toss', a.c); S.need = 'draw'; S.turn = (seat + 1) % n; return S; }
     return null;
@@ -147,7 +158,7 @@ var Shanghai = (function () {
     var lv = S.seats[j].ai || 'hard'; if (lv === 'easy') return r() < .3; var low = S.hands.some(function (x, i) { return i !== j && S.down[i] && x.length < 4; }); return a >= 2 && !low || b === 0;
   }
   // a legal way to get this card onto the table, or null
-  function play(S, i, c) { for (var z = 0; z < S.melds.length; z++) if (fits(S.melds[z], c)) { var a = { t: 'lay', c: c, m: z }; if (act(S, i, a)) return a; } var w = swapable(S, c); if (w) { w = { t: 'swap', c: c, m: w.m, to: w.to }; if (act(S, i, w)) return w; } return null; }
+  function play(S, i, c) { return ways(S, i, c)[0] || null; }
   function think(S, i) {
     var h = S.hands[i], con = CON[S.hole - 1], easy = S.seats[i].ai === 'easy', r = G.rng(G.hash([S.code, S.g, S.hole, S.n, i, 'sh'])), k;
     if (S.need === 'draw') {
@@ -177,6 +188,6 @@ var Shanghai = (function () {
       return S.hole >= 1 && S.hole <= N && S.hands.length === n && S.scores.length === n && S.down.length === n && S.buys.length === n && S.turn >= 0 && S.turn < n && typeof S.may === 'object' && all.length === max && all.every(function (c) { return Number.isInteger(c) && c >= 0 && c < max && !used[c] && (used[c] = 1); }) && S.melds.every(function (m) { return (m.t === 'S' || m.t === 'R') && m.o >= 0 && m.o < n; });
     } catch (e) { return false; }
   }
-  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, plan: plan, stuck: stuck, layable: layable, jokerAt: jokerAt, homes: homes, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
+  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, plan: plan, stuck: stuck, layable: layable, jokerAt: jokerAt, ways: ways, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
 })();
 if (typeof module !== 'undefined') module.exports = Shanghai;

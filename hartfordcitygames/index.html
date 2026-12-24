@@ -9,7 +9,7 @@
 <meta property="og:title" content="Hartford City Games"><meta property="og:description" content="Card games for family and friends: Golf and Shanghai."><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><meta property="og:type" content="website">
 <meta name="theme-color" content="#2b7d50">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HC Games">
-<link rel="apple-touch-icon" href="/hartfordcitygames/img/icon-180.png?v=0.11"><link rel="icon" href="/hartfordcitygames/img/icon-192.png?v=0.11"><link rel="manifest" href="/hartfordcitygames/app.webmanifest">
+<link rel="apple-touch-icon" href="/hartfordcitygames/img/icon-180.png?v=0.12"><link rel="icon" href="/hartfordcitygames/img/icon-192.png?v=0.12"><link rel="manifest" href="/hartfordcitygames/app.webmanifest">
 <style>@font-face{font-family:Baloo;font-weight:800;src:url(/hartfordcitygames/fonts/baloo-800.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Nun;font-weight:200 1000;src:url(/hartfordcitygames/fonts/nunito.woff2) format('woff2');font-display:swap}
 :root{--f:1;--ft:1;--bg:#2b7d50;--bg2:#23694324;--cream:#fff8e9;--ink:#27343b;--mut:#5b6a71;--pink:#d62e67;--gold:#ffc93c;--line:#e9dfca;--cw:80px;--ch:108px;--mw:16px;--mh:22px;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--drop:0px;--back:url(/hartfordcitygames/img/back-family.webp)}
@@ -131,6 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 /* the backs carry their own frame and rounded corners (a tenth of the width), so match them and add nothing */
 .card:not(.up):not(.none),.pc.bk0{border-radius:calc(var(--cw)*.1);background-color:transparent}.pc.bk0{border-radius:calc(var(--pw)*.1)}.mc:not(.up){border-radius:calc(var(--mw)*.1)}.bk img{border-radius:10%/7.143%;box-shadow:0 2px 5px rgba(0,0,0,.22)}.bk button{line-height:1.25}
 .sl.part{border:2px solid var(--gold);background:rgba(255,201,60,.14)}.sl .fan+small{margin-top:3px}
+#msg .cb{padding:5px 8px}#msg .cb .cn{box-shadow:none;margin:0}
 </style>
 </head>
 <body>
@@ -145,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
  </div></div>
  <div id="lobby" class="scr hid"><div class="scroll">
   <div class="hero" style="padding-bottom:10px"><button class="ic" data-a="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.300l2.1 2.100M16.6 16.600l2.1 2.100M5.3 18.700l2.1-2.100M16.6 7.400l2.1-2.1"/></svg></button><h1 style="font-size:44px" id="lname"></h1></div>
-  <div id="learn"></div><div class="panel"><div id="mode"></div><div id="seats"></div><div class="adds"><button id="adde" data-a="adde"><img class="av" alt="" src="/hartfordcitygames/img/av-gma.webp?v=0.11" style="width:48px;height:48px">+ Grandma Nancy<small>Easy</small></button><button id="addh" data-a="addh"><img class="av" alt="" src="/hartfordcitygames/img/av-gpa.webp?v=0.11" style="width:48px;height:48px">+ Grandpa Arlan<small>Hard</small></button><button id="adda" data-a="adda"><img class="av" alt="" src="/hartfordcitygames/img/av-dog.webp?v=0.11" style="width:48px;height:48px">+ Animal<small>Easy or hard</small></button></div></div>
+  <div id="learn"></div><div class="panel"><div id="mode"></div><div id="seats"></div><div class="adds"><button id="adde" data-a="adde"><img class="av" alt="" src="/hartfordcitygames/img/av-gma.webp?v=0.12" style="width:48px;height:48px">+ Grandma Nancy<small>Easy</small></button><button id="addh" data-a="addh"><img class="av" alt="" src="/hartfordcitygames/img/av-gpa.webp?v=0.12" style="width:48px;height:48px">+ Grandpa Arlan<small>Hard</small></button><button id="adda" data-a="adda"><img class="av" alt="" src="/hartfordcitygames/img/av-dog.webp?v=0.12" style="width:48px;height:48px">+ Animal<small>Easy or hard</small></button></div></div>
   <button class="btn" id="go" data-a="go">Tee off!</button>
   <div class="panel" style="margin-top:18px;text-align:center"><p id="wait" style="margin:0 0 8px"></p><div id="inv"><div style="font-size:calc(15px*var(--f));color:var(--mut)">Table code <span class="code" id="code"></span></div><button class="btn sec" data-a="invite" style="margin-top:12px">Send an invite</button></div></div>
   <button class="btn pl" data-a="leave" style="color:#fff">Back</button>
@@ -347,12 +348,23 @@ var Shanghai = (function () {
   }
 
   function layable(S, id) { for (var i = 0; i < S.melds.length; i++) if (fits(S.melds[i], id)) return i; return -1; }
-  // a joker inside a run can be taken by playing the real card it stands for. It then has to go onto another set or run.
+  // a joker inside a run can be taken by playing the real card it stands for. It then has to go straight back onto a set or run, the same one included.
   function jokerAt(m, id) { if (!m || m.t !== 'R' || joker(id) || suit(id) !== m.s) return -1; var v = rank(id) + 1, a = v - m.lo; if (a >= 0 && a < m.c.length && joker(m.c[a])) return a; a = 14 - m.lo; return v === 1 && a < m.c.length && joker(m.c[a]) ? a : -1; }
-  function homes(S, k) { var o = []; S.melds.forEach(function (m, i) { if (i !== k && fits(m, 52)) o.push(i); }); return o; }
-  function swapable(S, id) { for (var i = 0; i < S.melds.length; i++) if (jokerAt(S.melds[i], id) >= 0) { var h = homes(S, i); if (h.length) return { m: i, to: h[0] }; } return null; }
-  function playable(S, id) { return layable(S, id) >= 0 || !!swapable(S, id); }
-  function put(M, id) { if (fits(M, id) > 0) M.c.push(id); else { M.c.unshift(id); M.lo--; } }
+  // the run once the real card has replaced its joker
+  function filled(m, id) { var n = clone(m); n.c[jokerAt(m, id)] = id; return n; }
+  // ends of a set or run that can take a joker: 1 = end, -1 = front
+  function ends(m) { var f = fits(m, 52); if (!f) return []; return m.t === 'R' && f > 0 && m.lo > 1 ? [1, -1] : [f]; }
+  // where a joker taken from run k can go: [set or run, end]
+  function homes(S, k, id) { var o = []; S.melds.forEach(function (m, i) { ends(i === k ? filled(m, id) : m).forEach(function (e) { o.push([i, e]); }); }); return o; }
+  function swapable(S, id) { return S.melds.some(function (m, i) { return jokerAt(m, id) >= 0 && homes(S, i, id).length > 0; }); }
+  function playable(S, id) { return layable(S, id) >= 0 || swapable(S, id); }
+  function put(M, id, e) { if ((e || fits(M, id)) > 0) M.c.push(id); else { M.c.unshift(id); M.lo--; } }
+  // every legal way to get this card from the hand onto the table right now
+  function ways(S, i, c) {
+    var o = [], add = function (a) { if (act(S, i, a)) o.push(a); };
+    S.melds.forEach(function (m, z) { if (joker(c)) ends(m).forEach(function (e) { add({ t: 'lay', c: c, m: z, e: e }); }); else if (fits(m, c)) add({ t: 'lay', c: c, m: z }); });
+    S.melds.forEach(function (m, z) { if (jokerAt(m, c) >= 0) homes(S, z, c).forEach(function (h) { add({ t: 'swap', c: c, m: z, to: h[0], e: h[1] }); }); }); return o;
+  }
   // the last moves, so everyone can look back at what happened
   function note(S, s, a, c) { S.log = (S.log || []).concat([c === undefined ? [s, a] : [s, a, c]]).slice(-40); }
   // A turn ends with a discard or by going out, and the last card can't be thrown away.
@@ -398,10 +410,10 @@ var Shanghai = (function () {
     // only for games saved before the rule above
     if (a.t === 'keep') { if (!stuck(S, seat)) return null; S.tk++; S.fresh = S.disc.length ? 1 : 0; S.may = {}; S.want = 0; S.need = 'draw'; S.last = { t: 'keep', s: seat }; S.turn = (seat + 1) % n; return S; }
     i = h.indexOf(a.c); if (i < 0) return null;
-    if (a.t === 'lay') { var M = S.melds[a.m], f; if (!S.down[seat] || !M || !(f = fits(M, a.c))) return null; h.splice(i, 1); put(M, a.c); S.last = { t: 'lay', s: seat, c: a.c, m: a.m }; note(S, seat, 'lay', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat); }
+    if (a.t === 'lay') { var M = S.melds[a.m], f; if (!S.down[seat] || !M || !(f = fits(M, a.c))) return null; h.splice(i, 1); if (a.e && (!joker(a.c) || ends(M).indexOf(a.e) < 0)) return null; put(M, a.c, a.e); S.last = { t: 'lay', s: seat, c: a.c, m: a.m }; note(S, seat, 'lay', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat); }
     if (a.t === 'swap') {
-      var A = S.melds[a.m], Z = S.melds[a.to], at = jokerAt(A, a.c); if (!S.down[seat] || !Z || a.m === a.to || at < 0 || !fits(Z, 52)) return null;
-      h.splice(i, 1); var J = A.c[at]; A.c[at] = a.c; put(Z, J); S.last = { t: 'swap', s: seat, c: a.c, m: a.m, to: a.to }; note(S, seat, 'swap', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat);
+      var A = S.melds[a.m], Z = S.melds[a.to], at = jokerAt(A, a.c); if (!S.down[seat] || !Z || at < 0 || !ends(a.m === a.to ? filled(A, a.c) : Z).some(function (e) { return !a.e || a.e === e; })) return null;
+      h.splice(i, 1); var J = A.c[at]; A.c[at] = a.c; put(Z, J, a.e); S.last = { t: 'swap', s: seat, c: a.c, m: a.m, to: a.to }; note(S, seat, 'swap', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat);
     }
     if (a.t === 'toss') { if (h.length < 2) return null; h.splice(i, 1); S.disc.push(a.c); S.tk++; S.from = seat; S.fresh = 1; S.may = {}; S.want = 0; S.last = { t: 'toss', s: seat, c: a.c }; note(S, seat, 'toss', a.c); S.need = 'draw'; S.turn = (seat + 1) % n; return S; }
     return null;
@@ -460,7 +472,7 @@ var Shanghai = (function () {
     var lv = S.seats[j].ai || 'hard'; if (lv === 'easy') return r() < .3; var low = S.hands.some(function (x, i) { return i !== j && S.down[i] && x.length < 4; }); return a >= 2 && !low || b === 0;
   }
   // a legal way to get this card onto the table, or null
-  function play(S, i, c) { for (var z = 0; z < S.melds.length; z++) if (fits(S.melds[z], c)) { var a = { t: 'lay', c: c, m: z }; if (act(S, i, a)) return a; } var w = swapable(S, c); if (w) { w = { t: 'swap', c: c, m: w.m, to: w.to }; if (act(S, i, w)) return w; } return null; }
+  function play(S, i, c) { return ways(S, i, c)[0] || null; }
   function think(S, i) {
     var h = S.hands[i], con = CON[S.hole - 1], easy = S.seats[i].ai === 'easy', r = G.rng(G.hash([S.code, S.g, S.hole, S.n, i, 'sh'])), k;
     if (S.need === 'draw') {
@@ -490,7 +502,7 @@ var Shanghai = (function () {
       return S.hole >= 1 && S.hole <= N && S.hands.length === n && S.scores.length === n && S.down.length === n && S.buys.length === n && S.turn >= 0 && S.turn < n && typeof S.may === 'object' && all.length === max && all.every(function (c) { return Number.isInteger(c) && c >= 0 && c < max && !used[c] && (used[c] = 1); }) && S.melds.every(function (m) { return (m.t === 'S' || m.t === 'R') && m.o >= 0 && m.o < n; });
     } catch (e) { return false; }
   }
-  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, plan: plan, stuck: stuck, layable: layable, jokerAt: jokerAt, homes: homes, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
+  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, plan: plan, stuck: stuck, layable: layable, jokerAt: jokerAt, ways: ways, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
 })();
 // Online play: a tiny MQTT client that talks to several free public relays at once.
 // Phones never connect to each other directly, so it works on any mix of Wi-Fi and mobile data.
@@ -573,7 +585,7 @@ var I18N = (function () {
     'Your last card has to go on the table': 'Deine letzte Karte muss auf den Tisch', 'End turn': 'Zug beenden', 'Tap a set or run to add it, or the discard pile': 'Tippe auf einen Satz, eine Reihe oder die Ablage', 'Pick a card to add to the table or throw away': 'Wähle eine Karte zum Anlegen oder Ablegen', 'Lay down': 'Auslegen',
     'Every card has to be in a run. Add the rest, or throw one away': 'Jede Karte muss in eine Reihe. Füge den Rest hinzu oder lege eine ab', 'Tap the discard pile to throw it away': 'Tippe auf die Ablage, um sie abzulegen', 'Tap a box above to place these cards': 'Tippe oben auf ein Feld für diese Karten', 'Pick a card to throw away': 'Wähle eine Karte zum Ablegen',
     'Your last card wouldn’t fit anywhere, so you can’t lay down yet. Throw one away': 'Deine letzte Karte passt nirgends, darum geht Auslegen noch nicht. Lege eine ab',
-    'You get the joker! Tap another set or run to put it there': 'Du bekommst den Joker! Tippe auf einen anderen Satz oder eine andere Reihe', 'The joker has to go onto a different set or run': 'Der Joker muss an einen anderen Satz oder eine andere Reihe', 'The joker can’t go there. At least half must be real cards': 'Der Joker passt da nicht. Mindestens die Hälfte müssen echte Karten sein', 'To take a joker, first tap the real card in your hand that it stands for': 'Um einen Joker zu nehmen, tippe zuerst in deiner Hand auf die Karte, die er ersetzt', 'You can’t take that joker yet, because no other set or run can take it': 'Diesen Joker kannst du noch nicht nehmen, weil er an keinen anderen Satz und keine andere Reihe passt',
+    'You get the joker! Tap where to put it': 'Du bekommst den Joker! Tippe, wohin er soll', 'What should the joker be?': 'Was soll der Joker sein?', 'The joker can’t go there': 'Der Joker passt da nicht', 'To take a joker, first tap the real card in your hand that it stands for': 'Um einen Joker zu nehmen, tippe zuerst in deiner Hand auf die Karte, die er ersetzt', 'You can’t take that joker yet, because no set or run can take it': 'Diesen Joker kannst du noch nicht nehmen, weil er an keinen Satz und keine Reihe passt',
     'Recent moves': 'Letzte Züge', 'Show recent moves': 'Letzte Züge zeigen', 'Nothing yet this round.': 'In dieser Runde noch nichts.', 'drew from the deck': 'vom Stapel gezogen', 'laid down': 'ausgelegt',
     'Yes, you may! 2 extra cards for you': 'Ja, du darfst! 2 Extrakarten für dich', 'You’ll get a card in a moment': 'Du bekommst gleich eine Karte', 'You already have a new card': 'Du hast schon eine neue Karte', 'You can’t throw away your last card. It has to go on the table': 'Die letzte Karte darfst du nicht ablegen. Sie muss auf den Tisch',
     'Pick just one card to throw away': 'Wähle nur eine Karte zum Ablegen', 'First tap the card you want to throw away': 'Tippe zuerst auf die Karte, die du ablegen willst', 'Pick cards of the same number, then tap here. You can finish the set later': 'Wähle Karten mit gleicher Zahl und tippe dann hier. Fertig machen kannst du den Satz später', 'Pick cards of one suit, then tap here. You can finish the run later': 'Wähle Karten einer Farbe und tippe dann hier. Fertig machen kannst du die Reihe später', 'Set, not finished': 'Satz, noch offen', 'Run, not finished': 'Reihe, noch offen',
@@ -611,7 +623,7 @@ var I18N = (function () {
     '<b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. Drag cards to put your hand in any order, or into the boxes at the top to set them aside. After that you can add cards to any set or run on the table, yours or anyone’s.': '<b>Auslegen:</b> Hast du alles, was die Runde verlangt, lege es in deinem Zug aus. Danach kannst du an jeden Satz und jede Reihe auf dem Tisch anlegen, auch bei anderen. Deine Handkarten kannst du durch Ziehen beliebig ordnen oder oben in die Felder legen.',
     '<b>May I?</b> Want the discard when it isn’t your turn? Say “May I?” The player whose turn it is can always take it first. If they want the deck instead, they wait a few seconds so others can ask. Then you get it plus 2 extra cards from the deck. You can do this twice each round, until you lay down. If two people ask, the next in turn order gets it.': '<b>Darf ich?</b> Du willst die Ablage, bist aber nicht dran? Sag „Darf ich?“ Wer dran ist, darf sie immer zuerst nehmen. Will diese Person lieber vom Stapel ziehen, wartet sie ein paar Sekunden, damit andere fragen können. Dann bekommst du die Karte plus 2 Extrakarten vom Stapel. Das geht zweimal pro Runde, bis du ausgelegt hast. Fragen zwei, bekommt sie, wer als Nächstes dran ist.',
     '<b>The end of a round:</b> when someone has no cards left. Every turn ends by throwing a card away or by playing your very last card on the table. You can’t throw your last card away, so you can’t add cards if that leaves you with one that fits nowhere. Everyone else adds up the cards in their hand.': '<b>Ende der Runde:</b> wenn jemand keine Karten mehr hat. Jeder Zug endet damit, dass du eine Karte ablegst oder deine allerletzte Karte auf dem Tisch anlegst. Die letzte Karte darfst du nicht ablegen. Darum darfst du nicht anlegen, wenn dir dann nur eine Karte bleibt, die nirgends passt. Alle anderen zählen ihre Handkarten.',
-    '<b>Taking a joker:</b> once you’re down, you can take a joker out of any run on the table by playing the real card it stands for. The joker must go straight onto a different set or run.': '<b>Einen Joker nehmen:</b> Hast du ausgelegt, kannst du einen Joker aus jeder Reihe auf dem Tisch nehmen. Lege dafür die echte Karte hin, die er ersetzt. Der Joker muss sofort an einen anderen Satz oder eine andere Reihe.',
+    '<b>Taking a joker:</b> once you’re down, you can take a joker out of any run on the table by playing the real card it stands for. The joker must go straight back onto a set or run. It can even move to the end of the same run.': '<b>Einen Joker nehmen:</b> Hast du ausgelegt, kannst du einen Joker aus jeder Reihe auf dem Tisch nehmen. Lege dafür die echte Karte hin, die er ersetzt. Der Joker muss sofort wieder an einen Satz oder eine Reihe. Er darf auch ans Ende derselben Reihe.',
     // Golf rules
     'Nine holes. The <b>lowest</b> total score wins, just like real golf.': 'Neun Löcher. Die <b>niedrigste</b> Gesamtzahl gewinnt, wie beim echten Golf.', '<b>To start,</b> everyone gets 8 hidden cards in two rows of four and turns over any two.': '<b>Zu Beginn</b> bekommen alle 8 verdeckte Karten in zwei Viererreihen und drehen zwei davon um.', '<b>On your turn,</b> take the top card from the deck or the discard pile:': '<b>In deinem Zug</b> nimmst du die oberste Karte vom Stapel oder von der Ablage:',
     '<b>The end:</b> when someone has all 8 cards showing, everyone else gets one last turn. Then all cards are turned over and counted.': '<b>Das Ende:</b> Hat jemand alle 8 Karten offen, haben alle anderen noch einen Zug. Dann werden alle Karten umgedreht und gezählt.', '<b>Every card counts its number.</b> This is 18.': '<b>Jede Karte zählt ihre Zahl.</b> Das sind 18.', '<b>Pair in a column: 0.</b> Two matching cards, one above the other, cancel out.': '<b>Paar in einer Spalte: 0.</b> Zwei gleiche Karten übereinander heben sich auf.',
@@ -685,7 +697,7 @@ var I18N = (function () {
 })();
 (function () {
   'use strict';
-  var VERSION = '0.11', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
+  var VERSION = '0.12', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
   var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy', 'Grandma Nancy'], gpa: ['Grandpa', 'hard', 'Grandpa Arlan'] };
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
@@ -1005,7 +1017,7 @@ var I18N = (function () {
   // ================================================================ Shanghai table
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SU = ['spades', 'hearts', 'diamonds', 'clubs'], SUG = ['♠\uFE0E', '♥\uFE0E', '♦\uFE0E', '♣\uFE0E'];
   var COURT = { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'gpa'] };
-  var jk = null, pickd = [], staged = {}, stKey = '', fresh = {}, X = Shanghai;
+  var jk = null, jk2 = null, pickd = [], staged = {}, stKey = '', fresh = {}, X = Shanghai;
   function isSh(S) { return !!S && S.game === 'shanghai'; }
   function cname(c) { return X.joker(c) ? 'joker' : RK[X.rank(c)] + SUG[X.suit(c)]; }
   function pc(c, cl, at) { // a playing card
@@ -1035,7 +1047,7 @@ var I18N = (function () {
   function last7() { return T.hole === X.N; }
   function allIn() { var m = stagedAll(); return m && last7() && m.reduce(function (a, c) { return a + c.length; }, 0) !== T.hands[mySeat()].length ? null : m && X.act(T, mySeat(), { t: 'down', m: m }) ? m : null; }
   function tidy(i) { // forget picked and placed cards that are no longer in the hand
-    var key = T.code + T.g + '/' + T.hole; if (key !== stKey) { stKey = key; staged = {}; pickd = []; fresh = {}; } var h = T.hands[i]; if (jk && (T.turn !== i || T.need !== 'play' || T.phase !== 'play' || h.indexOf(jk.c) < 0)) jk = null; pickd = pickd.filter(function (c) { return h.indexOf(c) >= 0; });
+    var key = T.code + T.g + '/' + T.hole; if (key !== stKey) { stKey = key; staged = {}; pickd = []; fresh = {}; } var h = T.hands[i]; if (jk && (T.turn !== i || T.need !== 'play' || T.phase !== 'play' || h.indexOf(jk.c) < 0)) jk = null; if (jk2 && (T.turn !== i || T.need !== 'play' || T.phase !== 'play' || h.indexOf(jk2[0].c) < 0)) jk2 = null; pickd = pickd.filter(function (c) { return h.indexOf(c) >= 0; });
     if (mine()) { var l = ord.l.filter(function (c) { return h.indexOf(c) >= 0; }); h.forEach(function (c) { if (l.indexOf(c) < 0) l.push(c); }); if (l.join() !== ord.l.join()) { ord.l = l; keepOrd(); } }
     for (var k in staged) if (T.down[i] || !staged[k].every(function (c) { return h.indexOf(c) >= 0; })) delete staged[k];
   }
@@ -1072,7 +1084,7 @@ var I18N = (function () {
     var op = ''; for (var d = 1; d < N; d++) { var j = (i + d) % N, s = S.seats[j]; op += '<div class="so' + (S.phase === 'play' && S.turn === j ? ' on' : '') + (!s.ai && away(s.k) ? ' away' : '') + '"><div class="a" data-r="o' + j + '">' + av(s.k) + '<em>' + S.hands[j].length + '</em>' + (S.down[j] ? '<u>✓</u>' : '') + '</div><b>' + esc(s.name) + '</b><small>' + G.total(S, j) + ' points</small></div>'; }
     paint($('opps'), op);
     var top = S.disc[S.disc.length - 1], one = act2 && pickd.length === 1, may = on && X.canMay(S, i) && S.may[i] === undefined;
-    var homes = jk ? X.homes(S, jk.m) : [], fit = jk ? S.melds.map(function (_, k) { return homes.indexOf(k) >= 0; }) : act2 && down && pickd.length ? S.melds.map(function (m) { return pickd.some(function (x) { return X.fits(m, x) && X.act(S, i, { t: 'lay', c: x, m: S.melds.indexOf(m) }) || X.jokerAt(m, x) >= 0 && X.homes(S, S.melds.indexOf(m)).length; }); }) : [];
+    var fit = S.melds.map(function (_, k) { return !!(act2 && down) && (jk ? ways(jk.c).some(function (w) { return w.t === 'swap' && w.m === jk.m && w.to === k; }) : pickd.some(function (x) { return ways(x).some(function (w) { return w.m === k; }); })); });
     var slots = down ? '<div class="dn"><b>You’re down!</b>Add cards to any set or run.</div>' : '<div class="ct">You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</div><div class="sls">' + c.split('').map(function (t, k) { var g = staged[k]; return '<button class="sl' + (g ? made(k, g) ? ' ok' : ' part' : '') + (!g && pickd.length > 1 ? ' glow' : '') + '" data-a="slot" data-i="' + k + '">' + (g ? '<span class="fan">' + shown(k, g).map(function (x) { return pc(x, 'm'); }).join('') + '</span>' + (made(k, g) ? '' : '<small>' + (t === 'S' ? 'Set' : 'Run') + ', not finished</small>') : (t === 'S' ? 'Set<small>3 the same</small>' : 'Run<small>4 in a row</small>')) + '</button>'; }).join('') + '</div>';
     paint($('mid'), '<div class="sp"><div class="pile">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', drawing ? 'glow' : '') + '<div class="lb">Deck</div></div><div class="pile">' + (top === undefined ? '<div class="pc none" data-r="disc" data-a="disc"></div>' : pc(top, taking || (one && S.hands[i].length > 1) || may ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile"')) + '<div class="lb">Discard</div></div><div class="con">' + slots + '</div></div>' +
       (tut ? '' : recent()) + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') : '<p>Sets and runs on the table show up here</p>') + '</div>');
@@ -1081,6 +1093,13 @@ var I18N = (function () {
     msgSh(); layout(); if (from) animSh(prev, from, i); if (tut) tutGlow();
     if (prev && prev !== S && yours && S.need === 'draw' && !S.want && prev.turn !== S.turn) setTimeout(function () { sfx('turn'); }, 420);
     after(prev);
+  }
+  function ways(c) { return X.ways(T, mySeat(), c); }
+  function stands(m, id, e) { var v = e > 0 ? m.lo + m.c.length : m.lo - 1; return RK[(v - 1) % 13] + SUG[m.s]; } // the card a joker would become at that end
+  // do it, or ask which end of the run the joker should go on
+  function go2(w) {
+    jk2 = null; if (!w.length) return; var a = w[0]; if (w.length === 1) { jk = null; return moveSh(a); }
+    jk2 = w; draw();
   }
   // ---- what just happened: moves grouped by turn, newest first
   function turns() { var g = [], L = (T && T.log) || []; L.forEach(function (e) { var p = g[g.length - 1]; if (!p || p.s !== e[0] || p.end || e[1] === 'may') g.push(p = { s: e[0], a: [] }); p.a.push(e); if (e[1] === 'toss' || e[1] === 'may') p.end = 1; }); return g.reverse(); }
@@ -1104,7 +1123,8 @@ var I18N = (function () {
       else if (S.need === 'draw') { mine = S.want < 2; if (S.want === 1 && !S.tut) bar = '<s style="animation-duration:' + waitS(S) + 's;animation-delay:-' + Math.max(0, (Date.now() - tkAt) / 1000).toFixed(1) + 's"></s>'; t = S.want === 1 && S.fresh ? 'Drawing soon, if nobody says “May I?” Or take the discard' : S.want ? 'One moment…' : 'Your turn: tap the deck' + (S.fresh ? ' or the discard pile' : ''); }
       else {
         mine = true; if (S.hands[i].length === 1) { t = 'Your last card has to go on the table'; if (X.stuck(S, i)) h = '<button data-a="keep">End turn</button>'; }
-        else if (jk) { t = 'You get the joker! Tap another set or run to put it there'; h = '<button data-a="jkno">Cancel</button>'; }
+        else if (jk2) { t = 'What should the joker be?'; h = jk2.map(function (w, n) { var M = S.melds[w.t === 'swap' ? w.to : w.m]; return '<button class="cb" data-a="jkend" data-i="' + n + '">' + rich(stands(M, 0, w.e)) + '</button>'; }).join(''); }
+        else if (jk) { t = 'You get the joker! Tap where to put it'; h = '<button data-a="jkno">Cancel</button>'; }
         else if (S.down[i]) t = pickd.length ? 'Tap a set or run to add it, or the discard pile' : 'Pick a card to add to the table or throw away';
         else if (allIn() || (get('hints', true) && !pickd.length && X.plan(S, i))) { t = 'You have ' + conText(S.hole - 1) + '!'; h = '<button class="go" data-a="laydown">Lay down</button>'; }
         else if (stagedAll() || (get('hints', true) && !pickd.length && !last7() && X.ready(S.hands[i], con()))) t = last7() ? 'Every card has to be in a run. Add the rest, or throw one away' : 'Your last card wouldn’t fit anywhere, so you can’t lay down yet. Throw one away';
@@ -1144,7 +1164,7 @@ var I18N = (function () {
   function moveSh(a) { if (tut) return tutAct(a); return act(a); }
   function tapSh(a, b) {
     var S = T, i = mySeat(), yours = S.phase === 'play' && S.turn === i, c = +b.dataset.c, k = +b.dataset.i; if (paused() || S.phase !== 'play') return;
-    if (a === 'hc') { if (Date.now() - dragEnd < 350) return; jk = null; var at = pickd.indexOf(c); if (at >= 0) pickd.splice(at, 1); else { if (yours && S.need === 'play' && S.down[i]) pickd = []; pickd.push(c); } return draw(); }
+    if (a === 'hc') { if (Date.now() - dragEnd < 350) return; jk = jk2 = null; var at = pickd.indexOf(c); if (at >= 0) pickd.splice(at, 1); else { if (yours && S.need === 'play' && S.down[i]) pickd = []; pickd.push(c); } return draw(); }
     if (a === 'deck') { if (yours && S.need === 'draw' && !S.want) moveSh({ t: 'deck' }); else toast(!yours ? 'It’s ' + S.seats[S.turn].name + '’s turn' : S.want ? 'You’ll get a card in a moment' : 'You already have a new card'); return; }
     if (a === 'mayi' || (a === 'disc' && !yours && X.canMay(S, i) && S.may[i] === undefined)) return moveSh({ t: 'may' }); if (a === 'nope') return moveSh({ t: 'pass' });
     if (a === 'disc') {
@@ -1152,25 +1172,29 @@ var I18N = (function () {
       if (S.hands[i].length === 1) return toast('You can’t throw away your last card. It has to go on the table', 3200);
       if (pickd.length !== 1) return toast(pickd.length ? 'Pick just one card to throw away' : 'First tap the card you want to throw away'); return moveSh({ t: 'toss', c: pickd[0] });
     }
-    if (a === 'jkno') { jk = null; return draw(); }
+    if (a === 'jkno') { jk = jk2 = null; return draw(); }
+    if (a === 'jkend') { var pickw = jk2 && jk2[k]; jk = jk2 = null; if (pickw) moveSh(pickw); return; }
     if (a === 'keep') { if (yours) moveSh({ t: 'keep' }); return; }
     if (a === 'slot') {
       if (!pickd.length) { if (staged[k]) { delete staged[k]; draw(); } else toast(con()[k] === 'S' ? 'Pick cards of the same number, then tap here. You can finish the set later' : 'Pick cards of one suit, then tap here. You can finish the run later', 3400); return; }
       if (park(k, pickd)) draw(); return;
     }
-    if (a === 'meld') { if (!yours || S.need !== 'play') return; if (!S.down[i]) return toast('Lay down your own ' + conText(S.hole - 1) + ' first'); if (jk) { if (k === jk.m) return toast('The joker has to go onto a different set or run'); if (X.homes(S, jk.m).indexOf(k) < 0) return toast('The joker can’t go there. At least half must be real cards'); var J = jk; jk = null; return moveSh({ t: 'swap', c: J.c, m: J.m, to: k }); }
-      if (!pickd.length) return toast(S.melds[k].c.some(X.joker) && S.melds[k].t === 'R' ? 'To take a joker, first tap the real card in your hand that it stands for' : 'First tap a card in your hand', 3400); var sw = X.jokerAt(S.melds[k], pickd[0]) >= 0;
-      if (!X.fits(S.melds[k], pickd[0]) && sw) {
-        var hm = X.homes(S, k); if (!hm.length) return toast('You can’t take that joker yet, because no other set or run can take it', 3600);
-        if (X.act(S, i, { t: 'swap', c: pickd[0], m: k, to: hm[0] })) { jk = { c: pickd[0], m: k }; sfx('put'); return draw(); }
-      } else if (!X.fits(S.melds[k], pickd[0])) return toast('That card doesn’t fit there'); if (sw || !X.act(S, i, { t: 'lay', c: pickd[0], m: k })) return toast('Then your last card, the ' + cname(S.hands[i].filter(function (x) { return x !== pickd[0]; })[0]) + ', would fit nowhere. Throw it away and keep this one', 4500); return moveSh({ t: 'lay', c: pickd[0], m: k }); }
+    if (a === 'meld') { if (!yours || S.need !== 'play') return; if (!S.down[i]) return toast('Lay down your own ' + conText(S.hole - 1) + ' first'); jk2 = null; if (jk) { var to = ways(jk.c).filter(function (w) { return w.t === 'swap' && w.m === jk.m && w.to === k; }); return to.length ? go2(to) : toast('The joker can’t go there'); }
+      if (!pickd.length) return toast(S.melds[k].c.some(X.joker) && S.melds[k].t === 'R' ? 'To take a joker, first tap the real card in your hand that it stands for' : 'First tap a card in your hand', 3400);
+      var w = ways(pickd[0]).filter(function (x) { return x.m === k; }), sw = X.jokerAt(S.melds[k], pickd[0]) >= 0;
+      if (w.length && w[0].t === 'swap') { jk = { c: pickd[0], m: k }; sfx('put'); return draw(); }
+      if (w.length) return go2(w);
+      if (!sw && !X.fits(S.melds[k], pickd[0])) return toast('That card doesn’t fit there');
+      if (S.hands[i].length !== 2) return toast('You can’t take that joker yet, because no set or run can take it', 3600);
+      return toast('Then your last card, the ' + cname(S.hands[i].filter(function (x) { return x !== pickd[0]; })[0]) + ', would fit nowhere. Throw it away and keep this one', 4500);
+    }
     if (a === 'laydown') { var m = allIn() || X.plan(S, i); if (!m) return; tapSh.m = m; sheet('down', '<h2>Lay these down?</h2>' + m.map(function (q, n) { return '<div class="dwn"><b>' + (con()[n] === 'S' ? 'Set' : 'Run') + '</b><span class="fan">' + (con()[n] === 'S' ? X.asSet(q) : X.asRun(q)).c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') + '<p style="font-size:calc(15px*var(--f));color:var(--mut);margin:12px 0 0">' + (last7() ? 'That’s all your cards, so this ends the game!' : 'Once you’re down you can add more cards to any set or run, but you can’t say “May I?” this round.') + '</p><button class="btn" data-a="downok">Lay down</button><button class="btn pl" data-a="close">Let me choose myself</button>'); return; }
     if (a === 'downok') { closeSheet(); return moveSh({ t: 'down', m: tapSh.m }); }
   }
   function rulesSh() {
     var q = function (s) { return s.split(' ').map(function (x) { return x === '*' ? 52 : 'shdc'.indexOf(x[x.length - 1]) * 13 + RK.indexOf(x.slice(0, -1)); }); }, ex = function (s, t) { return '<div class="dwn"><span class="fan">' + q(s).map(function (x) { return pc(x, 'm'); }).join('') + '</span><div>' + t + '</div></div>'; };
     sheet('rules', head('Shanghai rules') + '<p>Seven rounds. In each one you lay down certain sets and runs, then get rid of your cards. The <b>lowest</b> total wins.</p>' + ex('7s 7h 7d', '<b>Set:</b> 3 or more of the same number') + ex('4h 5h 6h 7h', '<b>Run:</b> 4 or more in a row, same suit') + ex('Js Qs * As', '<b>Jokers</b> can be any card. At least half of each set or run must be real cards.') +
-      '<h3 style="font-size:calc(23px*var(--f));margin:16px 0 6px">The rounds</h3><table>' + X.CON.map(function (_, k) { return '<tr><td>Round ' + (k + 1) + '</td><td>' + conText(k) + '</td><td style="text-align:right">' + X.DEAL[k] + ' cards</td></tr>'; }).join('') + '</table><p style="margin-top:12px">In round 7 you can only lay down when every card in your hand fits in your 3 runs. That ends the game, and everyone else counts all their cards.</p><p><b>Your turn:</b> take the top card from the deck or the discard pile. Then throw one card away.</p><p><b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. Drag cards to put your hand in any order, or into the boxes at the top to set them aside. After that you can add cards to any set or run on the table, yours or anyone’s.</p><p><b>Taking a joker:</b> once you’re down, you can take a joker out of any run on the table by playing the real card it stands for. The joker must go straight onto a different set or run.</p>' +
+      '<h3 style="font-size:calc(23px*var(--f));margin:16px 0 6px">The rounds</h3><table>' + X.CON.map(function (_, k) { return '<tr><td>Round ' + (k + 1) + '</td><td>' + conText(k) + '</td><td style="text-align:right">' + X.DEAL[k] + ' cards</td></tr>'; }).join('') + '</table><p style="margin-top:12px">In round 7 you can only lay down when every card in your hand fits in your 3 runs. That ends the game, and everyone else counts all their cards.</p><p><b>Your turn:</b> take the top card from the deck or the discard pile. Then throw one card away.</p><p><b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. Drag cards to put your hand in any order, or into the boxes at the top to set them aside. After that you can add cards to any set or run on the table, yours or anyone’s.</p><p><b>Taking a joker:</b> once you’re down, you can take a joker out of any run on the table by playing the real card it stands for. The joker must go straight back onto a set or run. It can even move to the end of the same run.</p>' +
       '<p><b>May I?</b> Want the discard when it isn’t your turn? Say “May I?” The player whose turn it is can always take it first. If they want the deck instead, they wait a few seconds so others can ask. Then you get it plus 2 extra cards from the deck. You can do this twice each round, until you lay down. If two people ask, the next in turn order gets it.</p><p><b>The end of a round:</b> when someone has no cards left. Every turn ends by throwing a card away or by playing your very last card on the table. You can’t throw your last card away, so you can’t add cards if that leaves you with one that fits nowhere. Everyone else adds up the cards in their hand.</p><table><tr><td>2 to 9</td><td style="text-align:right">5 points</td></tr><tr><td>10, jack, queen, king</td><td style="text-align:right">10 points</td></tr><tr><td>Ace (high or low)</td><td style="text-align:right">25 points</td></tr><tr><td>Joker</td><td style="text-align:right">50 points</td></tr></table><p style="margin-top:12px">Two decks with jokers, or three decks for five or six players.</p><button class="btn" data-a="tut" data-g="shanghai">Show me with the tutorial</button>');
   }
   function qc(s) { return s === '*' ? 52 : 'shdc'.indexOf(s[s.length - 1]) * 13 + RK.indexOf(s.slice(0, -1)); }
@@ -1350,7 +1374,7 @@ var I18N = (function () {
   // ---------------------------------------------------------------- taps
   document.addEventListener(tap, function (e) {
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; $('toast').classList.remove('on'); var a = b.dataset.a, S;
-    if (/^(deck|disc|hc|keep|jkno|slot|meld|mayi|nope|laydown|downok)$/.test(a) && isSh(T)) return tapSh(a, b);
+    if (/^(deck|disc|hc|keep|jkno|jkend|slot|meld|mayi|nope|laydown|downok)$/.test(a) && isSh(T)) return tapSh(a, b);
     if (a === 'deck' || a === 'disc' || a === 'card') {
       if (!T || paused()) return; S = T; var i = mySeat(), p = +b.dataset.p, mv = null;
       if (S.phase === 'tee') { if (a === 'card') mv = { t: 'flip', p: p }; } else if (S.phase === 'play' && S.turn === i) mv = S.need === 'src' ? (a === 'deck' ? { t: 'draw' } : a === 'disc' ? { t: 'take' } : null) : S.need === 'card' ? (a === 'card' ? { t: 'put', p: p } : a === 'disc' ? { t: 'toss' } : null) : a === 'card' ? { t: 'turn', p: p } : null;

@@ -119,3 +119,4 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 /* the backs carry their own frame and rounded corners (a tenth of the width), so match them and add nothing */
 .card:not(.up):not(.none),.pc.bk0{border-radius:calc(var(--cw)*.1);background-color:transparent}.pc.bk0{border-radius:calc(var(--pw)*.1)}.mc:not(.up){border-radius:calc(var(--mw)*.1)}.bk img{border-radius:10%/7.143%;box-shadow:0 2px 5px rgba(0,0,0,.22)}.bk button{line-height:1.25}
 .sl.part{border:2px solid var(--gold);background:rgba(255,201,60,.14)}.sl .fan+small{margin-top:3px}
+#msg .cb{padding:5px 8px}#msg .cb .cn{box-shadow:none;margin:0}
