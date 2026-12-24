@@ -22,6 +22,7 @@ with sync_playwright() as p:
             else: cv2.imwrite('img/%s.webp'%nm,im,[cv2.IMWRITE_WEBP_QUALITY,88])
     ic=cv2.imread('avatars/icon.png')
     for W in (512,192,180): cv2.imwrite(f'img/icon-{W}.png',cv2.resize(ic,(W,W),interpolation=cv2.INTER_AREA))
+    for q in glob.glob('avatars/backs/*.webp'): shutil.copy(q,'img/back-'+os.path.basename(q)) # supplied card backs, unchanged
     cv2.imwrite('img/preview.jpg',cv2.resize(ic,(800,800),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_JPEG_QUALITY,86])
     # contact sheet
     pg.evaluate("()=>{document.body.style.background='#dfe8e2';document.querySelector('#x').innerHTML=Object.keys(ART).filter(n=>n!='og').map(n=>{var a=ART[n],W=n[0]=='f'?92:n.startsWith('av')?205:n=='icon'?205:200;return '<svg width='+W+' height='+W*a[1]/a[0]+' viewBox=\"0 0 '+a[0]+' '+a[1]+'\" style=\"margin:3px\">'+a[2]+'</svg>'}).join('')}")

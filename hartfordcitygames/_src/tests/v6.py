@@ -8,7 +8,7 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(); E=[]
     m=phone(b,E,'mom'); a=phone(b,E,'ant')
-    m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.click('.hero [data-a=set]'); ok('default 5 on home',m.inner_text('.sec3 .on')=='5'); m.screenshot(path='t/d1.png'); m.click('[data-a=close]')
+    m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.click('.hero [data-a=set]'); ok('default 5 on home',m.inner_text('[data-a=wait].on')=='5'); m.screenshot(path='t/d1.png'); m.click('[data-a=close]')
     m.click('.tile[data-g=shanghai]'); m.wait_for_timeout(300); ok('not in the lobby',m.locator('#lobby [data-a=wait]').count()==0); m.screenshot(path='t/d2.png')
     v=[]
     for q in ('#lobby [data-a=unseat]','#lobby [data-a=unseat]','#adde'):

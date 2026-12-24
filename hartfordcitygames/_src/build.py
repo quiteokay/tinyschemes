@@ -1,10 +1,10 @@
 import json,os,re,shutil,sys
-V='0.10'; DEV='--dev' in sys.argv
+V='0.11'; DEV='--dev' in sys.argv
 R=lambda f:open('src/'+f).read()
 app=R('app.js')
 if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
 strip=lambda s,n:s.replace("if (typeof module !== 'undefined') module.exports = %s;\n"%n,'')
-js=strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+app.replace('__VER__',V)
+js=strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+R('i18n.js')+app.replace('__VER__',V)
 g=re.search(r"gear: '(.*?)'",app).group(1); p=re.search(r"pause: '(.*?)'",app).group(1)
 O='dist/hartfordcitygames'; shutil.rmtree('dist',ignore_errors=True); os.makedirs(O+'/fonts')
 shutil.copytree('img',O+'/img'); shutil.copy('out/b.woff2',O+'/fonts/baloo-800.woff2'); shutil.copy('out/n.woff2',O+'/fonts/nunito.woff2')
