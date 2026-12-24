@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>__TITLE__</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="__DESC__">
+<meta property="og:title" content="__TITLE__"><meta property="og:description" content="__DESC__"><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><meta property="og:type" content="website">
+<meta name="theme-color" content="#2b7d50">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HC Games">
+<link rel="apple-touch-icon" href="/hartfordcitygames/img/icon-180.png?v=__VER__"><link rel="icon" href="/hartfordcitygames/img/icon-192.png?v=__VER__"><link rel="manifest" href="__MAN__">
+<style>__CSS__</style>
+</head>
+<body>
+<div id="app">
+ <div id="home" class="scr"><div class="scroll">
+  <div class="hero"><button class="ic" data-a="set" aria-label="Settings">__GEAR__</button><h1 class="two">Hartford<br>City Games</h1><div class="hi" id="hello"></div><div id="net" class="hid">No connection. You can still practice with the computer.</div></div>
+  <div id="cards"></div>
+  <div class="tiles"><button class="tile" data-a="new" data-g="golf"><img alt="" src="/hartfordcitygames/img/tile-golf.webp"><b>Golf</b><small>9 holes of pairs and luck</small></button><button class="tile" data-a="new" data-g="shanghai"><img alt="" src="/hartfordcitygames/img/tile-shanghai.webp"><b>Shanghai</b><small>7 rounds of sets and runs</small></button></div>
+  <button class="btn pl" data-a="codeb" style="color:#fff;margin:-4px 0 12px">Join with a code</button>
+  <div class="panel" id="winp"><div class="ph"><h2>Wins together</h2><button data-a="wins">See all ›</button></div><div class="stand" id="stand"></div></div>
+  <button class="btn sec" id="instb" data-a="inst">Add to my Home Screen</button>
+ </div></div>
+ <div id="lobby" class="scr hid"><div class="scroll">
+  <div class="hero" style="padding-bottom:10px"><button class="ic" data-a="set" aria-label="Settings">__GEAR__</button><h1 style="font-size:44px" id="lname"></h1></div>
+  <div id="learn"></div><div class="panel"><div id="mode"></div><div id="seats"></div><div class="adds"><button id="adde" data-a="adde"><img class="av" alt="" src="/hartfordcitygames/img/av-gma.webp?v=__VER__" style="width:48px;height:48px">+ Grandma Nancy<small>Easy</small></button><button id="addh" data-a="addh"><img class="av" alt="" src="/hartfordcitygames/img/av-gpa.webp?v=__VER__" style="width:48px;height:48px">+ Grandpa Arlan<small>Hard</small></button><button id="adda" data-a="adda"><img class="av" alt="" src="/hartfordcitygames/img/av-dog.webp?v=__VER__" style="width:48px;height:48px">+ Animal<small>Easy or hard</small></button></div></div>
+  <button class="btn" id="go" data-a="go">Tee off!</button>
+  <div class="panel" style="margin-top:18px;text-align:center"><p id="wait" style="margin:0 0 8px"></p><div id="inv"><div style="font-size:15px;color:var(--mut)">Table code <span class="code" id="code"></span></div><button class="btn sec" data-a="invite" style="margin-top:12px">Send an invite</button></div></div>
+  <button class="btn pl" data-a="leave" style="color:#fff">Back</button>
+ </div></div>
+ <div id="table" class="scr hid"><div id="tb" style="display:flex;flex-direction:column;height:100%">
+  <div id="bar"><button class="ic" data-a="pause" aria-label="Pause">__PAUSE__</button><div class="t"><button data-a="card9" id="holet"></button></div><button class="ic" data-a="set" aria-label="Settings">__GEAR__</button></div>
+  <div id="opps"></div><div id="mid"></div><div id="msg"></div><div id="mine"></div>
+ </div></div>
+</div>
+<div id="coach" class="hid"></div><div id="ov" class="hid"></div><div id="gift" class="hid"></div><div id="toast" role="status"></div><canvas id="fx"></canvas>
+<script>window.GOLF_ME=__ME__;</script>
+<script>__JS__</script>
+</body>
+</html>
