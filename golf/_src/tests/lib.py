@@ -1,0 +1,15 @@
+import http.server, threading, functools, subprocess, time
+from playwright.sync_api import sync_playwright
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+def serve():
+    s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='/home/claude/golf/dist')); threading.Thread(target=s.serve_forever,daemon=True).start(); return s.server_port
+def broker():
+    p=subprocess.Popen(['node','broker.js'],cwd='/home/claude/golf/mq',stdout=subprocess.DEVNULL); time.sleep(1.2); return p
+UA='Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1'
+RELAY='relay=ws://127.0.0.1:9101,ws://127.0.0.1:9102'
+def phone(b,errs,name,w=390,h=760,sa=False,ready=True):
+    c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA)
+    if sa: c.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true});")
+    if ready: c.add_init_script("if(!localStorage.getItem('golf.instSeen')){localStorage.setItem('golf.instSeen','1');localStorage.setItem('golf.gift','1');localStorage.setItem('golf.tutDone','true')}")
+    p=c.new_page(); p.on('pageerror',lambda e:errs.append(name+': '+str(e))); return p

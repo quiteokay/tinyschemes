@@ -1,0 +1,2 @@
+const A=require('aedes');const WS=require('ws');const http=require('http');
+for(const port of [9101,9102]){const a=typeof A==='function'?A():new A.Aedes();const s=http.createServer();const w=new WS.Server({server:s,handleProtocols:()=>'mqtt'});w.on('connection',c=>{a.handle(WS.createWebSocketStream(c))});a.on('clientError',(c,e)=>console.log('cerr',e.message));s.listen(port,()=>console.log('up',port));}
