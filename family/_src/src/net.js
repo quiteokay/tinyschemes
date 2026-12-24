@@ -27,13 +27,13 @@ var Net = (function () {
         var b = L.buf; if (b.length < 2) return; var n = 0, m = 1, i = 1; for (;;) { if (i >= b.length) return; var d = b[i++]; n += (d & 127) * m; m *= 128; if (!(d & 128)) break; if (i > 5) return L.open(); }
         if (b.length < i + n) return; var type = b[0] >> 4, body = b.slice(i, i + n); L.buf = b.slice(i + n);
         if (type === 2) { if (body[1] === 0) { L.up = true; L.wait = 1000; Object.keys(subs).forEach(L.sub); onUp.forEach(function (f) { f(); }); } else { try { L.ws.close(); } catch (e) {} } }
-        else if (type === 3) { var tl = body[0] << 8 | body[1], t = dec.decode(body.slice(2, 2 + tl)), qos = b[0] >> 1 & 3, pl = body.slice(2 + tl + (qos ? 2 : 0)); if (pl.length > 12 && pl.length < 200000) got(t.slice(NS.length + 1), pl); }
+        else if (type === 3) { var tl = body[0] << 8 | body[1], t = dec.decode(body.slice(2, 2 + tl)), qos = b[0] >> 1 & 3, pl = body.slice(2 + tl + (qos ? 2 : 0)); if (!pl.length || (pl.length > 12 && pl.length < 200000)) got(t.slice(NS.length + 1), pl); }
       }
     };
     return L;
   }
   function match(f, t) { if (f === t) return true; var a = f.split('/'), b = t.split('/'); return a.length === b.length && a.every(function (x, i) { return x === '+' || x === b[i]; }); }
-  function got(t, pl) { chain = chain.then(function () { return open(pl); }).then(function (o) { for (var f in subs) if (match(f, t)) subs[f](o, t); }).catch(function () {}); }
+  function got(t, pl) { chain = chain.then(function () { return pl.length ? open(pl) : null; }).then(function (o) { for (var f in subs) if (match(f, t)) subs[f](o, t); }).catch(function () {}); }
   function start() {
     if (started) return; started = true;
     ready.then(function () {
