@@ -76,6 +76,11 @@
   }
 
   // ---------------------------------------------------------------- layout
+  // sets and runs: overlap the cards a little more if they don't all fit, and show an arrow if some are still out of sight
+  function fitMelds() { var m = document.querySelector('#mid .mel'); if (!m) return; m.classList.remove('cr'); if (m.scrollHeight > m.clientHeight + 2) m.classList.add('cr'); more(); }
+  function more() { var m = document.querySelector('#mid .mel'); $('mid').classList.toggle('more', !!m && m.scrollHeight - m.scrollTop - m.clientHeight > 8); }
+  document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('mel')) more(); }, true);
+  function bring(e) { if (e) e.scrollIntoView({ block: 'nearest' }); }
   function layout() {
     I18N.flush();
     var h = window.innerHeight, w = window.innerWidth, rs = document.documentElement.style;
@@ -84,7 +89,7 @@
     var wide = w > h * 1.25 && h < 620; document.body.classList.toggle('wide', wide);
     if (!T || view !== 'table') return;
     var cs = getComputedStyle($('app')), H = h - parseFloat(cs.paddingTop) - ((+document.documentElement.style.getPropertyValue('--ft') || 1) - 1) * (wide ? 60 : 130), W = Math.min(w, wide ? 940 : 560), n = Math.max(1, T.seats.length - 1), sab = parseFloat(getComputedStyle($('mine')).paddingBottom) || 12;
-    if (isSh(T)) { var A = H - 54 - 80 - 58 - 44 - sab, pw = wide ? Math.min(54, (H - 54 - 80 - 58 - 62) / 1.4, (W * .5) / 6.4) : Math.min((W - 20) / 5.3, 76, (A - 146) / 2.55 / 1.4); rs.setProperty('--pw', Math.floor(pw) + 'px'); return; }
+    if (isSh(T)) { var A = H - 54 - 80 - 58 - 44 - sab, pw = wide ? Math.min(54, (H - 54 - 80 - 58 - 62) / 1.4, (W * .5) / 6.4) : Math.min((W - 20) / 5.3, 76, (A - 146) / 2.55 / 1.4); rs.setProperty('--pw', Math.floor(pw) + 'px'); fitMelds(); return; }
     var areaW = wide ? W * .5 : W, R = 1.4, best = null;
     // four or five others: use two rows with bigger cards if my own cards stay big enough
     (n > 3 ? [n === 4 ? 2 : 3, n] : [n]).forEach(function (per) {
@@ -388,12 +393,14 @@
     paint($('opps'), op);
     var top = S.disc[S.disc.length - 1], one = act2 && pickd.length === 1, may = on && X.canMay(S, i) && S.may[i] === undefined;
     var fit = S.melds.map(function (_, k) { return !!(act2 && down) && (jk ? ways(jk.c).some(function (w) { return w.t === 'swap' && w.m === jk.m && w.to === k; }) : pickd.some(function (x) { return ways(x).some(function (w) { return w.m === k; }); })); });
-    var slots = down ? '<div class="dn"><b>You’re down!</b>Add cards to any set or run.</div>' : '<div class="ct">You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</div><div class="sls">' + c.split('').map(function (t, k) { var g = staged[k]; return '<button class="sl' + (g ? made(k, g) ? ' ok' : ' part' : '') + (!g && pickd.length > 1 ? ' glow' : '') + '" data-a="slot" data-i="' + k + '">' + (g ? '<span class="fan">' + shown(k, g).map(function (x) { return pc(x, 'm'); }).join('') + '</span>' + (made(k, g) ? '' : '<small>' + (t === 'S' ? 'Set' : 'Run') + ', not finished</small>') : (t === 'S' ? 'Set<small>3 the same</small>' : 'Run<small>4 in a row</small>')) + '</button>'; }).join('') + '</div>';
-    paint($('mid'), '<div class="sp"><div class="pile">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', drawing ? 'glow' : '') + '<div class="lb">Deck</div></div><div class="pile">' + (top === undefined ? '<div class="pc none" data-r="disc" data-a="disc"></div>' : pc(top, taking || (one && S.hands[i].length > 1) || may ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile"')) + '<div class="lb">Discard</div></div><div class="con">' + slots + '</div></div>' +
-      (tut ? '' : recent()) + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') : '<p>Sets and runs on the table show up here</p>') + '</div>');
+    var log = tut ? '' : recent(down), slots = down && log ? log : down ? '<div class="dn"><b>You’re down!</b>Add cards to any set or run.</div>' : '<div class="ct">You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</div><div class="sls">' + c.split('').map(function (t, k) { var g = staged[k]; return '<button class="sl' + (g ? made(k, g) ? ' ok' : ' part' : '') + (!g && pickd.length > 1 ? ' glow' : '') + '" data-a="slot" data-i="' + k + '">' + (g ? '<span class="fan">' + shown(k, g).map(function (x) { return pc(x, 'm'); }).join('') + '</span>' + (made(k, g) ? '' : '<small>' + (t === 'S' ? 'Set' : 'Run') + ', not finished</small>') : (t === 'S' ? 'Set<small>3 the same</small>' : 'Run<small>4 in a row</small>')) + '</button>'; }).join('') + '</div>';
+    paint($('mid'), '<div class="sp"><div class="pile">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', drawing ? 'glow' : '') + '<div class="lb">Deck</div></div><div class="pile">' + (top === undefined ? '<div class="pc none" data-r="disc" data-a="disc"></div>' : pc(top, taking || (one && S.hands[i].length > 1) || may ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile"')) + '<div class="lb">Discard</div></div><div class="con' + (down && log ? ' cl2' : '') + '">' + slots + '</div></div>' +
+      (down ? '' : log) + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') : '<p>Sets and runs on the table show up here</p>') + '</div>');
     var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = n > 8 ? Math.ceil(n / 2) : n, row = function (a) { return '<div class="hr" style="--k:' + Math.max(1, a.length - 1) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : '') + (drag && drag.g && drag.c === x ? ' dr' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
     paint($('mine'), '<div class="h">' + av(me.k) + '<div class="me">' + esc(me.name) + '<small>' + (down ? 'You’re down' : 'May I? ' + (X.MAYI - S.buys[i]) + ' left') + '</small></div><button class="srt" data-a="sort">' + (mine() ? 'My order' : 'Sort: ' + (get('sort', 'set') === 'run' ? 'suits' : 'numbers')) + '</button></div>' + (n ? row(h.slice(0, r1)) + (n > r1 ? row(h.slice(r1)) : '') : ''));
-    msgSh(); layout(); if (from) animSh(prev, from, i); if (tut) tutGlow();
+    msgSh(); layout(); if (act2 && down && (pickd.length || jk)) { var gl = [].slice.call(document.querySelectorAll('.mld.glow')), bx = document.querySelector('.mel').getBoundingClientRect(); if (gl.length && !gl.some(function (g) { var q = g.getBoundingClientRect(); return q.top >= bx.top - 2 && q.bottom <= bx.bottom + 2; })) bring(gl[0]); }
+    if (from && S.last && (S.last.t === 'lay' || S.last.t === 'swap')) bring(el('m' + (S.last.t === 'swap' ? S.last.to : S.last.m)));
+    if (from) animSh(prev, from, i); if (tut) tutGlow();
     if (prev && prev !== S && yours && S.need === 'draw' && !S.want && prev.turn !== S.turn) setTimeout(function () { sfx('turn'); }, 420);
     after(prev);
   }
@@ -410,8 +417,8 @@
     var n = 0, o = []; g.a.forEach(function (e) { var c = e[2] === undefined ? '' : cname(e[2]); if (e[1] === 'lay') { n++; var k = o.length - 1; if (n > 1) { o[k] = o[k] + ' ' + c; return; } } else n = 0; o.push(e[1] === 'take' ? 'took ' + c + ' from the discards' : e[1] === 'draw' ? 'drew from the deck' : e[1] === 'may' ? '“May I?” got ' + c + ' + 2 cards' : e[1] === 'down' ? 'laid down' : e[1] === 'lay' ? 'added ' + c : e[1] === 'swap' ? 'swapped ' + c + ' for a joker' : 'threw away ' + c); });
     return o.map(rich).join(', ');
   }
-  function recent() {
-    var i = mySeat(), g = turns().filter(function (x) { return x.s !== i; }).slice(0, innerHeight > 700 && !document.body.classList.contains('big') ? 2 : 1); if (!g.length) return '';
+  function recent(tall) {
+    var i = mySeat(), g = turns().filter(function (x) { return x.s !== i; }).slice(0, !document.body.classList.contains('big') && (tall ? innerWidth > 350 : innerHeight > 700) ? 2 : 1); if (!g.length) return '';
     return '<button class="log" data-a="log" aria-label="Show recent moves">' + g.map(function (x) { return '<span class="lg1">' + av(T.seats[x.s].k, 24) + '<span>' + said(x) + '</span></span>'; }).join('') + '</button>';
   }
   function logSheet() { var g = turns().slice(0, 14); sheet('log', head('Recent moves') + (g.length ? g.map(function (x) { return '<div class="lgr">' + av(T.seats[x.s].k, 38) + '<div><b>' + esc(x.s === mySeat() ? 'You' : T.seats[x.s].name) + '</b><span>' + said(x) + '</span></div></div>'; }).join('') : '<p>Nothing yet this round.</p>')); }
