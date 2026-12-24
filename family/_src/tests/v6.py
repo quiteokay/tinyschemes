@@ -11,8 +11,8 @@ try:
     m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.click('.hero [data-a=set]'); ok('default 5 on home',m.inner_text('.sec3 .on')=='5'); m.screenshot(path='t/d1.png'); m.click('[data-a=close]')
     m.click('.tile[data-g=shanghai]'); m.wait_for_timeout(300); ok('not in the lobby',m.locator('#lobby [data-a=wait]').count()==0); m.screenshot(path='t/d2.png')
     v=[]
-    for q in ('#adde','#adde','#addh'):
-        v.append(m.is_visible('#code') and m.is_visible('[data-a=invite]')); m.click(q); m.wait_for_timeout(150)
+    for q in ('#lobby [data-a=unseat]','#lobby [data-a=unseat]','#adde'):
+        v.append(m.is_visible('#code') and m.is_visible('[data-a=invite]')); m.locator(q).first.click(); m.wait_for_timeout(150)
     ok('code and invite always visible',all(v))
     m.click('#lobby [data-a=set]'); m.click('[data-a=wait][data-s="10"]'); ok('host set 10',m.evaluate('__g.T.meta.wait.s')==10); m.click('[data-a=wait][data-s="5"]'); m.click('[data-a=close]')
     while m.locator('.seat').count()>1: m.locator('#lobby [data-a=unseat]').first.click()

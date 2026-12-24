@@ -31,7 +31,7 @@ try:
     m.evaluate("()=>{window.__s=[];navigator.share=o=>{__s.push(o);return Promise.resolve()}}"); m.click('[data-a=invite]'); t=m.evaluate('__s[0].text'); print(t); code=m.inner_text('#code')
     ok('no link in the invite','http' not in t and 'url' not in m.evaluate('Object.keys(__s[0])'))
     h=phone(b,E,'heidi'); h.goto(U('heidi/')); h.wait_for_timeout(1500); h.click('#cards [data-a=join]'); h.wait_for_timeout(2500); ok('Heidi joins from her home screen','Heidi' in m.inner_text('#seats'))
-    g=phone(b,E,'guest'); g.goto(U('')); g.wait_for_timeout(700); g.click('[data-a=codeb]'); g.fill('#cin',code.lower()); g.click('[data-a=cgo]'); g.wait_for_timeout(3000); ok('guest joins by code',m.locator('.seat').count()==4 and g.is_visible('#lobby'))
+    g=phone(b,E,'guest'); g.goto(U('')); g.wait_for_timeout(700); g.click('[data-a=namego]'); g.click('[data-a=codeb]'); g.fill('#cin',code.lower()); g.click('[data-a=cgo]'); g.wait_for_timeout(3000); ok('guest joins by code',m.locator('.seat').count()==4 and g.is_visible('#lobby'))
     # results screen when someone vanishes
     for x in (h,): x.click('[data-a=leave]')
     m.wait_for_timeout(800); m.click('#go'); m.wait_for_timeout(1000)
@@ -47,7 +47,8 @@ try:
     # sizes with full tables
     for w,hh,n in ((390,760,6),(390,844,5),(375,553,6),(320,480,6),(844,390,6)):
         q=phone(b,E,'q',w,hh); q.goto(U('anthony/')); q.click('.tile[data-g=golf]')
-        while q.locator('.seat').count()<n: q.click('#addh')
+        
+        while q.locator('.seat').count()<n: q.click('#adda'); q.locator('.pets button:not([disabled])').first.click()
         q.click('#go'); q.wait_for_timeout(700); q.screenshot(path=f't/b{w}x{hh}.png'); r=q.evaluate("()=>{const B=e=>document.querySelector(e).getBoundingClientRect();return {mini:B('.mc').width,card:B('#mine .card').width,bottom:B('#mine').bottom<=innerHeight+1,over:B('#mid .card').top>=B('#opps').bottom-1||document.body.classList.contains('wide')}}"); ok(f'{w}x{hh} {n} players {r}',r['bottom'] and r['over'])
     print(E); b.close()
 finally: br.kill()

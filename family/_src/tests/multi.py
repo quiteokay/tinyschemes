@@ -35,7 +35,7 @@ try:
     an.evaluate('clearInterval(__i);clearInterval(__j)'); mo.evaluate('clearInterval(__i);clearInterval(__j)'); sa.evaluate('clearInterval(__i);clearInterval(__j)')
     sa.click('[data-a=again]'); an.wait_for_timeout(1500); ok('play again pulls everyone in',all(x.evaluate("__g.T.g+__g.T.phase")=='2tee' for x in(an,mo,sa)) and not mo.is_visible('#sh-hole'))
     # guest by code
-    he.click('.tile[data-g=golf]'); he.wait_for_timeout(800); code=he.inner_text('#code'); g=phone(b,E,'guest'); g.goto(U('')); g.wait_for_timeout(600); g.screenshot(path='t/m9.png'); g.click('.hero [data-a=set]'); g.click('[data-a=name]'); g.fill('#gname','Sue <b>'); g.click('[data-a=namego]'); g.click('[data-a=codeb]'); g.fill('#cin',code.lower()); g.click('[data-a=cgo]'); g.wait_for_timeout(3000); ok('guest joined by code: '+he.inner_text('#seats').replace('\n',' '),he.evaluate("__g.T.seats.length")==3)
+    he.click('.tile[data-g=golf]'); he.wait_for_timeout(800); code=he.inner_text('#code'); g=phone(b,E,'guest'); g.goto(U('')); g.wait_for_timeout(600); g.screenshot(path='t/m9.png'); g.click('[data-k=owl]'); g.fill('#gname','Sue <b>'); g.click('[data-a=namego]'); g.click('[data-a=codeb]'); g.fill('#cin',code.lower()); g.click('[data-a=cgo]'); g.wait_for_timeout(3000); ok('guest joined by code: '+he.inner_text('#seats').replace('\n',' '),he.evaluate("__g.T.seats.length")==3)
     g.screenshot(path='t/m10.png')
     g.click('[data-a=leave]'); he.wait_for_timeout(1500); ok('guest can leave',he.evaluate("__g.T.seats.length")==2)
     print('errors',E); b.close()

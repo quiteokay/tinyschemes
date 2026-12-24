@@ -4,7 +4,7 @@ port=serve(); B=f'http://127.0.0.1:{port}/family/'
 with sync_playwright() as p:
     b=p.chromium.launch(); E=[]; names=set()
     for k in range(6):
-        g=phone(b,E,'g',ready=k>0); g.goto(B); g.wait_for_timeout(400); names.add((g.inner_text('#hello'),g.get_attribute('#hello img','src').split('av-')[1]))
+        g=phone(b,E,'g',ready=k>0); g.goto(B); g.wait_for_timeout(500); g.click('[data-a=namego]'); g.wait_for_timeout(300); names.add((g.inner_text('#hello'),g.get_attribute('#hello img','src').split('av-')[1]))
         if k==0:
             print('install sheet url:',g.url,'manifest links',g.locator('link[rel=manifest]').count()); h=phone(b,E,'h',sa=True); h.goto(g.url); h.wait_for_timeout(400); print('same person in the app:',h.inner_text('#hello')==g.inner_text('#hello')); h.context.close(); g.click('[data-a=close]'); print('after closing:',g.url)
         if k<5: g.context.close()
