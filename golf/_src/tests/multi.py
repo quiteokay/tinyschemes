@@ -31,7 +31,7 @@ try:
     for x in(an,mo,sa): x.wait_for_function("__g.T.phase==='done'",timeout=240000)
     an.wait_for_timeout(4500); sc=[x.evaluate("JSON.stringify(__g.T.scores)") for x in(an,mo,sa)]; ok('final scores identical',sc[0]==sc[1]==sc[2]); L=[x.evaluate("JSON.stringify(Object.keys(__g.led).map(k=>__g.led[k].p))") for x in(an,mo,sa)]; ok('win totals identical',L[0]==L[1]==L[2] and L[0]!='[]'); mo.screenshot(path='t/m7.png')
     # someone who wasn't there gets the totals
-    he=phone(b,E,'heidi'); he.goto(U('heidi/')); he.wait_for_timeout(3000); ok('heidi receives totals '+he.inner_text('#stand').replace('\n',' '),he.evaluate("Object.keys(__g.led).length")==1); he.screenshot(path='t/m8.png')
+    he=phone(b,E,'heidi'); he.goto(U('heidi/')); he.wait_for_timeout(3000); he.screenshot(path="t/m8.png"); ok("heidi has totals synced",he.evaluate("Object.keys(__g.led).length")==1)
     an.evaluate('clearInterval(__i);clearInterval(__j)'); mo.evaluate('clearInterval(__i);clearInterval(__j)'); sa.evaluate('clearInterval(__i);clearInterval(__j)')
     sa.click('[data-a=again]'); an.wait_for_timeout(1500); ok('play again pulls everyone in',all(x.evaluate("__g.T.g+__g.T.phase")=='2tee' for x in(an,mo,sa)) and not mo.is_visible('#sh-hole'))
     # guest by code

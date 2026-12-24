@@ -29,6 +29,8 @@
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.300l2.1 2.100M16.6 16.600l2.1 2.100M5.3 18.700l2.1-2.100M16.6 7.400l2.1-2.1"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1.5"/><rect x="14" y="4" width="4.5" height="16" rx="1.5"/></svg>',
     dots: '<svg width="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#eef1f4"/><g fill="#27343b"><circle cx="10" cy="17" r="2.4"/><circle cx="17" cy="17" r="2.4"/><circle cx="24" cy="17" r="2.4"/></g></svg>',
+    lines: '<svg width="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#eef1f4"/><path d="M10 12h14M10 17h14M10 22h14" stroke="#27343b" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    down: '<svg width="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#e3e6ea"/><path d="M10.5 14l6.5 6.5 6.5-6.5" fill="none" stroke="#27343b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     share: '<svg width="32" viewBox="0 0 24 24" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2.5M8 6l4-3.5L16 6M7.5 10H5v11h14V10h-2.5"/></svg>',
     plus: '<svg width="32" viewBox="0 0 24 24" fill="none" stroke="#27343b" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
     add: '<span style="background:#0a7aff;color:#fff;border-radius:16px;padding:5px 12px;font-size:15px;font-weight:800">Add</span>'
@@ -63,7 +65,7 @@
     var wide = w > h * 1.25 && h < 620; document.body.classList.toggle('wide', wide);
     if (!T || view !== 'table') return;
     var cs = getComputedStyle($('app')), H = h - parseFloat(cs.paddingTop), W = Math.min(w, wide ? 940 : 560), n = Math.max(1, T.seats.length - 1), sab = parseFloat(getComputedStyle($('mine')).paddingBottom) || 12;
-    var areaW = wide ? W * .5 : W, ow = Math.min(168, (areaW - 16 - (n - 1) * 6) / n), mw = Math.min(30, Math.floor((ow - 16 - 9) / 4)), mh = Math.round(mw * 1.3), tight = ow < 92, oh = (tight ? 66 : 54) + mh * 2 + 3, cw, ch, R = 1.32;
+    var areaW = wide ? W * .5 : W, ow = Math.min(168, (areaW - 16 - (n - 1) * 6) / n), mw = Math.min(30, Math.floor((ow - 16 - 9) / 4)), mh = Math.round(mw * 1.4), tight = ow < 92, oh = (tight ? 66 : 54) + mh * 2 + 3, cw, ch, R = 1.4;
     $('opps').classList.toggle('tight', tight); rs.setProperty('--ow', Math.floor(ow) + 'px');
     if (wide) { ch = Math.min((H - 54 - 44 - 8 - sab) / 2, (H - 54 - oh - 70 - 34)); cw = Math.min(ch / R, (W * .5 - 44) / 4); }
     else { var left = H - 54 - oh - 58 - 44 - 8 - sab - 30 - 22; ch = left / 3; cw = Math.min((W - 20 - 24) / 4, ch / R, 112); }
@@ -74,9 +76,21 @@
   function curBack() { var b = get('back', 'family'); return b === 'photo' && !get('photo', '') ? 'family' : b; }
   function setBack() { document.documentElement.style.setProperty('--back', 'url(' + backUrl(curBack()) + ')'); }
   function show(v) { view = v; ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); if (v !== 'table') $('coach').classList.add('hid'); }
+  // change only what is different, so pictures and pop-ups never blink
+  function paint(el, html) { if (el._h === html && el.firstChild) return; el._h = html; var t = document.createElement('template'); t.innerHTML = html; blend(el, t.content); }
+  function blend(a, b) {
+    var x = a.firstChild, y = b.firstChild, nx, ny;
+    while (y) { ny = y.nextSibling; if (!x) a.appendChild(y); else { nx = x.nextSibling; if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || x.nodeName === 'INPUT' || x.nodeName === 'CANVAS' || (x.namespaceURI !== 'http://www.w3.org/1999/xhtml')) a.replaceChild(y, x); else if (x.nodeType === 3) { if (x.data !== y.data) x.data = y.data; } else { var i, n, A = y.attributes, B = x.attributes; for (i = B.length - 1; i >= 0; i--) if (!y.hasAttribute(n = B[i].name)) x.removeAttribute(n); for (i = 0; i < A.length; i++) if (x.getAttribute(A[i].name) !== A[i].value) x.setAttribute(A[i].name, A[i].value); blend(x, y); } x = nx; } y = ny; }
+    while (x) { nx = x.nextSibling; a.removeChild(x); x = nx; }
+  }
   var tt; function toast(m, ms) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 2600); }
-  function sheet(id, html, lock) { sheetId = id; $('ov').innerHTML = '<div class="sheet" id="sh-' + id + '">' + html + '</div>'; $('ov').classList.remove('hid'); $('ov').onclick = function (e) { if (!lock && e.target === $('ov')) closeSheet(); }; }
-  function closeSheet() { if (sheetId === 'inst') carry(false); sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); }
+  function sheet(id, html, lock) {
+    var o = $('ov'), old = o.firstChild, fresh = o.classList.contains('hid') && Date.now() - shut > 80; if (sheetId === 'inst' && id !== 'inst') carry(false);
+    if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
+    sheetId = id; o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) closeSheet(); };
+  }
+  var shut = 0;
+  function closeSheet() { if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); }
   function head(t) { return '<div class="top"><h2>' + t + '</h2><button class="cl" data-a="close" aria-label="Close">✕</button></div>'; }
 
   // ---------------------------------------------------------------- game state
@@ -156,16 +170,18 @@
   function stats(fam) {
     var r = {}; Object.keys(led).sort(function (a, b) { return led[a].t - led[b].t; }).forEach(function (id) { var g = led[id], hum = g.p.filter(function (p) { return !p[3]; }); if (fam ? hum.length < 2 : hum.length !== 1) return; var min = Math.min.apply(null, g.p.map(function (p) { return p[2]; })); g.p.forEach(function (p) { if (p[3] && fam) return; var s = r[p[0]] = r[p[0]] || { k: p[0], name: p[1], w: 0, n: 0, sum: 0, best: 999 }; s.name = p[1]; s.n++; s.sum += p[2]; s.best = Math.min(s.best, p[2]); if (p[2] === min) s.w++; }); }); return r;
   }
+  // people this player has shared a table with
+  function mates() { var o = {}; o[me.k] = 1; for (var id in led) { var p = led[id].p; if (p.some(function (x) { return x[0] === me.k; })) p.forEach(function (x) { if (!x[3]) o[x[0]] = 1; }); } return o; }
   function wins(fam) {
-    if (fam === undefined) fam = wins.fam !== false; wins.fam = fam; var r = stats(fam); if (fam) for (var k in FAM) r[k] = r[k] || { k: k, name: FAM[k], w: 0, n: 0, sum: 0, best: 999 };
-    var L = Object.keys(r).map(function (k) { return r[k]; }).sort(function (a, b) { return b.w - a.w || a.sum / (a.n || 1) - b.sum / (b.n || 1); });
+    if (fam === undefined) fam = wins.fam !== false; wins.fam = fam; var r = stats(fam), kn = mates();
+    var L = Object.keys(r).filter(function (k) { return kn[k] || AI[k]; }).map(function (k) { return r[k]; }).sort(function (a, b) { return b.w - a.w || a.sum / (a.n || 1) - b.sum / (b.n || 1); });
     sheet('wins', head('Win totals') + '<div class="tabs"><button data-a="wf" class="' + (fam ? 'on' : '') + '">Together</button><button data-a="wc" class="' + (fam ? '' : 'on') + '">With computers</button></div>' + (L.length ? '<table><tr><th>Player</th><th>Wins</th><th>Played</th><th>Average</th><th>Best</th></tr>' + L.map(function (s) { return '<tr><td><span style="display:flex;align-items:center;gap:7px">' + av(s.k, 38) + esc(s.name) + '</span></td><td style="font:800 24px Baloo;color:#1c7b49">' + s.w + '</td><td>' + s.n + '</td><td>' + (s.n ? num(Math.round(s.sum / s.n)) : '–') + '</td><td>' + (s.n ? num(s.best) : '–') + '</td></tr>'; }).join('') + '</table>' : '<p>No games yet. Play all 9 holes and the winner shows up here.</p>') + '<p style="font-size:15px;color:var(--mut);margin:12px 0 0">' + (fam ? 'Games with two or more people. ' : 'Games with one person and Grandma or Grandpa. ') + 'Lower scores are better. Totals are shared between your phones.</p>');
   }
 
   // ---------------------------------------------------------------- home
   function drawHome() {
     var S = get('table', null), h = '', st = stats(true), hid = get('hidden', []), now = Date.now(); if (S && (!G.valid(S) || S.phase === 'done')) S = null;
-    $('hello').innerHTML = av(me.k, 40) + 'Hi, ' + esc(me.name) + '!';
+    paint($('hello'), av(me.k, 40) + 'Hi, ' + esc(me.name) + '!');
     var mine = S ? S.code : '';
     if (S && S.phase !== 'lobby') h += '<div class="panel note">' + av(S.seats.filter(function (s) { return s.k !== me.k; }).map(function (s) { return s.k; })[0] || me.k, 52) + '<div><b>Your game</b><small>Hole ' + S.hole + ' of 9 with ' + esc(list(S.seats.filter(function (s) { return s.k !== me.k; }))) + '</small></div><button class="btn sm" data-a="resume">Continue</button><button class="x" data-a="drop" aria-label="Remove this game">✕</button></div>';
     if (FAM[me.k]) Object.keys(tables).forEach(function (r) {
@@ -175,8 +191,10 @@
       h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc(ppl.map(function (s) { return s[1]; }).join(' and ')) + (t.phase === 'lobby' ? (ppl.length > 1 ? ' are' : ' is') + ' ready to play!' : '') + '</b><small>' + (t.phase === 'lobby' ? 'Tap to join the table' : 'Your game is on hole ' + (+t.hole || 1)) + '</small></div><button class="btn sm" data-a="join" data-c="' + esc(r) + '">' + (t.phase === 'lobby' ? 'Join' : 'Rejoin') + '</button><button class="x" data-a="hide" data-c="' + esc(t.code) + '" aria-label="Hide">✕</button></div>';
     });
     if (!get('tutDone', false)) h += '<div class="panel note">' + av('gma', 52) + '<div><b>New to the game?</b><small>Grandma will teach you in 2 minutes</small></div><button class="btn sm" data-a="tut">Learn</button><button class="x" data-a="tutno" aria-label="No thanks">✕</button></div>';
-    $('cards').innerHTML = h;
-    $('stand').innerHTML = Object.keys(FAM).map(function (k) { return '<div>' + av(k) + '<b>' + (st[k] ? st[k].w : 0) + '</b><span>' + FAM[k] + '</span></div>'; }).join('');
+    paint($('cards'), h);
+    var kn = mates(), pal = Object.keys(st).filter(function (k) { return kn[k]; }).sort(function (a, b) { return st[b].w - st[a].w || st[b].n - st[a].n; }).slice(0, 6);
+    $('winp').classList.toggle('hid', !Object.keys(led).some(function (i) { return led[i].p.some(function (x) { return x[0] === me.k; }); }));
+    paint($('stand'), pal.length > 1 ? pal.map(function (k) { return '<div>' + av(k) + '<b>' + st[k].w + '</b><span>' + esc(st[k].name) + '</span></div>'; }).join('') : '<p style="grid-column:1/4;margin:0;text-align:left;color:var(--mut)">Play a game with someone and your wins show up here.</p>');
     $('instb').classList.toggle('hid', SA || !(IPHONE || IPAD || /Android/.test(UA)));
   }
   function list(a) { var n = a.map(function (s) { return s.name; }); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
@@ -184,7 +202,7 @@
   // ---------------------------------------------------------------- lobby
   function drawLobby() {
     var S = T, hum = humans(S), full = S.seats.length >= 6;
-    $('seats').innerHTML = S.seats.map(function (s, i) { var off = !s.ai && away(s.k); return '<div class="seat">' + av(s.k, 50) + '<div class="nm">' + esc(s.name) + '<small>' + (s.k === me.k ? 'You' : s.ai ? (s.ai === 'easy' ? 'Computer, easy' : 'Computer, hard') : off ? 'Joined, not here right now' : 'Here!') + '</small></div>' + (s.k === me.k ? '' : '<button class="x" data-a="unseat" data-i="' + i + '" aria-label="Remove ' + esc(s.name) + '">✕</button>') + '</div>'; }).join('');
+    paint($('seats'), S.seats.map(function (s, i) { var off = !s.ai && away(s.k); return '<div class="seat">' + av(s.k, 50) + '<div class="nm">' + esc(s.name) + '<small>' + (s.k === me.k ? 'You' : s.ai ? (s.ai === 'easy' ? 'Computer, easy' : 'Computer, hard') : off ? 'Joined, not here right now' : 'Here!') + '</small></div>' + (s.k === me.k ? '' : '<button class="x" data-a="unseat" data-i="' + i + '" aria-label="Remove ' + esc(s.name) + '">✕</button>') + '</div>'; }).join(''));
     $('adde').disabled = $('addh').disabled = full; $('code').textContent = room();
     var b = $('go'); b.disabled = S.seats.length < 2; b.textContent = S.seats.length < 2 ? 'Add someone to play with' : 'Tee off!';
     $('wait').innerHTML = hum.length > 1 ? 'Everyone here? Any of you can start.' : FAM[me.k] ? 'To play together, ask the others to open Golf. Your table shows up on their screen.' : 'To play with someone, tell them this code.';
@@ -197,13 +215,13 @@
     var yours = S.phase === 'play' && S.turn === i && !paused();
     $('holet').innerHTML = 'Hole ' + S.hole + ' of 9<small>Scorecard ▾</small>';
     var N = S.seats.length, op = ''; for (var d = 1; d < N; d++) { var j = (i + d) % N, s = S.seats[j], h = G.seen(S, j), sc = G.score(h); op += '<div class="opp' + (S.phase === 'play' && S.turn === j ? ' on' : '') + (!s.ai && away(s.k) ? ' away' : '') + '"><div class="h">' + av(s.k) + '<div><b>' + esc(s.name) + '</b><small>' + (S.phase === 'tee' && G.bits(S.up[j]) < 2 ? '…' : '<i>Total </i>' + num(G.total(S, j))) + '</small></div></div><div class="grid">' + h.map(function (v, p) { return mc(v, sc.cols.indexOf(p % 4) >= 0 ? 'pair' : '', 'data-r="c' + j + '-' + p + '"'); }).join('') + '</div></div>'; }
-    $('opps').innerHTML = op;
+    paint($('opps'), op);
     var top = S.disc[S.disc.length - 1], src = yours && S.need === 'src', card = yours && S.need === 'card', flip = yours && S.need === 'flip', tee = S.phase === 'tee' && G.bits(S.up[i]) < 2 && !paused();
-    $('mid').innerHTML = '<div class="pile"><div class="card' + (src ? ' glow' : '') + '" data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"></div><div class="lb">Deck</div></div>' +
+    paint($('mid'), '<div class="pile"><div class="card' + (src ? ' glow' : '') + '" data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"></div><div class="lb">Deck</div></div>' +
       '<div class="pile">' + (S.held ? face(S.held.c, '', 'data-r="held"') : '<div class="card none" data-r="held"></div>') + '<div class="lb">' + (S.held ? (S.turn === i ? 'Your card' : esc(S.seats[S.turn].name)) : '') + '</div></div>' +
-      '<div class="pile">' + (top === undefined ? '<div class="card none" data-r="disc" data-a="disc"></div>' : face(top, src || card ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile, ' + top + '"')) + '<div class="lb">Discard</div></div>';
+      '<div class="pile">' + (top === undefined ? '<div class="card none" data-r="disc" data-a="disc"></div>' : face(top, src || card ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile, ' + top + '"')) + '<div class="lb">Discard</div></div>');
     var hand = G.seen(S, i), sc2 = G.score(hand);
-    $('mine').innerHTML = '<div class="h">' + av(me.k) + esc(me.name) + '<span>Showing<i>' + num(sc2.total) + '</i></span><span style="margin-left:14px">Total<i>' + num(G.total(S, i)) + '</i></span></div><div class="grid">' + hand.map(function (v, p) { var a = 'data-r="c' + i + '-' + p + '" data-a="card" data-p="' + p + '" role="button" aria-label="' + (v === null ? 'Hidden card' : v) + '"', x = (v !== null && sc2.cols.indexOf(p % 4) >= 0 ? 'pair ' : '') + (card || ((flip || tee) && v === null) ? 'glow' : ''); return v === null ? '<div class="card ' + x + '" ' + a + '></div>' : face(v, x, a); }).join('') + '</div>';
+    paint($('mine'), '<div class="h">' + av(me.k) + esc(me.name) + '<span>Showing<i>' + num(sc2.total) + '</i></span><span style="margin-left:14px">Total<i>' + num(G.total(S, i)) + '</i></span></div><div class="grid">' + hand.map(function (v, p) { var a = 'data-r="c' + i + '-' + p + '" data-a="card" data-p="' + p + '" role="button" aria-label="' + (v === null ? 'Hidden card' : v) + '"', x = (v !== null && sc2.cols.indexOf(p % 4) >= 0 ? 'pair ' : '') + (card || ((flip || tee) && v === null) ? 'glow' : ''); return v === null ? '<div class="card ' + x + '" ' + a + '></div>' : face(v, x, a); }).join('') + '</div>');
     drawMsg(); layout(); if (from) animate(prev, from); if (tut) tutGlow();
     if (prev && prev !== S && yours && S.need === 'src' && (prev.turn !== S.turn || prev.phase !== 'play') && N > 1) setTimeout(function () { sfx('turn'); }, 420);
     // pause cover, results
@@ -253,7 +271,7 @@
     if (done) h += '<button class="btn" data-a="again">Play again</button><button class="btn sec" data-a="sharer">Share the result</button><button class="btn pl" data-a="wins">Win totals</button><button class="btn pl" data-a="home">Home</button>';
     else h += S.ready[i] ? '<button class="btn" disabled>Waiting for ' + esc(list(wait)) + '…</button>' + (wait.length && missing().length ? '<button class="btn sec" data-a="coverall">Go on without them for now</button>' : '') : '<button class="btn" data-a="ready">' + (S.hole === 8 ? 'Last hole' : 'Next hole') + '</button>';
     h += done ? '' : '<button class="btn pl" data-a="card9">Scorecard</button>';
-    var sh = $('sh-hole'); if (sh) { sh.innerHTML = h; sh.scrollTop = keep; } else sheet('hole', h, true);
+    var sh = $('sh-hole'); sheet('hole', h, true); if (sh) sh.scrollTop = keep;
     if (first) { if (done) { sfx('win'); if (S.seats[champs[0]].ai !== 'hard' || champs.indexOf(i) >= 0) confetti(champs.indexOf(i) >= 0 ? 160 : 70); } else if (S.scores[i] && S.scores[i][S.hole - 1] <= 0) { sfx('cup'); confetti(60); } }
   }
   function scorecard() {
@@ -301,7 +319,7 @@
   function cropDraw(c) {
     var q = crop, s = q.min * q.z, w = q.bw / s, h = q.bh / s, x = c.getContext('2d'), k = c.width / 200; q.x = Math.max(w / 2, Math.min(q.W - w / 2, q.x)); q.y = Math.max(h / 2, Math.min(q.H - h / 2, q.y));
     x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(q.im, q.x - w / 2, q.y - h / 2, w, h, 0, 0, c.width, c.height);
-    x.strokeStyle = '#fff6e3'; x.lineWidth = 9 * k; x.strokeRect(0, 0, c.width, c.height);
+    x.strokeStyle = '#fff6e3'; x.lineWidth = 5 * k; x.beginPath(); if (x.roundRect) x.roundRect(4 * k, 4 * k, 192 * k, 272 * k, 20 * k); else x.rect(4 * k, 4 * k, 192 * k, 272 * k); x.stroke();
   }
   function cropOk() { var c = document.createElement('canvas'); c.width = 360; c.height = 504; cropDraw(c); put('photo', c.toDataURL('image/jpeg', .86)); URL.revokeObjectURL(crop.im.src); crop = null; if (!get('photo', '')) { toast('There’s no room to save the photo on this phone', 3500); return backs(); } put('back', 'photo'); setBack(); backs(); }
   function nameSheet() { sheet('name', head('Your name') + '<div style="text-align:center;margin-bottom:12px">' + av(me.k, 96).replace('style="', 'style="margin:0 auto;') + '</div><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '" aria-label="Your name"><button class="btn" data-a="namego">Save</button><button class="btn pl" data-a="namernd">Surprise me</button>'); }
@@ -315,13 +333,18 @@
       r4(2, [3, 9, 6, 0], '<b>Every card counts its number.</b> This is 18.') + r4(1, [8, 8], '<b>Pair in a column: 0.</b> Two matching cards, one above the other, cancel out.') + r4(2, [8, 8, 8, 8], '<b>Two matching pairs of the same number: −10</b> bonus. Three pairs: −15. Four pairs: −20.') + r4(1, [-5], '<b>Hole-in-one: −5.</b> The best card. There are only four, and a pair of them does not cancel: it counts −10.') + r4(2, [-5, -5, -5, -5], '<b>All four holes-in-one,</b> stacked in two columns: −30.') +
       '<p style="margin-top:12px">The deck has 108 cards: eight of each number from 0 to 12, plus the four holes-in-one.</p><button class="btn" data-a="tut">Show me with the tutorial</button>');
   }
+  function barPic(v) { // a little drawing of Safari's bar with the right button ringed
+    var ring = function (x) { return '<circle cx="' + x + '" cy="24" r="17" fill="none" stroke="#f0447a" stroke-width="4"/>'; }, ln = function (x) { return '<path d="M' + (x - 7) + ' 18.5h14M' + (x - 7) + ' 24h14M' + (x - 7) + ' 29.5h14" stroke="#27343b" stroke-width="2.4" stroke-linecap="round"/>'; };
+    return '<svg class="sbar" viewBox="0 0 320 48" role="img" aria-label="Safari address bar"><rect x="1" y="1" width="318" height="46" rx="23" fill="#dfe5e9"/><circle cx="24" cy="24" r="18" fill="#fff"/><path d="M27 17l-7 7 7 7" fill="none" stroke="#27343b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="5" width="220" height="38" rx="19" fill="#fff"/><text x="165" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#27343b" font-family="Nun,sans-serif">tinyschemes.com</text><circle cx="296" cy="24" r="18" fill="#fff"/>' + ln(72) +
+      (v >= 27 ? '<g fill="none" stroke="#27343b" stroke-width="2.2"><rect x="291" y="16" width="13" height="13" rx="3"/><path d="M288 20v9a3 3 0 0 0 3 3h9"/></g>' + ring(72) : '<g fill="#27343b"><circle cx="289" cy="24" r="2.3"/><circle cx="296" cy="24" r="2.3"/><circle cx="303" cy="24" r="2.3"/></g>' + ring(296)) + '</svg>';
+  }
   function install(first) {
-    var safari = /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(UA), st = function (p, t) { return '<div class="step"><div class="pic">' + p + '</div><div>' + t + '</div></div>'; }, h;
-    if (IPHONE || IPAD) h = '<p>Golf gets its own icon and opens like an app. It takes a few taps:</p>' +
-      (safari ? st(I.dots, '<b>1.</b> Tap the <b>three dots</b> next to the web address' + (IPAD ? ', or the Share button at the top' : ' at the bottom of the screen') + '.') + st(I.share, '<b>2.</b> Tap <b>Share</b>.') : st(I.share, '<b>1.</b> Tap the <b>Share</b> button by the web address.')) +
-      st(I.plus, '<b>' + (safari ? 3 : 2) + '.</b> Scroll down and tap <b>Add to Home Screen</b>. If you don’t see it, tap <b>View More</b> first.') + st('<i class="tg on"></i>', '<b>' + (safari ? 4 : 3) + '.</b> Leave <b>Open as Web App</b> switched on.') + st(I.add, '<b>' + (safari ? 5 : 4) + '.</b> Tap <b>Add</b>. Then open Golf from your Home Screen.') +
-      (safari ? '<p style="font-size:15px;color:var(--mut);margin:12px 0 0">No three dots? Tap the Share button (the square with an arrow) in the toolbar and carry on from step 3.</p>' : '');
-    else h = '<p>On an iPhone, open this page in Safari, tap the three dots, then <b>Share</b>, then <b>Add to Home Screen</b>.</p><p>On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install</b>.</p>';
+    var safari = /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(UA), v = +(/Version\/(\d+)/.exec(UA) || [0, 27])[1], n = 0, st = function (p, t) { n++; return '<div class="step"><div class="pic">' + p + '</div><div><b>' + n + '.</b> ' + t + '</div></div>'; }, h, menu = safari && IPHONE && v >= 26;
+    if (IPHONE || IPAD) h = '<p>Golf gets its own icon and opens like an app. It takes a few taps:</p>' + (menu ? barPic(v) : '') +
+      (menu ? (v >= 27 ? st(I.lines, 'Tap the <b>three lines</b> at the left of the address bar.') : st(I.dots, 'Tap the <b>three dots</b> at the right of the address bar.')) + st(I.share, 'Tap <b>Share</b>.') : st(I.share, 'Tap the <b>Share</b> button' + (safari ? IPAD ? ' at the top' : ' at the bottom of the screen' : ' by the web address') + '.')) +
+      (v >= 26 ? st(I.down, 'Tap <b>View More</b>, if you see it.') : '') + st(I.plus, 'Scroll down and tap <b>Add to Home Screen</b>.') + (v >= 26 ? st('<i class="tg on"></i>', 'Leave <b>Open as Web App</b> switched on.') : '') + st(I.add, 'Tap <b>Add</b>. Then open Golf from your Home Screen.') +
+      (menu ? '<p style="font-size:15px;color:var(--mut);margin:12px 0 0">Address bar shrunk? Tap it once to bring the buttons back. If you already see a Share button, tap that and skip to step 3.</p>' : '');
+    else h = '<p>On an iPhone, open this page in Safari, tap the three lines at the left of the address bar, then <b>Share</b>, then <b>Add to Home Screen</b>.</p><p>On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install</b>.</p>';
     put('instSeen', 1); carry(true); sheet('inst', '<div class="top"><img alt="" src="/golf/img/icon-180.png" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Golf on your Home Screen</h2></div>' + h + '<button class="btn ' + (first ? 'sec' : '') + '" data-a="close">' + (first ? 'Later' : 'OK') + '</button>', first);
   }
   // Home Screen apps start with empty storage, so while the install steps are open the address carries a guest's name and animal

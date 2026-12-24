@@ -13,7 +13,7 @@ try:
     # one relay dead
     a=phone(b,E,'a'); c=phone(b,E,'c'); a.goto(f'http://127.0.0.1:{port}/golf/lena/?{R1}'); c.goto(f'http://127.0.0.1:{port}/golf/ayman/?{R1}'); a.click('[data-a=new]'); c.wait_for_timeout(1500); print('one relay down, still sees table:',c.locator('#cards [data-a=join]').count()>=1)
     import json
-    json.dump({'version':'0.02'},open('/home/claude/golf/dist/golf/version.json','w')); c.reload(); c.wait_for_timeout(4000); print('auto update url',c.url); c.click('.hero [data-a=set]'); c.click('#upd'); c.wait_for_timeout(300); print('manual:',c.inner_text('#upd') if c.locator('#upd').count() else c.url)
-    c.wait_for_timeout(1500); json.dump({'version':'0.01'},open('/home/claude/golf/dist/golf/version.json','w')); c.wait_for_timeout(500); c.click('.hero [data-a=set]'); c.click('#upd'); c.wait_for_timeout(600); print('latest:',c.inner_text('#upd'))
+    json.dump({'version':'9.99'},open('/home/claude/golf/dist/golf/version.json','w')); c.reload(); c.wait_for_timeout(4000); print('auto update url',c.url); c.click('.hero [data-a=set]'); c.click('#upd'); c.wait_for_timeout(300); print('manual:',c.inner_text('#upd') if c.locator('#upd').count() else c.url)
+    c.wait_for_timeout(1500); json.dump({'version':'0.03'},open('/home/claude/golf/dist/golf/version.json','w')); c.wait_for_timeout(500); c.click('.hero [data-a=set]'); c.click('#upd'); c.wait_for_timeout(600); print('latest:',c.inner_text('#upd'))
     print(E); b.close()
 finally: br.kill()
