@@ -10,7 +10,7 @@ with sync_playwright() as p:
     names=pg.evaluate("Object.keys(ART)")
     for n in names:
         w,h=pg.evaluate("n=>ART[n].slice(0,2)",n)
-        outs=[(n,{'av':256,'ba':300,'og':1200,'ti':360,'jo':200}.get(n[:2],160) if n!='icon' else 512)]
+        outs=[(n,{'av':256,'ba':300,'og':1200,'ti':360,'jo':200}.get(n[:2],320 if n[0]=='f' else 160) if n!='icon' else 512)]
         if n=='icon': outs=[('icon-512',512),('icon-192',192),('icon-180',180)]
         for nm,W in outs:
             pg.evaluate("([n,W])=>{var a=ART[n];document.querySelector('#x').innerHTML='<svg id=s xmlns=http://www.w3.org/2000/svg width='+W+' height='+Math.round(W*a[1]/a[0])+' viewBox=\"0 0 '+a[0]+' '+a[1]+'\" style=display:block>'+a[2]+'</svg>'}",[n,W])

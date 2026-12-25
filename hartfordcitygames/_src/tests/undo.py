@@ -13,7 +13,7 @@ try:
     a.click('.tile[data-g=shanghai]'); m.wait_for_timeout(1500); m.click('#cards [data-a=join]'); a.wait_for_timeout(2500); 
     while a.locator('.seat').count()<4: a.click('#addh')
     print(a.locator('.seat').count(),'seats'); a.wait_for_timeout(600); a.click('#go'); a.wait_for_timeout(1000)
-    B={'hole':1,'turn':0,'need':'draw','h':['3s 5h 8d Jc','2s 6h 7d Kc Ks','3h 9d Ts 4c','6s 8s Qd 2c'],'d':'Kh'}; St=lambda x:x.evaluate("(()=>{const S=__g.T,L=S.last;return [S.turn,S.need,S.hands.map(h=>h.length).join(),S.disc.length,L.t]})()")
+    B={'hole':1,'turn':0,'need':'draw','h':['3s 5h 8d Jc','2s 6h 7d Td 4h','3h 9d Ts 4c','6s 8s Qd 2c'],'d':'Kh'}; St=lambda x:x.evaluate("(()=>{const S=__g.T,L=S.last;return [S.turn,S.need,S.hands.map(h=>h.length).join(),S.disc.length,L.t]})()")
     a.evaluate(SET,B); a.wait_for_timeout(900); print(St(a),a.inner_text('#msg')); a.click('#mid [data-r=disc]'); a.wait_for_timeout(700); print(St(a),a.inner_text('#msg')); a.screenshot(path='t/u0.png')
     ok('button offered',a.locator('[data-a=unback]').count()==1); m.wait_for_timeout(500); print('mom log:',m.inner_text('#mid .log').replace('\n',' ')); a.click('[data-a=unback]'); a.wait_for_timeout(500); s=St(a); ok(f'put back {s}',s[:4]==[0,'draw','4,5,4,4',1]); m.wait_for_timeout(500); print('mom:',m.inner_text('#toast'),'|',m.inner_text('#msg').replace('\n',' ')); ok('mom may still ask',m.locator('[data-a=mayi]').count()==1); m.screenshot(path='t/u1.png')
     # by throwing the same card away

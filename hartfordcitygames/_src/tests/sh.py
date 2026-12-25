@@ -27,7 +27,9 @@ try:
     # manual flow: pick 1 card then discard
     m.wait_for_function("__g.T.turn===0||Shanghai.canMay(__g.T,0)",timeout=20000); ok('msg: '+m.inner_text('#msg').replace('\n',' | '),True)
     m.evaluate(BOT); m.evaluate(FAST); m.wait_for_function("__g.T.phase==='holeend'",timeout=60000); m.evaluate('clearInterval(__i)'); m.wait_for_timeout(2300); m.screenshot(path='t/h9.png'); m.evaluate(BOT)
-    m.wait_for_function("__g.T.hole>=5&&__g.T.melds.length>3",timeout=120000); m.evaluate('clearInterval(__i);clearInterval(__j)'); m.wait_for_timeout(700); m.screenshot(path='t/h10.png'); m.evaluate(BOT); m.evaluate(FAST)
+    try: m.wait_for_function("__g.T.hole>=5&&__g.T.melds.length>3",timeout=120000)
+    except Exception: print("STUCK",m.evaluate("JSON.stringify([__g.T.phase,__g.T.hole,__g.T.n,__g.T.turn,__g.T.need,__g.T.want,__g.T.melds.length,__g.T.may,__g.T.meta,__g.T.ready,__g.T.buys,__g.T.hands.map(h=>h.length),__g.T.seats.map(s=>s.ai),__g.T.last,__g.T.fresh])"),m.inner_text("#msg"),'|',m.evaluate("document.querySelector('#ov').innerText"),m.evaluate("[Shanghai.waiting(__g.T),__g.seat()]")); m.screenshot(path='t/stuck.png'); raise SystemExit
+    m.evaluate('clearInterval(__i);clearInterval(__j)'); m.wait_for_timeout(700); m.screenshot(path='t/h10.png'); m.evaluate(BOT); m.evaluate(FAST)
     m.wait_for_function("__g.T.phase==='done'",timeout=200000); m.wait_for_timeout(2500); m.screenshot(path='t/h11.png'); m.evaluate('clearInterval(__i);clearInterval(__j)'); m.click('#sh-hole [data-a=wins]'); m.wait_for_timeout(200); m.click('[data-a=wc]'); ok('Shanghai win recorded: '+m.inner_text('.sheet table').replace('\n',' ').replace('\t',' '),m.locator('.sheet .tabs .on').first.inner_text()=='Shanghai'); m.click('[data-a=wg]'); ok('golf totals separate','No games' in m.inner_text('.sheet')); m.context.close()
     # three phones
     an,mo,sa=[phone(b,E,x) for x in('anthony','mom','satia')]
