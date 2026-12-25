@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var VERSION = '__VER__', ART = '__ART__', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
-  var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'] };
+  var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena', kim: 'Kim' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'] };
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
   function cfg(S) { return CFG[gid(S || T)]; }

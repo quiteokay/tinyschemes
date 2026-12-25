@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.29'; import hashlib,glob; ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('img/*')+glob.glob('avatars/snd/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
+V='0.30'; import hashlib,glob; ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('img/*')+glob.glob('avatars/snd/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
 R=lambda f:open('src/'+f).read()
 app=R('app.js')
 if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
@@ -11,7 +11,7 @@ shutil.copytree('img',O+'/img'); shutil.copytree('avatars/snd',O+'/snd'); shutil
 import glob
 shutil.copy(glob.glob('fonts/x/fontsource-baloo-2*/LICENSE')[0],O+'/fonts/OFL-baloo2.txt'); shutil.copy(glob.glob('fonts/x/*nunito*/LICENSE')[0],O+'/fonts/OFL-nunito.txt')
 D='Card games for family and friends: Golf and Shanghai.'
-P=((None,'Hartford City Games',D),('mom','Hartford City Games, for Mom','There’s a present inside. Tap to open it.'),('anthony','Hartford City Games, for Anthony',D),('heidi','Hartford City Games, for Heidi',D),('satia','Hartford City Games, for Satia',D),('ayman','Hartford City Games, for Ayman',D),('lena','Hartford City Games, for Lena',D))
+P=((None,'Hartford City Games',D),('mom','Hartford City Games, for Mom','There’s a present inside. Tap to open it.'),('anthony','Hartford City Games, for Anthony',D),('heidi','Hartford City Games, for Heidi',D),('satia','Hartford City Games, for Satia',D),('ayman','Hartford City Games, for Ayman',D),('lena','Hartford City Games, for Lena',D),('kim','Hartford City Games, for Kim',D))
 for me,title,desc in P:
     s=me+'/' if me else ''; d=O+'/'+s; os.makedirs(d,exist_ok=True); base='/hartfordcitygames/'+s
     h=R('index.html')
