@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var VERSION = '__VER__', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
+  var VERSION = '__VER__', ART = '__ART__', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
   var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'] };
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
@@ -24,7 +24,7 @@
   // what the table is made of. Also only on this phone, and separate from color and card design
   var SURF = { classic: 'Classic', 'family-oak': 'Family Oak', 'textured-glass': 'Textured Glass' };
   function curSurf() { var k = get('surf', 'classic'); return SURF[k] ? k : 'classic'; }
-  function surfUrl(k) { return '/hartfordcitygames/img/surface-' + k + '.webp?v=' + VERSION; }
+  function surfUrl(k) { return '/hartfordcitygames/img/surface-' + k + '.webp?v=' + ART; }
   function surface() { var k = curSurf(), s = document.documentElement.style; document.body.classList.toggle('tex', k !== 'classic'); document.body.classList.toggle('glass', k === 'textured-glass'); if (k === 'classic') s.removeProperty('--surf'); else { new Image().src = surfUrl(k); s.setProperty('--surf', 'url("' + surfUrl(k) + '")'); } }
   surface();
   function surfSheet() {
@@ -48,7 +48,7 @@
   // ---------------------------------------------------------------- pictures
   // a guest's animal: the one they picked, or else the one in their id
   function petOf(k) { var p = /^g-([a-z]+)-/.exec(k), a = p && (OLD[p[1]] || p[1]); return PETS.indexOf(a) >= 0 ? a : 'dog'; }
-  function pic(k) { return '/hartfordcitygames/img/av-' + (FAM[k] || AI[k] || PETS.indexOf(k) >= 0 ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k)) + '.webp?v=' + VERSION; }
+  function pic(k) { return '/hartfordcitygames/img/av-' + (FAM[k] || AI[k] || PETS.indexOf(k) >= 0 ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k)) + '.webp?v=' + ART; }
   function learn(k, a) { if (/^g-/.test(k) && k !== me.k && PETS.indexOf(a) >= 0 && avm[k] !== a) { avm[k] = a; put('avm', avm); } }
   function fullName(k, n) { return AI[k] ? n.replace(AI[k][0], AI[k][2]) : n; }
   function av(k, w) { return '<img class="av" alt="" src="' + pic(k) + '"' + (w ? ' style="width:' + w + 'px;height:' + w + 'px"' : '') + '>'; }
@@ -57,7 +57,7 @@
   function bot(j) { return robot(j) ? '<svg class="rb" viewBox="0 0 24 24" role="img" aria-label="A robot is playing"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M12 7V4.500" stroke="#27343b" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="4" r="1.6" fill="#d62e67"/><rect x="5" y="7" width="14" height="11.500" rx="3.4" fill="#5b8fd6" stroke="#27343b" stroke-width="1.6"/><circle cx="9.300" cy="12" r="1.700" fill="#fff"/><circle cx="14.700" cy="12" r="1.700" fill="#fff"/><path d="M9.500 15.600h5" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg>' : ''; }
   function cls(v) { return v === -5 ? 'ace' : v <= 3 ? 'lo' : v <= 6 ? 'md' : v <= 9 ? 'hi2' : 'bad'; }
   function num(v) { return v < 0 ? '−' + -v : '' + v; }
-  function face(v, x, a) { return '<div class="card up ' + cls(v) + ' ' + (x || '') + '" ' + (a || '') + '><b>' + num(v) + '</b><img alt="" src="/hartfordcitygames/img/f' + v + '.webp"></div>'; }
+  function face(v, x, a) { return '<div class="card up ' + cls(v) + ' ' + (x || '') + '" ' + (a || '') + '><b>' + num(v) + '</b><img alt="" src="/hartfordcitygames/img/f' + v + '.webp?v=' + ART + '"></div>'; }
   function mc(v, x, a) { return v === null ? '<div class="mc ' + (x || '') + '" ' + (a || '') + '></div>' : '<div class="mc up ' + cls(v) + ' ' + (x || '') + '" ' + (a || '') + '>' + num(v) + '</div>'; }
   var I = {
     gear: '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"><path d="M9.9 4.6L10.2 1.6L13.8 1.6L14.1 4.6L15.8 5.3L18.1 3.3L20.7 5.9L18.7 8.2L19.4 9.9L22.4 10.2L22.4 13.8L19.4 14.1L18.7 15.8L20.7 18.1L18.1 20.7L15.8 18.7L14.1 19.4L13.8 22.4L10.2 22.4L9.9 19.4L8.2 18.7L5.9 20.7L3.3 18.1L5.3 15.8L4.6 14.1L1.6 13.8L1.6 10.2L4.6 9.9L5.3 8.2L3.3 5.9L5.9 3.3L8.2 5.3ZM15.4 12a3.4 3.4 0 1 0-6.8 0a3.4 3.4 0 1 0 6.8 0Z"/></svg>',
@@ -133,7 +133,7 @@
     ch = cw * R; rs.setProperty('--cw', Math.floor(cw) + 'px'); rs.setProperty('--ch', Math.floor(ch) + 'px'); rs.setProperty('--mw', mw + 'px'); rs.setProperty('--mh', mh + 'px');
   }
   addEventListener('resize', layout); addEventListener('orientationchange', function () { setTimeout(layout, 300); });
-  function backUrl(k) { return k === 'photo' ? get('photo', '') : '/hartfordcitygames/img/back-' + k + '.webp?v=' + VERSION; }
+  function backUrl(k) { return k === 'photo' ? get('photo', '') : '/hartfordcitygames/img/back-' + k + '.webp?v=' + ART; }
   function curBack() { var b = get('back', 'family'); return b === 'photo' && !get('photo', '') ? 'family' : b; }
   function setBack() { if (curBack() !== 'photo') new Image().src = backUrl(curBack()); document.documentElement.style.setProperty('--back', 'url(' + backUrl(curBack()) + ')'); }
   function show(v) { view = v; ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); if (v !== 'table') $('coach').classList.add('hid'); }
@@ -146,7 +146,27 @@
   }
   // translate a message, then show card names like K♠ as small cards in the suit's color
   function rich(t) { return esc(I18N.t(t)).replace(/(10|[2-9AJQK])([♠♥♦♣])\uFE0E?/g, function (_, k, s) { var n = '♠♥♦♣'.indexOf(s); return '<i class="cn s' + n + '" role="img" aria-label="' + k + ' of ' + ['spades', 'hearts', 'diamonds', 'clubs'][n] + '">' + k + '<i class="su' + n + '"></i></i>'; }); }
-  var tt; function toast(m, ms) { $('toast').innerHTML = rich(m); $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 2600); }
+  var tt; function toast(m, ms) { $('toast').innerHTML = rich(m); placeToast(); $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 2600); }
+  // At the Shanghai table: on the free part of the table, so it doesn't hide the other players. With a full table: on the recent moves.
+  function placeToast() {
+    var t = $('toast'), st = t.style, p = document.querySelector('#mid .ptb'); st.top = st.left = st.maxWidth = ''; t.classList.remove('sm'); t.classList.toggle('tb', !!T && view === 'table' && !sheetId);
+    if (!T || view !== 'table' || !isSh(T) || sheetId || !p) return;
+    var R = p.getBoundingClientRect(), W = window.innerWidth, set = function (q, w) { st.left = q.left + q.width / 2 + 'px'; st.maxWidth = w + 'px'; };
+    set(R, R.width - 16); t.classList.toggle('sm', t.offsetHeight > R.height - 8); var h = t.offsetHeight, top = Math.max(R.top + 4, R.bottom - h - 10), low = R.top; p.querySelectorAll('.mld').forEach(function (m) { low = Math.max(low, m.getBoundingClientRect().bottom); });
+    var g = document.querySelector('#mid .log'); if (low > top && g) { var q = g.getBoundingClientRect(); set(q, q.width); h = t.offsetHeight; top = q.top + (q.height - h) / 2; }
+    st.top = top + 'px';
+  }
+  // fetch every picture soon after opening, so nothing shows up blank later. What this phone uses comes first.
+  var kept = [];
+  function preload() {
+    var I = '/hartfordcitygames/img/', nm = [], q = [], add = function (u) { if (u && q.indexOf(u) < 0) q.push(u); };
+    if (curSurf() !== 'classic') add(surfUrl(curSurf())); if (curBack() !== 'photo') add(backUrl(curBack()));
+    Object.keys(SURF).forEach(function (k) { if (k !== 'classic') add(surfUrl(k)); }); Object.keys(BACKS).forEach(function (k) { if (k !== 'photo') add(backUrl(k)); });
+    Object.keys(FAM).concat(Object.keys(AI)).forEach(function (k) { nm.push('av-' + k); }); nm.push('joker', 'f-5'); for (var v = 0; v <= 12; v++) nm.push('f' + v);
+    nm.forEach(function (n) { add(I + n + '.webp?v=' + ART); });
+    var next = function () { var u = q.shift(); if (!u) return; var m = new Image(); kept.push(m); m.onload = function () { if (m.decode) m.decode().catch(function () {}); next(); }; m.onerror = next; m.src = u; };
+    next(); next(); next(); next();
+  }
   function sheet(id, html, lock) {
     var o = $('ov'), old = o.firstChild, fresh = o.classList.contains('hid') && Date.now() - shut > 80; if (sheetId === 'inst' && id !== 'inst') carry(false);
     if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
@@ -367,7 +387,7 @@
   function isSh(S) { return !!S && S.game === 'shanghai'; }
   function cname(c) { return X.joker(c) ? 'joker' : RK[X.rank(c)] + SUG[X.suit(c)]; }
   function pc(c, cl, at) { // a playing card
-    if (X.joker(c)) return '<div class="pc jk ' + (cl || '') + '" ' + (at || '') + '><b>★</b><img class="big" alt="Joker" src="/hartfordcitygames/img/joker.webp?v=' + VERSION + '"></div>';
+    if (X.joker(c)) return '<div class="pc jk ' + (cl || '') + '" ' + (at || '') + '><b>★</b><img class="big" alt="Joker" src="/hartfordcitygames/img/joker.webp?v=' + ART + '"></div>';
     var r = X.rank(c), s = X.suit(c); return '<div class="pc ' + 's' + s + (r === 9 ? ' ten' : '') + ' ' + (cl || '') + '" ' + (at || '') + '><b>' + RK[r] + '</b><i class="su su' + s + '"></i>' + (COURT[r] ? '<img class="crt' + (r > 10 ? ' cr' : '') + '" alt="" src="' + pic(COURT[r][s]) + '">' : '<i class="su mid su' + s + '"></i>') + '</div>';
   }
   function back(at, cl) { return '<div class="pc bk0 ' + (cl || '') + '" ' + (at || '') + '></div>'; }
@@ -427,7 +447,7 @@
   document.addEventListener('dragstart', function (e) { e.preventDefault(); });
   function drawSh(prev) {
     var S = T, i = Math.max(0, mySeat()), L = S.last || {}, N = S.seats.length, moved = prev && prev !== S && isSh(prev) && G.cmp(prev, S) !== 0, from = moved ? rects() : null; tidy(i); mayClock();
-    if (moved && prev.hole === S.hole) { if (L.s === i && L.t === 'toss') fresh = {}; S.hands[i].forEach(function (c) { if (prev.hands[i].indexOf(c) < 0) fresh[c] = 1; }); }
+    if (moved && prev.hole === S.hole) { if (L.s === i && (L.t === 'toss' || L.t === 'back')) fresh = {}; S.hands[i].forEach(function (c) { if (prev.hands[i].indexOf(c) < 0) fresh[c] = 1; }); }
     var on = S.phase === 'play' && !paused(), yours = on && S.turn === i, drawing = yours && S.need === 'draw' && !S.want, taking = yours && S.need === 'draw' && S.want < 2 && S.fresh, act2 = yours && S.need === 'play', down = !!S.down[i], c = con();
     $('tb').classList.add('sh');
     var op = ''; for (var d = 1; d < N; d++) { var j = (i + d) % N, s = S.seats[j]; op += '<button data-a="card9" class="so' + (S.phase === 'play' && S.turn === j ? ' on' : '') + (!s.ai && away(s.k) ? ' away' : '') + '"><div class="a" data-r="o' + j + '">' + av(s.k) + '<em>' + S.hands[j].length + '</em>' + (S.down[j] ? '<u>✓</u>' : '') + bot(j) + '</div><b>' + esc(s.name) + '</b></button>'; }
@@ -437,7 +457,7 @@
     var win = {}; if (S.phase !== 'play' && S.out >= 0) { var lt = turns()[0]; if (lt && lt.s === S.out) lt.a.forEach(function (e) { if (e[1] === 'down') win['m' + S.out] = 1; else if (e[1] === 'lay' || e[1] === 'swap') win[e[2]] = 1; }); }
     var log = tut ? '' : recent(down), slots = down && log ? log : down ? '<div class="dn"><b>You’re down!</b>Add cards to any set or run.</div>' : '<div class="ct">You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</div><div class="sls">' + c.split('').map(function (t, k) { var g = staged[k]; return '<button class="sl' + (g ? made(k, g) ? ' ok' : ' part' : '') + (!g && pickd.length > 1 ? ' glow' : '') + '" data-a="slot" data-i="' + k + '">' + (g ? '<span class="fan">' + shown(k, g).map(function (x) { return pc(x, 'm'); }).join('') + '</span>' + (made(k, g) ? '' : '<small>' + (t === 'S' ? 'Set' : 'Run') + ', not finished</small>') : (t === 'S' ? 'Set<small>3 the same</small>' : 'Run<small>4 in a row</small>')) + '</button>'; }).join('') + '</div>';
     // the public table on top, the deck and my boxes right above my hand
-    paint($('mid'), '<div class="ptb">' + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, win[x] || win['m' + m.o] ? 'm win' : 'm'); }).join('') + '</span></div>'; }).join('') : '<p>Sets and runs on the table show up here</p>') + '</div>' + '</div>' + (down ? '' : log) + '<div class="sp"><div class="pile">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', drawing ? 'glow' : '') + '<div class="lb">Deck</div></div><div class="pile">' + (top === undefined ? '<div class="pc none" data-r="disc" data-a="disc"></div>' : pc(top, taking || (one && S.hands[i].length > 1) || may ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile"')) + '<div class="lb">Discard</div></div><div class="con' + (down && log ? ' cl2' : '') + '">' + slots + '</div></div>');
+    paint($('mid'), '<div class="ptb">' + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, win[x] || win['m' + m.o] ? 'm win' : 'm'); }).join('') + '</span></div>'; }).join('') : '') + '</div>' + '</div>' + (down ? '' : log) + '<div class="sp"><div class="pile">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', drawing ? 'glow' : '') + '<div class="lb">Deck</div></div><div class="pile">' + (top === undefined ? '<div class="pc none" data-r="disc" data-a="disc"></div>' : pc(top, taking || (one && S.hands[i].length > 1) || may ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile"')) + '<div class="lb">Discard</div></div><div class="con' + (down && log ? ' cl2' : '') + '">' + slots + '</div></div>');
     var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = oneRow(n) ? n : Math.ceil(n / 2), row = function (a) { return '<div class="hr" style="--k:' + Math.max(1, a.length - 1) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : '') + (drag && drag.g && drag.c === x ? ' dr' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
     paint($('mine'), '<div class="h">' + av(me.k) + '<div class="me">' + esc(me.name) + '<small>' + (offline && online() ? 'No connection, trying again…' : down ? 'You’re down' : 'May I? ' + (X.MAYI - S.buys[i]) + ' left') + '</small></div><button class="srt" data-a="sort">' + (mine() ? 'My order' : 'Sort: ' + (get('sort', 'set') === 'run' ? 'suits' : 'numbers')) + '</button><button class="ic" data-a="set" aria-label="Settings">' + $('bar').querySelector('[data-a=set]').innerHTML + '</button></div>' + (n ? row(h.slice(0, r1)) + (n > r1 ? row(h.slice(r1)) : '') : ''));
     if (moved && sheetId === 'log') logSheet();
@@ -457,7 +477,7 @@
   // ---- what just happened: moves grouped by turn, newest first
   function turns() { var g = [], L = (T && T.log) || []; L.forEach(function (e) { var p = g[g.length - 1]; if (!p || p.s !== e[0] || p.end || e[1] === 'may') g.push(p = { s: e[0], a: [] }); p.a.push(e); if (e[1] === 'toss' || e[1] === 'may' || e[1] === 'keep') p.end = 1; }); return g.reverse(); }
   function said(g) { // "drew a card, threw away 9♣"
-    var n = 0, o = []; g.a.forEach(function (e) { var c = e[2] === undefined ? '' : cname(e[2]); if (e[1] === 'lay') { n++; var k = o.length - 1; if (n > 1) { o[k] = o[k] + ' ' + c; return; } } else n = 0; o.push(e[1] === 'take' ? 'took ' + c + ' from the discards' : e[1] === 'draw' ? 'drew from the deck' : e[1] === 'may' ? '“May I?” got ' + c + ' + 2 cards' : e[1] === 'down' ? 'laid down' : e[1] === 'keep' ? 'kept the last card' : e[1] === 'lay' ? 'added ' + c : e[1] === 'swap' ? 'swapped ' + c + ' for a joker' : 'threw away ' + c); });
+    var n = 0, o = []; g.a.forEach(function (e) { var c = e[2] === undefined ? '' : cname(e[2]); if (e[1] === 'lay') { n++; var k = o.length - 1; if (n > 1) { o[k] = o[k] + ' ' + c; return; } } else n = 0; o.push(e[1] === 'take' ? 'picked up the ' + c : e[1] === 'back' ? 'put it back' : e[1] === 'draw' ? 'drew from the deck' : e[1] === 'may' ? '“May I?” got ' + c + ' + 2 cards' : e[1] === 'down' ? 'laid down' : e[1] === 'keep' ? 'kept the last card' : e[1] === 'lay' ? 'added ' + c : e[1] === 'swap' ? 'swapped ' + c + ' for a joker' : 'threw away ' + c); });
     return o.map(rich).join(', ');
   }
   function recent(tall) {
@@ -482,6 +502,7 @@
         else if (allIn() || (get('hints', true) && !pickd.length && X.plan(S, i))) { t = 'You have ' + conText(S.hole - 1) + '!'; h = '<button class="go" data-a="laydown">Lay down</button>'; }
         else if (stagedAll() || (get('hints', true) && !pickd.length && !last7() && X.ready(S.hands[i], con()))) t = last7() ? 'Every card has to be in a run. Add the rest, or throw one away' : 'Your last card wouldn’t fit anywhere, so you can’t lay down yet. Throw one away';
         else t = pickd.length === 1 ? 'Tap the discard pile to throw it away' : pickd.length ? 'Tap a box above to place these cards' : 'Pick a card to throw away';
+        if (!h && !S.tut && !pickd.length && X.canBack(S, i)) h = '<button data-a="unback">Put it back</button>';
       }
     } else { t = S.out < 0 ? 'Round finished' : S.out === i ? 'You went out!' : S.seats[S.out].name + ' went out!'; h = '<button class="go" data-a="scores">See scores</button>'; }
     if (ms.length) { var a = ms[0]; mine = false; bar = ''; t = S.seats[a].name + ' has stepped away'; h = '<button data-a="cover" data-i="' + a + '">Computer plays for now</button>'; }
@@ -496,7 +517,7 @@
       un = hideTill(s === i ? hr : 'x'); if (L.t === 'may') { sfx('pair'); toast(s === i ? 'Yes, you may! 2 extra cards for you' : who + ': “May I?” Got the ' + cname(L.c) + ' and 2 extra cards', 3000); } else sfx('card');
       if (L.t === 'take' && s !== i) { picked = { s: s, t: Date.now(), x: who + ' picked up the ' + cname(L.c) }; toast(picked.x, 3000); }
       fly(L.t === 'draw' ? back() : pc(L.c), from[L.t === 'draw' ? 'deck' : 'disc'], spot(hr, to), 380, un);
-    } else if (L.t === 'toss') { un = hideTill('disc'); fly(pc(L.c), s === i ? from[hr] : spot(hr, from), to.disc, 330, function () { un(); sfx('put'); }); }
+    } else if (L.t === 'toss' || L.t === 'back') { if (L.t === 'back' && s !== i) toast(who + ' put the ' + cname(L.c) + ' back', 3000); un = hideTill('disc'); fly(pc(L.c), s === i ? from[hr] : spot(hr, from), to.disc, 330, function () { un(); sfx('put'); }); }
     else if (L.t === 'swap') { sfx('pair'); fly(pc(L.c, 'm'), s === i ? from[hr] : spot(hr, from), (function (q) { return q && { left: q.left + 28, top: q.top + 3, width: 28, height: 39 }; })(to['m' + L.m]), 340); if (s !== i) toast(who + ' swapped the ' + cname(L.c) + ' for a joker', 3000); }
     else if (L.t === 'keep') { if (s !== i) toast(who + ' kept one last card', 2200); }
     else if (L.t === 'lay') { fly(pc(L.c, 'm'), s === i ? from[hr] : spot(hr, from), (function (q) { return q && { left: q.right - 34, top: q.top + 3, width: 28, height: 39 }; })(to['m' + L.m]), 340, function () { sfx('put'); }); }
@@ -514,12 +535,12 @@
     else if (T.want === 2) { if (dt > 1500) a = { t: 'go' }; } else if (ai && dt > (T.need === 'draw' ? 1100 : 1000)) a = G.think(T, T.turn);
     if (a) { var S = G.act(T, T.turn, a); if (S) set(S, true); }
   }
-  function moveSh(a) { if (tut) return tutAct(a); return act(a); }
+  function moveSh(a) { if (tut) return tutAct(a); if (a.t === 'toss' && X.canBack(T, mySeat()) && a.c === T.last.c) a = { t: 'back' }; return act(a); }
   function tapSh(a, b) {
     var S = T, i = mySeat(), yours = S.phase === 'play' && S.turn === i, c = +b.dataset.c, k = +b.dataset.i; if (paused() || S.phase !== 'play') return;
     if (a === 'hc') { if (Date.now() - dragEnd < 350) return; jk = jk2 = null; var at = pickd.indexOf(c); if (at >= 0) pickd.splice(at, 1); else { if (yours && S.need === 'play' && S.down[i]) pickd = []; pickd.push(c); } return draw(); }
     if (a === 'deck') { if (yours && S.need === 'draw' && !S.want) moveSh({ t: 'deck' }); else toast(!yours ? 'It’s ' + S.seats[S.turn].name + '’s turn' : S.want ? 'You’ll get a card in a moment' : 'You already have a new card'); return; }
-    if (a === 'mayi' || (a === 'disc' && !yours && X.canMay(S, i) && S.may[i] === undefined)) return moveSh({ t: 'may' }); if (a === 'nope') return moveSh({ t: 'pass' }); if (a === 'unmay') return moveSh({ t: 'unmay' });
+    if (a === 'mayi' || (a === 'disc' && !yours && X.canMay(S, i) && S.may[i] === undefined)) return moveSh({ t: 'may' }); if (a === 'nope') return moveSh({ t: 'pass' }); if (a === 'unmay') return moveSh({ t: 'unmay' }); if (a === 'unback') return moveSh({ t: 'back' });
     if (a === 'disc') {
       if (!yours) return toast('It’s ' + S.seats[S.turn].name + '’s turn'); if (S.need === 'draw') { if (S.want > 1 || !S.fresh) return; return moveSh({ t: 'take' }); }
       if (S.hands[i].length === 1) return toast('You can’t throw away your last card. It has to go on the table', 3200);
@@ -541,13 +562,13 @@
       if (S.hands[i].length !== 2) return toast('You can’t take that joker yet, because no set or run can take it', 3600);
       return toast('Then your last card, the ' + cname(S.hands[i].filter(function (x) { return x !== pickd[0]; })[0]) + ', would fit nowhere. Throw it away and keep this one', 4500);
     }
-    if (a === 'laydown') { var m = allIn() || X.plan(S, i); if (!m) return; tapSh.m = m; sheet('down', '<h2>Lay these down?</h2>' + m.map(function (q, n) { return '<div class="dwn"><b>' + (con()[n] === 'S' ? 'Set' : 'Run') + '</b><span class="fan">' + (con()[n] === 'S' ? X.asSet(q) : X.asRun(q)).c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') + '<p style="font-size:calc(15px*var(--f));color:var(--mut);margin:12px 0 0">' + (last7() ? 'That’s all your cards, so this ends the game!' : 'Once you’re down you can add more cards to any set or run, but you can’t say “May I?” this round.') + '</p><button class="btn" data-a="downok">Lay down</button><button class="btn pl" data-a="close">Let me choose myself</button>'); return; }
+    if (a === 'laydown') { var m = allIn() || X.plan(S, i); if (!m) return; tapSh.m = m; sheet('down', '<h2>Lay these down?</h2>' + m.map(function (q, n) { return '<div class="dwn"><b>' + (con()[n] === 'S' ? 'Set' : 'Run') + '</b><span class="fan">' + (con()[n] === 'S' ? X.asSet(q) : X.asRun(q)).c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') + '<p style="font-size:calc(15px*var(--f));color:var(--mut);margin:12px 0 0">' + (last7() ? 'That’s all your cards, so this ends the game!' : 'Once you’re down you can add more cards to any set or run, but you can’t say “May I?” this round.') + '</p><button class="btn" data-a="downok">Lay down</button><button class="btn pl" data-a="close">Select other cards</button>'); return; }
     if (a === 'downok') { closeSheet(); return moveSh({ t: 'down', m: tapSh.m }); }
   }
   function rulesSh() {
     var q = function (s) { return s.split(' ').map(function (x) { return x === '*' ? 52 : 'shdc'.indexOf(x[x.length - 1]) * 13 + RK.indexOf(x.slice(0, -1)); }); }, ex = function (s, t) { return '<div class="dwn"><span class="fan">' + q(s).map(function (x) { return pc(x, 'm'); }).join('') + '</span><div>' + t + '</div></div>'; };
     sheet('rules', head('Shanghai rules') + '<p>Seven rounds. In each one you lay down certain sets and runs, then get rid of your cards. The <b>lowest</b> total wins.</p>' + ex('7s 7h 7d', '<b>Set:</b> 3 or more of the same number') + ex('4h 5h 6h 7h', '<b>Run:</b> 4 or more in a row, same suit') + ex('Js Qs * As', '<b>Jokers</b> can be any card. At least half of each set or run must be real cards.') +
-      '<h3 style="font-size:calc(23px*var(--f));margin:16px 0 6px">The rounds</h3><table>' + X.CON.map(function (_, k) { return '<tr><td>Round ' + (k + 1) + '</td><td>' + conText(k) + '</td><td style="text-align:right">' + X.DEAL[k] + ' cards</td></tr>'; }).join('') + '</table><p style="margin-top:12px">In round 7 you can only lay down when every card in your hand fits in your 3 runs. That ends the game, and everyone else counts all their cards.</p><p><b>Your turn:</b> take the top card from the deck or the discard pile. Then throw one card away.</p><p><b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. Drag cards to put your hand in any order, or into the boxes next to the discard pile to set them aside. After that you can add cards to any set or run on the table, yours or anyone’s.</p><p><b>Taking a joker:</b> once you’re down, you can take a joker out of any run on the table by playing the real card it stands for. The joker must go straight back onto a set or run. It can even move to the end of the same run.</p>' +
+      '<h3 style="font-size:calc(23px*var(--f));margin:16px 0 6px">The rounds</h3><table>' + X.CON.map(function (_, k) { return '<tr><td>Round ' + (k + 1) + '</td><td>' + conText(k) + '</td><td style="text-align:right">' + X.DEAL[k] + ' cards</td></tr>'; }).join('') + '</table><p style="margin-top:12px">In round 7 you can only lay down when every card in your hand fits in your 3 runs. That ends the game, and everyone else counts all their cards.</p><p><b>Your turn:</b> take the top card from the deck or the discard pile. Then throw one card away. If you picked up a discard by accident, put it back and choose again.</p><p><b>Laying down:</b> once you have everything the round asks for, lay it all down on your turn. Drag cards to put your hand in any order, or into the boxes next to the discard pile to set them aside. After that you can add cards to any set or run on the table, yours or anyone’s.</p><p><b>Taking a joker:</b> once you’re down, you can take a joker out of any run on the table by playing the real card it stands for. The joker must go straight back onto a set or run. It can even move to the end of the same run.</p>' +
       '<p><b>May I?</b> Want the discard when it isn’t your turn? Say “May I?” The player whose turn it is can always take it first. If they want the deck instead, they wait a few seconds so others can ask. Then you get it plus 2 extra cards from the deck. You can do this twice each round, until you lay down. If two people ask, the next in turn order gets it.</p><p><b>The end of a round:</b> when someone has no cards left. Every turn ends by throwing a card away or by playing your very last card on the table. You can’t throw your last card away, so you can’t add cards if that leaves you with one that fits nowhere. Everyone else adds up the cards in their hand.</p><table><tr><td>2 to 9</td><td style="text-align:right">5 points</td></tr><tr><td>10, jack, queen, king</td><td style="text-align:right">10 points</td></tr><tr><td>Ace (high or low)</td><td style="text-align:right">25 points</td></tr><tr><td>Joker</td><td style="text-align:right">50 points</td></tr></table><p style="margin-top:12px">Two decks with jokers, or three decks for five or six players.</p><button class="btn" data-a="tut" data-g="shanghai">Show me with the tutorial</button>');
   }
   function qc(s) { return s === '*' ? 52 : 'shdc'.indexOf(s[s.length - 1]) * 13 + RK.indexOf(s.slice(0, -1)); }
@@ -674,7 +695,7 @@
       (v >= 26 ? st(I.down, 'Tap <b>View More</b>, if you see it.') : '') + st(I.plus, 'Scroll down and tap <b>Add to Home Screen</b>.') + (v >= 26 ? st('<i class="tg on"></i>', 'Leave <b>Open as Web App</b> switched on.') : '') + st(I.add, 'Tap <b>Add</b>. Then open Hartford City Games from your Home Screen.') +
       (menu ? '<p style="font-size:calc(15px*var(--f));color:var(--mut);margin:12px 0 0">Address bar shrunk? Tap it once to bring the buttons back. If you already see a Share button, tap that and skip to step 3.</p>' : '');
     else h = '<p>On an iPhone, open this page in Safari, tap the three lines at the left of the address bar, then <b>Share</b>, then <b>Add to Home Screen</b>.</p><p>On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install</b>.</p>';
-    put('instSeen', 1); carry(true); sheet('inst', '<div class="top"><img alt="" src="/hartfordcitygames/img/icon-180.png?v=' + VERSION + '" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Hartford City Games on your Home Screen</h2><button class="dnb" data-a="close">' + (first ? 'Later' : 'Done') + '</button></div>' + h, first);
+    put('instSeen', 1); carry(true); sheet('inst', '<div class="top"><img alt="" src="/hartfordcitygames/img/icon-180.png?v=' + ART + '" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Hartford City Games on your Home Screen</h2><button class="dnb" data-a="close">' + (first ? 'Later' : 'Done') + '</button></div>' + h, first);
   }
   // Home Screen apps start with empty storage, so while the install steps are open the address carries a guest's name and animal
   function carry(on) { if (FAM[me.k] || SA) return; var m = document.querySelector('link[rel=manifest]'); if (on && m) m.remove(); try { history.replaceState(null, '', on ? '/hartfordcitygames/?p=' + encodeURIComponent(me.k + '.' + me.name) + (me.a ? '&a=' + me.a : '') : '/hartfordcitygames/'); } catch (e) {} }
@@ -729,7 +750,7 @@
   // ---------------------------------------------------------------- taps
   document.addEventListener(tap, function (e) {
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; $('toast').classList.remove('on'); var a = b.dataset.a, S;
-    if (/^(deck|disc|hc|keep|jkno|jkend|slot|meld|mayi|nope|unmay|laydown|downok)$/.test(a) && isSh(T)) return tapSh(a, b);
+    if (/^(deck|disc|hc|keep|jkno|jkend|slot|meld|mayi|nope|unmay|unback|laydown|downok)$/.test(a) && isSh(T)) return tapSh(a, b);
     if (a === 'deck' || a === 'disc' || a === 'card') {
       if (!T || paused()) return; S = T; var i = mySeat(), p = +b.dataset.p, mv = null;
       if (S.phase === 'tee') { if (a === 'card') mv = { t: 'flip', p: p }; } else if (S.phase === 'play' && S.turn === i) mv = S.need === 'src' ? (a === 'deck' ? { t: 'draw' } : a === 'disc' ? { t: 'take' } : null) : S.need === 'card' ? (a === 'card' ? { t: 'put', p: p } : a === 'disc' ? { t: 'toss' } : null) : a === 'card' ? { t: 'turn', p: p } : null;
@@ -777,6 +798,10 @@
   setBack(); layout();
   boot2(); if (LINK === 'mom' && !SA && !get('gift', 0)) gift(); else first();
   setTimeout(check, 1500);
+  // the ?v= of an update has done its job. Without it, coming back later can start from the copy saved on this phone
+  try { var qv = new URLSearchParams(location.search); if (qv.has('v')) { qv.delete('v'); history.replaceState(null, '', location.pathname + (qv.toString() ? '?' + qv : '')); } } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }).catch(function () {});
-  /*T*/window.__g = { get T() { return T; }, set: set, act: act, seat: mySeat, G: G, I18N: I18N, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
+  // wait a moment for the part that saves pictures on this phone, then fetch them
+  (function () { var went = 0, go = function () { if (!went) { went = 1; preload(); } }; if (navigator.serviceWorker && location.protocol === 'https:') { navigator.serviceWorker.ready.then(go); setTimeout(go, 1500); } else setTimeout(go, 200); })();
+  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
 })();

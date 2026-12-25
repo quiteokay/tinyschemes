@@ -72,6 +72,8 @@ var Shanghai = (function () {
   function pull(S) { refill(S); var c = S.deck.pop(); return c; }
   function canMay(S, j) { return S.phase === 'play' && S.need === 'draw' && S.want < 2 && !!S.fresh && S.disc.length > 0 && j !== S.turn && j !== S.from && !S.down[j] && S.buys[j] < MAYI; }
   function waiting(S, away) { var a = []; for (var j = 0; j < S.seats.length; j++) if (canMay(S, j) && !isAI(S, j) && S.may[j] === undefined && !(away && away(j))) a.push(j); return a; }
+  // took the discard by accident? As long as nothing else has happened, it can go back, and the turn starts over
+  function canBack(S, j) { var L = S.last || {}; return S.phase === 'play' && S.turn === j && S.need === 'play' && L.t === 'take' && L.s === j && S.hands[j].indexOf(L.c) >= 0; }
   function act(S0, seat, a) {
     var S = clone(S0), h = S.hands[seat], i, n = S.seats.length;
     if (S.phase === 'holeend') { if (a.t !== 'ready' || S.ready[seat]) return null; S.ready[seat] = 1; return settle(S); }
@@ -80,6 +82,7 @@ var Shanghai = (function () {
     if (a.t === 'unmay') { if (!canMay(S, seat) || S.may[seat] !== 1) return null; S.may[seat] = 2; return S; }
     if (a.t === 'may' || a.t === 'pass') { if (!canMay(S, seat) || S.may[seat] !== undefined) return null; S.may[seat] = a.t === 'may' ? 1 : 0; return S; }
     if (S.turn !== seat) return null; S.n++;
+    if (a.t === 'back') { if (!canBack(S0, seat)) return null; var bc = S.last.c; h.splice(h.indexOf(bc), 1); S.disc.push(bc); S.need = 'draw'; S.want = 0; S.fresh = 1; S.last = { t: 'back', s: seat, c: bc }; note(S, seat, 'back', bc); return S; }
     if (S.need === 'draw') {
       if (a.t === 'take' && S.want < 2 && S.disc.length && S.fresh) { var c = S.disc.pop(); h.push(c); S.need = 'play'; S.want = 0; S.fresh = 0; S.last = { t: 'take', s: seat, c: c }; note(S, seat, 'take', c); return S; }
       if (a.t === 'deck' && S.want === 0) { S.want = 1; S.last = { t: 'ask', s: seat }; return S; }
@@ -190,6 +193,6 @@ var Shanghai = (function () {
       return S.hole >= 1 && S.hole <= N && S.hands.length === n && S.scores.length === n && S.down.length === n && S.buys.length === n && S.turn >= 0 && S.turn < n && typeof S.may === 'object' && all.length === max && all.every(function (c) { return Number.isInteger(c) && c >= 0 && c < max && !used[c] && (used[c] = 1); }) && S.melds.every(function (m) { return (m.t === 'S' || m.t === 'R') && m.o >= 0 && m.o < n; });
     } catch (e) { return false; }
   }
-  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, waiting: waiting, ready: ready, plan: plan, stuck: stuck, layable: layable, jokerAt: jokerAt, ways: ways, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
+  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, canBack: canBack, waiting: waiting, ready: ready, plan: plan, stuck: stuck, layable: layable, jokerAt: jokerAt, ways: ways, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
 })();
 if (typeof module !== 'undefined') module.exports = Shanghai;
