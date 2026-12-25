@@ -856,7 +856,7 @@
     var g = $('gift'), s = ''; for (var i = 0; i < 26; i++) { var z = 4 + Math.random() * 7; s += '<i class="sf" style="left:' + Math.random() * 100 + '%;width:' + z + 'px;height:' + z + 'px;animation-duration:' + (6 + Math.random() * 7) + 's;animation-delay:-' + Math.random() * 12 + 's"></i>'; }
     g.innerHTML = s + '<h1>For Mom</h1><svg class="bx" data-a="unwrap" role="button" aria-label="Open the present" viewBox="0 0 200 200"><rect x="26" y="84" width="148" height="104" rx="8" fill="#fff8e9"/><rect x="16" y="58" width="168" height="36" rx="8" fill="#fff"/><path d="M88 58h24v130H88Z" fill="#f0b429"/><path d="M100 58C70 58 44 44 54 26s40 0 46 32c6-32 36-50 46-32s-16 32-46 32Z" fill="#ffc93c" stroke="#d99a10" stroke-width="4"/><circle cx="100" cy="56" r="11" fill="#f0b429"/><path d="M26 94h148v7H26Z" opacity=".08"/></svg><p>Tap the present to open it</p>'; g.classList.remove('hid');
   }
-  function unwrap() { put('gift', 1); audioOn(); setTimeout(function () { sfx('win'); }, 150); confetti(170); $('gift').innerHTML = '<h1>Merry Christmas, Mom!</h1><div class="trio">' + av('anthony') + av('mom') + av('heidi') + '</div><p>These games are made just for you: Golf and Shanghai. Play with me and Heidi from anywhere, or practice with Grandma and Grandpa.</p><p style="font:800 calc(25px*var(--f)) Baloo;margin-top:0">Love, Anthony</p><button class="btn" data-a="ungift">Let’s play!</button>'; }
+  function unwrap() { put('gift', 1); audioOn(); setTimeout(function () { sfx('win'); }, 150); confetti(170); $('gift').innerHTML = '<h1>Merry Christmas, Mom!</h1><div class="trio">' + av('anthony') + av('mom') + av('heidi') + '</div><p>Play with me and Heidi from anywhere, or practice with Grandma and Grandpa.</p><p style="font:800 calc(25px*var(--f)) Baloo;margin-top:0">Love, Anthony</p><button class="btn" data-a="ungift">Let’s play!</button>'; }
 
   // ---------------------------------------------------------------- taps
   document.addEventListener(tap, function (e) {
@@ -883,7 +883,7 @@
       go: function () { if (T.seats.length < 2) return; put(isSh(T) ? 'mates.sh' : 'mates', T.seats.filter(function (s) { return s.ai; }).map(function (s) { return s.k + ':' + s.ai; })); if (humans(T).length < 2) noInvite(); holeShown = ''; set(G.start(T), true); },
       pause: function () { if (tut) return; setPause(true); }, unpause: function () { setPause(false); }, card9: scorecard, scores: function () { scoresFor = T.g + '/' + T.hole + T.phase; holeSheet(true); }, hold: function () { act({ t: 'hold' }); }, ready: function () { act({ t: 'ready' }); },
       cover: function () { cover(+b.dataset.i, true); }, coverall: function () { missing().forEach(function (i) { cover(i, true); }); }, again: function () { holeShown = ''; closeSheet(); var S = G.clone(T), i = mySeat(); if (i >= 0) S.seats[i].name = me.name; set(G.start(S), true); }, sharer: shareResult,
-      tutnext: function () { if (steps()[tut.i].last) { var g = gid(T); put(CFG[g].tut, true); endTut(); newTable(g); } else tutStep(tut.i + 1); }, tutskip: goHome, unwrap: unwrap, ungift: function () { $('gift').classList.add('hid'); first(); }
+      tutnext: function () { if (steps()[tut.i].last) { var g = gid(T); put(CFG[g].tut, true); endTut(); newTable(g); } else tutStep(tut.i + 1); }, tutskip: goHome, unwrap: unwrap, ungift: function () { $('gift').classList.add('hid'); $('gift').innerHTML = ''; first(); }
     };
     if (F[a]) F[a]();
   });
