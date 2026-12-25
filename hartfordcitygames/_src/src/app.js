@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var VERSION = '__VER__', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
-  var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy', 'Grandma Nancy'], gpa: ['Grandpa', 'hard', 'Grandpa Arlan'] };
+  var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'] };
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
   function cfg(S) { return CFG[gid(S || T)]; }
@@ -26,7 +26,7 @@
   colors();
   var UA = navigator.userAgent, IPHONE = /iPhone|iPod/.test(UA), IPAD = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   var SA = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null) || guest(), led = get('ledger', {}), sound = get('sound', true);
+  var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null) || guest(), led = get('ledger', {}), vol = get('vol', get('sound', true) ? 2 : 0), sound = vol > 0;
   var tap = window.PointerEvent ? 'click' : 'click';
 
   function any(a) { return a[Math.random() * a.length | 0]; }
@@ -64,10 +64,11 @@
   // ---------------------------------------------------------------- sound
   // "ambient" plays along with music from other apps instead of stopping it. Set before any sound is made.
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+  var LOUD = [0, .07, .22, .55]; // off, low, medium, high
   var AC = null, MG = null;
   function audioOn() {
     if (!sound) return;
-    try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = .55; MG.connect(AC.destination); } if (AC.state !== 'running') AC.resume(); } catch (e) {}
+    try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = LOUD[vol]; MG.connect(AC.destination); } if (AC.state !== 'running') AC.resume(); } catch (e) {}
   }
   ['touchend', 'click', 'keydown'].forEach(function (e) { document.addEventListener(e, audioOn, true); });
   function tone(f, t, d, v, type) { var o = AC.createOscillator(), g = AC.createGain(), s = AC.currentTime + t; o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .012); g.gain.exponentialRampToValueAtTime(.0008, s + d); o.connect(g); g.connect(MG); o.start(s); o.stop(s + d + .02); }
@@ -587,7 +588,7 @@
     return '<div class="row"><span>Time to say “May I?”<small>Seconds, in Shanghai</small></span><div class="tabs sec3">' + [5, 10, 15].map(function (s) { return '<button data-a="wait" data-s="' + s + '" class="' + (v === s ? 'on' : '') + '">' + s + '</button>'; }).join('') + '</div></div>';
   }
   function settings() {
-    sheet('set', head('Settings') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<button class="row" data-a="snd"><span>Sound effects<small>Off when your phone is on silent</small></span><i class="tg' + (sound ? ' on' : '') + '"></i></button>' +
+    sheet('set', head('Settings') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<div class="row cr1"><span>Sound effects<small>Off when your phone is on silent</small></span></div><div class="tabs vols">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, k) { return '<button data-a="snd" data-k="' + k + '" class="' + (k === vol ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
       '<div class="row"><span>Language</span><div class="tabs sec3 lg"><button data-a="lang" data-k="en" class="' + (I18N.lang === 'en' ? 'on' : '') + '">English</button><button data-a="lang" data-k="de" class="' + (I18N.lang === 'de' ? 'on' : '') + '">Deutsch</button></div></div>' +
       '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
       '<div class="row cr1"><span>Table color</span><em>' + COLS[curCol()][0] + '</em></div><div class="cols">' + Object.keys(COLS).map(function (k) { return '<button data-a="col" data-k="' + k + '" class="' + (k === curCol() ? 'on' : '') + '" aria-label="' + COLS[k][0] + '" style="background:' + COLS[k][1] + '"></button>'; }).join('') + '</div>' +
@@ -713,7 +714,7 @@
     }
     var F = {
       new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: closeSheet, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
-      snd: function () { sound = !sound; put('sound', sound); if (sound) { audioOn(); setTimeout(function () { sfx('pair'); }, 120); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
+      snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(); setTimeout(function () { sfx('pair'); }, 120); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
       more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
       col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },

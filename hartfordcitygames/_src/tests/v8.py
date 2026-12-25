@@ -6,7 +6,7 @@ SRC="s=>[...document.querySelectorAll(s+' img.av')].map(i=>i.src.match(/av-(\\w+
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(); E=[]
-    m=phone(b,E,'mom'); m.goto(U('mom/')); m.click('.tile[data-g=golf]'); m.wait_for_timeout(700); ok('mom not asked, seats '+m.evaluate(SRC,'#seats'),m.evaluate(SRC,'#seats')=='mom,gma'); ok('full names','Grandma Nancy' in m.inner_text('#seats'))
+    m=phone(b,E,'mom'); m.goto(U('mom/')); m.click('.tile[data-g=golf]'); m.wait_for_timeout(700); ok('mom not asked, seats '+m.evaluate(SRC,'#seats'),m.evaluate(SRC,'#seats')=='mom,gma'); ok('full names','Grandma' in m.inner_text('#seats'))
     g=phone(b,E,'g'); g.goto(U('')); g.wait_for_timeout(900); ok('guest asked first',g.is_visible('.pets') and g.locator('.pets button').count()==8); g.fill('#gname','Sue'); g.click('[data-k=moose]'); g.wait_for_timeout(200); g.screenshot(path='t/e1.png'); ok('typed name kept',g.input_value('#gname')=='Sue'); g.click('[data-a=namego]'); g.wait_for_timeout(300); g.screenshot(path='t/e2.png')
     g.click('[data-a=codeb]'); g.fill('#cin',m.inner_text('#code')); g.click('[data-a=cgo]'); g.wait_for_timeout(2500); ok('mom sees the moose '+m.evaluate(SRC,'#seats'),m.evaluate(SRC,'#seats').endswith('moose'))
     g.click('#lobby [data-a=set]'); g.click('[data-a=name]'); g.click('[data-k=owl]'); g.click('[data-a=namego]'); m.wait_for_timeout(1500); ok('changes to an owl for everyone',m.evaluate(SRC,'#seats').endswith('owl')); m.screenshot(path='t/e3.png')

@@ -9,7 +9,7 @@
 <meta property="og:title" content="Hartford City Games, for Lena"><meta property="og:description" content="Card games for family and friends: Golf and Shanghai."><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><meta property="og:type" content="website">
 <meta name="theme-color" content="#2b7d50">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HC Games">
-<link rel="apple-touch-icon" href="/hartfordcitygames/img/icon-180.png?v=0.15"><link rel="icon" href="/hartfordcitygames/img/icon-192.png?v=0.15"><link rel="manifest" href="/hartfordcitygames/lena/app.webmanifest">
+<link rel="apple-touch-icon" href="/hartfordcitygames/img/icon-180.png?v=0.16"><link rel="icon" href="/hartfordcitygames/img/icon-192.png?v=0.16"><link rel="manifest" href="/hartfordcitygames/lena/app.webmanifest">
 <style>@font-face{font-family:Baloo;font-weight:800;src:url(/hartfordcitygames/fonts/baloo-800.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Nun;font-weight:200 1000;src:url(/hartfordcitygames/fonts/nunito.woff2) format('woff2');font-display:swap}
 :root{--sh:0,0,0;--sk:1;--deep:#1d5a39;--f:1;--ft:1;--bg:#2b7d50;--bg2:#23694324;--cream:#fff8e9;--ink:#27343b;--mut:#5b6a71;--pink:#d62e67;--gold:#ffc93c;--line:#e9dfca;--cw:80px;--ch:108px;--mw:16px;--mh:22px;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--drop:0px;--back:url(/hartfordcitygames/img/back-family.webp)}
@@ -146,6 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 .so .rb{position:absolute;right:-9px;bottom:-5px;width:23px;height:23px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}.avb{position:relative;flex:none;display:block}.avb .rb{position:absolute;right:-5px;bottom:-4px;width:18px;height:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}.tight .avb{grid-area:1/1}
 .pc.win{box-shadow:0 0 0 2.5px var(--gold),0 0 9px 3px rgba(255,201,60,.8);z-index:1}
 .cols{display:flex;gap:9px;flex-wrap:wrap;padding:2px 0 12px}.cols button{width:46px;height:46px;border-radius:50%;border:4px solid var(--cream);box-shadow:0 0 0 2px #d9ceb6}.cols .on{box-shadow:0 0 0 4px var(--pink)}.row.cr1{border:0;min-height:44px;padding-bottom:0}.cols{border-bottom:1.5px solid var(--line)}
+.vols{margin:6px 0 12px}.vols+.row{border-top:1.5px solid var(--line)}
 </style>
 </head>
 <body>
@@ -160,7 +161,7 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
  </div></div>
  <div id="lobby" class="scr hid"><div class="scroll">
   <div class="hero" style="padding-bottom:10px"><button class="ic" data-a="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.300l2.1 2.100M16.6 16.600l2.1 2.100M5.3 18.700l2.1-2.100M16.6 7.400l2.1-2.1"/></svg></button><h1 style="font-size:44px" id="lname"></h1></div>
-  <div id="learn"></div><div class="panel"><div id="mode"></div><div id="seats"></div><div class="adds"><button id="adde" data-a="adde"><img class="av" alt="" src="/hartfordcitygames/img/av-gma.webp?v=0.15" style="width:48px;height:48px">+ Grandma Nancy<small>Easy</small></button><button id="addh" data-a="addh"><img class="av" alt="" src="/hartfordcitygames/img/av-gpa.webp?v=0.15" style="width:48px;height:48px">+ Grandpa Arlan<small>Hard</small></button><button id="adda" data-a="adda"><img class="av" alt="" src="/hartfordcitygames/img/av-dog.webp?v=0.15" style="width:48px;height:48px">+ Animal<small>Easy or hard</small></button></div></div>
+  <div id="learn"></div><div class="panel"><div id="mode"></div><div id="seats"></div><div class="adds"><button id="adde" data-a="adde"><img class="av" alt="" src="/hartfordcitygames/img/av-gma.webp?v=0.16" style="width:48px;height:48px">+ Grandma<small>Easy</small></button><button id="addh" data-a="addh"><img class="av" alt="" src="/hartfordcitygames/img/av-gpa.webp?v=0.16" style="width:48px;height:48px">+ Grandpa<small>Hard</small></button><button id="adda" data-a="adda"><img class="av" alt="" src="/hartfordcitygames/img/av-dog.webp?v=0.16" style="width:48px;height:48px">+ Animal<small>Easy or hard</small></button></div></div>
   <button class="btn" id="go" data-a="go">Tee off!</button>
   <div class="panel" style="margin-top:18px;text-align:center"><p id="wait" style="margin:0 0 8px"></p><div id="inv"><div style="font-size:calc(15px*var(--f));color:var(--mut)">Table code <span class="code" id="code"></span></div><button class="btn sec" data-a="invite" style="margin-top:12px">Send an invite</button></div></div>
   <button class="btn pl" data-a="leave" style="color:#fff">Back</button>
@@ -581,7 +582,7 @@ var I18N = (function () {
     // home and lobby
     'No connection. You can still practice with the computer.': 'Keine Verbindung. Du kannst trotzdem gegen den Computer üben.', '9 holes of pairs and luck': '9 Löcher mit Paaren und Glück', '7 rounds of sets and runs': '7 Runden mit Sätzen und Reihen',
     'Join with a code': 'Mit Code mitspielen', 'Wins together': 'Gemeinsame Siege', 'See all ›': 'Alle ansehen ›', 'Add to my Home Screen': 'Zum Home-Bildschirm hinzufügen', 'Play a game with someone and your wins show up here.': 'Spiel mit jemandem, dann erscheinen eure Siege hier.',
-    'Continue': 'Weiter', 'Tap to join the table': 'Tippe, um mitzuspielen', 'Join': 'Mitspielen', 'Rejoin': 'Zurück ins Spiel', '+ Grandma Nancy': '+ Oma Nancy', '+ Grandpa Arlan': '+ Opa Arlan', '+ Animal': '+ Tier', 'Easy': 'Leicht', 'Hard': 'Schwer', 'Easy or hard': 'Leicht oder schwer',
+    'Continue': 'Weiter', 'Tap to join the table': 'Tippe, um mitzuspielen', 'Join': 'Mitspielen', 'Rejoin': 'Zurück ins Spiel', '+ Grandma': '+ Oma', '+ Grandpa': '+ Opa', 'Off': 'Aus', 'Low': 'Leise', 'Medium': 'Mittel', 'High': 'Laut', '+ Animal': '+ Tier', 'Easy': 'Leicht', 'Hard': 'Schwer', 'Easy or hard': 'Leicht oder schwer',
     'Tee off!': 'Abschlag!', 'Deal the cards': 'Karten geben', 'Table code': 'Tisch-Code', 'Send an invite': 'Einladung senden', 'Back': 'Zurück', 'Add an animal': 'Tier hinzufügen', 'With family': 'Mit Familie', 'Practice': 'Üben', 'You': 'Du', 'Computer, easy': 'Computer, leicht', 'Computer, hard': 'Computer, schwer',
     'Joined, not here right now': 'Dabei, gerade nicht da', 'Here!': 'Ist da!', 'Add someone to play with': 'Füge jemanden hinzu', 'Grandma teaches you in 2 minutes': 'Oma zeigt es dir in 2 Minuten', 'Learn': 'Lernen', 'No connection right now, so nobody can see this table. Trying again…': 'Gerade keine Verbindung, darum sieht niemand diesen Tisch. Neuer Versuch…',
     'Just you and the computer. Nobody else sees this table.': 'Nur du und der Computer. Sonst sieht niemand diesen Tisch.', 'Everyone here? Any of you can start.': 'Alle da? Jeder von euch kann starten.', 'Your table shows up when the others open the app. Or send them an invite.': 'Die anderen sehen deinen Tisch, wenn sie die App öffnen. Oder schick ihnen eine Einladung.', 'Send an invite, or tell them this code.': 'Schick eine Einladung oder sag ihnen diesen Code.',
@@ -660,7 +661,7 @@ var I18N = (function () {
     'Tap <b>View More</b>, if you see it.': 'Tippe auf <b>Mehr anzeigen</b>, falls du es siehst.', 'Scroll down and tap <b>Add to Home Screen</b>.': 'Scrolle nach unten und tippe auf <b>Zum Home-Bildschirm</b>.', 'Leave <b>Open as Web App</b> switched on.': 'Lass <b>Als Web-App öffnen</b> eingeschaltet.', 'Tap <b>Add</b>. Then open Hartford City Games from your Home Screen.': 'Tippe auf <b>Hinzufügen</b>. Öffne Hartford City Games dann vom Home-Bildschirm.',
     'On an iPhone, open this page in Safari, tap the three lines at the left of the address bar, then <b>Share</b>, then <b>Add to Home Screen</b>.': 'Öffne diese Seite auf dem iPhone in Safari, tippe auf die drei Striche links in der Adressleiste, dann auf <b>Teilen</b> und <b>Zum Home-Bildschirm</b>.', 'On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install</b>.': 'Öffne auf Android das Browser-Menü und tippe auf <b>Zum Startbildschirm hinzufügen</b> oder <b>Installieren</b>.'
   };
-  var N = { Grandma: 'Oma', Grandpa: 'Opa', 'Grandma Nancy': 'Oma Nancy', 'Grandpa Arlan': 'Opa Arlan', Dog: 'Hund', Cat: 'Katze', Bear: 'Bär', Rabbit: 'Hase', Raccoon: 'Waschbär', Owl: 'Eule', Fox: 'Fuchs', Moose: 'Elch' };
+  var N = { Grandma: 'Oma', Grandpa: 'Opa', Dog: 'Hund', Cat: 'Katze', Bear: 'Bär', Rabbit: 'Hase', Raccoon: 'Waschbär', Owl: 'Eule', Fox: 'Fuchs', Moose: 'Elch' };
   function nm(s) { var m = /^(.*?)( \d+)?$/.exec(s); return N[m[1]] ? N[m[1]] + (m[2] || '') : s; }
   function list(s) { var a = s.split(' and '), z = a.length > 1 ? a.pop() : null, h = a.join(' and ').split(', ').map(nm).join(', '); return z === null ? h : h + ' und ' + nm(z); }
   function card(s) { return s === 'joker' ? 'den Joker' : s; }
@@ -713,8 +714,8 @@ var I18N = (function () {
 })();
 (function () {
   'use strict';
-  var VERSION = '0.15', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
-  var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy', 'Grandma Nancy'], gpa: ['Grandpa', 'hard', 'Grandpa Arlan'] };
+  var VERSION = '0.16', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
+  var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'] };
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
   function cfg(S) { return CFG[gid(S || T)]; }
@@ -739,7 +740,7 @@ var I18N = (function () {
   colors();
   var UA = navigator.userAgent, IPHONE = /iPhone|iPod/.test(UA), IPAD = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   var SA = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null) || guest(), led = get('ledger', {}), sound = get('sound', true);
+  var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null) || guest(), led = get('ledger', {}), vol = get('vol', get('sound', true) ? 2 : 0), sound = vol > 0;
   var tap = window.PointerEvent ? 'click' : 'click';
 
   function any(a) { return a[Math.random() * a.length | 0]; }
@@ -777,10 +778,11 @@ var I18N = (function () {
   // ---------------------------------------------------------------- sound
   // "ambient" plays along with music from other apps instead of stopping it. Set before any sound is made.
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+  var LOUD = [0, .07, .22, .55]; // off, low, medium, high
   var AC = null, MG = null;
   function audioOn() {
     if (!sound) return;
-    try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = .55; MG.connect(AC.destination); } if (AC.state !== 'running') AC.resume(); } catch (e) {}
+    try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = LOUD[vol]; MG.connect(AC.destination); } if (AC.state !== 'running') AC.resume(); } catch (e) {}
   }
   ['touchend', 'click', 'keydown'].forEach(function (e) { document.addEventListener(e, audioOn, true); });
   function tone(f, t, d, v, type) { var o = AC.createOscillator(), g = AC.createGain(), s = AC.currentTime + t; o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .012); g.gain.exponentialRampToValueAtTime(.0008, s + d); o.connect(g); g.connect(MG); o.start(s); o.stop(s + d + .02); }
@@ -1300,7 +1302,7 @@ var I18N = (function () {
     return '<div class="row"><span>Time to say “May I?”<small>Seconds, in Shanghai</small></span><div class="tabs sec3">' + [5, 10, 15].map(function (s) { return '<button data-a="wait" data-s="' + s + '" class="' + (v === s ? 'on' : '') + '">' + s + '</button>'; }).join('') + '</div></div>';
   }
   function settings() {
-    sheet('set', head('Settings') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<button class="row" data-a="snd"><span>Sound effects<small>Off when your phone is on silent</small></span><i class="tg' + (sound ? ' on' : '') + '"></i></button>' +
+    sheet('set', head('Settings') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<div class="row cr1"><span>Sound effects<small>Off when your phone is on silent</small></span></div><div class="tabs vols">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, k) { return '<button data-a="snd" data-k="' + k + '" class="' + (k === vol ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
       '<div class="row"><span>Language</span><div class="tabs sec3 lg"><button data-a="lang" data-k="en" class="' + (I18N.lang === 'en' ? 'on' : '') + '">English</button><button data-a="lang" data-k="de" class="' + (I18N.lang === 'de' ? 'on' : '') + '">Deutsch</button></div></div>' +
       '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
       '<div class="row cr1"><span>Table color</span><em>' + COLS[curCol()][0] + '</em></div><div class="cols">' + Object.keys(COLS).map(function (k) { return '<button data-a="col" data-k="' + k + '" class="' + (k === curCol() ? 'on' : '') + '" aria-label="' + COLS[k][0] + '" style="background:' + COLS[k][1] + '"></button>'; }).join('') + '</div>' +
@@ -1426,7 +1428,7 @@ var I18N = (function () {
     }
     var F = {
       new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: closeSheet, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
-      snd: function () { sound = !sound; put('sound', sound); if (sound) { audioOn(); setTimeout(function () { sfx('pair'); }, 120); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
+      snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(); setTimeout(function () { sfx('pair'); }, 120); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
       more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
       col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
