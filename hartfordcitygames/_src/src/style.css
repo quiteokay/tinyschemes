@@ -145,10 +145,10 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 .hr .pc b{font-size:min(calc(var(--pw)*.4),calc(var(--mx)*1.04))}.big .hr .pc b{font-size:min(calc(var(--pw)*.47),calc(var(--mx)*1.04))}
 .ptb{position:relative;flex:1;min-height:52px;display:flex;flex-direction:column}.sh #mid{padding-top:2px}
 /* table surfaces: Shanghai's public table, and the middle of the table in Golf. The plain color stays underneath in case a picture doesn't load */
-.tex .ptb,.tex #tb:not(.sh) #mid,.sfd.t{background:rgba(var(--sh),calc(.2*var(--sk))) var(--surf) center/cover no-repeat;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 2px 12px rgba(0,0,0,.45)}.tex #tb:not(.sh) #mid{margin:0 10px 8px;padding:4px 0}
+.tex .ptb,.tex #tb:not(.sh) #mid{background:rgba(var(--sh),calc(.2*var(--sk))) var(--surf) center/cover no-repeat;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 2px 12px rgba(0,0,0,.45)}.sfd.t{border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 2px 12px rgba(0,0,0,.45)}.tex #tb:not(.sh) #mid{margin:0 10px 8px;padding:4px 0}
 .tex .mel{padding:7px}.tex .ptb .mld,.sfd.t .mld{background:rgba(12,10,8,.46)}.tex .mel p{opacity:1;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);margin:12px auto auto}.tex #tb:not(.sh) #mid .lb{text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
 .tex #mid.more .ptb::before{background:linear-gradient(transparent,rgba(10,8,6,.75));border-radius:0 0 16px 16px;height:42px}
-.sfs{display:flex;flex-direction:column;gap:16px;padding-top:4px}.sfs button{display:block;text-align:center}.sfd{display:flex;gap:9px;align-items:center;justify-content:center;height:112px;border-radius:16px;background-color:var(--bg);border:4px solid transparent;background-clip:padding-box}.sfs .on .sfd{box-shadow:0 0 0 4px var(--pink)}.sfs b{display:block;margin-top:9px}
+.sfs{display:flex;flex-direction:column;gap:16px;padding-top:4px}.sfs button{display:block;text-align:center}.sfd{display:flex;gap:9px;align-items:center;justify-content:center;height:112px;border-radius:16px;background-color:var(--bg);border:4px solid transparent;background-clip:padding-box}.sfs .on .sfd{box-shadow:0 0 0 4px var(--pink)}.sfs button>b{display:block;margin-top:9px}
 .wide #tb.sh{grid-template-rows:auto minmax(0,1fr) auto}.wide .sh #mine{grid-row:1/4}
 .sfd,.sfd.t{border:0}.mel p{text-align:center}
 .shv #toast{width:max-content}body:not(.shv) #toast.tb{top:calc(var(--sat) + var(--drop) + 4px)}#toast.tny{padding:4px 12px;font-size:15px;line-height:1.25}
@@ -161,3 +161,4 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 .dps .dk0.glow{animation:gl 1s ease-in-out infinite alternate}.fw .pc{width:100%;height:100%}
 .con{flex:none}.sls{flex:none;height:calc(54px*var(--f))}.ct{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.dps.on::before{animation:none;box-shadow:0 0 0 4px var(--gold)}}
+.sfd.t{background-color:#2a211a;background-size:cover;background-position:center;background-repeat:no-repeat}
