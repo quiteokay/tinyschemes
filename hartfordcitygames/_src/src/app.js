@@ -266,9 +266,9 @@
   function join(code) {
     code = code.toUpperCase().split('.')[0]; unsit(); Net.start(); var best = null, done = false;
     Net.on('t/' + code, function (S) { if (!S) return; if (G.valid(S) && (!best || (S.t0 || 0) > (best.t0 || 0))) best = S; else if (best && S.code === best.code && G.valid(S)) best = G.merge(best, S); if (best && !done) { done = true; setTimeout(go, 900); } });
-    var fail = setTimeout(function () { if (!done) { done = true; Net.off('t/' + code); toast('No table found with the code ' + code); goHome(); } }, 12000); toast('Finding the table…', 13000);
+    var fail = setTimeout(function () { if (!done) { done = true; wantDone(); Net.off('t/' + code); toast('No table found with the code ' + code); goHome(); } }, 12000); toast('Finding the table…', 13000);
     function go() {
-      clearTimeout(fail); var S = best; $('toast').classList.remove('on'); closeSheet();
+      clearTimeout(fail); wantDone(); var S = best; $('toast').classList.remove('on'); closeSheet();
       if (S.phase !== 'lobby' && !S.seats.some(function (s) { return s.k === me.k; })) { Net.off('t/' + code); toast('That game has already started', 3500); return goHome(); }
       if (S.phase === 'lobby') { S = G.clone(S); if (!S.seats.some(function (s) { return s.k === me.k; })) { if (!addMe(S)) { toast('That table is full'); return goHome(); } S.n++; } }
       show(S.phase === 'lobby' ? 'lobby' : 'table'); sit(S);
@@ -359,8 +359,8 @@
     var has = function (k) { return S.seats.some(function (s) { return s.k === k; }); }; $('adde').classList.toggle('hid', has('gma')); $('addh').classList.toggle('hid', has('gpa')); $('adde').disabled = $('addh').disabled = $('adda').disabled = full; $('code').textContent = room();
     var b = $('go'); b.disabled = S.seats.length < 2; b.textContent = S.seats.length < 2 ? 'Add someone to play with' : cfg().go;
     $('lname').textContent = cfg().name; paint($('learn'), get(cfg().tut, false) ? '' : '<div class="panel note">' + av('gma', 52) + '<div><b>New to ' + cfg().name + '?</b><small>Grandma teaches you in 2 minutes</small></div><button class="btn sm" data-a="tut" data-g="' + gid(S) + '">Learn</button><button class="x" data-a="tutno" aria-label="No thanks">✕</button></div>');
-    var solo = !!S.solo && hum.length < 2; paint($('mode'), hum.length > 1 ? '' : '<div class="tabs"><button data-a="fam" class="' + (solo ? '' : 'on') + '">With family</button><button data-a="solo" class="' + (solo ? 'on' : '') + '">Practice</button></div>');
-    $('inv').classList.toggle('hid', solo); $('wait').textContent = offline && !solo ? 'No connection right now, so nobody can see this table. Trying again…' : solo ? 'Just you and the computer. Nobody else sees this table.' : hum.length > 1 ? 'Everyone here? Any of you can start.' : FAM[me.k] ? 'Your table shows up when the others open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
+    var solo = !!S.solo && hum.length < 2; paint($('mode'), hum.length > 1 ? '' : '<div class="tabs"><button data-a="fam" class="' + (solo ? '' : 'on') + '">Together</button><button data-a="solo" class="' + (solo ? 'on' : '') + '">Practice</button></div>');
+    $('inv').classList.toggle('hid', solo); $('invt').classList.toggle('hid', !FAM[me.k]); $('wait').textContent = offline && !solo ? 'No connection right now, so nobody can see this table. Trying again…' : solo ? 'Just you and the computer. Nobody else sees this table.' : hum.length > 1 ? 'Everyone here? Any of you can start.' : FAM[me.k] ? 'Family sees your table when they open the app. Friends need an invite.' : 'Send an invite, or tell them this code.';
   }
 
   // ---------------------------------------------------------------- the table
@@ -719,6 +719,11 @@
   function shareText() { var S = T, o = S.seats.map(function (s, j) { return [G.total(S, j), s.name]; }).sort(function (a, b) { return a[0] - b[0]; }), tie = o.length > 1 && o[0][0] === o[1][0]; return (isSh(S) ? '🃏 Shanghai: ' : '⛳️ Golf: ') + (tie ? 'it’s a tie!' : o[0][1] + ' wins!') + '\n' + o.map(function (x, n) { return (n + 1) + '. ' + x[1] + ' ' + num(x[0]); }).join('\n'); }
   // text only: on an iPhone a link always opens Safari, which has its own separate saves, never the Home Screen app
   function invite() { var t = 'Come play ' + cfg().name + ' with me! Open HC Games on your Home Screen and tap Join. If you don’t see my table, tap “Join with a code” and enter ' + room() + '.'; if (navigator.share) navigator.share({ text: I18N.t(t) }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(I18N.t(t)).then(function () { toast('Copied. Paste it into a message.'); }); }
+  // for someone who doesn't have the app yet: a link that lets them pick a name and brings them to this table
+  function inviteFriend() {
+    var t = 'Come play ' + cfg().name + ' with me! Tap the link and pick a name, and you’re at my table.', c = 'Already have HC Games on your Home Screen? Open it, tap “Join with a code” and enter ' + room() + '.', x = I18N.t(t) + '\n\nhttps://tinyschemes.com/hartfordcitygames/?t=' + room() + '\n\n' + I18N.t(c);
+    if (navigator.share) navigator.share({ text: x }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(x).then(function () { toast('Copied. Paste it into a message.'); });
+  }
   function shareResult() { var t = shareText(); if (navigator.share) navigator.share({ text: I18N.t(t) }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(I18N.t(t)).then(function () { toast('Copied. Paste it into a message.'); }); }
   function confetti(n) {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -773,7 +778,7 @@
   function cropOk() { var c = document.createElement('canvas'); c.width = 360; c.height = 504; cropDraw(c); put('photo', c.toDataURL('image/jpeg', .86)); URL.revokeObjectURL(crop.im.src); crop = null; if (!get('photo', '')) { toast('There’s no room to save the photo on this phone', 3500); return backs(); } put('back', 'photo'); setBack(); backs(); }
   function nameSheet(first) {
     var a = me.a || petOf(me.k); nameSheet.a = a; nameSheet.first = !!first; put('picked', 1);
-    sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="pets">' + PETS.map(function (p) { return '<button data-a="pet" data-k="' + p + '" class="' + (p === a ? 'on' : '') + '" aria-label="' + p[0].toUpperCase() + p.slice(1) + '" aria-pressed="' + (p === a) + '">' + av(p) + '</button>'; }).join('') + '</div><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button class="btn" data-a="namego">' + (first ? 'Let’s play' : 'Save') + '</button><button class="btn pl" data-a="namernd">Surprise me with a name</button>');
+    sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="pets">' + PETS.map(function (p) { return '<button data-a="pet" data-k="' + p + '" class="' + (p === a ? 'on' : '') + '" aria-label="' + p[0].toUpperCase() + p.slice(1) + '" aria-pressed="' + (p === a) + '">' + av(p) + '</button>'; }).join('') + '</div><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button class="btn" data-a="namego">' + (first ? want ? 'Join the table' : 'Let’s play' : 'Save') + '</button><button class="btn pl" data-a="namernd">Surprise me with a name</button>');
   }
   function pet(b) { nameSheet.a = b.dataset.k; document.querySelectorAll('.pets button').forEach(function (e) { e.classList.toggle('on', e === b); e.setAttribute('aria-pressed', e === b); }); }
   function rename(n) {
@@ -815,7 +820,7 @@
     if (manual) $('upd').textContent = 'Checking…';
     fetch('/hartfordcitygames/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (!newer(j.version, VERSION)) { if (manual && $('upd')) $('upd').textContent = 'You have the latest version ✓'; return; }
-      if (!manual && (view !== 'home' || sheetId || get('tried', '') === j.version)) return; put('tried', j.version); if (manual && $('upd')) $('upd').textContent = 'Updating to v' + j.version + '…'; save(); setTimeout(function () { location.replace(location.pathname + '?v=' + j.version + (FAM[me.k] ? '' : '&p=' + encodeURIComponent(me.k + '.' + me.name) + (me.a ? '&a=' + me.a : ''))); }, 400);
+      if (!manual && (view !== 'home' || sheetId || get('tried', '') === j.version)) return; put('tried', j.version); if (manual && $('upd')) $('upd').textContent = 'Updating to v' + j.version + '…'; save(); setTimeout(function () { location.replace(location.pathname + '?v=' + j.version + (want ? '&t=' + want : '') + (FAM[me.k] ? '' : '&p=' + encodeURIComponent(me.k + '.' + me.name) + (me.a ? '&a=' + me.a : ''))); }, 400);
     }).catch(function () { if (manual && $('upd')) $('upd').textContent = 'No connection. Try again later.'; });
   }
 
@@ -868,10 +873,10 @@
       if (mv) { if (tut) tutAct(mv); else act(mv); } else if (!tut && S.phase === 'play') { if (S.turn !== i) toast('It’s ' + S.seats[S.turn].name + '’s turn'); else if (S.need === 'src') toast('Take a card from the deck or the discard pile first'); } return;
     }
     var F = {
-      new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: closeSheet, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
+      new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: function () { var go = sheetId === 'name' && nameSheet.first && want; closeSheet(); if (go) first(); }, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
-      more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
+      more: function () { moreSaves = true; drawHome(); }, invite: invite, friend: inviteFriend, log: logSheet,
       instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       solo: function () { put('solo', true); noInvite(); edit(function (S) { S.solo = 1; }); }, fam: function () { put('solo', false); edit(function (S) { delete S.solo; }); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { join(b.dataset.c); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
@@ -894,7 +899,10 @@
   addEventListener('pagehide', save);
 
   // ---------------------------------------------------------------- start
-  function first() { if (!LINK && !get('picked', 0)) return nameSheet(true); if ((IPHONE || IPAD) && !SA && !get('instSeen', 0)) install(true); }
+  // came here with a friend's invite link (?t=CODE): pick a player, then straight to that table
+  var want = LINK ? '' : ((/^[A-Za-z]{4}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0]).toUpperCase();
+  function wantDone() { if (!want) return; want = ''; try { history.replaceState(null, '', '/hartfordcitygames/'); } catch (e) {} }
+  function first() { if (want && get('picked', 0)) return join(want); if (!LINK && !get('picked', 0)) return nameSheet(true); if ((IPHONE || IPAD) && !SA && !get('instSeen', 0)) install(true); }
   var wired = false;
   function boot2() {
     show('home'); drawHome(); Net.start(); if (wired) return; wired = true;

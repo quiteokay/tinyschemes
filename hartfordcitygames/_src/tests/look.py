@@ -14,6 +14,6 @@ try:
     a=phone(b,E,'a'); c=phone(b,E,'c'); a.goto(f'http://127.0.0.1:{port}/hartfordcitygames/lena/?{R1}'); c.goto(f'http://127.0.0.1:{port}/hartfordcitygames/ayman/?{R1}'); a.click('.tile[data-g=golf]'); c.wait_for_timeout(1500); print('one relay down, still sees table:',c.locator('#cards [data-a=join]').count()>=1)
     import json
     json.dump({'version':'9.99'},open('/home/claude/golf/dist/hartfordcitygames/version.json','w')); c.reload(); c.wait_for_timeout(4000); print('auto update url',c.url); c.click('.hero [data-a=set]'); c.click('#upd'); c.wait_for_timeout(300); print('manual:',c.inner_text('#upd') if c.locator('#upd').count() else c.url)
-    c.wait_for_timeout(1500); json.dump({'version':'0.31'},open('/home/claude/golf/dist/hartfordcitygames/version.json','w')); c.wait_for_timeout(500); c.click('.hero [data-a=set]'); c.click('#upd'); c.wait_for_timeout(600); print('latest:',c.inner_text('#upd'))
+    c.wait_for_timeout(1500); json.dump({'version':'0.32'},open('/home/claude/golf/dist/hartfordcitygames/version.json','w')); c.wait_for_timeout(500); c.click('.hero [data-a=set]'); c.click('#upd'); c.wait_for_timeout(600); print('latest:',c.inner_text('#upd'))
     print(E); b.close()
 finally: br.kill()
