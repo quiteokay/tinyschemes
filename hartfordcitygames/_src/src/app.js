@@ -74,11 +74,21 @@
   // "ambient" plays along with music from other apps instead of stopping it. Set before any sound is made.
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
   var LOUD = [0, .07, .22, .55]; // off, low, medium, high
-  var AC = null, MG = null;
-  function audioOn() {
+  var AC = null, MG = null, acOld = false, acSeen = null;
+  // iPhones can leave the sound dead after a lock, a call or another app, even when it claims to be running.
+  // So the first tap after coming back, or after the clock of the sound has stood still, starts a fresh one.
+  function audioOn(fresh) {
     if (!sound) return;
-    try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = LOUD[vol]; MG.connect(AC.destination); } if (AC.state !== 'running') AC.resume(); } catch (e) {}
+    try {
+      var now = performance.now();
+      if (AC && acSeen && now - acSeen.at > 700) { if (AC.state !== 'running' || AC.currentTime === acSeen.t) acOld = true; acSeen = null; }
+      if (AC && (acOld || fresh === true || AC.state === 'closed')) { var o = AC; AC = MG = acSeen = null; try { var c = o.close(); if (c && c.catch) c.catch(function () {}); } catch (e) {} }
+      if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = LOUD[vol]; MG.connect(AC.destination); acOld = false; }
+      if (AC.state !== 'running') { var r = AC.resume(); if (r && r.catch) r.catch(function () {}); }
+      if (!acSeen) acSeen = { at: now, t: AC.currentTime };
+    } catch (e) {}
   }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') acOld = true; });
   ['touchend', 'click', 'keydown'].forEach(function (e) { document.addEventListener(e, audioOn, true); });
   function tone(f, t, d, v, type) { var o = AC.createOscillator(), g = AC.createGain(), s = AC.currentTime + t; o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .012); g.gain.exponentialRampToValueAtTime(.0008, s + d); o.connect(g); g.connect(MG); o.start(s); o.stop(s + d + .02); }
   function swish(d, v, f) { var n = AC.sampleRate * d | 0, b = AC.createBuffer(1, n, AC.sampleRate), a = b.getChannelData(0); for (var i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); var s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; g.gain.value = v; s.connect(q); q.connect(g); g.connect(MG); s.start(); }
@@ -727,7 +737,7 @@
     }
     var F = {
       new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: closeSheet, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
-      snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(); setTimeout(function () { sfx('pair'); }, 120); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
+      snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
       more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
       surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
