@@ -178,3 +178,5 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 .putt.calm .pg,.putt.calm i{animation:none}.putt.calm .ptb0{display:none}.putt.calm .pts{transform:translateY(-26px)}
 .big #msg.askq{flex-wrap:wrap;justify-content:center}.big #msg.askq>span{flex:1 0 100%}
 .nw1{white-space:nowrap}
+/* results of a Shanghai round: each hand sorted into what it was going for, with an empty place for every missing card */
+.res.shr{flex-wrap:wrap}.shr .had{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:7px 12px;padding:3px 1px 4px}.shr .ms{color:var(--ink)}.had .gap{background:none;border:2px dashed #b9a67c;box-shadow:none}.had .gap+.gap,.had .fan .gap{margin-left:3px}.had .fan .gap:first-child{margin-left:0}.had .fan .gap+.pc:not(.gap){margin-left:3px}.had .ro{opacity:.5}

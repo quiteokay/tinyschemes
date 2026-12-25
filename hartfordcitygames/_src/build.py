@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.26'; import hashlib,glob; ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('img/*')+glob.glob('avatars/snd/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
+V='0.27'; import hashlib,glob; ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('img/*')+glob.glob('avatars/snd/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
 R=lambda f:open('src/'+f).read()
 app=R('app.js')
 if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
