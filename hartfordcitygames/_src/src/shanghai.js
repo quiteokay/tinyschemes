@@ -64,14 +64,21 @@ var Shanghai = (function () {
     S.hole++; S.phase = 'play'; S.n = 0; var n = S.seats.length, d = []; if (S.hole > 1) S.first = (S.first + 1) % n;
     for (var i = 0; i < (n > 4 ? 162 : 108); i++) d.push(i); G.shuffle(d, G.rng(G.hash(S.code + '/' + S.g + '/' + S.hole)));
     S.hands = []; for (i = 0; i < n; i++) S.hands.push(d.splice(0, DEAL[S.hole - 1])); S.disc = [d.pop()]; S.deck = d;
-    S.melds = []; S.down = S.hands.map(function () { return 0; }); S.buys = S.hands.map(function () { return 0; }); S.turn = S.first; S.need = 'draw'; S.want = 0; S.may = {}; S.tk = 0; S.from = -1; S.fresh = 1; S.rs = 0; S.out = -1; S.ready = {}; S.up = []; S.held = null; S.log = []; S.last = { t: 'deal' }; return S;
+    S.melds = []; S.down = S.hands.map(function () { return 0; }); S.buys = S.hands.map(function () { return 0; }); S.turn = S.first; S.need = 'draw'; S.want = 0; delete S.q; delete S.nb; S.may = {}; S.tk = 0; S.from = -1; S.fresh = 1; S.rs = 0; S.out = -1; S.ready = {}; S.up = []; S.held = null; S.log = []; S.last = { t: 'deal' }; return S;
   }
   function settle(S) { if (S.phase === 'holeend' && S.seats.every(function (s, j) { return isAI(S, j) || S.ready[j]; })) return deal(S); return S; }
   function finish(S, who) { S.out = who; S.hands.forEach(function (h, i) { S.scores[i].push(sum(h)); }); S.phase = S.hole >= N ? 'done' : 'holeend'; S.n = 0; S.ready = {}; return S; }
   function refill(S) { if (S.deck.length) return; var top = S.disc.pop(); S.deck = G.shuffle(S.disc, G.rng(G.hash(S.code + 'r' + S.g + '.' + S.hole + '.' + S.rs))); S.disc = top === undefined ? [] : [top]; S.rs++; }
   function pull(S) { refill(S); var c = S.deck.pop(); return c; }
-  function canMay(S, j) { return S.phase === 'play' && S.need === 'draw' && S.want < 2 && !!S.fresh && S.disc.length > 0 && j !== S.turn && j !== S.from && !S.down[j] && S.buys[j] < MAYI; }
+  function canMay(S, j) { return S.phase === 'play' && S.need === 'draw' && S.want < 2 && !S.nb && !!S.fresh && S.disc.length > 0 && j !== S.turn && j !== S.from && !S.down[j] && S.buys[j] < MAYI; }
   function waiting(S, away) { var a = []; for (var j = 0; j < S.seats.length; j++) if (canMay(S, j) && !isAI(S, j) && S.may[j] === undefined && !(away && away(j))) a.push(j); return a; }
+  // Who is asking the player whose turn it is? The next in turn order comes first. Computers ask once that player has reached for the deck (S.q).
+  // The player answers: no = takes the discard, yes = gives it away and may then choose between the deck and the next discard (S.nb: no more asking this turn).
+  function asker(S) { if (S.phase !== 'play' || S.need !== 'draw') return -1; for (var i = 1; i < S.seats.length; i++) { var j = (S.turn + i) % S.seats.length; if (canMay(S, j) && (S.may[j] === 1 || (S.q && isAI(S, j) && wants(S, j)))) return j; } return -1; }
+  function give(S, j) {
+    var u = S.disc.pop(); S.hands[j].push(u); for (var e = 0; e < EXTRA; e++) { var x = pull(S); if (x !== undefined) S.hands[j].push(x); }
+    S.buys[j]++; delete S.q; S.nb = 1; S.fresh = S.disc.length ? 1 : 0; S.want = S.disc.length ? 0 : 2; S.last = { t: 'may', s: j, c: u }; note(S, j, 'may', u); return S;
+  }
   // took the discard by accident? As long as nothing else has happened, it can go back, and the turn starts over
   function canBack(S, j) { var L = S.last || {}; return S.phase === 'play' && S.turn === j && S.need === 'play' && L.t === 'take' && L.s === j && S.hands[j].indexOf(L.c) >= 0; }
   function act(S0, seat, a) {
@@ -84,11 +91,13 @@ var Shanghai = (function () {
     if (S.turn !== seat) return null; S.n++;
     if (a.t === 'back') { if (!canBack(S0, seat)) return null; var bc = S.last.c; h.splice(h.indexOf(bc), 1); S.disc.push(bc); S.need = 'draw'; S.want = 0; S.fresh = 1; S.last = { t: 'back', s: seat, c: bc }; note(S, seat, 'back', bc); return S; }
     if (S.need === 'draw') {
-      if (a.t === 'take' && S.want < 2 && S.disc.length && S.fresh) { var c = S.disc.pop(); h.push(c); S.need = 'play'; S.want = 0; S.fresh = 0; S.last = { t: 'take', s: seat, c: c }; note(S, seat, 'take', c); return S; }
-      if (a.t === 'deck' && S.want === 0) { S.want = 1; S.last = { t: 'ask', s: seat }; return S; }
-      if (a.t === 'go' && S.want) {
-        if (S.want === 1) for (i = 1; i < n; i++) { var j = (seat + i) % n; if (canMay(S, j) && (S.may[j] === 1 || (isAI(S, j) && wants(S, j)))) { var u = S.disc.pop(); S.hands[j].push(u); for (var e = 0; e < EXTRA; e++) { var x = pull(S); if (x !== undefined) S.hands[j].push(x); } S.buys[j]++; S.want = 2; S.fresh = 0; S.last = { t: 'may', s: j, c: u }; note(S, j, 'may', u); return S; } }
-        var k = pull(S); if (k === undefined || S.rs > 6) { if (k !== undefined) S.deck.push(k); return finish(S, -1); } h.push(k); S.want = 0; S.need = 'play'; S.fresh = 0; S.last = { t: 'draw', s: seat, c: k }; note(S, seat, 'draw'); return S;
+      var by = asker(S), ai = isAI(S, seat);
+      if (a.t === 'take' && S.want < 2 && S.disc.length && S.fresh) { var c = S.disc.pop(); h.push(c); S.need = 'play'; S.want = 0; S.fresh = 0; delete S.q; S.last = { t: 'take', s: seat, c: c }; if (by >= 0 && !ai) S.last.no = by; note(S, seat, 'take', c); return S; }
+      if (a.t === 'yes') return by < 0 || a.j !== by ? null : give(S, by);
+      if (a.t === 'deck' && S.want === 0 && !S.nb) { if (by >= 0 && !ai) return null; S.want = 1; S.last = { t: 'ask', s: seat }; return S; }
+      if ((a.t === 'go' && S.want) || (a.t === 'deck' && S.nb)) {
+        if (S.want === 1) { var had = by >= 0; S.q = 1; by = asker(S); if (by >= 0) return ai ? give(S, by) : had ? null : (S.last = { t: 'asks', s: by }, S); }
+        delete S.q; var k = pull(S); if (k === undefined || S.rs > 6) { if (k !== undefined) S.deck.push(k); return finish(S, -1); } h.push(k); S.want = 0; S.need = 'play'; S.fresh = 0; S.last = { t: 'draw', s: seat, c: k }; note(S, seat, 'draw'); return S;
       }
       return null;
     }
@@ -99,14 +108,14 @@ var Shanghai = (function () {
       S.melds = S.melds.concat(ms); S.hands[seat] = h.filter(function (y) { return !used[y]; }); S.down[seat] = 1; S.last = { t: 'down', s: seat }; note(S, seat, 'down'); return stuck(S, seat) ? null : S.hands[seat].length ? S : finish(S, seat);
     }
     // only for games saved before the rule above
-    if (a.t === 'keep') { if (!stuck(S, seat)) return null; S.tk++; S.fresh = S.disc.length ? 1 : 0; S.may = {}; S.want = 0; S.need = 'draw'; S.last = { t: 'keep', s: seat }; note(S, seat, 'keep'); S.turn = (seat + 1) % n; return S; }
+    if (a.t === 'keep') { if (!stuck(S, seat)) return null; S.tk++; delete S.q; delete S.nb; S.fresh = S.disc.length ? 1 : 0; S.may = {}; S.want = 0; S.need = 'draw'; S.last = { t: 'keep', s: seat }; note(S, seat, 'keep'); S.turn = (seat + 1) % n; return S; }
     i = h.indexOf(a.c); if (i < 0) return null;
     if (a.t === 'lay') { var M = S.melds[a.m], f; if (!S.down[seat] || !M || !(f = fits(M, a.c))) return null; h.splice(i, 1); if (a.e && (!joker(a.c) || ends(M).indexOf(a.e) < 0)) return null; put(M, a.c, a.e); S.last = { t: 'lay', s: seat, c: a.c, m: a.m }; note(S, seat, 'lay', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat); }
     if (a.t === 'swap') {
       var A = S.melds[a.m], Z = S.melds[a.to], at = jokerAt(A, a.c); if (!S.down[seat] || !Z || at < 0 || !ends(a.m === a.to ? filled(A, a.c) : Z).some(function (e) { return !a.e || a.e === e; })) return null;
       h.splice(i, 1); var J = A.c[at]; A.c[at] = a.c; put(Z, J, a.e); S.last = { t: 'swap', s: seat, c: a.c, m: a.m, to: a.to }; note(S, seat, 'swap', a.c); return stuck(S, seat) ? null : h.length ? S : finish(S, seat);
     }
-    if (a.t === 'toss') { if (h.length < 2) return null; h.splice(i, 1); S.disc.push(a.c); S.tk++; S.from = seat; S.fresh = 1; S.may = {}; S.want = 0; S.last = { t: 'toss', s: seat, c: a.c }; note(S, seat, 'toss', a.c); S.need = 'draw'; S.turn = (seat + 1) % n; return S; }
+    if (a.t === 'toss') { if (h.length < 2) return null; h.splice(i, 1); S.disc.push(a.c); S.tk++; delete S.q; delete S.nb; S.from = seat; S.fresh = 1; S.may = {}; S.want = 0; S.last = { t: 'toss', s: seat, c: a.c }; note(S, seat, 'toss', a.c); S.need = 'draw'; S.turn = (seat + 1) % n; return S; }
     return null;
   }
 
@@ -167,7 +176,9 @@ var Shanghai = (function () {
   function think(S, i) {
     var h = S.hands[i], con = CON[S.hole - 1], easy = S.seats[i].ai === 'easy', r = G.rng(G.hash([S.code, S.g, S.hole, S.n, i, 'sh'])), k;
     if (S.need === 'draw') {
-      if (S.want) return { t: 'go' }; var c = S.disc[S.disc.length - 1]; if (c === undefined || !S.fresh) return { t: 'deck' };
+      var by = isAI(S, i) ? -1 : asker(S), c = S.disc[S.disc.length - 1];
+      if (by >= 0) return !S.down[i] && (joker(c) || solve(h.concat(c), con).def < solve(h, con).def) ? { t: 'take' } : { t: 'yes', j: by };
+      if (S.want) return { t: 'go' }; if (c === undefined || !S.fresh) return { t: 'deck' };
       if (S.down[i]) return { t: playable(S, c) && !(easy && r() < .4) ? 'take' : 'deck' };
       return { t: joker(c) || solve(h.concat(c), con).def < solve(h, con).def ? 'take' : 'deck' };
     }
@@ -193,6 +204,6 @@ var Shanghai = (function () {
       return S.hole >= 1 && S.hole <= N && S.hands.length === n && S.scores.length === n && S.down.length === n && S.buys.length === n && S.turn >= 0 && S.turn < n && typeof S.may === 'object' && all.length === max && all.every(function (c) { return Number.isInteger(c) && c >= 0 && c < max && !used[c] && (used[c] = 1); }) && S.melds.every(function (m) { return (m.t === 'S' || m.t === 'R') && m.o >= 0 && m.o < n; });
     } catch (e) { return false; }
   }
-  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, canBack: canBack, waiting: waiting, ready: ready, plan: plan, stuck: stuck, layable: layable, jokerAt: jokerAt, ways: ways, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
+  return { N: N, CON: CON, DEAL: DEAL, MAYI: MAYI, EXTRA: EXTRA, joker: joker, rank: rank, suit: suit, pts: pts, sum: sum, asSet: asSet, asRun: asRun, fits: fits, canMay: canMay, canBack: canBack, asker: asker, waiting: waiting, ready: ready, plan: plan, stuck: stuck, layable: layable, jokerAt: jokerAt, ways: ways, solve: solve, lobby: lobby, start: start, act: act, settle: settle, merge: function (A, B) { return G.merge(A, B, settle); }, valid: valid, think: think };
 })();
 if (typeof module !== 'undefined') module.exports = Shanghai;

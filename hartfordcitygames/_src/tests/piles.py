@@ -3,7 +3,7 @@ from lib import *
 port=serve(); br=broker(); U=lambda w:f'http://127.0.0.1:{port}/hartfordcitygames/{w}?{RELAY}'
 def ok(n,c): print('ok  ' if c else 'FAIL',n)
 QC="const c=s=>s[0]==='*'?52+(+s[1]||0):'shdc'.indexOf(s[1])*13+'A23456789TJQK'.indexOf(s[0])+(s[2]?54:0);const H=s=>s?s.split(' ').map(c):[];"
-SET="(o)=>{"+QC+"let S=__g.G.clone(__g.T);S.n+=20;S.hole=o.hole||1;S.scores=S.seats.map(()=>Array(S.hole-1).fill(0));S.phase='play';S.turn=o.turn||0;S.need=o.need||'play';S.want=0;S.fresh=o.fresh===undefined?1:o.fresh;S.may={};S.tk+=1;S.from=o.from===undefined?-1:o.from;S.down=S.seats.map((_,i)=>(o.down||[])[i]||0);S.buys=S.seats.map(()=>0);S.hands=S.seats.map((_,i)=>H(o.h[i]));S.melds=(o.m||[]).map(([t,x])=>Object.assign(t==='S'?{t:'S',r:'A23456789TJQK'.indexOf(x[0]),c:H(x)}:{t:'R',lo:o.lo,s:0,c:H(x)},{o:0}));S.disc=H(o.d);const u=new Set([].concat(S.disc,...S.hands,...S.melds.map(m=>m.c)));S.deck=[...Array(108).keys()].filter(x=>!u.has(x));__g.set(S,true)}"
+SET="(o)=>{"+QC+"let S=__g.G.clone(__g.T);S.n+=20;S.hole=o.hole||1;S.scores=S.seats.map(()=>Array(S.hole-1).fill(0));S.phase='play';S.turn=o.turn||0;S.need=o.need||'play';delete S.nb;delete S.q;S.want=0;S.fresh=o.fresh===undefined?1:o.fresh;S.may={};S.tk+=1;S.from=o.from===undefined?-1:o.from;S.down=S.seats.map((_,i)=>(o.down||[])[i]||0);S.buys=S.seats.map(()=>0);S.hands=S.seats.map((_,i)=>H(o.h[i]));S.melds=(o.m||[]).map(([t,x])=>Object.assign(t==='S'?{t:'S',r:'A23456789TJQK'.indexOf(x[0]),c:H(x)}:{t:'R',lo:o.lo,s:0,c:H(x)},{o:0}));S.disc=H(o.d);const u=new Set([].concat(S.disc,...S.hands,...S.melds.map(m=>m.c)));S.deck=[...Array(108).keys()].filter(x=>!u.has(x));__g.set(S,true)}"
 MK="""()=>{const c=s=>{if(s==='*')return 52;if(s==='*1')return 53;if(s==='*2')return 106;if(s==='*3')return 107;const r='A23456789TJQK'.indexOf(s[0]),u='shdc'.indexOf(s[1]);return u*13+r+(s[2]?54*(+s[2]):0)},H=s=>s.split(' ').map(c);
 let S=__g.G.clone(__g.T);S.n+=20;S.hole=2;S.scores=[[0],[60],[5],[0]];S.phase='play';S.turn=0;S.need='play';S.want=0;S.fresh=0;S.may={};S.tk++;S.from=2;S.down=[1,1,1,1];S.buys=[0,0,0,0];S.hands=[H('9s Js'),H('4c'),H('3c 5c'),H('6c')];
 const R=(o,s,lo,x)=>({t:'R',o,s,lo,c:H(x)}),T=(o,x)=>({t:'S',o,r:'A23456789TJQK'.indexOf(x[0]),c:H(x)});
@@ -33,7 +33,7 @@ try:
     for x,w in ((a,'anthony/'),(m,'mom/')): x.goto(U(w)); x.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); x.reload(); x.wait_for_timeout(500)
     a.click('.tile[data-g=shanghai]'); m.wait_for_timeout(1500); m.click('#cards [data-a=join]'); a.wait_for_timeout(2500); a.click('#go'); a.wait_for_timeout(1000)
     CL="()=>new Promise(r=>{const a=performance.now(),i=setInterval(()=>{if(__g.T.need==='play'||performance.now()-a>9000){clearInterval(i);r(Math.round(performance.now()-a))}},5);document.querySelector('[data-r=deck]').click()})"
-    ME=a.evaluate("__g.seat()"); N=a.evaluate("__g.T.seats.length"); st=lambda:a.evaluate(SET,{'hole':1,'turn':ME,'need':'draw','h':['3s 5h 8d Jc','2s 6h 7d Kc','3h 9d Ts 4c','6s 8s Qd 2c'][:N],'d':'Kh'})
+    ME=a.evaluate("__g.seat()"); N=a.evaluate("__g.T.seats.length"); st=lambda:a.evaluate(SET,{'hole':1,'turn':ME,'need':'draw','h':['3s 5h 8d Jc','2s 6h 7d Tc','3h 9d Ts 4c','6s 8s Qd 2c'][:N],'d':'Ks1'})
     st(); a.wait_for_timeout(1000); t=a.evaluate(CL); ok(f'after 1 s Mom still has her time: {t} ms',3500<t<5500)
     st(); a.wait_for_timeout(6200); t=a.evaluate(CL); ok(f'after 6 s: {t} ms',t<100); print(E); b.close()
 finally: br.kill()

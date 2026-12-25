@@ -176,3 +176,5 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 @keyframes pss{0%,55%{opacity:0;transform:translateY(-10px) scale(.3)}67%{opacity:1;transform:translateY(-26px) scale(1.05)}90%,100%{opacity:0;transform:translateY(-34px) scale(.7)}}
 @keyframes pgf{0%{opacity:0;transform:scale(.95)}7%,87%{opacity:1;transform:none}100%{opacity:0;transform:scale(.98)}}
 .putt.calm .pg,.putt.calm i{animation:none}.putt.calm .ptb0{display:none}.putt.calm .pts{transform:translateY(-26px)}
+.big #msg.askq{flex-wrap:wrap;justify-content:center}.big #msg.askq>span{flex:1 0 100%}
+.nw1{white-space:nowrap}
