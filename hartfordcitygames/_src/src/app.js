@@ -361,7 +361,7 @@
     m.classList.toggle('me', mine); m.innerHTML = '<span>' + esc(t) + '</span>' + h;
   }
   function el(r) { return document.querySelector('#table [data-r="' + r + '"]'); }
-  function rects() { var o = {}; document.querySelectorAll('#table [data-r]').forEach(function (e) { o[e.dataset.r] = e.getBoundingClientRect(); }); return o; }
+  function rects() { var o = {}; document.querySelectorAll('#table [data-r]').forEach(function (e) { o[e.dataset.r] = e.getBoundingClientRect(); }); if (dropAt) o['h' + dropAt.c] = dropAt.q; return o; }
   function fly(html, a, b, ms, then, flip) {
     if (!a || !b || !document.body.animate) return then && then(); var w = document.createElement('div'); w.innerHTML = html; var e = w.firstChild; e.classList.add('fly'); e.style.cssText = 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;--pw:' + b.width + 'px;--cw:' + b.width + 'px;--ch:' + b.height + 'px;transform-origin:0 0'; document.body.appendChild(e);
     var an = e.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + a.width / b.width + ',' + a.height / b.height + ')' }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.3,.7,.3,1)' }); var d = 0, fin = function () { if (d++) return; e.remove(); then && then(); }; an.onfinish = fin; setTimeout(fin, ms + 120);
@@ -418,31 +418,60 @@
     for (var k in staged) if (T.down[i] || !staged[k].every(function (c) { return h.indexOf(c) >= 0; })) delete staged[k];
   }
   function keepOrd() { if (T && !T.tut) put('ord', ord); }
-  // drag a card along the hand: the others make room while it moves
+  // Dragging a card in the hand. The card is lifted above the finger, an empty place opens where it will land, and the others slide aside.
+  var LIFT = 50, calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches, dropAt = null;
+  function handEls() { return [].slice.call(document.querySelectorAll('#mine .hr .pc')); }
+  function slide(go) { // run a redraw, then let every card glide from where it was
+    var old = {}; handEls().forEach(function (e) { old[e.dataset.c] = e.getBoundingClientRect(); }); go(); if (calm || !document.body.animate) return;
+    var es = handEls(); es.forEach(function (e) { if (e._sl) { e._sl.cancel(); e._sl = null; } }); var now = es.map(function (e) { return e.getBoundingClientRect(); });
+    es.forEach(function (e, k) { var o = old[e.dataset.c]; if (!o || e.classList.contains('dr')) return; var x = o.left - now[k].left, y = o.top - now[k].top; if (Math.abs(y) < 20) y = 0; if (Math.abs(x) < 1 && !y) return; e._sl = e.animate([{ translate: x + 'px ' + y + 'px' }, { translate: '0px 0px' }], { duration: 190, easing: 'cubic-bezier(.2,.8,.3,1)' }); });
+  }
   function dragMove(x, y) {
     var rows = [].slice.call(document.querySelectorAll('#mine .hr')); if (!rows.length) return; var c = drag.c, box = rows.map(function (q) { return q.getBoundingClientRect(); });
-    if (y < box[0].top - 70) return; var ri = rows.length > 1 && y > box[1].top ? 1 : 0, el = null, cs = [].slice.call(rows[ri].children);
-    cs.forEach(function (e) { if (e.getBoundingClientRect().left <= x) el = e; }); el = el || cs[0]; var to = +el.dataset.c; if (to === c) return;
-    var l = sorted(T.hands[mySeat()]), a = l.indexOf(c), b = l.indexOf(to); l.splice(a, 1); l.splice(b, 0, c); ord = { key: stKey, l: l }; keepOrd(); draw();
+    if (y < box[0].top - 45) return; var ri = rows.length > 1 && y > box[1].top ? 1 : 0, row = rows[ri], cs = [].slice.call(row.children), step = drag.w + 4;
+    var at = function (e) { return e.offsetParent === row ? box[ri].left + e.offsetLeft : box[ri].left + e.offsetLeft - row.offsetLeft; };
+    for (var k = 0; k + 1 < cs.length; k++) if (!cs[k].classList.contains('dr')) { step = at(cs[k + 1]) - at(cs[k]); break; }
+    var first = rows[0].children.length, all = handEls().map(function (e) { return +e.dataset.c; }), was = all.indexOf(c), to = Math.max(0, Math.min(cs.length - 1, Math.round((x - drag.dx - at(cs[0])) / step))) + (ri ? first : 0);
+    if (was < 0 || to === was) return; all.splice(was, 1); var l = sorted(T.hands[mySeat()]); l.splice(l.indexOf(c), 1); l.splice(to < all.length ? l.indexOf(all[to]) : l.indexOf(all[all.length - 1]) + 1, 0, c); ord = { key: stKey, l: l }; keepOrd(); slide(draw);
   }
+  // what the card would be dropped on, besides the hand: a box, the discard pile, or a set or run on the table
+  function dropOn(x, y) {
+    var h = $('mine').getBoundingClientRect(); if (y > h.top && y < h.bottom && x > h.left) return null;
+    var hit = function (a, b) { var e = document.elementFromPoint(a, b); return e && e.closest && e.closest('[data-a=slot],[data-a=disc],[data-a=meld]'); };
+    return hit(x, y) || hit(x - drag.dx + drag.w / 2, y - drag.dy - LIFT + drag.h / 2);
+  }
+  function aim(t) { document.querySelectorAll('.aim').forEach(function (e) { if (e !== t) e.classList.remove('aim'); }); if (t) t.classList.add('aim'); document.body.classList.toggle('aiming', !!t); }
   document.addEventListener('pointerdown', function (e) {
     var b = e.isPrimary && !e.button && e.target.closest && e.target.closest('#mine [data-a=hc]'); if (!b || !isSh(T) || T.phase !== 'play' || paused() || drag) return;
-    var q = b.getBoundingClientRect(); drag = { c: +b.dataset.c, id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - q.left, dy: e.clientY - q.top, w: q.width, h: q.height, g: null };
+    var q = b.getBoundingClientRect(); drag = { c: +b.dataset.c, id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - q.left, dy: e.clientY - q.top, w: q.width, h: q.height, g: null, tilt: 0 };
   });
   document.addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.id) return; if (!drag.g) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return; if (!T || !isSh(T) || T.phase !== 'play' || T.hands[mySeat()].indexOf(drag.c) < 0) { drag = null; return; }
-      var w = document.createElement('div'); w.innerHTML = pc(drag.c, 'fly ghost'); var g = drag.g = w.firstChild; g.style.cssText = 'left:0;top:0;width:' + drag.w + 'px;height:' + drag.h + 'px;--pw:' + drag.w + 'px'; document.body.appendChild(g); draw();
+    if (!drag || e.pointerId !== drag.id) return; var x = e.clientX, y = e.clientY; if (!drag.g) {
+      if (Math.hypot(x - drag.x, y - drag.y) < 9) return; if (!T || !isSh(T) || T.phase !== 'play' || T.hands[mySeat()].indexOf(drag.c) < 0) { drag = null; return; }
+      var g = drag.g = document.createElement('div'); g.className = 'fly ghost'; g.style.cssText = 'left:0;top:0;width:' + drag.w + 'px;height:' + drag.h + 'px;--pw:' + drag.w + 'px'; g.innerHTML = pc(drag.c, ''); document.body.appendChild(g); drag.lx = x; drag.up = 0;
+      slide(draw); g.offsetWidth; drag.up = 1; sfx('card');
     }
-    drag.g.style.transform = 'translate(' + (e.clientX - drag.dx) + 'px,' + (e.clientY - drag.dy - 14) + 'px) scale(1.1)'; if (T && isSh(T) && T.phase === 'play' && T.hands[mySeat()].indexOf(drag.c) >= 0) dragMove(e.clientX, e.clientY); else dragStop();
+    if (!T || !isSh(T) || T.phase !== 'play' || T.hands[mySeat()].indexOf(drag.c) < 0) return dragStop();
+    drag.g.style.transform = 'translate(' + (x - drag.dx) + 'px,' + (y - drag.dy) + 'px)';
+    if (!calm) { drag.tilt = Math.max(-7, Math.min(7, drag.tilt * .8 + (x - drag.lx) * .35)); clearTimeout(drag.still); var d = drag; drag.still = setTimeout(function () { d.tilt = 0; tilt(d); }, 90); } drag.lx = x; tilt(drag);
+    dragMove(x, y); aim(dropOn(x, y));
   });
-  function dragStop() { if (!drag) return; var g = drag.g; drag = null; if (!g) return; g.remove(); dragEnd = Date.now(); if (T && view === 'table') draw(); sfx('put'); }
+  function tilt(d) { if (d.g) d.g.firstChild.style.transform = 'translateY(' + -LIFT + 'px) scale(1.14) rotate(' + d.tilt.toFixed(1) + 'deg)'; }
+  // let go. The card settles into its place, or carries on from where it was dropped
+  function dragStop(then) {
+    if (!drag) return; var d = drag, g = d.g; clearTimeout(d.still); aim(null); drag = null; if (!g) return; dragEnd = Date.now(); var from = g.firstChild.getBoundingClientRect(); if (T && view === 'table') slide(draw);
+    if (then) { dropAt = { c: d.c, q: from, t: Date.now() }; then(); dropAt = null; } sfx('put');
+    var e = T && view === 'table' && el('h' + d.c); g.remove(); if (!e || calm || !e.animate) return;
+    var q = e.getBoundingClientRect(), un = hideTill('h' + d.c); fly(pc(d.c, ''), from, q, 170, un);
+  }
   ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function (e) {
-    if (!drag || e.pointerId !== drag.id) return; var c = drag.c, el = n === 'pointerup' && drag.g && document.elementFromPoint(e.clientX, e.clientY), sl = el && el.closest && el.closest('[data-a=slot],[data-a=disc],[data-a=meld]'); dragStop();
-    if (!sl || !T || !isSh(T) || T.phase !== 'play' || paused() || T.hands[mySeat()].indexOf(c) < 0) return; var a = sl.dataset.a;
-    if (a === 'slot') { if (park(+sl.dataset.i, [c])) draw(); return; } // dropped on a box
-    if (T.turn !== mySeat()) return toast('It’s ' + T.seats[T.turn].name + '’s turn'); if (T.need !== 'play') return toast('Take a card from the deck or the discard pile first');
-    jk = jk2 = null; pickd = [c]; draw(); tapSh(a, sl);
+    if (!drag || e.pointerId !== drag.id) return; var c = drag.c, sl = n === 'pointerup' && drag.g && dropOn(e.clientX, e.clientY); if (!sl) return dragStop();
+    dragStop(function () {
+      if (!T || !isSh(T) || T.phase !== 'play' || paused() || T.hands[mySeat()].indexOf(c) < 0) return; var a = sl.dataset.a;
+      if (a === 'slot') { if (park(+sl.dataset.i, [c])) draw(); return; } // dropped on a box
+      if (T.turn !== mySeat()) return toast('It’s ' + T.seats[T.turn].name + '’s turn'); if (T.need !== 'play') return toast('Take a card from the deck or the discard pile first');
+      jk = jk2 = null; pickd = [c]; draw(); tapSh(a, sl);
+    });
   }); });
   document.addEventListener('dragstart', function (e) { e.preventDefault(); });
   function drawSh(prev) {
@@ -458,7 +487,7 @@
     var log = tut ? '' : recent(down), slots = down && log ? log : down ? '<div class="dn"><b>You’re down!</b>Add cards to any set or run.</div>' : '<div class="ct">You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</div><div class="sls">' + c.split('').map(function (t, k) { var g = staged[k]; return '<button class="sl' + (g ? made(k, g) ? ' ok' : ' part' : '') + (!g && pickd.length > 1 ? ' glow' : '') + '" data-a="slot" data-i="' + k + '">' + (g ? '<span class="fan">' + shown(k, g).map(function (x) { return pc(x, 'm'); }).join('') + '</span>' + (made(k, g) ? '' : '<small>' + (t === 'S' ? 'Set' : 'Run') + ', not finished</small>') : (t === 'S' ? 'Set<small>3 the same</small>' : 'Run<small>4 in a row</small>')) + '</button>'; }).join('') + '</div>';
     // the public table on top, the deck and my boxes right above my hand
     paint($('mid'), '<div class="ptb">' + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, win[x] || win['m' + m.o] ? 'm win' : 'm'); }).join('') + '</span></div>'; }).join('') : '') + '</div>' + '</div>' + (down ? '' : log) + '<div class="sp"><div class="pile">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', drawing ? 'glow' : '') + '<div class="lb">Deck</div></div><div class="pile">' + (top === undefined ? '<div class="pc none" data-r="disc" data-a="disc"></div>' : pc(top, taking || (one && S.hands[i].length > 1) || may ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile"')) + '<div class="lb">Discard</div></div><div class="con' + (down && log ? ' cl2' : '') + '">' + slots + '</div></div>');
-    var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = oneRow(n) ? n : Math.ceil(n / 2), row = function (a) { return '<div class="hr" style="--k:' + Math.max(1, a.length - 1) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : '') + (drag && drag.g && drag.c === x ? ' dr' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
+    var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = oneRow(n) ? n : Math.ceil(n / 2), row = function (a) { return '<div class="hr' + (drag && drag.g && a.indexOf(drag.c) >= 0 ? ' dg' : '') + '" style="--k:' + Math.max(1, a.length - 1) + ';--k2:' + Math.max(1, a.length - 2) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : '') + (drag && drag.g && drag.c === x ? ' dr' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
     paint($('mine'), '<div class="h">' + av(me.k) + '<div class="me">' + esc(me.name) + '<small>' + (offline && online() ? 'No connection, trying again…' : down ? 'You’re down' : 'May I? ' + (X.MAYI - S.buys[i]) + ' left') + '</small></div><button class="srt" data-a="sort">' + (mine() ? 'My order' : 'Sort: ' + (get('sort', 'set') === 'run' ? 'suits' : 'numbers')) + '</button><button class="ic" data-a="set" aria-label="Settings">' + $('bar').querySelector('[data-a=set]').innerHTML + '</button></div>' + (n ? row(h.slice(0, r1)) + (n > r1 ? row(h.slice(r1)) : '') : ''));
     if (moved && sheetId === 'log') logSheet();
     msgSh(); layout(); if (act2 && down && (pickd.length || jk)) { var gl = [].slice.call(document.querySelectorAll('.mld.glow')), bx = document.querySelector('.mel').getBoundingClientRect(); if (gl.length && !gl.some(function (g) { var q = g.getBoundingClientRect(); return q.top >= bx.top - 2 && q.bottom <= bx.bottom + 2; })) bring(gl[0]); }

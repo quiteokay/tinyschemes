@@ -104,7 +104,14 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 .pets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.pets button{padding:0;border-radius:50%;border:4px solid transparent}.pets .av{width:100%;height:auto;aspect-ratio:1}.pets .on{border-color:var(--pink);box-shadow:0 0 0 3px var(--gold)}.lab{display:block;font-weight:800;margin-bottom:6px}
 .adds .hid{display:none}.pets b{display:block;font-size:calc(15px*var(--f));margin-top:2px}.pets button[disabled]{opacity:.3}
 #champ{margin:0 auto}
-.hr .pc{touch-action:none}.hr .pc.dr{opacity:.25}.pc.ghost{z-index:20;transform-origin:50% 60%;box-shadow:0 8px 20px rgba(0,0,0,.4);transition:none}
+.hr .pc{touch-action:none}
+/* a card being dragged: lifted above the finger, and an empty place where it will land */
+.ghost{z-index:20;transition:none}.ghost .pc{width:100%;height:100%;transform-origin:50% 60%;transition:transform .14s ease-out;box-shadow:0 0 0 1px #c5cbc8,0 16px 26px rgba(0,0,0,.42)}
+.hr.dg{--mx:calc((min(100vw,560px) - 27px - var(--pw)*1.8)/var(--k2))}.wide .hr.dg{--mx:calc((min(50vw,440px) - 3px - var(--pw)*1.8)/var(--k2))}
+.hr .pc.dr,.hr .pc.dr.up{width:calc(var(--pw)*.8);transform:none;background:linear-gradient(rgba(255,201,60,.2),rgba(255,201,60,.2)),var(--bg);box-shadow:none;border:3px dashed var(--gold)}.hr .pc.dr>*,.hr .pc.dr::after{display:none!important}
+.hr .pc.dr+.pc{margin-left:3px}.hr .pc.dr:last-child{margin-right:calc(3px - min(4px,var(--mx) - var(--pw)))}
+.aiming .hr .pc.dr{border-color:rgba(255,255,255,.35);background:var(--bg)}.aim{box-shadow:0 0 0 4px var(--gold),0 0 18px rgba(255,201,60,.7)!important;border-radius:12px}
+
 #table{--f:var(--ft)}.big .hr .pc b{font-size:calc(var(--pw)*.47)}.big .hr .pc>.su:not(.mid){top:39%}.sec3.lg{width:190px}.sz button:nth-child(1){font-size:16px}.sz button:nth-child(2){font-size:21px}.sz button:nth-child(3){font-size:26px}.row{padding:4px 0}
 #table{font-size:calc(17px*var(--f))}
 #coach .f span{white-space:nowrap}html[lang=de] .step .pic span{font-size:11px!important;padding:4px 6px!important}
