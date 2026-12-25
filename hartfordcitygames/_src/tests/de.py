@@ -27,10 +27,10 @@ try:
     H=['3s 5h 8d Jc 2h 9c Kd 4s Ah','2s 6h 7d Kc 3d 9d','3h 9h Ts 8c','Jd Qd 2c'] ; X({'turn':0,'need':'draw','h':H,'d':'7s'}); shot(a,'sh turn'); mm=m.evaluate("__g.T.seats.findIndex(s=>s.k==='mom')"); shot(m,'sh may I'); a.click('#mid [data-r=deck]'); a.wait_for_timeout(300); shot(a,'sh waiting'); m.click('[data-a=mayi]'); a.wait_for_timeout(5200); shot(a,'may I done')
     X({'turn':1,'need':'draw','h':H,'d':'7s'}); a.evaluate("()=>__g.set(__g.G.act(__g.T,1,{t:'take'}),true)"); shot(a,'pick up'); 
     X({'turn':0,'fresh':0,'h':['3s 3h 3d Jc Jh Js Kd 4s Ah']+H[1:],'d':'7s'}); shot(a,'can lay down'); a.click('[data-a=laydown]'); shot(a,'lay sheet'); a.click('[data-a=downok]'); a.wait_for_timeout(700); shot(a,'down')
-    X({'turn':0,'fresh':0,'down':[1],'h':['7c 9s']+H[1:],'m':[['S','7s 7h 7d'],['S','Kh Ks Kd']],'d':'5d'}); a.locator('#mine .pc').first.click(); a.click('[data-r=m0]'); shot(a,'stranded'); 
+    X({'turn':0,'fresh':0,'down':[1],'h':['7c 9s']+H[1:],'m':[['S','7s 7h 7d'],['S','Kh Ks Kd']],'d':'5d'}); a.locator('#mine .pc').first.click(position={'x':8,'y':20}); a.click('[data-r=m0]'); shot(a,'stranded'); 
     X({'turn':0,'fresh':0,'hole':4,'h':['3s 3h 3d Jc Jh Js Kd Kh Ks 5c']+['2s 2h','4h 6d','9c 9d'],'d':'7s'}); shot(a,'cannot lay yet');
-    X({'turn':0,'fresh':0,'hole':6,'down':[1],'h':['7c']+H[1:],'m':[['S','7s 7h 7d'],['S','Kh Ks Kd']],'d':'5d'}); a.click('#mine .pc'); a.click('[data-r=m0]'); a.wait_for_timeout(2600); shot(a,'round result'); a.click('#ov [data-a=card9]'); shot(a,'sh scorecard')
-    a.click('[data-a=close]'); X({'turn':0,'fresh':0,'hole':7,'h':['3s 5h 8d Jc 2h 9c Kd 4s Ah 6c 7h Th']+H[1:3]+['Jd Qd 2c'],'d':'7s'}); shot(a,'round 7'); X({'turn':0,'fresh':0,'hole':7,'h':['4s 5s 6s 7s 4h 5h 6h 7h 9c Tc Jc Qc']+['2s 2h','4d 6d','9h 9d'],'d':'7d'}); a.screenshot(path='t/last.png'); print(a.inner_text('#msg'),a.evaluate("[__g.T.phase,__g.T.hole,__g.T.turn,__g.T.need,__g.T.hands[0].length,document.querySelector('#ov').innerText.slice(0,50)]")); a.click('[data-a=laydown]'); a.click('[data-a=downok]'); a.wait_for_timeout(2600); shot(a,'final'); a.click('#ov [data-a=wins]'); shot(a,'wins full')
+    X({'turn':0,'fresh':0,'hole':6,'down':[1],'h':['7c']+H[1:],'m':[['S','7s 7h 7d'],['S','Kh Ks Kd']],'d':'5d'}); a.locator('#mine .pc').first.click(position={'x':8,'y':20}); a.click('[data-r=m0]'); a.wait_for_timeout(2600); shot(a,'went out'); a.click('[data-a=scores]'); shot(a,'round result'); a.click('#ov [data-a=card9]'); shot(a,'sh scorecard')
+    a.click('[data-a=close]'); X({'turn':0,'fresh':0,'hole':7,'h':['3s 5h 8d Jc 2h 9c Kd 4s Ah 6c 7h Th']+H[1:3]+['Jd Qd 2c'],'d':'7s'}); shot(a,'round 7'); X({'turn':0,'fresh':0,'hole':7,'h':['4s 5s 6s 7s 4h 5h 6h 7h 9c Tc Jc Qc']+['2s 2h','4d 6d','9h 9d'],'d':'7d'}); a.screenshot(path='t/last.png'); print(a.inner_text('#msg'),a.evaluate("[__g.T.phase,__g.T.hole,__g.T.turn,__g.T.need,__g.T.hands[0].length,document.querySelector('#ov').innerText.slice(0,50)]")); a.click('[data-a=laydown]'); a.click('[data-a=downok]'); a.wait_for_timeout(2600); a.click('[data-a=scores]'); shot(a,'final'); a.click('#ov [data-a=wins]'); shot(a,'wins full')
     # tutorials
     g=ph('','g'); shot(g,'pick'); g.click('[data-a=namego]')
     for gm in ('golf','shanghai'):
@@ -44,7 +44,7 @@ try:
                 l=g.locator(sel)
                 if l.count(): l.first.click(force=True); g.wait_for_timeout(200)
             if g.is_visible('[data-a=downok]'): shot(g,'tut down'); g.click('[data-a=downok]')
-            if 'Karte' in t and g.locator('#mine .pc').count() and not g.locator('#mine .glow').count() and ('irgendeine' in t or 'any card' in t): g.locator('#mine .pc').first.click(); g.locator('#mid [data-r=disc]').click()
+            if 'Karte' in t and g.locator('#mine .pc').count() and not g.locator('#mine .glow').count() and ('irgendeine' in t or 'any card' in t): g.locator('#mine .pc').first.click(position={'x':8,'y':20}); g.locator('#mid [data-r=disc]').click()
         print(gm,'tutorial steps',k); g.is_visible('#lobby') and g.click('[data-a=leave]')
     g=ph('mom/','gift'); g.evaluate("localStorage.removeItem('golf.gift')"); g.context.add_init_script("localStorage.removeItem('golf.gift')"); g.reload(); g.wait_for_timeout(500); shot(g,'gift'); g.click('[data-a=unwrap]'); shot(g,'gift open')
     print('MISSING',sorted(MISS)); print('OVERFLOW',*sorted(set(OVER)),sep='\n  '); print(E,n[0]); b.close()

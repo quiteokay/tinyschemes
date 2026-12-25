@@ -76,6 +76,8 @@ var Shanghai = (function () {
     var S = clone(S0), h = S.hands[seat], i, n = S.seats.length;
     if (S.phase === 'holeend') { if (a.t !== 'ready' || S.ready[seat]) return null; S.ready[seat] = 1; return settle(S); }
     if (S.phase !== 'play') return null;
+    // taking it back: 2 beats 1 when two phones' answers are combined, so a cancel always wins
+    if (a.t === 'unmay') { if (!canMay(S, seat) || S.may[seat] !== 1) return null; S.may[seat] = 2; return S; }
     if (a.t === 'may' || a.t === 'pass') { if (!canMay(S, seat) || S.may[seat] !== undefined) return null; S.may[seat] = a.t === 'may' ? 1 : 0; return S; }
     if (S.turn !== seat) return null; S.n++;
     if (S.need === 'draw') {

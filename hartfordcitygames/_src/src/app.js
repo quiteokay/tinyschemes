@@ -86,7 +86,10 @@
 
   // ---------------------------------------------------------------- layout
   // sets and runs: overlap the cards a little more if they don't all fit, and show an arrow if some are still out of sight
-  function fitMelds() { var m = document.querySelector('#mid .mel'); if (!m) return; m.classList.remove('cr'); if (m.scrollHeight > m.clientHeight + 2) m.classList.add('cr'); more(); }
+  // one row as long as every card still shows enough of its number to read and tap
+  function oneRow(n) { var big = document.body.classList.contains('big'), wd = document.body.classList.contains('wide'), W = wd ? Math.min(innerWidth / 2, 440) : Math.min(innerWidth, 560) - 24, pw = wd ? 54 : Math.min((W + 4) / 5.3, 76); return n < 6 || (W - pw) / (n - 1) >= (big ? 27 : 21.5); }
+  function fitMelds() { var m = document.querySelector('#mid .mel'); if (!m) return; m.classList.remove('cr'); var full = function () { return m.scrollHeight > m.clientHeight + 2; }, z = 38;
+    for (; z >= 28; z -= 2) { m.style.setProperty('--mp', z + 'px'); if (!full()) break; } if (z < 28) { m.style.setProperty('--mp', '28px'); m.classList.add('cr'); } more(); }
   function more() { var m = document.querySelector('#mid .mel'); $('mid').classList.toggle('more', !!m && m.scrollHeight - m.scrollTop - m.clientHeight > 8); }
   document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('mel')) more(); }, true);
   function bring(e) { if (e) e.scrollIntoView({ block: 'nearest' }); }
@@ -98,7 +101,7 @@
     document.body.classList.toggle('shv', !!T && view === 'table' && isSh(T)); var wide = w > h * 1.25 && h < 620; document.body.classList.toggle('wide', wide);
     if (!T || view !== 'table') return;
     var cs = getComputedStyle($('app')), H = h - parseFloat(cs.paddingTop) - ((+document.documentElement.style.getPropertyValue('--ft') || 1) - 1) * (wide ? 60 : 130), W = Math.min(w, wide ? 940 : 560), n = Math.max(1, T.seats.length - 1), sab = parseFloat(getComputedStyle($('mine')).paddingBottom) || 12;
-    if (isSh(T)) { var A = H - 70 - 58 - 46 - sab, pw = wide ? Math.min(54, (H - 70 - 58 - 64) / 1.4, (W * .5) / 6.4) : Math.min((W - 20) / 5.3, 76, (A - 146) / 2.55 / 1.4); rs.setProperty('--pw', Math.floor(pw) + 'px'); fitMelds(); return; }
+    if (isSh(T)) { var A = H - 70 - 58 - 46 - sab, pw = wide ? Math.min(54, (H - 70 - 58 - 64) / 1.4, (W * .5) / 6.4) : Math.min((W - 20) / 5.3, 76, (A - 146) / (document.querySelectorAll('#mine .hr').length > 1 ? 2.55 : 2.1) / 1.4); rs.setProperty('--pw', Math.floor(pw) + 'px'); fitMelds(); return; }
     var areaW = wide ? W * .5 : W, R = 1.4, best = null;
     // four or five others: use two rows with bigger cards if my own cards stay big enough
     (n > 3 ? [n === 4 ? 2 : 3, n] : [n]).forEach(function (per) {
@@ -416,7 +419,7 @@
     var log = tut ? '' : recent(down), slots = down && log ? log : down ? '<div class="dn"><b>You’re down!</b>Add cards to any set or run.</div>' : '<div class="ct">You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</div><div class="sls">' + c.split('').map(function (t, k) { var g = staged[k]; return '<button class="sl' + (g ? made(k, g) ? ' ok' : ' part' : '') + (!g && pickd.length > 1 ? ' glow' : '') + '" data-a="slot" data-i="' + k + '">' + (g ? '<span class="fan">' + shown(k, g).map(function (x) { return pc(x, 'm'); }).join('') + '</span>' + (made(k, g) ? '' : '<small>' + (t === 'S' ? 'Set' : 'Run') + ', not finished</small>') : (t === 'S' ? 'Set<small>3 the same</small>' : 'Run<small>4 in a row</small>')) + '</button>'; }).join('') + '</div>';
     paint($('mid'), '<div class="sp"><div class="pile">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', drawing ? 'glow' : '') + '<div class="lb">Deck</div></div><div class="pile">' + (top === undefined ? '<div class="pc none" data-r="disc" data-a="disc"></div>' : pc(top, taking || (one && S.hands[i].length > 1) || may ? 'glow' : '', 'data-r="disc" data-a="disc" role="button" aria-label="Discard pile"')) + '<div class="lb">Discard</div></div><div class="con' + (down && log ? ' cl2' : '') + '">' + slots + '</div></div>' +
       (down ? '' : log) + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, win[x] || win['m' + m.o] ? 'm win' : 'm'); }).join('') + '</span></div>'; }).join('') : '<p>Sets and runs on the table show up here</p>') + '</div>');
-    var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = n > 8 ? Math.ceil(n / 2) : n, row = function (a) { return '<div class="hr" style="--k:' + Math.max(1, a.length - 1) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : '') + (drag && drag.g && drag.c === x ? ' dr' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
+    var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = oneRow(n) ? n : Math.ceil(n / 2), row = function (a) { return '<div class="hr" style="--k:' + Math.max(1, a.length - 1) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : '') + (drag && drag.g && drag.c === x ? ' dr' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
     paint($('mine'), '<div class="h">' + av(me.k) + '<div class="me">' + esc(me.name) + '<small>' + (offline && online() ? 'No connection, trying again…' : down ? 'You’re down' : 'May I? ' + (X.MAYI - S.buys[i]) + ' left') + '</small></div><button class="srt" data-a="sort">' + (mine() ? 'My order' : 'Sort: ' + (get('sort', 'set') === 'run' ? 'suits' : 'numbers')) + '</button><button class="ic" data-a="set" aria-label="Settings">' + $('bar').querySelector('[data-a=set]').innerHTML + '</button></div>' + (n ? row(h.slice(0, r1)) + (n > r1 ? row(h.slice(r1)) : '') : ''));
     if (moved && sheetId === 'log') logSheet();
     msgSh(); layout(); if (act2 && down && (pickd.length || jk)) { var gl = [].slice.call(document.querySelectorAll('.mld.glow')), bx = document.querySelector('.mel').getBoundingClientRect(); if (gl.length && !gl.some(function (g) { var q = g.getBoundingClientRect(); return q.top >= bx.top - 2 && q.bottom <= bx.bottom + 2; })) bring(gl[0]); }
@@ -449,7 +452,7 @@
     if (S.phase === 'play') {
       var who = S.seats[S.turn].name, yours = S.turn === i, ask = X.canMay(S, i), top = S.disc[S.disc.length - 1];
       if (ask && S.may[i] === undefined) { mine = true; t = who + '’s turn. Want the ' + cname(top) + '?'; h = '<button class="go" data-a="mayi">May I?</button><button data-a="nope">No</button>'; if (!S.tut && Date.now() - tkAt < waitS(S) * 1000) bar = '<s style="animation-duration:' + waitS(S) + 's;animation-delay:-' + Math.max(0, (Date.now() - tkAt) / 1000).toFixed(1) + 's"></s>'; }
-      else if (ask && S.may[i] === 1) t = 'You said “May I?”';
+      else if (ask && S.may[i] === 1) { t = 'You said “May I?”'; if (!S.tut) h = '<button data-a="unmay">Cancel</button>'; }
       else if (!yours) t = S.want === 1 ? who + ' draws. Does anyone say “May I?”' : robot(S.turn) ? 'A robot is playing for ' + who : who + '’s turn';
       else if (S.need === 'draw') { mine = S.want < 2; if (S.want === 1 && !S.tut) bar = '<s style="animation-duration:' + waitS(S) + 's;animation-delay:-' + Math.max(0, (Date.now() - tkAt) / 1000).toFixed(1) + 's"></s>'; t = S.want === 1 && S.fresh ? 'Drawing soon, if nobody says “May I?” Or take the discard' : S.want ? 'One moment…' : 'Your turn: tap the deck' + (S.fresh ? ' or the discard pile' : ''); }
       else {
@@ -482,13 +485,13 @@
     if (prev.phase === 'play' && T.phase !== 'play') setTimeout(function () { sfx('end'); }, 450);
   }
   // the "May I?" counter starts the moment a card is thrown away
-  var tkAt = 0, tkKey = '';
+  var tkAt = 0, tkKey = '', asked = 0, askAt = 0;
   function waitS(S) { return (S.meta.wait && S.meta.wait.s) || S.wait || 5; }
-  function mayClock() { var k = [T.code, T.g, T.hole, T.tk].join('/'); if (k !== tkKey) { tkKey = k; tkAt = Date.now(); } }
+  function mayClock() { var y = 0; for (var q in T.may) if (T.may[q] === 1) y++; if (y > asked) askAt = Date.now(); asked = y; var k = [T.code, T.g, T.hole, T.tk].join('/'); if (k !== tkKey) { tkKey = k; tkAt = Date.now(); } }
   function autoSh(now, i) {
     if (T.phase !== 'play') return; var ai = G.isAI(T, T.turn), rank = 0, a = null; if (!ai && T.turn !== i) return; if (!online() && sheetId && sheetId !== 'down') { tkAt = now; return; }
     if (ai) for (var j = 0; j < i; j++) if (!T.seats[j].ai && !away(T.seats[j].k)) rank++; var dt = now - changed - rank * 4000;
-    if (T.want === 1) { var w = X.waiting(T, function (j) { return away(T.seats[j].k); }); if (dt > 500 && (!w.length || now - tkAt > waitS(T) * 1000 + rank * 4000)) a = { t: 'go' }; }
+    if (T.want === 1) { var w = X.waiting(T, function (j) { return away(T.seats[j].k); }); if (dt > 500 && (!asked || now - askAt > 3000) && (!w.length || now - tkAt > waitS(T) * 1000 + rank * 4000)) a = { t: 'go' }; }
     else if (T.want === 2) { if (dt > 1500) a = { t: 'go' }; } else if (ai && dt > (T.need === 'draw' ? 1100 : 1000)) a = G.think(T, T.turn);
     if (a) { var S = G.act(T, T.turn, a); if (S) set(S, true); }
   }
@@ -497,7 +500,7 @@
     var S = T, i = mySeat(), yours = S.phase === 'play' && S.turn === i, c = +b.dataset.c, k = +b.dataset.i; if (paused() || S.phase !== 'play') return;
     if (a === 'hc') { if (Date.now() - dragEnd < 350) return; jk = jk2 = null; var at = pickd.indexOf(c); if (at >= 0) pickd.splice(at, 1); else { if (yours && S.need === 'play' && S.down[i]) pickd = []; pickd.push(c); } return draw(); }
     if (a === 'deck') { if (yours && S.need === 'draw' && !S.want) moveSh({ t: 'deck' }); else toast(!yours ? 'It’s ' + S.seats[S.turn].name + '’s turn' : S.want ? 'You’ll get a card in a moment' : 'You already have a new card'); return; }
-    if (a === 'mayi' || (a === 'disc' && !yours && X.canMay(S, i) && S.may[i] === undefined)) return moveSh({ t: 'may' }); if (a === 'nope') return moveSh({ t: 'pass' });
+    if (a === 'mayi' || (a === 'disc' && !yours && X.canMay(S, i) && S.may[i] === undefined)) return moveSh({ t: 'may' }); if (a === 'nope') return moveSh({ t: 'pass' }); if (a === 'unmay') return moveSh({ t: 'unmay' });
     if (a === 'disc') {
       if (!yours) return toast('It’s ' + S.seats[S.turn].name + '’s turn'); if (S.need === 'draw') { if (S.want > 1 || !S.fresh) return; return moveSh({ t: 'take' }); }
       if (S.hands[i].length === 1) return toast('You can’t throw away your last card. It has to go on the table', 3200);
@@ -706,7 +709,7 @@
   // ---------------------------------------------------------------- taps
   document.addEventListener(tap, function (e) {
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return; $('toast').classList.remove('on'); var a = b.dataset.a, S;
-    if (/^(deck|disc|hc|keep|jkno|jkend|slot|meld|mayi|nope|laydown|downok)$/.test(a) && isSh(T)) return tapSh(a, b);
+    if (/^(deck|disc|hc|keep|jkno|jkend|slot|meld|mayi|nope|unmay|laydown|downok)$/.test(a) && isSh(T)) return tapSh(a, b);
     if (a === 'deck' || a === 'disc' || a === 'card') {
       if (!T || paused()) return; S = T; var i = mySeat(), p = +b.dataset.p, mv = null;
       if (S.phase === 'tee') { if (a === 'card') mv = { t: 'flip', p: p }; } else if (S.phase === 'play' && S.turn === i) mv = S.need === 'src' ? (a === 'deck' ? { t: 'draw' } : a === 'disc' ? { t: 'take' } : null) : S.need === 'card' ? (a === 'card' ? { t: 'put', p: p } : a === 'disc' ? { t: 'toss' } : null) : a === 'card' ? { t: 'turn', p: p } : null;

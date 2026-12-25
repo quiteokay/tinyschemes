@@ -9,7 +9,7 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(); E=[]; m=phone(b,E,'m'); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.click('.tile[data-g=shanghai]'); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(900)
     R={'hole':2,'need':'play','fresh':0,'h':['7s 7h 5h 6h 9d Kc 2c 4s *0 Jd','2s 3c 8c','3h 9c Ts'],'d':'Qs'}; m.evaluate(SET,R); m.wait_for_timeout(400)
-    P=lambda c:m.click(f'#mine [data-c="{c}"]'); ST=lambda:m.evaluate("[...document.querySelectorAll('.sl')].map(e=>e.className.replace('sl','').trim()+':'+e.querySelectorAll('.pc').length).join(' ')"); N=lambda:m.locator('#mine .pc').count()
+    P=lambda c:m.click(f'#mine [data-c="{c}"]',position={'x':8,'y':20}); ST=lambda:m.evaluate("[...document.querySelectorAll('.sl')].map(e=>e.className.replace('sl','').trim()+':'+e.querySelectorAll('.pc').length).join(' ')"); N=lambda:m.locator('#mine .pc').count()
     P(6);P(19);m.click('.sl >> nth=0'); m.wait_for_timeout(150); ok('two 7s parked '+ST(),ST()=='part:2 :0' and N()==8); P(17);m.click('.sl >> nth=1');ok('one run card parked',ST()=='part:2 part:1'); 
     cd=m.context.new_cdp_session(m); T=lambda t,x=0,y=0: cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[] if t=='touchEnd' else [{'x':x,'y':y}]})
     r=m.locator('#mine [data-c="18"]').bounding_box(); q=m.locator('.sl >> nth=1').bounding_box(); x,y,X,Y=r['x']+12,r['y']+14,q['x']+q['width']/2,q['y']+q['height']/2; T('touchStart',x,y)
