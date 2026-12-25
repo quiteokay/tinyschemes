@@ -92,10 +92,25 @@
   ['touchend', 'click', 'keydown'].forEach(function (e) { document.addEventListener(e, audioOn, true); });
   function tone(f, t, d, v, type) { var o = AC.createOscillator(), g = AC.createGain(), s = AC.currentTime + t; o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .012); g.gain.exponentialRampToValueAtTime(.0008, s + d); o.connect(g); g.connect(MG); o.start(s); o.stop(s + d + .02); }
   function swish(d, v, f) { var n = AC.sampleRate * d | 0, b = AC.createBuffer(1, n, AC.sampleRate), a = b.getChannelData(0); for (var i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); var s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; g.gain.value = v; s.connect(q); q.connect(g); g.connect(MG); s.start(); }
+  // recorded card and golf sounds: [file, loudness]. Leveled to sit next to the chimes. Until one is loaded, or if it can't be, the built-in sound plays instead
+  var CLIPS = { draw: ['card-draw', 2.8], disc: ['card-discard', 3.2], sort: ['card-sort', 2.2], deal: ['card-shuffle', 2.2], tap: ['putter-tap', 3], drop: ['cup-drop', 2.3], win: ['game-win', 1.9] }, OLDS = { draw: 'card', disc: 'put', sort: 'soft', deal: 'card', drop: 'cup' }, clipAt = {};
+  function loadClips() {
+    var O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O || !window.fetch) return;
+    Object.keys(CLIPS).forEach(function (k) {
+      fetch('/hartfordcitygames/snd/' + CLIPS[k][0] + '.mp3?v=' + ART).then(function (q) { if (!q.ok) throw 0; return q.arrayBuffer(); }).then(function (d) {
+        new O(1, 1, 44100).decodeAudioData(d, function (f) { var a = f.getChannelData(0), i = 0; while (i < a.length && Math.abs(a[i]) < .012) i++; CLIPS[k][2] = f; CLIPS[k][3] = Math.max(0, i / f.sampleRate - .004); }, function () {}); // skips the silence at the start
+      }).catch(function () {});
+    });
+  }
+  function clip(n) {
+    var q = CLIPS[n], now = performance.now(); if (!q || !q[2]) return false; if (now - (clipAt[n] || -999) < 70) return true; clipAt[n] = now;
+    var o = AC.createBufferSource(), g = AC.createGain(); o.buffer = q[2]; if (n === 'draw' || n === 'disc' || n === 'sort') o.playbackRate.value = .96 + Math.random() * .08; g.gain.value = q[1]; o.connect(g); g.connect(MG); o.start(0, q[3]); return true;
+  }
   function sfx(n) {
     if (!sound || !AC || AC.state !== 'running' || document.visibilityState !== 'visible') return;
     try {
-      if (n === 'card') swish(.09, 1, 2400); else if (n === 'put') { swish(.06, .9, 1300); tone(190, 0, .09, .35, 'triangle'); }
+      if (clip(n)) return; n = OLDS[n] || n;
+      if (n === 'card') swish(.09, 1, 2400); else if (n === 'soft') swish(.07, .5, 2000); else if (n === 'tap') tone(1500, 0, .04, .3, 'triangle'); else if (n === 'put') { swish(.06, .9, 1300); tone(190, 0, .09, .35, 'triangle'); }
       else if (n === 'pair') { tone(660, 0, .16, .4); tone(990, .1, .28, .4); } else if (n === 'turn') { tone(784, 0, .14, .3); tone(1047, .12, .22, .3); }
       else if (n === 'cup') { [520, 430, 500, 390].forEach(function (f, i) { tone(f, i * .07, .08, .35 - i * .05, 'triangle'); }); tone(1046, .34, .4, .3); }
       else if (n === 'win') [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, i * .13, .32, .38, 'triangle'); });
@@ -178,6 +193,7 @@
   // fetch every picture soon after opening, so nothing shows up blank later. What this phone uses comes first.
   var kept = [];
   function preload() {
+    loadClips();
     var I = '/hartfordcitygames/img/', nm = [], q = [], add = function (u) { if (u && q.indexOf(u) < 0) q.push(u); };
     if (curSurf() !== 'classic') add(surfUrl(curSurf())); if (curBack() !== 'photo') add(backUrl(curBack()));
     Object.keys(SURF).forEach(function (k) { if (k !== 'classic') add(surfUrl(k)); }); Object.keys(BACKS).forEach(function (k) { if (k !== 'photo') add(backUrl(k)); });
@@ -189,6 +205,7 @@
   function sheet(id, html, lock) {
     var o = $('ov'), old = o.firstChild, fresh = o.classList.contains('hid') && Date.now() - shut > 80; if (sheetId === 'inst' && id !== 'inst') carry(false);
     if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
+    puttStop();
     sheetId = id; o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) closeSheet(); };
   }
   var shut = 0;
@@ -209,7 +226,7 @@
   function announce() { if (!T || T.tut) return; if (T.phase === 'done') Net.pub('open/' + room(), null, true); else if (online()) Net.pub('open/' + room(), { code: T.code, game: gid(T), phase: T.phase, hole: T.hole, seats: T.seats.map(function (s) { return [s.k, s.name, s.a]; }), ts: Date.now() }, true); }
   function set(S, pub) {
     var prev = T; T = S; S.seats.forEach(function (s) { learn(s.k, s.a); }); if (!prev || G.cmp(prev, S) !== 0 || !same(prev.up, S.up)) changed = Date.now(); save(); if (pub) publish();
-    if (S.phase === 'done') record(S);
+    if (S.phase === 'done') record(S); else if (S.phase !== 'holeend') puttStop();
     if (S.phase === 'lobby') { if (view !== 'lobby') show('lobby'); drawLobby(); }
     else { if (view === 'lobby') show('table'); if (view === 'table') draw(prev); }
   }
@@ -227,7 +244,7 @@
     if (newer(VERSION, v)) { told[k + v] = 1; toast(s.name + '’s app needs an update', 5000); } else if (newer(v, VERSION)) { told[k + v] = 1; toast('Your app needs an update. You can do that on the home screen', 5000); }
   }
   function beat(n) { if (T && online() && document.visibilityState === 'visible') Net.pub('live/' + room(), { k: me.k, new: n ? 1 : 0, v: VERSION }); }
-  function unsit() { if (T && !T.tut) { Net.off('t/' + room()); Net.off('live/' + room()); } T = null; }
+  function unsit() { puttStop(); if (T && !T.tut) { Net.off('t/' + room()); Net.off('live/' + room()); } T = null; }
   function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
   function newTable(game) {
     game = CFG[game] ? game : 'golf';
@@ -377,7 +394,7 @@
       else t = robot(S.turn) ? 'A robot is playing for ' + S.seats[S.turn].name : S.seats[S.turn].name + (S.out >= 0 ? ' has one last turn' : S.need === 'src' ? '’s turn' : ' is deciding');
     } else t = 'Hole finished';
     if (ms.length) { var a = ms[0]; mine = false; t = S.seats[a].name + ' has stepped away'; h = '<button data-a="cover" data-i="' + a + '">Computer plays for now</button>'; }
-    m.classList.toggle('me', mine); m.innerHTML = '<span>' + esc(t) + '</span>' + h;
+    m.classList.toggle('me', mine); m.classList.toggle('last', S.phase === 'play' && S.out >= 0 && !ms.length); m.innerHTML = '<span>' + esc(t) + '</span>' + h;
   }
   function el(r) { return document.querySelector('#table [data-r="' + r + '"]'); }
   function rects() { var o = {}; document.querySelectorAll('#table [data-r]').forEach(function (e) { o[e.dataset.r] = e.getBoundingClientRect(); }); if (dropAt) o['h' + dropAt.c] = dropAt.q; return o; }
@@ -389,15 +406,32 @@
   function flipIn(r) { var e = el(r); if (e && e.animate) e.animate([{ transform: 'scaleX(.05)' }, { transform: 'scaleX(1)' }], { duration: 230, easing: 'ease-out' }); }
   function animate(prev, from) {
     var L = T.last || {}, to = rects(), seat = L.s, un, u2;
-    if (L.t === 'deal') { sfx('card'); return; }
-    if (L.t === 'draw' || L.t === 'take') { un = hideTill('held'); sfx('card'); fly(L.t === 'draw' ? '<div class="card"></div>' : face(L.c), from[L.t === 'draw' ? 'deck' : 'disc'], to.held, 300, function () { un(); if (L.t === 'draw') flipIn('held'); }); }
+    if (L.t === 'deal') { dealt(); return; }
+    if (L.t === 'draw' || L.t === 'take') { un = hideTill('held'); sfx('draw'); fly(L.t === 'draw' ? '<div class="card"></div>' : face(L.c), from[L.t === 'draw' ? 'deck' : 'disc'], to.held, 300, function () { un(); if (L.t === 'draw') flipIn('held'); }); }
     else if (L.t === 'put') {
-      var r = 'c' + seat + '-' + L.p; un = hideTill(r); u2 = hideTill('disc'); fly(face(L.c), from.held, to[r], 330, function () { un(); sfx('put'); if (G.score(G.seen(T, seat)).cols.indexOf(L.p % 4) >= 0 && G.score(G.seen(prev, seat)).cols.indexOf(L.p % 4) < 0) sfx(L.c === -5 ? 'cup' : 'pair'); }); fly(face(L.o), from[r], to.disc, 380, u2);
-    } else if (L.t === 'toss' || L.t === 'back') { un = hideTill('disc'); fly(face(L.c), from.held, to.disc, 280, function () { un(); sfx('put'); }); }
-    else if (L.t === 'turn' || L.t === 'flip') { flipIn('c' + seat + '-' + L.p); sfx('card'); }
+      var r = 'c' + seat + '-' + L.p; un = hideTill(r); u2 = hideTill('disc'); fly(face(L.c), from.held, to[r], 330, function () { un(); sfx('disc'); if (L.c === -5) shine(r); if (G.score(G.seen(T, seat)).cols.indexOf(L.p % 4) >= 0 && G.score(G.seen(prev, seat)).cols.indexOf(L.p % 4) < 0) sfx(L.c === -5 ? 'cup' : 'pair'); }); fly(face(L.o), from[r], to.disc, 380, u2);
+    } else if (L.t === 'toss' || L.t === 'back') { un = hideTill('disc'); fly(face(L.c), from.held, to.disc, 280, function () { un(); sfx('disc'); }); }
+    else if (L.t === 'turn' || L.t === 'flip') { flipIn('c' + seat + '-' + L.p); sfx('draw'); if (G.seen(T, seat)[L.p] === -5) setTimeout(function () { shine('c' + seat + '-' + L.p); sfx('cup'); }, 240); }
     else if (L.t === 'go') T.up.forEach(function (u, s) { for (var p = 0; p < 8; p++) if ((u & ~prev.up[s]) >> p & 1) flipIn('c' + s + '-' + p); });
-    if (prev.phase === 'play' && T.phase !== 'play') { T.up.forEach(function (u, s) { for (var p = 0; p < 8; p++) if ((u & ~prev.up[s]) >> p & 1) flipIn('c' + s + '-' + p); }); setTimeout(function () { sfx('end'); }, 500); }
+    if (prev.phase === 'play' && T.phase !== 'play') { T.up.forEach(function (u, s) { for (var p = 0; p < 8; p++) if ((u & ~prev.up[s]) >> p & 1) flipIn('c' + s + '-' + p); }); puttSoon(); }
   }
+  var dealKey = ''; function dealt() { var k = [T.code, T.g, T.hole].join('/'); if (k !== dealKey) { dealKey = k; sfx('deal'); } } // once for each deal
+  function shine(k) { var e = el(k); if (!e || calm || !e.animate) return; e.animate([{ boxShadow: '0 0 0 0 rgba(255,201,60,1)' }, { boxShadow: '0 0 0 5px rgba(255,201,60,.95)', offset: .35 }, { boxShadow: '0 0 0 13px rgba(255,201,60,0)' }], { duration: 750, easing: 'ease-out' }); }
+  // the last putt when a hole of Golf is over. Only for show: the scores come up on their own, and anything else that opens ends it
+  var putt = null, puttKey = '';
+  function puttStop() { if (!putt) return; var p = putt; putt = null; p.t.forEach(clearTimeout); if (p.e) p.e.remove(); $('mid').classList.remove('putting'); }
+  function puttSoon() {
+    var key = [T.code, T.g, T.hole].join('/'); if (key === puttKey || tut || document.visibilityState !== 'visible') return; puttKey = key; puttStop(); if (sheetId) return void setTimeout(function () { sfx('end'); }, 500);
+    var p = putt = { t: [], e: null }, at = function (ms, f) { p.t.push(setTimeout(f, ms)); }, D = 750;
+    at(D, function () {
+      if (!T || view !== 'table' || sheetId || (T.phase !== 'holeend' && T.phase !== 'done')) return puttStop();
+      var q = $('mid').getBoundingClientRect(), e = p.e = document.createElement('div'); e.className = 'putt' + (calm ? ' calm' : ''); e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'left:' + q.left + 'px;top:' + q.top + 'px;width:' + q.width + 'px;height:' + q.height + 'px';
+      e.innerHTML = '<div class="pg"><i class="pth"></i><i class="ptf"></i><i class="ptb0"></i><i class="pts">✦</i></div>'; document.body.appendChild(e); $('mid').classList.add('putting'); if (calm) sfx('drop');
+    });
+    if (calm) return at(D + 600, puttStop); at(D + 110, function () { sfx('tap'); }); at(D + 820, function () { sfx('drop'); }); at(D + 1400, puttStop);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') puttStop(); });
+  addEventListener('resize', puttStop);
 
   // ================================================================ Shanghai table
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SU = ['spades', 'hearts', 'diamonds', 'clubs'], SUG = ['♠\uFE0E', '♥\uFE0E', '♦\uFE0E', '♣\uFE0E'];
@@ -426,7 +460,7 @@
   function park(k, cards) {
     var old = staged[k] || [], both = old.concat(cards), use = made(k, both) || begun(k, both) ? both : made(k, cards) || (cards.length > 1 && begun(k, cards)) ? cards.slice() : null;
     if (!use) { toast(con()[k] === 'S' ? 'A set is 3 or more of the same number. At least half must be real cards, not jokers.' : 'A run is 4 or more in a row of one suit. At least half must be real cards, not jokers.', 3800); return false; }
-    staged[k] = use; pickd = []; sfx('put'); return true;
+    staged[k] = use; pickd = []; sfx('sort'); return true;
   }
   function stagedAll() { var c = con(), m = []; for (var k = 0; k < c.length; k++) { if (!staged[k] || !made(k, staged[k])) return null; m.push(staged[k]); } return m; }
   function last7() { return T.hole === X.N; }
@@ -468,7 +502,7 @@
     if (!drag || e.pointerId !== drag.id) return; var x = e.clientX, y = e.clientY; if (!drag.g) {
       if (Math.hypot(x - drag.x, y - drag.y) < 9) return; if (!T || !isSh(T) || T.phase !== 'play' || T.hands[mySeat()].indexOf(drag.c) < 0) { drag = null; return; }
       var g = drag.g = document.createElement('div'); g.className = 'fly ghost'; g.style.cssText = 'left:0;top:0;width:' + drag.w + 'px;height:' + drag.h + 'px;--pw:' + drag.w + 'px'; g.innerHTML = pc(drag.c, ''); document.body.appendChild(g); drag.lx = x; drag.up = 0;
-      slide(draw); g.offsetWidth; drag.up = 1; sfx('card');
+      slide(draw); g.offsetWidth; drag.up = 1; drag.was = handEls().map(function (q) { return q.dataset.c; }).join(); sfx('sort');
     }
     if (!T || !isSh(T) || T.phase !== 'play' || T.hands[mySeat()].indexOf(drag.c) < 0) return dragStop();
     drag.g.style.transform = 'translate(' + (x - drag.dx) + 'px,' + (y - drag.dy) + 'px)';
@@ -479,7 +513,7 @@
   // let go. The card settles into its place, or carries on from where it was dropped
   function dragStop(then) {
     if (!drag) return; var d = drag, g = d.g; clearTimeout(d.still); aim(null); drag = null; if (!g) return; dragEnd = Date.now(); var from = g.firstChild.getBoundingClientRect(); if (T && view === 'table') slide(draw);
-    if (then) { dropAt = { c: d.c, q: from, t: Date.now() }; then(); dropAt = null; } sfx('put');
+    if (then) { dropAt = { c: d.c, q: from, t: Date.now() }; then(); dropAt = null; } else if (d.was !== handEls().map(function (q) { return q.dataset.c; }).join()) sfx('sort');
     var e = T && view === 'table' && el('h' + d.c); g.remove(); if (!e || calm || !e.animate) return;
     var q = e.getBoundingClientRect(), un = hideTill('h' + d.c); fly(pc(d.c, ''), from, q, 170, un);
   }
@@ -566,16 +600,16 @@
   function spot(r, to) { var q = to[r]; if (!q || r[0] !== 'o') return q; return { left: q.left + q.width / 2 - 14, top: q.top + q.height / 2 - 20, width: 28, height: 39 }; }
   var picked = {};
   function animSh(prev, from, i) {
-    var L = T.last || {}, to = rects(), s = L.s, un, who = s === undefined ? '' : T.seats[s].name; if (L.t === 'deal') { sfx('card'); return; }
+    var L = T.last || {}, to = rects(), s = L.s, un, who = s === undefined ? '' : T.seats[s].name; if (L.t === 'deal') { dealt(); return; }
     var hr = s === i ? 'h' + L.c : 'o' + s;
     if (L.t === 'draw' || L.t === 'take' || L.t === 'may') {
-      un = hideTill(s === i ? hr : 'x'); if (L.t === 'may') { sfx('pair'); toast(s === i ? 'Yes, you may! 2 extra cards for you' : who + ': “May I?” Got the ' + cname(L.c) + ' and 2 extra cards', 3000); } else sfx('card');
+      un = hideTill(s === i ? hr : 'x'); if (L.t === 'may') { sfx('pair'); toast(s === i ? 'Yes, you may! 2 extra cards for you' : who + ': “May I?” Got the ' + cname(L.c) + ' and 2 extra cards', 3000); } else sfx('draw');
       if (L.t === 'take' && s !== i) { picked = { s: s, t: Date.now(), x: who + ' picked up the ' + cname(L.c) }; toast(picked.x, 3000); }
       fly(L.t === 'draw' ? back() : pc(L.c), from[L.t === 'draw' ? 'deck' : 'disc'], spot(hr, to), 380, un);
-    } else if (L.t === 'toss' || L.t === 'back') { if (L.t === 'back' && s !== i) toast(who + ' put the ' + cname(L.c) + ' back', 3000); un = hideTill('dtop'); var fw = fly('<div class="fw">' + pc(L.c) + '</div>', s === i ? from[hr] : spot(hr, from), to.disc, 380, function () { un(); sfx('put'); }); if (fw) fw.firstChild.animate([{ transform: 'rotate(' + (s === i ? 10 : -24) + 'deg)' }, { transform: lean(T.disc, T.disc.length - 1) }], { duration: 380, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }); }
+    } else if (L.t === 'toss' || L.t === 'back') { if (L.t === 'back' && s !== i) toast(who + ' put the ' + cname(L.c) + ' back', 3000); un = hideTill('dtop'); var fw = fly('<div class="fw">' + pc(L.c) + '</div>', s === i ? from[hr] : spot(hr, from), to.disc, 380, function () { un(); sfx('disc'); }); if (fw) fw.firstChild.animate([{ transform: 'rotate(' + (s === i ? 10 : -24) + 'deg)' }, { transform: lean(T.disc, T.disc.length - 1) }], { duration: 380, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }); }
     else if (L.t === 'swap') { sfx('pair'); fly(pc(L.c, 'm'), s === i ? from[hr] : spot(hr, from), (function (q) { return q && { left: q.left + 28, top: q.top + 3, width: 28, height: 39 }; })(to['m' + L.m]), 340); if (s !== i) toast(who + ' swapped the ' + cname(L.c) + ' for a joker', 3000); }
     else if (L.t === 'keep') { if (s !== i) toast(who + ' kept one last card', 2200); }
-    else if (L.t === 'lay') { fly(pc(L.c, 'm'), s === i ? from[hr] : spot(hr, from), (function (q) { return q && { left: q.right - 34, top: q.top + 3, width: 28, height: 39 }; })(to['m' + L.m]), 340, function () { sfx('put'); }); }
+    else if (L.t === 'lay') { fly(pc(L.c, 'm'), s === i ? from[hr] : spot(hr, from), (function (q) { return q && { left: q.right - 34, top: q.top + 3, width: 28, height: 39 }; })(to['m' + L.m]), 340, function () { sfx('disc'); }); }
     else if (L.t === 'down') { sfx('pair'); if (s !== i) toast(picked.s === s && Date.now() - picked.t < 3000 ? picked.x + ' and laid down!' : who + ' laid down!', 3000); var e = el('m' + (T.melds.length - 1)); if (e) e.scrollIntoView({ block: 'nearest' }); }
     if (prev.phase === 'play' && T.phase !== 'play') setTimeout(function () { sfx('end'); }, 450);
   }
@@ -611,7 +645,7 @@
     if (a === 'meld') { if (!yours || S.need !== 'play') return; if (!S.down[i]) return toast('Lay down your own ' + conText(S.hole - 1) + ' first'); jk2 = null; if (jk) { var to = ways(jk.c).filter(function (w) { return w.t === 'swap' && w.m === jk.m && w.to === k; }); return to.length ? go2(to) : toast('The joker can’t go there'); }
       if (!pickd.length) return toast(S.melds[k].c.some(X.joker) && S.melds[k].t === 'R' ? 'To take a joker, first tap the real card in your hand that it stands for' : 'First tap a card in your hand', 3400);
       var w = ways(pickd[0]).filter(function (x) { return x.m === k; }), sw = X.jokerAt(S.melds[k], pickd[0]) >= 0;
-      if (w.length && w[0].t === 'swap') { jk = { c: pickd[0], m: k }; sfx('put'); return draw(); }
+      if (w.length && w[0].t === 'swap') { jk = { c: pickd[0], m: k }; sfx('sort'); return draw(); }
       if (w.length) return go2(w);
       if (!sw && !X.fits(S.melds[k], pickd[0])) return toast('That card doesn’t fit there');
       if (S.hands[i].length !== 2) return toast('You can’t take that joker yet, because no set or run can take it', 3600);

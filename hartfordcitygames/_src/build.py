@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.24'; import hashlib,glob; ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('img/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
+V='0.25'; import hashlib,glob; ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('img/*')+glob.glob('avatars/snd/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
 R=lambda f:open('src/'+f).read()
 app=R('app.js')
 if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
@@ -7,7 +7,7 @@ strip=lambda s,n:s.replace("if (typeof module !== 'undefined') module.exports = 
 js=strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+R('i18n.js')+app.replace('__VER__',V).replace('__ART__',ART)
 g=re.search(r"gear: '(.*?)'",app).group(1); p=re.search(r"pause: '(.*?)'",app).group(1)
 O='dist/hartfordcitygames'; shutil.rmtree('dist',ignore_errors=True); os.makedirs(O+'/fonts')
-shutil.copytree('img',O+'/img'); shutil.copy('out/b.woff2',O+'/fonts/baloo-800.woff2'); shutil.copy('out/n.woff2',O+'/fonts/nunito.woff2')
+shutil.copytree('img',O+'/img'); shutil.copytree('avatars/snd',O+'/snd'); shutil.copy('out/b.woff2',O+'/fonts/baloo-800.woff2'); shutil.copy('out/n.woff2',O+'/fonts/nunito.woff2')
 import glob
 shutil.copy(glob.glob('fonts/x/fontsource-baloo-2*/LICENSE')[0],O+'/fonts/OFL-baloo2.txt'); shutil.copy(glob.glob('fonts/x/*nunito*/LICENSE')[0],O+'/fonts/OFL-nunito.txt')
 D='Card games for family and friends: Golf and Shanghai.'
@@ -27,7 +27,7 @@ self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.open('family').then(function(k){return k.keys().then(function(a){return Promise.all(a.filter(function(q){return q.url.indexOf('/img/')>0}).map(function(q){return k.delete(q)}))})}).then(function(){return self.clients.claim()}))});
 function art(q,u){return caches.open('art').then(function(k){return k.match(q.url).then(function(m){return m||fetch(q).then(function(r){if(r.ok&&r.status===200){var c=r.clone();k.keys().then(function(a){return Promise.all(a.filter(function(o){return new URL(o.url).pathname===u.pathname&&o.url!==q.url}).map(function(o){return k.delete(o)}))}).then(function(){return k.put(q.url,c)})}return r}).catch(function(){return k.match(q.url,{ignoreSearch:true}).then(function(m){return m||Response.error()})})})})}
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
-if(u.pathname.indexOf('/hartfordcitygames/img/')===0&&u.search.indexOf('?v=')===0)return e.respondWith(art(e.request,u));
+if(/^\\/hartfordcitygames\\/(img|snd)\\//.test(u.pathname)&&u.search.indexOf('?v=')===0)return e.respondWith(art(e.request,u));
 if(u.pathname.indexOf('/hartfordcitygames/fonts/')===0)return e.respondWith(art(e.request,u));
 var fresh=function(){return fetch(e.request.mode==='navigate'?new Request(u.href,{cache:'no-cache',credentials:'same-origin'}):e.request).then(function(r){if(r.ok&&!r.redirected){var c=r.clone();return caches.open('family').then(function(k){return k.put(u.pathname,c)}).then(function(){return r})}return r})};
 if(e.request.mode==='navigate'&&u.search.indexOf('v=')<0){var f=fresh();e.waitUntil(f.catch(function(){}));return e.respondWith(caches.open('family').then(function(k){return k.match(u.pathname)}).then(function(m){return m||f}))}

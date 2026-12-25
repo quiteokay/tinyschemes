@@ -162,3 +162,17 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 .con{flex:none}.sls{flex:none;height:calc(54px*var(--f))}.ct{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.dps.on::before{animation:none;box-shadow:0 0 0 4px var(--gold)}}
 .sfd.t{background-color:#2a211a;background-size:cover;background-position:center;background-repeat:no-repeat}
+/* Golf: the last putt of a hole, and a warm edge on the message while the last turns are played */
+#msg.last{box-shadow:0 0 0 3px var(--gold)}#msg.me.last{box-shadow:0 0 0 3px #fff2c4,0 0 14px 3px rgba(255,201,60,.75)}
+#mid .pile{transition:opacity .2s}#mid.putting .pile{opacity:0}
+.putt{position:fixed;z-index:13;display:grid;place-items:center;pointer-events:none}.putt i{position:absolute;display:block;font-style:normal}
+.pg{position:relative;width:min(300px,88%);height:min(132px,100%);border-radius:26px;background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(230,244,200,.06) 9px 18px),radial-gradient(ellipse at 82% 55%,#a7d583 0,#73ad61 33%,#43884f 75%);border:3px solid #fff8e9;box-shadow:0 6px 24px rgba(0,0,0,.3),inset 0 0 16px rgba(20,60,35,.35);overflow:hidden;animation:pgf 1.4s ease both}
+.pth{left:77%;top:65%;width:34px;height:13px;margin:-6px 0 0 -17px;border-radius:50%;background:#213b2d;box-shadow:inset 0 3px 4px #10281d,0 1px 0 #e2ebb4}
+.ptf{left:77%;top:13%;height:52%;width:3.5px;margin-left:-2px;border-radius:2px;background:#fff9dd;transform-origin:bottom;animation:pff 1.4s ease both}.ptf::after{content:'';position:absolute;top:0;left:3px;width:31px;height:22px;clip-path:polygon(0 0,100% 45%,0 92%);background:#ff4f77}
+.ptb0{left:13%;top:63%;width:23px;height:23px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle,rgba(130,142,130,.45) 1px,transparent 1.6px) 3px 3px/5px 5px,radial-gradient(circle at 30% 25%,#fff 0 22%,#eceee0 60%,#bcc8b9 100%);box-shadow:1px 3px 3px rgba(34,58,55,.4);animation:pbr 1.4s cubic-bezier(.3,.6,.5,1) both}
+.pts{left:77%;top:61%;width:30px;margin-left:-15px;text-align:center;font-size:30px;line-height:1;color:#ffe9a1;text-shadow:0 0 6px #fff3a7;animation:pss 1.4s ease both}
+@keyframes pbr{0%,8%{left:13%;top:63%;transform:scale(1) rotate(0);opacity:1}55%{left:75%;top:62%;transform:scale(1) rotate(700deg);opacity:1}64%,100%{left:77%;top:68%;transform:scale(.35) rotate(720deg);opacity:0}}
+@keyframes pff{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-9deg)}75%{transform:rotate(5deg)}85%{transform:rotate(-2deg)}}
+@keyframes pss{0%,55%{opacity:0;transform:translateY(-10px) scale(.3)}67%{opacity:1;transform:translateY(-26px) scale(1.05)}90%,100%{opacity:0;transform:translateY(-34px) scale(.7)}}
+@keyframes pgf{0%{opacity:0;transform:scale(.95)}7%,87%{opacity:1;transform:none}100%{opacity:0;transform:scale(.98)}}
+.putt.calm .pg,.putt.calm i{animation:none}.putt.calm .ptb0{display:none}.putt.calm .pts{transform:translateY(-26px)}
