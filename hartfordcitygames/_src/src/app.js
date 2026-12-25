@@ -34,6 +34,11 @@
   function colors() { var k = curCol(), c = COLS[k], s = document.documentElement.style, m = document.querySelector('meta[name=theme-color]'); s.setProperty('--bg', c[1]); s.setProperty('--deep', c[2]); s.setProperty('--sh', k === 'black' ? '255,255,255' : '0,0,0'); s.setProperty('--sk', k === 'black' ? '.62' : '1'); if (m) m.content = c[1]; }
   colors();
   var UA = navigator.userAgent, IPHONE = /iPhone|iPod/.test(UA), IPAD = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  // Android: the browser offers its own install window; keep the offer for our button
+  var ANDR = /Android/.test(UA), offer = null;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; if (sheetId === 'inst') install(); });
+  addEventListener('appinstalled', function () { offer = null; if (sheetId === 'inst') closeSheet(); toast('Installed! Open HC Games from your Home Screen', 6000); });
+  function instGo() { var o = offer; if (!o) return install(); offer = null; o.prompt(); if (o.userChoice) o.userChoice.then(function (q) { if (q.outcome !== 'accepted' && sheetId === 'inst') install(); }); }
   var SA = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null) || guest(), led = get('ledger', {}), vol = get('vol', get('sound', true) ? 2 : 0), sound = vol > 0;
   var tap = window.PointerEvent ? 'click' : 'click';
@@ -792,11 +797,19 @@
       (menu ? (v >= 27 ? st(I.lines, 'Tap the <b>three lines</b> at the left of the address bar.') : st(I.dots, 'Tap the <b>three dots</b> at the right of the address bar.')) + st(I.share, 'Tap <b>Share</b>.') : st(I.share, 'Tap the <b>Share</b> button' + (safari ? IPAD ? ' at the top' : ' at the bottom of the screen' : ' by the web address') + '.')) +
       (v >= 26 ? st(I.down, 'Tap <b>View More</b>, if you see it.') : '') + st(I.plus, 'Scroll down and tap <b>Add to Home Screen</b>.') + (v >= 26 ? st('<i class="tg on"></i>', 'Leave <b>Open as Web App</b> switched on.') : '') + st(I.add, 'Tap <b>Add</b>. Then open Hartford City Games from your Home Screen.') +
       (menu ? '<p style="font-size:calc(15px*var(--f));color:var(--mut);margin:12px 0 0">Address bar shrunk? Tap it once to bring the buttons back. If you already see a Share button, tap that and skip to step 3.</p>' : '');
+    else if (ANDR) {
+      var last = function () { return st('<img alt="" src="/hartfordcitygames/img/icon-180.png?v=' + ART + '" style="width:38px;height:38px;border-radius:9px">', 'Open Hartford City Games from your Home Screen.'); }, intro = '<p>It gets its own icon and opens like an app.</p>';
+      if (offer) h = intro + '<button class="btn" data-a="instgo">Install</button>';
+      else if (/; wv\)|FBA[NV]|Instagram/.test(UA)) h = '<p>You’re inside another app, which can’t install games. Open this page in your browser first:</p>' + st(I.dots, 'Tap the <b>menu</b> in the corner of the screen.') + st(I.down, 'Tap <b>Open in Chrome</b> or <b>Open in browser</b>.') + st(I.plus, 'There, tap <b>Add to my Home Screen</b> again.');
+      else if (/SamsungBrowser/.test(UA)) h = intro + st(I.down, 'Tap the <b>install icon</b> in the address bar and confirm. No icon? Open the <b>menu</b>, tap <b>Add page to</b> or <b>Add to</b>, then <b>Home screen</b>.') + last();
+      else h = intro + st('<span class="vd">' + I.dots + '</span>', 'Tap the <b>three dots</b> next to the address bar.') + st(I.plus, 'Tap <b>Add to Home screen</b> or <b>Install</b>.') + st(I.down, 'If it asks, choose <b>Install</b>, not <b>Create shortcut</b>.') + last();
+    }
     else h = '<p>On an iPhone, open this page in Safari, tap the three lines at the left of the address bar, then <b>Share</b>, then <b>Add to Home Screen</b>.</p><p>On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install</b>.</p>';
     put('instSeen', 1); carry(true); sheet('inst', '<div class="top"><img alt="" src="/hartfordcitygames/img/icon-180.png?v=' + ART + '" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Hartford City Games on your Home Screen</h2><button class="dnb" data-a="close">' + (first ? 'Later' : 'Done') + '</button></div>' + h, first);
   }
   // Home Screen apps start with empty storage, so while the install steps are open the address carries a guest's name and animal
-  function carry(on) { if (FAM[me.k] || SA) return; var m = document.querySelector('link[rel=manifest]'); if (on && m) m.remove(); try { history.replaceState(null, '', on ? '/hartfordcitygames/?p=' + encodeURIComponent(me.k + '.' + me.name) + (me.a ? '&a=' + me.a : '') : '/hartfordcitygames/'); } catch (e) {} }
+  function carry(on) { if (FAM[me.k] || SA || ANDR) return; // on Android the app shares the browser's storage, and needs the manifest
+    var m = document.querySelector('link[rel=manifest]'); if (on && m) m.remove(); try { history.replaceState(null, '', on ? '/hartfordcitygames/?p=' + encodeURIComponent(me.k + '.' + me.name) + (me.a ? '&a=' + me.a : '') : '/hartfordcitygames/'); } catch (e) {} }
   function newer(a, b) { var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
   function check(manual) {
     if (manual) $('upd').textContent = 'Checking…';
@@ -859,7 +872,7 @@
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
       more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
-      surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
+      instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       solo: function () { put('solo', true); noInvite(); edit(function (S) { S.solo = 1; }); }, fam: function () { put('solo', false); edit(function (S) { delete S.solo; }); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { join(b.dataset.c); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
       codeb: function () { sheet('codes', head('Join with a code', 1) + '<p>Type the 4 letters shown on the other phone.</p><input id="cin" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em"><button class="btn" data-a="cgo">Join</button>'); },
