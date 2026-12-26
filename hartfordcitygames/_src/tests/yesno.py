@@ -26,7 +26,7 @@ try:
     st(d='Kh'); m.click('[data-a=mayi]'); a.wait_for_timeout(400); a.click('[data-a=yesmay]'); a.wait_for_timeout(2600); ok('nothing below: I get a card from the deck',L(a)==['draw','play',i])
     a.evaluate("localStorage.setItem('golf.lang',JSON.stringify('de'))"); a.reload(); a.wait_for_timeout(600); a.click('[data-a=resume]'); a.wait_for_timeout(1200); st(); m.click('[data-a=mayi]'); a.wait_for_timeout(500); print(T(a)); a.screenshot(path='t/yn3.png'); m.context.close(); a.context.close()
     # a computer asks
-    m=phone(b,E,'m',375,667); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.size','2')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#go'); m.wait_for_timeout(600)
+    m=phone(b,E,'m',375,667); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.size','2')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(600)
     m.evaluate(SET,{'hole':1,'turn':0,'need':'draw','h':['3s 5h 8d Jc','4c 5d 9c Tc','2s 6h Kc Ks'],'d':'9s 4d Kh'}); m.wait_for_timeout(500); m.click('#mid [data-r=deck]'); m.wait_for_timeout(500); print(T(m)); ok('the computer asks when I reach for the deck',m.locator('[data-a=yesmay]').count()==1); m.screenshot(path='t/yn4.png'); m.click('[data-a=yesmay]'); m.wait_for_timeout(500); ok('and I may choose again',m.locator('.dps.on').count()==1); m.click('#mid [data-r=deck]'); m.wait_for_timeout(300); ok('deck',m.evaluate("__g.T.need")=='play')
     print(E); b.close()
 finally: br.kill()

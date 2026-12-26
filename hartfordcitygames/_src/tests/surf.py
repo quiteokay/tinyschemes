@@ -17,12 +17,12 @@ try:
     for (w,h,z,np) in [(402,752,0,4),(390,664,0,6),(375,667,2,6),(320,568,0,6),(375,553,0,4),(844,390,0,4),(820,1180,0,4)]:
         m=phone(b,E,'m',w,h); m.on('response',lambda r:bad.append(r.url) if r.status>=400 else None); m.goto(U('mom/')); m.evaluate(f"localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.size','{z}');localStorage.setItem('golf.surf','\"family-oak\"')"); m.reload(); m.click('.tile[data-g=shanghai]')
         while m.locator('.seat').count()<np: m.click('#adda'); m.locator('.pets button:not([disabled])').first.click()
-        m.click('#go'); m.wait_for_timeout(500)
+        m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(500)
         for hole,hand,may in ((1,'3s 5h 8d Jc 2h 9c Kd 4s Ah',0),(5,'As 2h 3d 4c 5s 6h 7d 8c 9s Th Jd Qc',0),(7,'As 2h 3d 4c 5s 6h 7d 8c 9s Th Jd Qc Kd Tc Td1 3s 8h Ks',0)):
             m.evaluate(SET,{'hole':hole,'need':'play','fresh':0,'h':[hand]+['2s 4h']+['']*(np-2),'d':'9h'}); m.wait_for_timeout(250); r=m.evaluate(Q); ok(f'{w}x{h} size{z} {np}p round {hole} {r}',r['order'] and r['handOK'] and r['tappable'])
         m.screenshot(path=f't/x{k}.png'); k+=1; m.context.close()
     for su in ('family-oak','textured-glass'):
-        m=phone(b,E,'m',402,752); m.goto(U('anthony/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=rabbit]').click(); m.click('#go'); m.wait_for_timeout(700)
+        m=phone(b,E,'m',402,752); m.goto(U('anthony/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=rabbit]').click(); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(700)
         if su=='textured-glass': m.evaluate("localStorage.setItem('golf.col','\"black\"')"); 
         m.click('#table [data-a=set]:visible'); 
         if su=='textured-glass': m.click('[data-a=col][data-k=black]')

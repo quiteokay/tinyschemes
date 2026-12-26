@@ -16,7 +16,7 @@ try:
     k=g.evaluate("JSON.parse(localStorage['golf.me']).k"); c=phone(b,E,'c',sa=True); c.goto(U('',f'p={k}.Sue&a=owl&')); c.wait_for_timeout(700); ok('Home Screen copy keeps the owl',not c.locator('.pets').count() and 'owl' in c.evaluate(SRC,'#home'))
     o=phone(b,E,'o'); o.goto(U('heidi/')); o.evaluate("localStorage.setItem('golf.me',JSON.stringify({k:'g-penguin-abc123',name:'Tater'}))"); o.goto(U('')); o.wait_for_timeout(700); ok('old penguin starts as a moose',o.locator('.pets .on[data-k=moose]').count()==1); o.click('.sheet [data-a=close]'); ok('closing is fine',o.is_visible('#home'))
     # court cards and card designs
-    o.click('.hero [data-a=set]'); o.click('[data-a=backs]'); o.wait_for_timeout(500); o.screenshot(path='t/e5.png'); o.click('[data-a=close]'); o.click('.tile[data-g=shanghai]'); o.click('#go'); o.wait_for_timeout(1000)
+    o.click('.hero [data-a=set]'); o.click('[data-a=backs]'); o.wait_for_timeout(500); o.screenshot(path='t/e5.png'); o.click('[data-a=close]'); o.click('.tile[data-g=shanghai]'); o.click('[data-a=solo]'); o.click('#go'); o.wait_for_timeout(1000)
     o.evaluate("()=>{const S=__g.G.clone(__g.T);S.n+=9;const all=[].concat(S.deck,S.disc,...S.hands),w=[10,23,36,49,11,24,37,50,12,25,38,51];const rest=all.filter(x=>!w.includes(x));S.disc=[rest.pop()];S.hands=[w].concat(S.hands.slice(1).map(()=>rest.splice(0,9)));S.deck=rest;S.turn=0;S.need='play';S.want=0;__g.set(S,true)}"); o.wait_for_timeout(900); o.screenshot(path='t/e6.png')
     n=phone(b,E,'n',320,568); n.goto(U('')); n.wait_for_timeout(700); n.screenshot(path='t/e7.png')
     print(E); b.close()

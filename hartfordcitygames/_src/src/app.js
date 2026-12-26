@@ -5,7 +5,7 @@
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
   function cfg(S) { return CFG[gid(S || T)]; }
-  var LINK = window.GOLF_ME || null, T = null, view = 'home', tut = null, sheetId = '', seenAt = {}, tables = {}, changed = 0, lastPub = 0, missT = 0, holeShown = '', downSince = 0, offline = false, gone = {}, moreSaves = false;
+  var LINK = window.GOLF_ME || (FAM[get('fam', '')] ? get('fam', '') : null), saved = '', canMail = false, T = null, view = 'home', tut = null, sheetId = '', seenAt = {}, tables = {}, changed = 0, lastPub = 0, missT = 0, holeShown = '', downSince = 0, offline = false, gone = {}, moreSaves = false;
   var PETS = ['dog', 'cat', 'bear', 'rabbit', 'raccoon', 'owl', 'fox', 'moose'], OLD = { bunny: 'rabbit', panda: 'raccoon', koala: 'bear', frog: 'owl', penguin: 'moose' }, avm = get('avm', {}), CUTE = 'Waffles Pickles Biscuit Noodle Muffin Peanut Pudding Button Mochi Pancake Dumpling Sprout Nugget Bubbles Twinkle Pumpkin Cupcake Pretzel Jellybean Snickers Tater Pebbles Olive Cocoa Doodle Marbles Truffle Popcorn Clover Sunny'.split(' ');
   // computers: one Grandma, one Grandpa, and any of the animals
   PETS.forEach(function (p) { var n = p[0].toUpperCase() + p.slice(1); AI[p] = [n, '', n]; });
@@ -58,18 +58,6 @@
   function fullName(k, n) { return AI[k] ? n.replace(AI[k][0], AI[k][2]) : n; }
   function av(k, w) { return '<img class="av" alt="" src="' + pic(k) + '"' + (w ? ' style="width:' + w + 'px;height:' + w + 'px"' : '') + '>'; }
   var scoresFor = '';
-  // the end of a round shows every hand the way its player had it. Only their own phone knows that order, so it tells the others.
-  // It travels with the "computer plays for" notes (at 100 + seat), because phones on older versions pass those on untouched
-  function tellOrd() {
-    var i = mySeat(), q, r; if (!isSh(T) || T.tut || (T.phase !== 'holeend' && T.phase !== 'done') || i < 0 || !T.hands[i].length) return; r = T.g + '/' + T.hole; q = T.meta.cover[100 + i]; if (q && q.r === r) return;
-    var l = []; for (var k in staged) l = l.concat(staged[k]); l = l.concat(sorted(T.hands[i].filter(function (c) { return l.indexOf(c) < 0; })));
-    meta(function (m) { m.cover[100 + i] = { on: false, ts: Math.max(Date.now(), ((q || {}).ts || 0) + 1), r: r, l: l }; });
-  }
-  function handOf(S, j) { // computers, and people whose phone hasn't said: by number when the round is mostly sets, otherwise by suit. Jokers last
-    var H = S.hands[j], q = S.meta.cover[100 + j]; if (!G.isAI(S, j) && q && q.r === S.g + '/' + S.hole && Array.isArray(q.l) && q.l.length === H.length && H.every(function (c) { return q.l.indexOf(c) >= 0; })) return q.l;
-    var c = X.CON[S.hole - 1], suits = c.replace(/S/g, '').length >= c.replace(/R/g, '').length, v = function (x) { return X.rank(x) || 13; };
-    return H.slice().sort(function (a, b) { var ja = X.joker(a), jb = X.joker(b); return ja - jb || (ja ? a - b : (suits ? X.suit(a) - X.suit(b) || v(a) - v(b) : v(a) - v(b) || X.suit(a) - X.suit(b)) || a - b); });
-  }
   function robot(j) { return !!T && !T.seats[j].ai && !!T.meta.cover[j] && T.meta.cover[j].on; }
   function bot(j) { return robot(j) ? '<svg class="rb" viewBox="0 0 24 24" role="img" aria-label="A robot is playing"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M12 7V4.500" stroke="#27343b" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="4" r="1.6" fill="#d62e67"/><rect x="5" y="7" width="14" height="11.500" rx="3.4" fill="#5b8fd6" stroke="#27343b" stroke-width="1.6"/><circle cx="9.300" cy="12" r="1.700" fill="#fff"/><circle cx="14.700" cy="12" r="1.700" fill="#fff"/><path d="M9.500 15.600h5" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg>' : ''; }
   function cls(v) { return v === -5 ? 'ace' : v <= 3 ? 'lo' : v <= 6 ? 'md' : v <= 9 ? 'hi2' : 'bad'; }
@@ -139,13 +127,14 @@
   // sets and runs: overlap the cards a little more if they don't all fit, and show an arrow if some are still out of sight
   // one row as long as every card still shows enough of its number to read and tap
   function oneRow(n) { var big = document.body.classList.contains('big'), wd = document.body.classList.contains('wide'), W = wd ? Math.min(innerWidth / 2, 440) : Math.min(innerWidth, 560) - 24, pw = wd ? 54 : Math.min((W + 4) / 5.3, 76); return n < 6 || (W - pw) / (n - 1) >= (big ? 27 : 21.5); }
-  // The two piles are at the bottom of the table, close to the hand. Sets and runs go in rows above them, then left and right of them.
+  // The two piles are in the middle of the table. Sets and runs go around them: rows above, places left and right, rows below.
   // If they don't fit even when small, the piles move to the right edge and the sets and runs scroll beside them.
   function around(m, W, H, pw) {
-    var ks = [].slice.call(m.children), g = 6, h = ks.length ? ks[0].offsetHeight : 0, ph = pw * 1.4 + 22, pl = pw * 2 + 14 + 30, top = H - ph, seg = [], out = [];
+    var ks = [].slice.call(m.children), g = 6, h = ks.length ? ks[0].offsetHeight : 0, ph = pw * 1.4 + 22, pl = pw * 2 + 14 + 30, top = (H - ph) / 2, seg = [], out = [];
     if (top < 0) return null; if (!ks.length) return out;
-    var n = Math.floor((top + 2) / (h + g)), sd = Math.floor((ph + g) / (h + g)), y0 = top + (ph - sd * (h + g) + g) / 2, k; if (sd < 1 && h <= H) { sd = 1; y0 = H - h; }
+    var n = Math.floor((top + 2) / (h + g)), sd = Math.floor((ph + g) / (h + g)), y0 = (H - sd * (h + g) + g) / 2, k; if (sd < 1 && h <= H) { sd = 1; y0 = (H - h) / 2; }
     for (k = 0; k < n; k++) seg.push({ x: 0, y: k * (h + g), w: W }); if (n * (h + g) - g <= y0 - 2 || !n) for (k = 0; k < sd; k++) seg.push({ x: 0, y: y0 + k * (h + g), w: (W - pl) / 2 }, { x: (W + pl) / 2, y: y0 + k * (h + g), w: (W - pl) / 2 });
+    for (k = n; k > 0; k--) seg.push({ x: 0, y: H - k * (h + g) + g, w: W });
     seg.forEach(function (q) { q.u = 0; q.i = []; });
     for (k = 0; k < ks.length; k++) { var w = ks[k].offsetWidth, f = null; for (var z = 0; z < seg.length && !f; z++) if (seg[z].u + w <= seg[z].w + .5) f = seg[z]; if (!f) return null; f.i.push([k, w]); f.u += w + g; }
     seg.forEach(function (q) { var x = q.x + (q.w - q.u + g) / 2; q.i.forEach(function (a) { out[a[0]] = [x, q.y]; x += a[1] + g; }); }); return out;
@@ -202,7 +191,7 @@
     var t = $('toast'), st = t.style, p = document.querySelector('#mid .ptb'); st.top = st.left = st.maxWidth = ''; t.classList.remove('tny'); t.classList.toggle('tb', !!T && view === 'table' && !sheetId);
     if (!T || view !== 'table' || !isSh(T) || sheetId || !p) return;
     var R = p.getBoundingClientRect(), W = window.innerWidth, set = function (q, w) { st.left = q.left + q.width / 2 + 'px'; st.maxWidth = w + 'px'; };
-    set(R, R.width - 16); t.classList.toggle('tny', t.offsetHeight > R.height - 8); var h = t.offsetHeight, end = p.classList.contains('dk') ? R.bottom : p.querySelector('.dps').getBoundingClientRect().top - 6, top = Math.max(R.top + 4, end - h - 6), low = R.top; p.querySelectorAll('.mld').forEach(function (m) { var q = m.getBoundingClientRect(); if (q.top < end) low = Math.max(low, q.bottom); });
+    set(R, R.width - 16); t.classList.toggle('tny', t.offsetHeight > R.height - 8); var h = t.offsetHeight, top = Math.max(R.top + 4, R.bottom - h - 10), low = R.top; p.querySelectorAll('.mld').forEach(function (m) { low = Math.max(low, m.getBoundingClientRect().bottom); }); low = Math.max(low, p.querySelector('.dps').getBoundingClientRect().bottom + 4);
     var g = document.querySelector('#mid .log'); if (low > top && g) { var q = g.getBoundingClientRect(); set(q, q.width); if (t.offsetHeight > q.height + 6) t.classList.add('tny'); h = t.offsetHeight; top = Math.min(q.top + (q.height - h) / 2, q.bottom - h); }
     st.top = top + 'px';
   }
@@ -232,7 +221,7 @@
   // ---------------------------------------------------------------- game state
   function mySeat() { return T ? T.seats.findIndex(function (s) { return s.k === me.k; }) : -1; }
   function humans(S) { return S.seats.filter(function (s) { return !s.ai; }); }
-  function online() { return !!T && !T.tut && (humans(T).length > 1 || T.phase === 'lobby'); }
+  function online() { return !!T && !T.tut && (humans(T).length > 1 || (T.phase === 'lobby' && !T.solo)); }
   function room(S) { return (S || T).code.split('.')[0]; }
   function paused() { return !!(T && T.meta.pause.on); }
   function away(k) { return k !== me.k && Date.now() - (seenAt[k] || 0) > 17000; }
@@ -264,7 +253,7 @@
   function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
   function newTable(game) {
     game = CFG[game] ? game : 'golf';
-    if (tut) endTut(); unsit(); var S = (game === 'shanghai' ? Shanghai : Golf).lobby(code4() + '.' + Date.now().toString(36), me.k, me.name), mate = get(game === 'golf' ? 'mates' : 'mates.sh', game === 'golf' ? ['gma'] : ['gma', 'gpa']); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); if (game === 'shanghai') S.meta.wait = { s: get('mayi', 5), ts: Date.now() };
+    if (tut) endTut(); unsit(); var S = (game === 'shanghai' ? Shanghai : Golf).lobby(code4() + '.' + Date.now().toString(36), me.k, me.name), mate = get(game === 'golf' ? 'mates' : 'mates.sh', game === 'golf' ? ['gma'] : ['gma', 'gpa']); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); if (get('solo', false)) S.solo = 1; if (game === 'shanghai') S.meta.wait = { s: get('mayi', 5), ts: Date.now() };
     mate.forEach(function (k) { k = k.split(':'); addBot(S, k[0], k[1]); }); show('lobby'); sit(S);
   }
   function edit(fn) { var S = G.clone(T); if (fn(S) === false) return; S.n++; set(S, true); }
@@ -273,7 +262,7 @@
     var lv = get('petlv', 'easy'), used = T.seats.map(function (s) { return pic(s.k); });
     sheet('animals', head('Add an animal', 1) + '<div class="tabs">' + ['easy', 'hard'].map(function (l) { return '<button data-a="petlv" data-k="' + l + '" class="' + (l === lv ? 'on' : '') + '">' + (l === 'easy' ? 'Easy' : 'Hard') + '</button>'; }).join('') + '</div><div class="pets">' + PETS.map(function (p) { return '<button data-a="addp" data-k="' + p + '"' + (used.indexOf(pic(p)) >= 0 ? ' disabled' : '') + '>' + av(p) + '<b>' + AI[p][0] + '</b></button>'; }).join('') + '</div>');
   }
-  function addMe(S) { if (S.seats.some(function (s) { return s.k === me.k; })) return true; if (humans(S).length >= 6) return false; if (S.seats.length >= 6) { var i = S.seats.findIndex(function (s) { return s.ai; }); if (i < 0) return false; S.seats.splice(i, 1); } S.seats.push({ k: me.k, name: me.name, ai: null, a: me.a }); return true; }
+  function addMe(S) { if (S.seats.some(function (s) { return s.k === me.k; })) return true; if (humans(S).length >= 6) return false; if (S.seats.length >= 6) { var i = S.seats.findIndex(function (s) { return s.ai; }); if (i < 0) return false; S.seats.splice(i, 1); } S.seats.push({ k: me.k, name: me.name, ai: null, a: me.a }); delete S.solo; return true; }
   function join(code) {
     code = code.toUpperCase().split('.')[0]; unsit(); Net.start(me.k); var best = null, done = false;
     Net.on('t/' + code, function (S) { if (!S) return; if (G.valid(S) && (!best || (S.t0 || 0) > (best.t0 || 0))) best = S; else if (best && S.code === best.code && G.valid(S)) best = G.merge(best, S); if (best && !done) { done = true; setTimeout(go, 900); } });
@@ -325,7 +314,7 @@
     led[id] = { t: Date.now(), g: gid(S), p: S.seats.map(function (s, i) { return [s.k, s.name, G.total(S, i), s.ai ? 1 : 0]; }) }; put('ledger', led); shareLed();
   }
   function okGame(g) { return g && typeof g.t === 'number' && Array.isArray(g.p) && g.p.length > 0 && g.p.length < 7 && g.p.every(function (p) { return Array.isArray(p) && /^[\w-]{1,24}$/.test(p[0]) && typeof p[1] === 'string' && p[1].length < 21 && Number.isFinite(p[2]); }); }
-  function shareLed() { if (!FAM[me && me.k]) return; var ids = Object.keys(led).sort(function (a, b) { return led[b].t - led[a].t; }).slice(0, 300), o = {}; ids.forEach(function (i) { o[i] = led[i]; }); if (ids.length) Net.pub('wins/' + me.k, o, true); }
+  function shareLed() { if (!FAM[me && me.k] && !saved) return; var ids = Object.keys(led).sort(function (a, b) { return led[b].t - led[a].t; }).slice(0, 300), o = {}; ids.forEach(function (i) { o[i] = led[i]; }); if (ids.length) (FAM[me.k] ? Net : Srv).pub('wins/' + me.k, o, true); }
   var ledT = null;
   function takeLed(o, t) { if (!o) return; var add = 0, k; for (k in o) if (!led[k] && k.length < 40 && okGame(o[k])) { led[k] = o[k]; add++; } if (add) { put('ledger', led); if (view === 'home') drawHome(); if (sheetId === 'wins') wins(); } if (t === 'wins/' + me.k && (add || Object.keys(led).length > Object.keys(o).length) && !ledT) ledT = setTimeout(function () { ledT = null; shareLed(); }, 1500); }
   function stats(fam, game) {
@@ -359,7 +348,6 @@
     var kn = mates(), pal = Object.keys(st).filter(function (k) { return kn[k]; }).sort(function (a, b) { return st[b].w - st[a].w || st[b].n - st[a].n; }).slice(0, 6);
     $('winp').classList.toggle('hid', !Object.keys(led).some(function (i) { return led[i].p.some(function (x) { return x[0] === me.k; }); }));
     paint($('stand'), pal.length > 1 ? pal.map(function (k) { return '<div>' + av(k) + '<b>' + st[k].w + '</b><span>' + esc(st[k].name) + '</span></div>'; }).join('') : '<p style="grid-column:1/4;margin:0;text-align:left;color:var(--mut)">Play a game with someone and your wins show up here.</p>');
-    $('tramt').classList.toggle('hid', !get('beta', false));
     $('instb').classList.toggle('hid', SA || !(IPHONE || IPAD || /Android/.test(UA)));
   }
   function list(a) { var n = a.map(function (s) { return s.name; }); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
@@ -371,7 +359,8 @@
     var has = function (k) { return S.seats.some(function (s) { return s.k === k; }); }; $('adde').classList.toggle('hid', has('gma')); $('addh').classList.toggle('hid', has('gpa')); $('adde').disabled = $('addh').disabled = $('adda').disabled = full; $('code').textContent = room();
     var b = $('go'); b.disabled = S.seats.length < 2; b.textContent = S.seats.length < 2 ? 'Add someone to play with' : cfg().go;
     $('lname').textContent = cfg().name; paint($('learn'), get(cfg().tut, false) ? '' : '<div class="panel note">' + av('gma', 52) + '<div><b>New to ' + cfg().name + '?</b><small>Grandma teaches you in 2 minutes</small></div><button class="btn sm" data-a="tut" data-g="' + gid(S) + '">Learn</button><button class="x" data-a="tutno" aria-label="No thanks">✕</button></div>');
-    $('wait').textContent = offline ? 'No connection right now, so nobody can see this table. Trying again…' : hum.length > 1 ? 'Everyone here? Any of you can start.' : FAM[me.k] ? 'Family sees your table when they open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
+    var solo = !!S.solo && hum.length < 2; paint($('mode'), hum.length > 1 ? '' : '<div class="tabs"><button data-a="fam" class="' + (solo ? '' : 'on') + '">Together</button><button data-a="solo" class="' + (solo ? 'on' : '') + '">Practice</button></div>');
+    $('inv').classList.toggle('hid', solo); $('wait').textContent = offline && !solo ? 'No connection right now, so nobody can see this table. Trying again…' : solo ? 'Just you and the computer. Nobody else sees this table.' : hum.length > 1 ? 'Everyone here? Any of you can start.' : FAM[me.k] ? 'Family sees your table when they open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
   }
 
   // ---------------------------------------------------------------- the table
@@ -463,6 +452,7 @@
   // my own order: { key: which round, l: card ids }. It lasts until Sort is tapped or a new round is dealt
   var ord = get('ord', null), drag = null, dragEnd = 0;
   function mine() { return ord && ord.key === stKey ? ord.l : null; }
+  function sorted0(h) { return h.slice().sort(function (a, b) { var ja = X.joker(a), jb = X.joker(b); return ja - jb || X.suit(a) - X.suit(b) || (X.rank(a) || 13) - (X.rank(b) || 13) || a - b; }); } // suits together
   function sorted(h) {
     var o = mine(); if (o) return h.slice().sort(function (a, b) { return o.indexOf(a) - o.indexOf(b); });
     var byRun = get('sort', 'set') === 'run'; return h.slice().sort(function (a, b) { var ja = X.joker(a), jb = X.joker(b); if (ja !== jb) return ja ? 1 : -1; if (ja) return a - b; var ra = X.rank(a) || 13, rb = X.rank(b) || 13; return byRun ? X.suit(a) - X.suit(b) || ra - rb || a - b : ra - rb || X.suit(a) - X.suit(b) || a - b; });
@@ -480,9 +470,6 @@
   }
   function stagedAll() { var c = con(), m = []; for (var k = 0; k < c.length; k++) { if (!staged[k] || !made(k, staged[k])) return null; m.push(staged[k]); } return m; }
   function last7() { return T.hole === X.N; }
-  // the boxes for sets and runs can be turned off. Then Lay down shows up by itself, and "Select other cards" brings them back for that turn
-  var chooseK = '';
-  function noBox() { return !T.tut && !get('boxes', true) && chooseK !== stKey; }
   function allIn() { var m = stagedAll(); return m && last7() && m.reduce(function (a, c) { return a + c.length; }, 0) !== T.hands[mySeat()].length ? null : m && X.act(T, mySeat(), { t: 'down', m: m }) ? m : null; }
   function tidy(i) { // forget picked and placed cards that are no longer in the hand
     var key = T.code + T.g + '/' + T.hole; if (key !== stKey) { stKey = key; staged = {}; pickd = []; fresh = {}; } var h = T.hands[i]; if (jk && (T.turn !== i || T.need !== 'play' || T.phase !== 'play' || h.indexOf(jk.c) < 0)) jk = null; if (jk2 && (T.turn !== i || T.need !== 'play' || T.phase !== 'play' || h.indexOf(jk2[0].c) < 0)) jk2 = null; pickd = pickd.filter(function (c) { return h.indexOf(c) >= 0; });
@@ -556,7 +543,7 @@
   function drawSh(prev) {
     var S = T, i = Math.max(0, mySeat()), L = S.last || {}, N = S.seats.length, moved = prev && prev !== S && isSh(prev) && G.cmp(prev, S) !== 0, from = moved ? rects() : null; tidy(i); mayClock();
     if (moved && prev.hole === S.hole) { if (L.s === i && (L.t === 'toss' || L.t === 'back')) fresh = {}; S.hands[i].forEach(function (c) { if (prev.hands[i].indexOf(c) < 0) fresh[c] = 1; }); }
-    var on = S.phase === 'play' && !paused(), yours = on && S.turn === i, asks = yours ? X.asker(S) : -1, drawing = yours && S.need === 'draw' && !S.want && asks < 0, taking = yours && asks < 0 && S.need === 'draw' && S.want < 2 && S.fresh, act2 = yours && S.need === 'play', down = !!S.down[i], c = con(), nb; if (!act2 || down) chooseK = ''; nb = noBox(); if (nb) staged = {};
+    var on = S.phase === 'play' && !paused(), yours = on && S.turn === i, asks = yours ? X.asker(S) : -1, drawing = yours && S.need === 'draw' && !S.want && asks < 0, taking = yours && asks < 0 && S.need === 'draw' && S.want < 2 && S.fresh, act2 = yours && S.need === 'play', down = !!S.down[i], c = con();
     $('tb').classList.add('sh');
     var op = ''; for (var d = 1; d < N; d++) { var j = (i + d) % N, s = S.seats[j]; op += '<button data-a="card9" class="so' + (S.phase === 'play' && S.turn === j ? ' on' : '') + (!s.ai && away(s.k) ? ' away' : '') + '"><div class="a" data-r="o' + j + '">' + av(s.k) + '<em>' + S.hands[j].length + '</em>' + (S.down[j] ? '<u>✓</u>' : '') + bot(j) + '</div><b>' + esc(s.name) + '</b></button>'; }
     paint($('opps'), op);
@@ -566,11 +553,10 @@
     var log = tut ? '' : recent(down), slots = down ? '<div class="dn"><b>You’re down!</b>Add cards to any set or run.</div>' : '<div class="ct">You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</div><div class="sls">' + c.split('').map(function (t, k) { var g = staged[k]; return '<button class="sl' + (g ? made(k, g) ? ' ok' : ' part' : '') + (!g && pickd.length > 1 ? ' glow' : '') + '" data-a="slot" data-i="' + k + '">' + (g ? '<span class="fan">' + shown(k, g).map(function (x) { return pc(x, 'm'); }).join('') + '</span>' + (made(k, g) ? '' : '<small>' + (t === 'S' ? 'Set' : 'Run') + ', not finished</small>') : (t === 'S' ? 'Set<small>3 the same</small>' : 'Run<small>4 in a row</small>')) + '</button>'; }).join('') + '</div>';
     // the public table with the two piles in the middle, then the recent moves, and my boxes right above my hand
     var both = drawing && taking && !S.tut, dl = (one && S.hands[i].length > 1) || may || (taking && !both);
-    paint($('mid'), '<div class="ptb">' + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, win[x] || win['m' + m.o] ? 'm win' : 'm'); }).join('') + '</span></div>'; }).join('') : '') + '</div><div class="dps' + (both ? ' on' : '') + '">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', 'dk0' + (drawing && !both ? ' glow' : '')) + heap(S.disc, dl) + '</div></div>' + (nb ? log + (down ? '' : '<div class="goal"><b>Round ' + S.hole + '</b><span>You need ' + conText(S.hole - 1) + (last7() ? ', using every card' : '') + '</span></div>') : (down && log ? '' : log) + (down && log ? log : '<div class="con">' + slots + '</div>')));
+    paint($('mid'), '<div class="ptb">' + '<div class="mel">' + (S.melds.length ? S.melds.map(function (m, k) { return '<div class="mld' + (fit[k] ? ' glow' : '') + (jk && jk.m === k ? ' from' : '') + '" data-a="meld" data-i="' + k + '" data-r="m' + k + '">' + av(S.seats[m.o].k, 24) + '<span class="fan">' + m.c.map(function (x) { return pc(x, win[x] || win['m' + m.o] ? 'm win' : 'm'); }).join('') + '</span></div>'; }).join('') : '') + '</div><div class="dps' + (both ? ' on' : '') + '">' + back('data-r="deck" data-a="deck" role="button" aria-label="Draw from the deck"', 'dk0' + (drawing && !both ? ' glow' : '')) + heap(S.disc, dl) + '</div></div>' + (down && log ? '' : log) + (down && log ? log : '<div class="con">' + slots + '</div>'));
     var used = {}; for (var k in staged) staged[k].forEach(function (x) { used[x] = 1; }); var h = sorted(S.hands[i].filter(function (x) { return !used[x]; })), n = h.length, r1 = oneRow(n) ? n : Math.ceil(n / 2), row = function (a) { return '<div class="hr' + (drag && drag.g && a.indexOf(drag.c) >= 0 ? ' dg' : '') + '" style="--k:' + Math.max(1, a.length - 1) + ';--k2:' + Math.max(1, a.length - 2) + '">' + a.map(function (x) { return pc(x, (pickd.indexOf(x) >= 0 ? 'up ' : '') + (fresh[x] ? 'nw' : '') + (drag && drag.g && drag.c === x ? ' dr' : ''), 'data-a="hc" data-c="' + x + '" data-r="h' + x + '" role="button" aria-label="' + (X.joker(x) ? 'Joker' : RK[X.rank(x)] + ' of ' + SU[X.suit(x)]) + '"'); }).join('') + '</div>'; };
     paint($('mine'), '<div class="h">' + av(me.k) + '<div class="me">' + esc(me.name) + '<small>' + (offline && online() ? 'No connection, trying again…' : down ? 'You’re down' : 'May I? ' + (X.MAYI - S.buys[i]) + ' left') + '</small></div><button class="srt" data-a="sort">' + (mine() ? 'My order' : 'Sort: ' + (get('sort', 'set') === 'run' ? 'suits' : 'numbers')) + '</button><button class="ic" data-a="set" aria-label="Settings">' + $('bar').querySelector('[data-a=set]').innerHTML + '</button></div>' + (n ? row(h.slice(0, r1)) + (n > r1 ? row(h.slice(r1)) : '') : ''));
     if (moved && sheetId === 'log') logSheet();
-    if (S.phase === 'holeend' || S.phase === 'done') setTimeout(tellOrd, 0);
     msgSh(); layout(); if (act2 && down && (pickd.length || jk)) { var gl = [].slice.call(document.querySelectorAll('.mld.glow')), bx = document.querySelector('.mel').getBoundingClientRect(); if (gl.length && !gl.some(function (g) { var q = g.getBoundingClientRect(); return q.top >= bx.top - 2 && q.bottom <= bx.bottom + 2; })) bring(gl[0]); }
     if (from && S.last && (S.last.t === 'lay' || S.last.t === 'swap')) bring(el('m' + (S.last.t === 'swap' && S.phase === 'play' ? S.last.to : S.last.m)));
     if (from) animSh(prev, from, i); if (tut) tutGlow();
@@ -611,9 +597,9 @@
         else if (jk2) { t = 'What should the joker be?'; h = jk2.map(function (w, n) { var M = S.melds[w.t === 'swap' ? w.to : w.m]; return '<button class="cb" data-a="jkend" data-i="' + n + '">' + rich(stands(M, 0, w.e)) + '</button>'; }).join(''); }
         else if (jk) { t = 'You get the joker! Tap where to put it'; h = '<button data-a="jkno">Cancel</button>'; }
         else if (S.down[i]) t = pickd.length ? 'Tap a set or run to add it, or the discard pile' : 'Pick a card to add to the table or throw away';
-        else if (allIn() || ((noBox() || (get('hints', true) && !pickd.length)) && X.plan(S, i))) { t = 'You have ' + conText(S.hole - 1) + '!'; h = '<button class="go" data-a="laydown">Lay down</button>'; }
+        else if (allIn() || (get('hints', true) && !pickd.length && X.plan(S, i))) { t = 'You have ' + conText(S.hole - 1) + '!'; h = '<button class="go" data-a="laydown">Lay down</button>'; }
         else if (stagedAll() || (get('hints', true) && !pickd.length && !last7() && X.ready(S.hands[i], con()))) t = last7() ? 'Every card has to be in a run. Add the rest, or throw one away' : 'Your last card wouldn’t fit anywhere, so you can’t lay down yet. Throw one away';
-        else t = pickd.length === 1 ? 'Tap the discard pile to throw it away' : pickd.length ? noBox() ? 'Pick just one card to throw away' : 'Tap a box above to place these cards' : 'Pick a card to throw away';
+        else t = pickd.length === 1 ? 'Tap the discard pile to throw it away' : pickd.length ? 'Tap a box above to place these cards' : 'Pick a card to throw away';
         if (!h && !S.tut && !pickd.length && X.canBack(S, i)) h = '<button data-a="unback">Put it back</button>';
       }
     } else { t = S.out < 0 ? 'Round finished' : S.out === i ? 'You went out!' : S.seats[S.out].name + ' went out!'; h = '<button class="go" data-a="scores">See scores</button>'; }
@@ -675,7 +661,7 @@
       if (S.hands[i].length !== 2) return toast('You can’t take that joker yet, because no set or run can take it', 3600);
       return toast('Then your last card, the ' + cname(S.hands[i].filter(function (x) { return x !== pickd[0]; })[0]) + ', would fit nowhere. Throw it away and keep this one', 4500);
     }
-    if (a === 'laydown') { var m = allIn() || X.plan(S, i); if (!m) return; tapSh.m = m; sheet('down', '<h2>Lay these down?</h2>' + m.map(function (q, n) { return '<div class="dwn"><b>' + (con()[n] === 'S' ? 'Set' : 'Run') + '</b><span class="fan">' + (con()[n] === 'S' ? X.asSet(q) : X.asRun(q)).c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') + '<p style="font-size:calc(15px*var(--f));color:var(--mut);margin:12px 0 0">' + (last7() ? 'That’s all your cards, so this ends the game!' : 'Once you’re down you can add more cards to any set or run, but you can’t say “May I?” this round.') + '</p><button class="btn" data-a="downok">Lay down</button><button class="btn pl" data-a="choose">Select other cards</button>'); return; }
+    if (a === 'laydown') { var m = allIn() || X.plan(S, i); if (!m) return; tapSh.m = m; sheet('down', '<h2>Lay these down?</h2>' + m.map(function (q, n) { return '<div class="dwn"><b>' + (con()[n] === 'S' ? 'Set' : 'Run') + '</b><span class="fan">' + (con()[n] === 'S' ? X.asSet(q) : X.asRun(q)).c.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>'; }).join('') + '<p style="font-size:calc(15px*var(--f));color:var(--mut);margin:12px 0 0">' + (last7() ? 'That’s all your cards, so this ends the game!' : 'Once you’re down you can add more cards to any set or run, but you can’t say “May I?” this round.') + '</p><button class="btn" data-a="downok">Lay down</button><button class="btn pl" data-a="close">Select other cards</button>'); return; }
     if (a === 'downok') { closeSheet(); return moveSh({ t: 'down', m: tapSh.m }); }
   }
   function rulesSh() {
@@ -714,9 +700,9 @@
     var wait = S.seats.filter(function (s, j) { return !G.isAI(S, j) && !S.ready[j] && j !== i; }), keep = $('sh-hole') ? $('sh-hole').scrollTop : 0;
     var h = done ? '<div style="text-align:center">' + av(S.seats[champs[0]].k, 118).replace('class="av"', 'class="av" id="champ"') + '<h2 style="margin:8px 0 4px">' + (champs.length > 1 ? 'It’s a tie!' : S.seats[champs[0]].k === me.k ? 'You win!' : esc(S.seats[champs[0]].name) + ' wins!') + '</h2><p style="color:var(--mut)">Final scores after ' + cfg().n + ' ' + cfg().unit.toLowerCase() + 's. Lowest wins.</p></div>' : '<h2>' + cfg().unit + ' ' + S.hole + ' results</h2>';
     if (isSh(S)) h += ord.map(function (j) {
-      var H = handOf(S, j);
-      var say = '<small>' + (S.out === j ? 'Went out!' : H.length + (H.length > 1 ? ' cards left' : ' card left')) + '</small>';
-      return '<div class="res shr' + (done && champs.indexOf(j) >= 0 ? ' win' : '') + '">' + av(S.seats[j].k) + '<div class="nm">' + esc(S.seats[j].name) + say + '</div><div class="pt">+' + S.scores[j][S.hole - 1] + '<small>this round</small></div><div class="pt">' + G.total(S, j) + '<small>total</small></div>' + (H.length ? '<div class="had" style="--n:' + Math.max(1, H.length - 1) + '"><span class="fan">' + H.map(function (x) { return pc(x, 'm'); }).join('') + '</span></div>' : '') + '</div>';
+      var H = S.hands[j], g = H.length && !S.down[j] ? X.goal(H, X.CON[S.hole - 1]) : null, fan = function (a, c) { return a.length ? '<span class="fan' + (c || '') + '">' + a.map(function (x) { return x === null ? '<i class="pc m gap"></i>' : pc(x, 'm'); }).join('') + '</span>' : ''; };
+      var say = '<small>' + (S.out === j ? 'Went out!' : H.length + (H.length > 1 ? ' cards left' : ' card left')) + '</small>' + (!g ? '' : '<small class="ms">' + (g.miss ? g.miss + ' missing for ' + conText(S.hole - 1) : 'Had ' + conText(S.hole - 1) + (last7() ? ', but cards left over' : ' ready')) + '</small>');
+      return '<div class="res shr' + (done && champs.indexOf(j) >= 0 ? ' win' : '') + '">' + av(S.seats[j].k) + '<div class="nm">' + esc(S.seats[j].name) + say + '</div><div class="pt">+' + S.scores[j][S.hole - 1] + '<small>this round</small></div><div class="pt">' + G.total(S, j) + '<small>total</small></div>' + (H.length ? '<div class="had">' + (g ? g.groups.map(function (a) { return fan(a); }).join('') + fan(sorted0(g.rest), ' ro') : fan(sorted0(H))) + '</div>' : '') + '</div>';
     }).join('');
     else h += ord.map(function (j) { var r = G.score(S.hands[j]), pt = S.scores[j][S.hole - 1]; return '<div class="res' + (done && champs.indexOf(j) >= 0 ? ' win' : '') + '">' + av(S.seats[j].k) + '<div class="nm">' + esc(S.seats[j].name) + '<small>' + (r.bonus ? 'Bonus ' + num(r.bonus) + '!' : r.cols.length ? r.cols.length + (r.cols.length > 1 ? ' pairs' : ' pair') : 'No pairs') + '</small></div><div class="grid">' + S.hands[j].map(function (v, p) { return mc(v, r.cols.indexOf(p % 4) >= 0 ? 'pair' : ''); }).join('') + '</div><div class="pt">' + num(pt) + '<small>this hole</small></div><div class="pt">' + num(G.total(S, j)) + '<small>total</small></div></div>'; }).join('');
     if (done) h += '<button class="btn" data-a="again">Play again</button><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="sharer">Share the result</button><button class="btn pl" data-a="wins">Win totals</button><button class="btn pl" data-a="home">Home</button>';
@@ -749,37 +735,19 @@
   function mayRow() {
     var at = isSh(T) && !T.tut; if (view !== 'home' && !at) return ''; var v = at ? waitS(T) : get('mayi', 5);
     if (at && !host()) return '<div class="row"><span>Time to say “May I?”<small>' + esc(T.seats[0].name) + ' can change this</small></span><em>' + v + ' seconds</em></div>';
-    return '<div class="row"><span>Time to say “May I?”<small>Seconds</small></span><div class="tabs sec3">' + [5, 10, 15].map(function (s) { return '<button data-a="wait" data-s="' + s + '" class="' + (v === s ? 'on' : '') + '">' + s + '</button>'; }).join('') + '</div></div>';
-  }
-  // Settings: what everybody needs is always open, the rest folds. At a table only that game's group is there, already open
-  var folds = {};
-  function fold(k, t, html, open) { return '<button class="row fold" data-a="fold" data-k="' + k + '" aria-expanded="' + !!open + '"><span>' + t + '</span><em class="' + (open ? 'op' : '') + '">›</em></button>' + (open ? '<div class="fld">' + html + '</div>' : ''); }
-  function toggle(a, t, sub, on) { return '<button class="row" data-a="' + a + '" role="switch" aria-checked="' + !!on + '"><span>' + t + '<small>' + sub + '</small></span><i class="tg' + (on ? ' on' : '') + '"></i></button>'; }
-  function gameRows(g) {
-    return (T && T.tut ? '' : '<button class="row" data-a="rules" data-g="' + g + '"><span>Rules</span><em>›</em></button><button class="row" data-a="tut" data-g="' + g + '"><span>Tutorial</span><em>›</em></button>') +
-      (g !== 'shanghai' ? '' : toggle('boxes', 'Boxes for sets and runs', 'Off leaves more room on the table', get('boxes', true)) + toggle('hints', 'Hints', 'Tells you when you can lay down', get('hints', true)) + mayRow());
+    return '<div class="row"><span>Time to say “May I?”<small>Seconds, in Shanghai</small></span><div class="tabs sec3">' + [5, 10, 15].map(function (s) { return '<button data-a="wait" data-s="' + s + '" class="' + (v === s ? 'on' : '') + '">' + s + '</button>'; }).join('') + '</div></div>';
   }
   function settings() {
-    var at = T && view !== 'home' ? gid(T) : '';
     sheet('set', head('Settings') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<div class="row cr1"><span>Sound effects<small>Off when your phone is on silent</small></span></div><div class="tabs vols">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, k) { return '<button data-a="snd" data-k="' + k + '" class="' + (k === vol ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
-      '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
       '<div class="row"><span>Language</span><div class="tabs sec3 lg"><button data-a="lang" data-k="en" class="' + (I18N.lang === 'en' ? 'on' : '') + '">English</button><button data-a="lang" data-k="de" class="' + (I18N.lang === 'de' ? 'on' : '') + '">Deutsch</button></div></div>' +
-      (FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your player<small>Name and animal</small></span><em>' + esc(me.name) + ' ›</em></button>') +
-      fold('look', 'Table and cards', '<div class="row cr1"><span>Table color</span><em>' + COLS[curCol()][0] + '</em></div><div class="cols">' + Object.keys(COLS).map(function (k) { return '<button data-a="col" data-k="' + k + '" class="' + (k === curCol() ? 'on' : '') + '" aria-label="' + COLS[k][0] + '" style="background:' + COLS[k][1] + '"></button>'; }).join('') + '</div>' +
-        '<button class="row" data-a="surfs"><span>Table design</span><em>' + SURF[curSurf()] + ' ›</em></button>' +
-        '<button class="row" data-a="backs"><span>Card design</span><em>' + BACKS[curBack()] + ' ›</em></button>', folds.look) +
-      ['golf', 'shanghai'].filter(function (g) { return !at || g === at; }).map(function (g) { return fold(g + (at ? '!' : ''), CFG[g].name, gameRows(g), at ? !folds[g + '!'] : folds[g]); }).join('') +
-      (at ? '' : toggle('beta', 'Beta games', 'Try games we’re still working on', get('beta', false))) +
-      (SA ? '' : '<button class="row" data-a="inst"><span>Add to Home Screen</span><em>›</em></button>') +
+      '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
+      '<div class="row cr1"><span>Table color</span><em>' + COLS[curCol()][0] + '</em></div><div class="cols">' + Object.keys(COLS).map(function (k) { return '<button data-a="col" data-k="' + k + '" class="' + (k === curCol() ? 'on' : '') + '" aria-label="' + COLS[k][0] + '" style="background:' + COLS[k][1] + '"></button>'; }).join('') + '</div>' +
+      '<button class="row" data-a="surfs"><span>Table design</span><em>' + SURF[curSurf()] + ' ›</em></button>' +
+      '<button class="row" data-a="backs"><span>Card design</span><em>' + BACKS[curBack()] + ' ›</em></button>' + (T && !T.tut && view !== 'home' ? '<button class="row" data-a="rules" data-g="' + gid(T) + '"><span>Rules</span><em>›</em></button><button class="row" data-a="tut" data-g="' + gid(T) + '"><span>Tutorial</span><em>›</em></button>' : '<button class="row" data-a="rules" data-g="golf"><span>Golf rules and tutorial</span><em>›</em></button><button class="row" data-a="rules" data-g="shanghai"><span>Shanghai rules and tutorial</span><em>›</em></button>') + (isSh(T) || view === 'home' ? '<button class="row" data-a="hints"><span>Shanghai hints<small>Tells you when you can lay down</small></span><i class="tg' + (get('hints', true) ? ' on' : '') + '"></i></button>' : '') + mayRow() +
+      (SA ? '' : '<button class="row" data-a="inst"><span>Add to Home Screen</span><em>›</em></button>') + (saved ? '<button class="row" data-a="acct"><span>Your account<small class="nt">' + esc(saved) + '</small></span><em>›</em></button>' : canMail ? '<button class="row" data-a="save"><span>Save your account<small>Keep your wins, play on any device</small></span><em>›</em></button>' : '') + (FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your player<small>Name and animal</small></span><em>' + esc(me.name) + ' ›</em></button>') +
       (T && view === 'table' && !T.tut ? '<button class="row" data-a="home"><span>Leave the table</span><em>Game is saved ›</em></button>' : '') +
       '<div class="row"><span>Version</span><em>v' + VERSION + '</em></div><button class="btn sec" data-a="upd" id="upd">Check for updates</button>');
   }
-  // Tram Dash (beta): its own page, shown over the app
-  function tramOpen() {
-    var o = $('tram'); o.innerHTML = '<iframe title="Tram Dash" allow="autoplay" src="/hartfordcitygames/tram/?embed=1&a=' + encodeURIComponent(pic(me.k)) + '&snd=' + (vol ? 1 : 0) + '"></iframe>'; o.classList.remove('hid');
-    var f = o.firstChild; f.onload = function () { try { f.contentWindow.focus(); } catch (e) {} };
-  }
-  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'closeGame') { $('tram').classList.add('hid'); $('tram').innerHTML = ''; } });
   var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
     var b = curBack(), ph = get('photo', ''); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return k === 'photo' && !ph ? '<button data-a="pick"><span class="plus">+</span>Your photo</button>' : '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="' + backUrl(k) + '">' + BACKS[k] + '</button>'; }).join('') + '</div>' +
@@ -809,11 +777,11 @@
   function cropOk() { var c = document.createElement('canvas'); c.width = 360; c.height = 504; cropDraw(c); put('photo', c.toDataURL('image/jpeg', .86)); URL.revokeObjectURL(crop.im.src); crop = null; if (!get('photo', '')) { toast('There’s no room to save the photo on this phone', 3500); return backs(); } put('back', 'photo'); setBack(); backs(); }
   function nameSheet(first) {
     var a = me.a || petOf(me.k); nameSheet.a = a; nameSheet.first = !!first; put('picked', 1);
-    sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="pets">' + PETS.map(function (p) { return '<button data-a="pet" data-k="' + p + '" class="' + (p === a ? 'on' : '') + '" aria-label="' + p[0].toUpperCase() + p.slice(1) + '" aria-pressed="' + (p === a) + '">' + av(p) + '</button>'; }).join('') + '</div><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button class="btn" data-a="namego">' + (first ? want ? 'Join the table' : 'Let’s play' : 'Save') + '</button><button class="btn pl" data-a="namernd">Surprise me with a name</button>');
+    sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="pets">' + PETS.map(function (p) { return '<button data-a="pet" data-k="' + p + '" class="' + (p === a ? 'on' : '') + '" aria-label="' + p[0].toUpperCase() + p.slice(1) + '" aria-pressed="' + (p === a) + '">' + av(p) + '</button>'; }).join('') + '</div><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button class="btn" data-a="namego">' + (first ? want ? 'Join the table' : 'Let’s play' : 'Save') + '</button>' + (first && canMail ? '<button class="btn pl" data-a="save">I have a saved account</button>' : '<button class="btn pl" data-a="namernd">Surprise me with a name</button>'));
   }
   function pet(b) { nameSheet.a = b.dataset.k; document.querySelectorAll('.pets button').forEach(function (e) { e.classList.toggle('on', e === b); e.setAttribute('aria-pressed', e === b); }); }
   function rename(n) {
-    me.name = n; me.a = nameSheet.a; put('me', me); closeSheet(); if (view === 'home') { drawHome(); if (nameSheet.first) first(); return; }
+    me.name = n; me.a = nameSheet.a; put('me', me); closeSheet(); if (saved) Srv.ask('profile', { name: n, pet: me.a }).catch(function () {}); if (view === 'home') { drawHome(); if (nameSheet.first) first(); return; }
     if (T && T.phase === 'lobby') edit(function (S) { var s = S.seats[mySeat()]; if (!s) return false; s.name = n; s.a = me.a; }); else if (T) { draw(); toast('The others see your changes from your next game', 3200); }
   }
   function r4(n, vals, txt) { return '<div class="rule"><div class="grid" style="--n:' + n + '">' + vals.map(function (v) { return mc(v); }).join('') + '</div><div>' + txt + '</div></div>'; }
@@ -907,9 +875,9 @@
       new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: function () { var go = sheetId === 'name' && nameSheet.first && want; closeSheet(); if (go) first(); }, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
-      more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
+      more: function () { moreSaves = true; drawHome(); }, save: saveSheet, mailgo: mailGo, codego: codeGo, acct: acctSheet, signout: function () { if (confirm(I18N.t('Sign out on this device?'))) mailRun(Srv.ask('signout'), function () { unsave(); }); }, acctdel: function () { if (confirm(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'))) mailRun(Srv.ask('delete'), function () { unsave(true); }); }, invite: invite, log: logSheet,
       instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
-      fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: tramOpen,
+      solo: function () { put('solo', true); noInvite(); edit(function (S) { S.solo = 1; }); }, fam: function () { put('solo', false); edit(function (S) { delete S.solo; }); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { join(b.dataset.c); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
       codeb: function () { sheet('codes', head('Join with a code', 1) + '<p>Type the 4 letters shown on the other phone.</p><input id="cin" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em"><button class="btn" data-a="cgo">Join</button>'); },
       cgo: function () { var v = $('cin').value.trim(); if (/^[a-z]{4}$/i.test(v)) join(v); else toast('The code has 4 letters'); },
@@ -929,6 +897,38 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { layout(); beat(true); check(); } else save(); });
   addEventListener('pagehide', save);
 
+  // ---------------------------------------------------------------- a saved account: an email and a 6-digit code, no password
+  var mailTo = '', mailBusy = false;
+  function mailRun(p, done) { if (mailBusy) return; mailBusy = true; var b = document.querySelector('#ov .btn'); if (b) b.disabled = true; var end = function () { mailBusy = false; if (b) b.disabled = false; }; p.then(function (r) { end(); done(r); }, function (e) { end(); toast(e && e.say || 'Try again', 4500); }); }
+  function saveSheet() {
+    var back = saveSheet.first = sheetId === 'name' ? !!nameSheet.first : sheetId === 'code6' ? saveSheet.first : false;
+    sheet('save', head(back ? 'Sign in' : 'Save your account', 1) + '<p>' + (back ? 'Type the email you saved your account with. We’ll send you a code.' : 'Get your name and wins back on a new phone, or play on your computer too. No password: we email you a code.') + '</p><label class="lab" for="mailin">Your email</label><input id="mailin" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99" style="font-size:20px" value="' + esc(mailTo) + '"><button class="btn" data-a="mailgo">Send me a code</button><p style="text-align:center;margin:14px 0 0;font-size:calc(15px*var(--f))"><a href="/hartfordcitygames/privacy/" target="_blank" rel="noopener" style="color:var(--mut)">What we store</a></p>');
+  }
+  function mailGo() { mailTo = ($('mailin') ? $('mailin').value : mailTo).trim(); if (!/^\S+@\S+\.\S+$/.test(mailTo)) return toast('That email address doesn’t look right', 3500); mailRun(Srv.ask('mail', { email: mailTo, lang: I18N.lang }), function (r) { mailGo.dev = r.code; if (sheetId === 'code6') toast('New code sent', 3000); codeSheet(); }); }
+  function codeSheet() {
+    sheet('code6', head('Check your email', 1) + '<p>We sent a 6-digit code to <b class="nt" style="overflow-wrap:anywhere">' + esc(mailTo) + '</b></p><label class="lab" for="c6">Code</label><input id="c6" inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="letter-spacing:.2em"><button class="btn" data-a="codego">OK</button><button class="btn pl" data-a="mailgo">Send a new code</button><button class="btn pl" data-a="save">Use a different email</button><p style="text-align:center;color:var(--mut);margin:6px 0 0;font-size:calc(15px*var(--f))">Nothing there? Look in the spam folder.</p>');
+    $('c6').oninput = function () { if (this.value.replace(/\D/g, '').length === 6) codeGo(); };
+  }
+  function codeGo() {
+    var c = $('c6').value.replace(/\D/g, ''); if (c.length !== 6) return toast('The code has 6 digits', 3000);
+    mailRun(Srv.ask('verify', { email: mailTo, code: c, name: me.name, pet: me.a || '', only: window.GOLF_ME || '' }), function (r) {
+      saved = r.email; put('mail.' + r.k, saved); if (!r.token) { Srv.again(); closeSheet(); setTimeout(shareLed, 3000); return toast('Saved! Use the same email on your other devices.', 5000); }
+      // this phone now belongs to the saved player
+      try { localStorage.setItem('golf.acct.' + r.k, JSON.stringify({ id: r.id, token: r.token })); if (r.k !== me.k) localStorage.removeItem('golf.acct.' + me.k); } catch (e) {}
+      if (FAM[r.k]) { if (!window.GOLF_ME) put('fam', r.k); put('gift', 1); } else { put('fam', null); put('me', { k: r.k, name: r.name, a: r.pet || petOf(r.k) }); put('picked', 1); }
+      put('hi', 1); location.reload();
+    });
+  }
+  function acctSheet() { sheet('acct', head('Your account') + '<p class="nt" style="font-weight:800;overflow-wrap:anywhere">' + esc(saved) + '</p><p>On another phone or computer, open the game and sign in with this email.</p><button class="btn sec" data-a="signout">Sign out on this device</button><button class="btn pl" data-a="acctdel">Delete my account</button><p style="text-align:center;margin:8px 0 0;font-size:calc(15px*var(--f))"><a href="/hartfordcitygames/privacy/" target="_blank" rel="noopener" style="color:var(--mut)">What we store</a></p>'); }
+  // back to being a guest on this phone. Someone with a personal link stays that person
+  function unsave(gone) { put('mail.' + me.k, null); try { localStorage.removeItem('golf.acct.' + me.k); } catch (e) {} if (!window.GOLF_ME && !gone) { put('fam', null); put('me', null); put('picked', null); put('ledger', null); saves().forEach(function (o) { put('g.' + o.S.code, null); }); } location.reload(); }
+  function acctStart() {
+    saved = get('mail.' + me.k, ''); if (get('hi', 0)) { put('hi', null); toast('Welcome back, ' + me.name + '!', 3500); }
+    Srv.can().then(function (y) { canMail = y; if (sheetId === 'name' && nameSheet.first) { var b = document.querySelector('#sh-name [data-a=namernd]'); if (b && y) { b.dataset.a = 'save'; b.textContent = 'I have a saved account'; } } if (sheetId === 'set') settings(); }).catch(function () {});
+    if (!FAM[me.k]) Srv.on('wins/' + me.k, takeLed);
+    if (saved) Srv.ask('me').then(function (r) { if (r.k !== me.k || !r.email) { saved = ''; put('mail.' + me.k, null); return; } saved = r.email; put('mail.' + me.k, saved); if (!FAM[me.k] && r.name && (r.name !== me.name || r.pet !== me.a)) { me.name = r.name; if (r.pet) me.a = r.pet; put('me', me); if (view === 'home') drawHome(); } }).catch(function (e) { if (e && e.say === 'sign in') { saved = ''; put('mail.' + me.k, null); } });
+  }
+
   // ---------------------------------------------------------------- start
   // came here with a friend's invite link (?t=CODE): pick a player, then straight to that table
   var want = LINK ? '' : ((/^[A-Za-z]{4}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0]).toUpperCase();
@@ -946,12 +946,12 @@
   function shareLedIfNew() { if (Object.keys(led).length && !ledT) shareLed(); }
   setInterval(function () { if (view === 'home' && me && !sheetId && document.visibilityState === 'visible') drawHome(); }, 15000);
   setBack(); layout();
-  boot2(); if (LINK === 'mom' && !SA && !get('gift', 0)) gift(); else first();
+  boot2(); acctStart(); if (LINK === 'mom' && !SA && !get('gift', 0)) gift(); else first();
   setTimeout(check, 1500);
   // the ?v= of an update has done its job. Without it, coming back later can start from the copy saved on this phone
   try { var qv = new URLSearchParams(location.search); if (qv.has('v')) { qv.delete('v'); history.replaceState(null, '', location.pathname + (qv.toString() ? '?' + qv : '')); } } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }).catch(function () {});
   // wait a moment for the part that saves pictures on this phone, then fetch them
   (function () { var went = 0, go = function () { if (!went) { went = 1; preload(); } }; if (navigator.serviceWorker && location.protocol === 'https:') { navigator.serviceWorker.ready.then(go); setTimeout(go, 1500); } else setTimeout(go, 200); })();
-  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
+  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get code6() { return mailGo.dev; }, get saved() { return saved; }, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
 })();

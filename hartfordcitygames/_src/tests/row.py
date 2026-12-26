@@ -16,12 +16,12 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(); E=[]; k=0
     for (w,h,z) in [(402,752,0),(375,667,0),(402,752,2),(320,568,0),(844,390,0)]:
-        m=phone(b,E,'m',w,h); m.goto(U('mom/')); m.evaluate(f"localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.size','{z}')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#go'); m.wait_for_timeout(600)
+        m=phone(b,E,'m',w,h); m.goto(U('mom/')); m.evaluate(f"localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.size','{z}')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(600)
         for n in (3,9,10,12,13,15,18):
             m.evaluate(SET,{'hole':5,'need':'play','fresh':0,'h':[' '.join(ALL[:n]),'2s 4h','4d'],'d':'9h'}); m.wait_for_timeout(250); r=m.evaluate(Q); ok(f'{w}x{h} size{z} {n} cards {r}',r['inside'] and r['hidden']==0)
             if (w,z)in((402,0),(402,2)) and n in (10,13,15): m.screenshot(path=f't/w{k}.png'); k+=1
         m.context.close()
-    m=phone(b,E,'m',402,752); m.goto(U('anthony/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=rabbit]').click(); m.click('#go'); m.wait_for_timeout(700); m.evaluate(MK); m.wait_for_timeout(500); m.screenshot(path='t/w6.png'); print(m.evaluate(Q)); m.context.close()
+    m=phone(b,E,'m',402,752); m.goto(U('anthony/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=rabbit]').click(); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(700); m.evaluate(MK); m.wait_for_timeout(500); m.screenshot(path='t/w6.png'); print(m.evaluate(Q)); m.context.close()
     # cancelling
     m=phone(b,E,'m2'); a=phone(b,E,'a'); m.goto(U('mom/')); a.goto(U('anthony/')); a.wait_for_timeout(500); a.click('.tile[data-g=shanghai]'); [a.locator('#lobby [data-a=unseat]').first.click() for _ in range(2)]; m.wait_for_timeout(1500); m.click('#cards [data-a=join]'); m.wait_for_timeout(2500); a.click('#go'); a.wait_for_timeout(1200)
     G={'turn':0,'need':'draw','h':['2s 5h 9d Kc','3h 7s 7d Jc'],'d':'7h'}; a.evaluate(SET,G); m.wait_for_timeout(700); m.click('[data-a=mayi]'); m.wait_for_timeout(200); m.screenshot(path='t/w7.png'); a.click('#mid [data-r=deck]'); a.wait_for_timeout(2000); ok('deck waits 3 s after a May I',a.evaluate('__g.T.want')==1); m.click('[data-a=unmay]'); a.wait_for_timeout(1400); ok('cancelled: no cards, turn goes on',a.evaluate("__g.T.hands[1].length===4&&__g.T.need==='play'")); 

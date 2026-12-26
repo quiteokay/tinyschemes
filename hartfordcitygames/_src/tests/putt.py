@@ -14,7 +14,7 @@ try:
     def start(game,w=402,h=752,rm=None):
         m=phone(b,E,'m',w,h); m.context.add_init_script(SPY)
         if rm: m.emulate_media(reduced_motion='reduce')
-        m.goto(U('anthony/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.reload(); m.wait_for_timeout(900); m.click(f'.tile[data-g={game}]'); m.evaluate("__s.length=0"); m.click('#go'); m.wait_for_timeout(900); return m
+        m.goto(U('anthony/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.reload(); m.wait_for_timeout(900); m.click(f'.tile[data-g={game}]'); m.click('[data-a=solo]'); m.evaluate("__s.length=0"); m.click('#go'); m.wait_for_timeout(900); return m
     m=start('golf'); x=[k[1] for k in names(m,0)]; ok(f'one shuffle per deal {x}',x.count('deal')==1)
     m.evaluate(END,2); m.wait_for_timeout(300); ok('gold edge on the last turn',m.locator('#msg.last').count()==1); m.evaluate("__s.length=0"); t=m.evaluate("performance.now()"); m.click('#mine .card >> nth=7')
     for k in range(9): m.wait_for_timeout(220); m.screenshot(path=f't/pu{k}.png',clip={'x':0,'y':120,'width':402,'height':330})
@@ -37,7 +37,7 @@ try:
     T('touchStart',X,Y); [T('touchMove',X+i*2,Y) for i in range(9)]; T('touchMove',X,Y); m.wait_for_timeout(120); T('touchEnd'); m.wait_for_timeout(300); s=[k[1] for k in names(m,0)]; ok(f'lifted and put back in place: only the lift {s}',s==['sort'])
     m.evaluate("__s.length=0"); T('touchStart',X,Y); [T('touchMove',X+i*6,Y) for i in range(20)]; m.wait_for_timeout(120); T('touchEnd'); m.wait_for_timeout(300); s=[k[1] for k in names(m,0)]; ok(f'moved: lift and drop {s}',s==['sort','sort']); m.context.close()
     # clips missing: old sounds
-    c0=b.new_context; m=phone(b,E,'m',402,752); m.context.add_init_script(SPY); m.context.route('**/snd/**',lambda r:r.abort()); m.goto(U('anthony/')); m.click('.tile[data-g=golf]'); m.click('#go'); m.wait_for_timeout(800); s=[k[1] for k in names(m,0)]; ok(f'without the files the old sound plays {s}','synth' in s); print(E); b.close()
+    c0=b.new_context; m=phone(b,E,'m',402,752); m.context.add_init_script(SPY); m.context.route('**/snd/**',lambda r:r.abort()); m.goto(U('anthony/')); m.click('.tile[data-g=golf]'); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(800); s=[k[1] for k in names(m,0)]; ok(f'without the files the old sound plays {s}','synth' in s); print(E); b.close()
 finally: br.kill()
 import cv2,numpy as np
 A=[cv2.resize(cv2.imread(f't/pu{k}.png'),(402,330)) for k in range(9)]; cv2.imwrite('t/s_p.png',np.vstack([np.hstack(A[i:i+3]) for i in (0,3,6)]))

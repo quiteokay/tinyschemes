@@ -2,7 +2,7 @@ import sys; sys.path.insert(0,'t')
 from lib import *
 import shutil,time
 port=serve(); ok=lambda n,c:print('ok  ' if c else 'FAIL',n)
-P='dist/hartfordcitygames/mom/index.html'; keep=open(P).read()
+P='/home/claude/golf/dist/hartfordcitygames/mom/index.html'; keep=open(P).read()
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(); E=[]; m=phone(b,E,'m',402,752); L=f'http://127.0.0.1:{port}/hartfordcitygames/mom/'; m.goto(L); m.evaluate("navigator.serviceWorker.register('/hartfordcitygames/sw.js',{scope:'/hartfordcitygames/'}).then(()=>navigator.serviceWorker.ready).then(()=>1)"); m.wait_for_timeout(800); m.reload(); m.wait_for_timeout(800)

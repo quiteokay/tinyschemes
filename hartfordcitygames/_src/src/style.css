@@ -153,9 +153,9 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 .wide #tb.sh{grid-template-rows:auto minmax(0,1fr) auto}.wide .sh #mine{grid-row:1/4}
 .sfd,.sfd.t{border:0}.mel p{text-align:center}
 .shv #toast{width:max-content}body:not(.shv) #toast.tb{top:calc(var(--sat) + var(--drop) + 4px)}#toast.tny{padding:4px 12px;font-size:15px;line-height:1.25}
-/* Shanghai: both piles at the bottom of the table, close to the hand */
+/* Shanghai: both piles in the middle of the table */
 .mel{position:relative}.ptb:not(.dk) .mel{display:block;overflow:hidden;padding:0}.ptb:not(.dk) .mld{position:absolute}.tex .ptb:not(.dk) .mel{padding:0}
-.dps{--pw:var(--dw,60px);position:absolute;left:50%;bottom:13px;transform:translateX(-50%);display:flex;gap:14px;z-index:1}.ptb.dk{flex-direction:row}.ptb.dk .mel{min-width:0}.ptb.dk .dps{position:relative;left:auto;bottom:auto;transform:none;align-self:flex-end;margin:0 14px 13px 10px;flex:none}.ptb.dk.col .dps{flex-direction:column}#mid.more .ptb.dk::before{right:calc(var(--dw)*2 + 38px)}#mid.more .ptb.dk.col::before{right:calc(var(--dw) + 24px)}#mid.more .ptb.dk::after{left:calc(50% - var(--dw) - 19px)}#mid.more .ptb.dk.col::after{left:calc(50% - var(--dw)/2 - 12px)}
+.dps{--pw:var(--dw,60px);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:14px;z-index:1}.ptb.dk{flex-direction:row}.ptb.dk .mel{min-width:0}.ptb.dk .dps{position:relative;left:auto;top:auto;transform:none;align-self:center;margin:0 14px 0 10px;flex:none}.ptb.dk.col .dps{flex-direction:column}#mid.more .ptb.dk::before{right:calc(var(--dw)*2 + 38px)}#mid.more .ptb.dk.col::before{right:calc(var(--dw) + 24px)}#mid.more .ptb.dk::after{left:calc(50% - var(--dw) - 19px)}#mid.more .ptb.dk.col::after{left:calc(50% - var(--dw)/2 - 12px)}
 .dps.on::before{content:'';position:absolute;inset:-9px -10px;border-radius:15px;background:rgba(255,201,60,.13);animation:gl 1s ease-in-out infinite alternate;pointer-events:none}
 .dps .dk0{box-shadow:0 0 0 1px rgba(0,0,0,.25),2px 2px 0 #f3efe4,2.500px 2.500px 0 .5px rgba(0,0,0,.35),4px 4px 0 #f3efe4,4.500px 4.500px 0 .5px rgba(0,0,0,.35),6px 7px 10px rgba(0,0,0,.4)}
 .dp{position:relative;width:var(--pw);height:calc(var(--pw)*1.4);border-radius:calc(var(--pw)*.12);flex:none}.dp .pc{position:absolute;left:0;top:0;box-shadow:0 0 0 1px #c5cbc8,0 2px 5px rgba(0,0,0,.32)}.dp .bl{background:#f4f3ee}.dp.none{border:2.5px dashed rgba(255,255,255,.4)}
@@ -179,15 +179,6 @@ table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}th,td{
 .putt.calm .pg,.putt.calm i{animation:none}.putt.calm .ptb0{display:none}.putt.calm .pts{transform:translateY(-26px)}
 .big #msg.askq{flex-wrap:wrap;justify-content:center}.big #msg.askq>span{flex:1 0 100%}
 .nw1{white-space:nowrap}
-/* results of a Shanghai round: each hand in the order its player had it, overlapping just enough to stay on one line */
-.res.shr{flex-wrap:wrap}.shr .had{flex:1 0 100%;min-width:0;padding:3px 1px 4px;container-type:inline-size}
-.shr .had .pc+.pc{margin-left:min(calc(var(--pw)*-.32),calc((100cqw - 4px - var(--pw))/var(--n) - var(--pw)))}
+/* results of a Shanghai round: each hand sorted into what it was going for, with an empty place for every missing card */
+.res.shr{flex-wrap:wrap}.shr .had{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:7px 12px;padding:3px 1px 4px}.shr .ms{color:var(--ink)}.had .gap{background:none;border:2px dashed #b9a67c;box-shadow:none}.had .gap+.gap,.had .fan .gap{margin-left:3px}.had .fan .gap:first-child{margin-left:0}.had .fan .gap+.pc:not(.gap){margin-left:3px}.had .ro{opacity:.5}
 .vd svg{transform:rotate(90deg)}
-
-/* Shanghai with the boxes turned off: just one line with what this round asks for */
-.goal{flex:none;display:flex;justify-content:center;gap:10px;color:#fff;background:rgba(var(--sh),calc(.16*var(--sk)));border-radius:11px;padding:5px 10px;font-size:calc(15px*var(--f));font-weight:700;line-height:1.25;text-align:center}.goal b{white-space:nowrap}
-/* settings that fold */
-.fold em{font-size:26px;line-height:1;transition:transform .15s;width:26px;text-align:center}.fold em.op{transform:rotate(90deg)}.fld{padding:0 0 6px 14px;border-bottom:1.5px solid var(--line);margin-left:2px;border-left:3px solid var(--line)}.fld .row:last-child,.fld .cols:last-child{border-bottom:0}
-/* beta games */
-.tile.beta{grid-column:1/3;display:flex;align-items:center;gap:14px;text-align:left;padding:10px}.tile.beta.hid{display:none}.tile.beta img{width:84px;margin:0;flex:none}.tile.beta span{flex:1}.tile.beta em{font-style:normal;font-weight:800;font-size:calc(13px*var(--f));background:#ffe39a;color:#5e4300;border-radius:9px;padding:3px 9px;align-self:flex-start}
-#tram{position:fixed;inset:0;z-index:40;background:#1f3a2e;padding:calc(var(--sat) + var(--drop)) 0 var(--sab)}#tram iframe{display:block;border:0;width:100%;height:100%}
