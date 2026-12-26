@@ -1,12 +1,11 @@
 # HC Games server
 
-Accounts, private groups and live tables for Hartford City Games. Runs on Cloudflare Workers with Durable Objects (one per person, one per group).
-Not in use by the live game yet: that still runs on `net.js`. `net2.js` is the version that talks to this server.
+Guests, live tables and win totals for Hartford City Games. Runs on Cloudflare Workers with Durable Objects: one per guest, and one shared space.
+The app uses it together with the public relays in `src/net.js` (see `src/net2.js`), so either can fail.
 
-- No email or password. An account is a random id plus a secret kept on the phone; only a hash of it is stored here.
-- A second device signs in with a code that works once, for 10 minutes.
-- Group invites can be replaced. A personal invite reserves a player (for example "mom") and works once.
+- Every phone becomes a guest by itself: a random id plus a secret kept on the phone. Only a hash of it is stored here. No email or password yet.
+- As before, whoever has a family link plays as that person. Nobody is locked to an account until they add an email (next step).
 - The server checks who may write what. It does not deal the cards yet: phones in a game still hold the whole game, so a technical player could look at other hands.
 
-Local: `npm install`, `npx wrangler dev --port 8799 --var DEV:1`, then `npm test`. Real phones: `python3 build.py --dev --server`, then `python3 server/play.py`.
-Online: `npx wrangler deploy`, or connect the repository in Cloudflare with this folder as the root directory.
+Local: `npm install`, `npx wrangler dev --port 8799 --var DEV:1`, then `npm test`. Simulated phones: `python3 build.py --dev`, then `python3 t/server.py`.
+Online: Cloudflare deploys this folder whenever the repository changes.
