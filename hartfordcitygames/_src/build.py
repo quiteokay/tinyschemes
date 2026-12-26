@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.35'; import hashlib,glob
+V='0.36'; import hashlib,glob
 # pictures and fonts: a local working copy if there is one, otherwise the published ones next door, so a fresh clone builds
 IMG='img' if os.path.isdir('img') else '../img'; FNT=(('out/b.woff2','out/n.woff2') if os.path.isdir('out') else ('../fonts/baloo-800.woff2','../fonts/nunito.woff2'))
 ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('avatars/snd/*'))+sorted(glob.glob(IMG+'/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
@@ -24,7 +24,7 @@ for me,title,desc in P:
     for old in ('golf','family'):
         o='dist/%s/'%old+s; os.makedirs(o,exist_ok=True); open(o+'index.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>%s</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><script>var q=new URLSearchParams(location.search);q.delete("v");q=q.toString();location.replace("%s"+(q?"?"+q:""))</script><meta http-equiv="refresh" content="1;url=%s"></head><body style="background:#2b7d50;color:#fff;font:18px sans-serif;padding:40px"><a style="color:#fff" href="%s">Hartford City Games has moved here</a></body></html>'%(title,title,desc,base,base,base))
 shutil.copytree('tram',O+'/tram') # beta: Tram Dash, opened by the app
-os.makedirs(O+'/trial'); open(O+'/trial/index.html','w').write('<!DOCTYPE html><meta charset="utf-8"><title>Hartford City Games</title><meta name="robots" content="noindex"><script>try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("hct.")===0)localStorage.removeItem(k)})}catch(e){}location.replace("/hartfordcitygames/anthony/")</script>')
+os.makedirs(O+'/privacy'); shutil.copy('src/pages/privacy.html',O+'/privacy/index.html'); os.makedirs(O+'/trial'); open(O+'/trial/index.html','w').write('<!DOCTYPE html><meta charset="utf-8"><title>Hartford City Games</title><meta name="robots" content="noindex"><script>try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("hct.")===0)localStorage.removeItem(k)})}catch(e){}location.replace("/hartfordcitygames/anthony/")</script>')
 json.dump({'version':V},open(O+'/version.json','w')); [json.dump({'version':V},open('dist/%s/version.json'%x,'w')) for x in ('golf','family')]
 sw="""// Pages: the saved copy at once, refreshed in the background (an update asks for ?v=, which always comes from the network). Pictures: saved copy first; their address changes when the art does.
 self.addEventListener('install',function(){self.skipWaiting()});
