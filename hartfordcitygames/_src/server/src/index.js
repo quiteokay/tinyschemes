@@ -1,5 +1,6 @@
-// HC Games server: guests, live tables and win totals.
+// HC Games server: guests, saved accounts, live tables and win totals.
 // A guest is a random id plus a secret kept on the phone, made without asking. Only a hash of the secret is stored here.
+// Adding an email turns a guest into a saved account: the same email signs in on any phone or computer with a 6-digit code. No passwords.
 // Everybody plays in one shared space ("main"), like before: people with a family link see each other's tables, others join with a code.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -7,6 +8,7 @@ const DAY = 864e5, LIMITS = { message: 100000, burst: 80, tokens: 10, sockets: 5
 const FAM = ['mom', 'anthony', 'heidi', 'satia', 'ayman', 'lena', 'kim'], okPlayer = k => typeof k === 'string' && (FAM.includes(k) || /^g-[a-z]+-[a-z0-9]{4,8}$/.test(k));
 const rnd = (n, abc = 'abcdefghijklmnopqrstuvwxyz0123456789') => { let s = ''; while (s.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) if (b < 256 - 256 % abc.length && s.length < n) s += abc[b % abc.length]; return s; };
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const mailOk = e => /^[^\s@<>",;:()\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e) && e.length < 100, clean = (s, n = 12) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 class Bad extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
 // ---------------------------------------------------------------- one per guest
@@ -14,11 +16,24 @@ export class Account extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; }
   async create(id, k) { if (this.kv.get('me')) throw new Error('taken'); this.kv.put('me', { id, k, made: Date.now() }); return this.token(); }
   async token() { const s = rnd(40), all = this.kv.get('tokens') || []; all.push({ h: await sha(s), ts: Date.now() }); this.kv.put('tokens', all.slice(-LIMITS.tokens)); return this.kv.get('me').id + '.' + s; }
-  async check(secret) { const h = await sha(secret), me = this.kv.get('me'); return me && me.k && (this.kv.get('tokens') || []).some(t => t.h === h) ? me : null; }
+  async check(secret) { const h = await sha(secret), me = this.kv.get('me'); return me && me.k && (this.kv.get('tokens') || []).some(t => t.h === h) ? { ...me, hash: h } : null; }
+  forget(h) { this.kv.put('tokens', (this.kv.get('tokens') || []).filter(t => t.h !== h)); }
+  save(x) { const me = { ...this.kv.get('me'), ...x }; this.kv.put('me', me); return me; }
+  info() { return this.kv.get('me') || null; }
   async wipe() { await this.ctx.storage.deleteAll(); }
 }
-// kept for sign-in codes by email, which come next
-export class Code extends DurableObject { async alarm() { await this.ctx.storage.deleteAll(); } }
+// ---------------------------------------------------------------- small records: one per email address (as a hash), per player and per network
+export class Code extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; }
+  // no more than n in this many ms
+  async allow(n, ms) { const now = Date.now(), all = (this.kv.get('at') || []).filter(t => now - t < ms); if (all.length >= n) return false; all.push(now); this.kv.put('at', all); if (!this.kv.get('acct')) await this.ctx.storage.setAlarm(now + DAY); return true; }
+  async make() { const now = Date.now(), last = this.kv.get('code'); if (last && now - last.ts < 30000) return null; if (!(await this.allow(6, 36e5))) return null; const c = rnd(6, '0123456789'); this.kv.put('code', { h: await sha(c), ts: now, tries: 0 }); return c; }
+  async use(c) { const v = this.kv.get('code'); if (!v || Date.now() - v.ts > 6e5 || v.tries >= 5) return false; if (await sha(c) !== v.h) { v.tries++; this.kv.put('code', v); return false; } this.kv.delete('code'); return true; }
+  owner() { return this.kv.get('acct') || null; }
+  own(id) { const o = this.kv.get('acct'); if (o && o !== id) return false; this.kv.put('acct', id); return true; }
+  async drop() { await this.ctx.storage.deleteAll(); }
+  async alarm() { if (!this.kv.get('acct')) await this.ctx.storage.deleteAll(); }
+}
 
 // ---------------------------------------------------------------- the shared space
 export class Group extends DurableObject {
@@ -30,14 +45,14 @@ export class Group extends DurableObject {
   rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   // live connection. The Worker has already checked who this is
   async fetch(req) {
-    const id = req.headers.get('x-id'), k = req.headers.get('x-player'), [client, server] = Object.values(new WebSocketPair()), old = this.ctx.getWebSockets(id); if (old.length >= LIMITS.sockets) old[0].close(4000, 'too many');
-    this.ctx.acceptWebSocket(server, [id]); server.serializeAttachment({ id, k, subs: [] }); server.send(JSON.stringify({ op: 'hi', k }));
+    const id = req.headers.get('x-id'), k = req.headers.get('x-player'), saved = req.headers.get('x-saved') === '1', [client, server] = Object.values(new WebSocketPair()), old = this.ctx.getWebSockets(id); if (old.length >= LIMITS.sockets) old[0].close(4000, 'too many');
+    this.ctx.acceptWebSocket(server, [id]); server.serializeAttachment({ id, k, saved, subs: [] }); server.send(JSON.stringify({ op: 'hi', k }));
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + DAY);
     return new Response(null, { status: 101, webSocket: client, headers: { 'sec-websocket-protocol': 'hc' } });
   }
   may(a, t, o) { // what this player may write
     const m = /^(t|open|live|wins)\/([\w-]{1,24})$/.exec(t); if (!m) return false;
-    if (m[1] === 'wins') return m[2] === a.k && FAM.includes(a.k) && o !== null; if (!/^[A-Z]{4}$/.test(m[2])) return false;
+    if (m[1] === 'wins') return m[2] === a.k && (FAM.includes(a.k) || !!a.saved) && o !== null; if (!/^[A-Z]{4}$/.test(m[2])) return false;
     if (m[1] === 'live') return !!o && o.k === a.k;
     const now = this.rows('SELECT v FROM kept WHERE t=?', 't/' + m[2])[0], cur = now && JSON.parse(now.v), seated = S => !!S && Array.isArray(S.seats) && S.seats.some(s => s && s.k === a.k);
     if (m[1] === 'open') return !cur || seated(cur) || seated({ seats: ((o && o.seats) || []).map(s => ({ k: s && s[0] })) });
@@ -45,6 +60,9 @@ export class Group extends DurableObject {
     if (typeof o !== 'object' || typeof o.code !== 'string' || o.code.slice(0, 4) !== m[2] || !Array.isArray(o.seats) || o.seats.length > 6 || !o.seats.every(s => s && (s.ai || okPlayer(s.k)))) return false;
     return cur && cur.code === o.code ? seated(cur) || seated(o) && cur.phase === 'lobby' : seated(o);
   }
+  forgetWins(k) { this.sql.exec('DELETE FROM kept WHERE t=?', 'wins/' + k); }
+  // a guest's own wins go only to that guest's devices
+  mayRead(a, t) { const m = /^wins\/(.+)$/.exec(t); return !m || FAM.includes(m[1]) || m[1] === a.k; }
   // an older copy of a game must not replace a newer one
   older(a, b) { if (!a || a.code !== b.code) return false; for (const f of ['g', 'hole']) if ((a[f] || 0) !== (b[f] || 0)) return (b[f] || 0) < (a[f] || 0); return a.phase === b.phase && (b.n || 0) < (a.n || 0); }
   webSocketMessage(ws, msg) {
@@ -52,11 +70,11 @@ export class Group extends DurableObject {
     const r = this.rate.get(ws) || { n: 0, t: 0 }, now = Date.now(); if (now - r.t > 10000) { r.t = now; r.n = 0; } this.rate.set(ws, r); if (++r.n > LIMITS.burst) return ws.close(4008, 'too fast');
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const a = ws.deserializeAttachment(); if (!a) return; if (!m || typeof m.t !== 'string' || m.t.length > 40) return;
     if (m.op === 'sub') { if (!/^(t|open|live|wins)\/(\+|[\w-]{1,24})$/.test(m.t) || (a.subs.length >= 20 && !a.subs.includes(m.t))) return; if (!a.subs.includes(m.t)) { a.subs.push(m.t); ws.serializeAttachment(a); }
-      const all = m.t.endsWith('/+') ? this.rows('SELECT t,v FROM kept WHERE substr(t,1,?)=?', m.t.length - 1, m.t.slice(0, -1)) : this.rows('SELECT t,v FROM kept WHERE t=?', m.t); for (const x of all) ws.send('{"op":"msg","t":' + JSON.stringify(x.t) + ',"o":' + x.v + '}'); return; }
+      const all = m.t.endsWith('/+') ? this.rows('SELECT t,v FROM kept WHERE substr(t,1,?)=?', m.t.length - 1, m.t.slice(0, -1)) : this.rows('SELECT t,v FROM kept WHERE t=?', m.t); for (const x of all) if (this.mayRead(a, x.t)) ws.send('{"op":"msg","t":' + JSON.stringify(x.t) + ',"o":' + x.v + '}'); return; }
     if (m.op === 'off') { a.subs = a.subs.filter(t => t !== m.t); return ws.serializeAttachment(a); }
     if (m.op !== 'pub') return; const o = m.o === undefined ? null : m.o; if (!this.may(a, m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
     if (m.r) { if (o !== null && this.rows('SELECT count(*) n FROM kept')[0].n >= LIMITS.kept) return; if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', m.t); else { const cur = m.t.startsWith('t/') && this.rows('SELECT v FROM kept WHERE t=?', m.t)[0]; if (!cur || !this.older(JSON.parse(cur.v), o)) this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', m.t, JSON.stringify(o), now); } }
-    const out = JSON.stringify({ op: 'msg', t: m.t, o }), star = m.t.replace(/\/.*/, '/+'); for (const s of this.ctx.getWebSockets()) { const b = s.deserializeAttachment(); if (b && (b.subs.includes(m.t) || b.subs.includes(star))) try { s.send(out); } catch (e) {} }
+    const out = JSON.stringify({ op: 'msg', t: m.t, o }), star = m.t.replace(/\/.*/, '/+'); for (const s of this.ctx.getWebSockets()) { const b = s.deserializeAttachment(); if (b && (b.subs.includes(m.t) || b.subs.includes(star)) && this.mayRead(b, m.t)) try { s.send(out); } catch (e) {} }
   }
   webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} }
   async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); await this.ctx.storage.setAlarm(Date.now() + DAY); }
@@ -65,6 +83,32 @@ export class Group extends DurableObject {
 // ---------------------------------------------------------------- the front door
 const at = (ns, name) => ns.get(ns.idFromName(name));
 async function who(env, token) { const m = /^([a-z0-9]{16})\.([a-z0-9]{40})$/.exec(token || ''); if (!m) throw new Bad(401, 'sign in'); const p = await at(env.ACCOUNT, m[1]).check(m[2]); if (!p) throw new Bad(401, 'sign in'); return p; }
+const face = p => ({ id: p.id, k: p.k, name: p.name || '', pet: p.pet || '', email: p.email || '' }), mailRec = async (env, e) => at(env.CODE, 'mail:' + await sha(e)), looks = b => ({ name: clean(b.name) || 'Player', pet: /^[a-z]{2,10}$/.test(b.pet || '') ? b.pet : '' });
+const address = b => { const e = String(b.email || '').trim().toLowerCase(); if (!mailOk(e)) throw new Bad(400, 'That email address doesn’t look right'); return e; };
+async function post(env, to, code, de) {
+  if (!env.RESEND_KEY) { if (env.DEV) return; throw new Bad(503, 'Emails aren’t set up yet'); }
+  const t = de ? ['Dein Code für HC Games: ' + code, 'Gib diesen Code in Hartford City Games ein. Er gilt 10 Minuten.', 'Du hast keinen Code angefordert? Dann ignoriere diese E-Mail einfach.'] : ['Your HC Games code: ' + code, 'Type this code into Hartford City Games. It works for 10 minutes.', 'Didn’t ask for a code? Just ignore this email.'];
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Hartford City Games <games@tinyschemes.com>', to: [to], subject: t[0], text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' }) });
+  if (!r.ok) { console.error('mail', r.status, (await r.text()).slice(0, 300)); throw new Bad(503, 'The email couldn’t be sent. Try again later.'); }
+}
+const MINE = {
+  me: async (env, b, p) => face(p),
+  // step 1: send a code. The answer is the same whether or not the address is known
+  async mail(env, b, p, req) {
+    const e = address(b), ip = req.headers.get('cf-connecting-ip') || 'local'; if (!env.DEV && !(await at(env.CODE, 'ip:' + await sha(ip)).allow(15, 36e5)) || !(await at(env.CODE, 'by:' + p.id).allow(8, 36e5))) throw new Bad(429, 'Too many codes. Try again in an hour.');
+    const c = await (await mailRec(env, e)).make(); if (!c) throw new Bad(429, 'A code was just sent. Wait a moment, then try again.'); await post(env, e, c, b.lang === 'de'); return env.DEV && !env.RESEND_KEY ? { ok: true, code: c } : { ok: true };
+  },
+  // step 2: the code. A new address saves this guest; a known one signs this phone in to the saved account
+  async verify(env, b, p) {
+    const e = address(b), rec = await mailRec(env, e); if (!(await rec.use(String(b.code || '').replace(/\D/g, '')))) throw new Bad(400, 'That code isn’t right, or it’s too old');
+    const has = await rec.owner(), old = has && await at(env.ACCOUNT, has).info();
+    if (old) { if (b.only && old.k !== b.only) throw Object.assign(new Bad(409, 'This email belongs to another player')); if (old.id === p.id) return { ...face(p), known: true }; const token = await at(env.ACCOUNT, old.id).token(); if (!p.email) await at(env.ACCOUNT, p.id).wipe(); return { ...face(old), token, known: true }; }
+    if (p.email) throw new Bad(409, 'This account already has an email'); if (!(await at(env.CODE, 'player:' + p.k).own(p.id))) throw new Bad(409, 'This player is already saved with another email'); await rec.own(p.id); return face(await at(env.ACCOUNT, p.id).save({ ...looks(b), email: e }));
+  },
+  async profile(env, b, p) { return face(await at(env.ACCOUNT, p.id).save(looks(b))); },
+  async signout(env, b, p) { if (!p.email) return { ok: true }; await at(env.ACCOUNT, p.id).forget(p.hash); return { ok: true }; },
+  async delete(env, b, p) { if (p.email) { await (await mailRec(env, p.email)).drop(); await at(env.CODE, 'player:' + p.k).drop(); await at(env.GROUP, 'main').forgetWins(p.k); } await at(env.ACCOUNT, p.id).wipe(); return { ok: true }; }
+};
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), from = req.headers.get('origin'), ok = from && ((env.ORIGINS || '').split(',').includes(from) || (env.DEV && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(from)));
@@ -74,15 +118,15 @@ export default {
       if (from && !ok) return say({ error: 'Not allowed from here' }, 403); if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
       if (url.pathname === '/ws') {
         if (req.headers.get('upgrade') !== 'websocket') return say({ error: 'Live connection only' }, 426); const p = await who(env, (req.headers.get('sec-websocket-protocol') || '').split(',').map(s => s.trim())[1]);
-        const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id); return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
+        const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id); q.set('x-saved', p.email ? '1' : '0'); return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
       }
       if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
         const what = url.pathname.slice(5), text = await req.text(); if (text.length > 2000) throw new Bad(413, 'Too long'); let b; try { b = JSON.parse(text || '{}'); } catch (e) { throw new Bad(400, 'Bad request'); }
         if (what === 'guest') { if (!b || !okPlayer(b.k)) throw new Bad(400, 'Bad player'); const id = rnd(16); return say({ id, token: await at(env.ACCOUNT, id).create(id, b.k) }); }
         const p = await who(env, (req.headers.get('authorization') || '').replace(/^Bearer /, ''));
-        if (what === 'me') return say({ id: p.id, k: p.k }); if (what === 'delete') { await at(env.ACCOUNT, p.id).wipe(); return say({ ok: true }); }
+        if (Object.hasOwn(MINE, what)) return say(await MINE[what](env, b || {}, p, req));
       }
-      if (url.pathname === '/') return say({ ok: true, name: 'HC Games' }); throw new Bad(404, 'Not found');
+      if (url.pathname === '/') return say({ ok: true, name: 'HC Games', mail: !!env.RESEND_KEY || !!env.DEV }); throw new Bad(404, 'Not found');
     } catch (e) { return e instanceof Bad ? say({ error: e.message }, e.status) : (console.error(e), say({ error: 'Try again' }, 500)); }
   }
 };
