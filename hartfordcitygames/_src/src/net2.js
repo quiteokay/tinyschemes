@@ -22,6 +22,7 @@ var Srv = (function () {
   }
   function retry() { clearTimeout(timer); timer = setTimeout(open, wait + Math.random() * 500); wait = Math.min(60000, wait * 1.8); }
   return {
+    url: URL0,
     start: function (k) {
       if (started || !URL0 || !k) return; started = true; me = k; try { A = JSON.parse(localStorage.getItem('golf.acct.' + me) || 'null'); } catch (e) {} open();
       setInterval(function () { if (!up) return; if (Date.now() - rx > 50000) open(); else send('ping'); }, 18000);

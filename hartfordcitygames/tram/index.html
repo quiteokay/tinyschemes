@@ -39,6 +39,16 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 .msg { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); background: rgba(0,0,0,.7); padding: 8px 16px; border-radius: 999px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
 .msg.on { opacity: 1; }
 .hidden { display: none !important; }
+/* the race */
+#rh { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; min-height: 38px; }
+#rh span { display: flex; align-items: center; gap: 3px; background: rgba(255,255,255,.13); border-radius: 999px; padding: 3px 7px 3px 3px; font: 800 17px/1 var(--serif); }
+#rh img { width: 30px; height: 30px; border-radius: 50%; border: 2.500px solid var(--c); box-sizing: border-box; } #rh .me { background: rgba(255,231,176,.34); } #rh .out { opacity: .4; filter: grayscale(1); }
+#rh.many { gap: 3px; } #rh.many span { padding-right: 5px; gap: 2px; font-size: 15px; } #rh.many img { width: 25px; height: 25px; }
+#rc { position: fixed; inset: 108px 10px 10px; z-index: 3; max-width: 460px; margin: 0 auto; background: rgba(20,42,32,.95); place-items: safe center; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; } #rc > div { width: 100%; max-width: 340px; }
+.ppl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 4px; margin: 12px 0; } .ppl div { font-weight: 700; font-size: 14px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; } .ppl img { display: block; width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 3px; border: 3px solid var(--c); box-sizing: border-box; } .ppl .off { opacity: .45; } .ppl .add { border: 2px dashed rgba(255,255,255,.35); border-radius: 50%; width: 52px; height: 52px; margin: 0 auto; box-sizing: border-box; }
+.rk { text-align: left; margin: 10px 0; } .rk div { display: flex; align-items: center; gap: 10px; padding: 2px; font-weight: 700; border-top: 1px solid rgba(255,255,255,.16); } .rk div:first-child { border: 0; } .rk img { width: 34px; height: 34px; border-radius: 50%; } .rk b { margin-left: auto; font: 800 18px var(--serif); } .rk .out { opacity: .55; }
+#rc .win { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffc93c; } .code { font: 800 24px var(--serif); letter-spacing: .14em; color: #ffe7b0; } #rc .btn[disabled] { background: rgba(255,255,255,.18); color: rgba(255,255,255,.8); }
+#big { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font: 800 92px/1 var(--serif); text-shadow: 0 4px 18px rgba(0,0,0,.6); pointer-events: none; } #big small { display: block; font-size: 24px; margin-bottom: 6px; }
 .ttl { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ttl svg { width: 34px; height: 22px; vertical-align: -2px; margin-left: 6px; }
 .snd { border: 1px solid rgba(255,255,255,.35); background: transparent; border-radius: 999px; padding: 5px 11px; font: 600 13px var(--sans); cursor: pointer; }
@@ -50,18 +60,22 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 <div class="wrap">
   <div class="topline"><a href="/hartfordcitygames/" id="back">✕ Close</a><span class="tag">Beta</span></div>
   <div class="ttl"><h1>Tram Dash<svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="15" rx="5" fill="#c8102e"/><rect x="1" y="3" width="32" height="7" rx="5" fill="#f3e7c9"/><rect x="5" y="5" width="6" height="4" fill="#28343c"/><rect x="14" y="5" width="6" height="4" fill="#28343c"/><rect x="23" y="5" width="6" height="4" fill="#28343c"/><circle cx="8" cy="19.5" r="2" fill="#222"/><circle cx="26" cy="19.5" r="2" fill="#222"/></svg></h1><span><button class="snd" id="pause" type="button">Pause</button> <button class="snd" id="snd" type="button">Sound on</button></span></div>
-  <div class="hud"><span id="lives"></span><span>Level <span id="lvl">1</span> · <span id="stalls">0</span>/5 stalls</span><span>Score <span id="score">0</span></span></div>
+  <div class="hud" id="hud"><span id="lives"></span><span>Level <span id="lvl">1</span> · <span id="stalls">0</span>/5 stalls</span><span>Score <span id="score">0</span></span></div>
+  <div id="rh" class="hidden"></div>
   <div class="timebar"><i id="tb"></i></div>
   <div class="stage">
     <canvas id="cv"></canvas>
+    <div id="big"></div>
     <div class="msg" id="msg"></div>
+    <div class="over hidden" id="rc"></div>
     <div class="over" id="over"><div>
       <h2 id="oh">Get to the market!</h2>
       <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city of our trip, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
       <p id="ob" style="opacity:.8;font-size:14px"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓</span><span class="mouseonly">Use the arrow keys or the buttons below.</span> Don't fall in the river!</p>
+      <button class="btn hidden" id="race">Race together</button><br>
       <button class="btn" id="play">Play</button><br>
       <button class="btn ghost hidden" id="share">Share score</button><br>
-      <button class="btn ghost hidden" id="closeg">All games</button>
+      <button class="btn ghost hidden" id="closeg">Close</button>
     </div></div>
   </div>
   <div class="pad">
@@ -70,11 +84,11 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
     <button class="down" data-d="down" aria-label="Down">▼</button>
     <button class="right" data-d="right" aria-label="Right">▶</button>
   </div>
-  <p class="hint"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓<br></span><span class="mouseonly">Arrow keys or buttons · P to pause · </span>best: <span id="best">0</span></p>
+  <p class="hint" id="hint"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓<br></span><span class="mouseonly">Arrow keys or buttons · P to pause · </span>best: <span id="best">0</span></p>
 </div>
 <script>
 // Opened inside the app: Close goes back to it instead of loading a page
-if (parent !== window) document.getElementById("back").onclick = function (e) { e.preventDefault(); parent.postMessage("closeGame", location.origin); };
+if (parent !== window) document.getElementById("back").onclick = function (e) { e.preventDefault(); if (window.leaving && !window.leaving()) return; parent.postMessage("closeGame", location.origin); };
 </script>
 <script>
 (function () {
@@ -107,7 +121,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   var CAR_COLORS = ["#2f7d4f", "#e0b25c", "#3d6fb0", "#f0f0f0", "#8a3ab0"];
   // ---------- sound ----------
   var AC = null, muted = false;
-  var QS = new URLSearchParams(location.search); muted = QS.get("snd") === "0"; // as set in the app
+  var QS = new URLSearchParams(location.search); var TRAM = parent !== window && parent.TRAM || null; muted = !!TRAM && !TRAM.snd; // as set in the app
   function sndLabel() { $("snd").textContent = muted ? "Sound off" : "Sound on"; }
   sndLabel();
   $("snd").onclick = function () { muted = !muted; sndLabel(); if (!muted) { fresh(); sfx("hop"); } };
@@ -174,7 +188,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function bonusX() { var bl = laneAt(bonus.row), it = items(bl)[bonus.i]; return it.x + bonus.off; }
   function laneAt(row) { for (var i = 0; i < LANES.length; i++) if (LANES[i].row === row) return LANES[i]; return null; }
 
-  function resetPlayer() { p = { x: 4, row: START, hop: 0, fromX: 4, fromRow: START, face: "up" }; maxRow = START; timeLeft = TIME; }
+  function resetPlayer() { var x0 = RC ? column(RC.k) : 4; p = { x: x0, row: START, hop: 0, fromX: x0, fromRow: START, face: "up" }; maxRow = START; timeLeft = TIME; }
   function newGame() { sfx("start"); bonus = null; bonusWait = 6; $("pause").textContent = "Pause"; level = 1; speedMul = 1; score = 0; lives = 3; filled = {}; t = 0; resetPlayer(); state = "play"; $("over").classList.add("hidden"); hud(); }
   var CUP = '<svg viewBox="0 0 20 22"><path d="M3 5h11v11a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#f6efe2"/><rect x="3" y="9" width="11" height="3" fill="#c8102e"/><path d="M14 8h2.5a2.5 2.5 0 0 1 0 5H14" fill="none" stroke="#f6efe2" stroke-width="2"/><ellipse cx="8.5" cy="5" rx="5.5" ry="1.6" fill="#7a1a24"/><path d="M6 3c0-1.5 1.5-1.5 1.5-3M10 3c0-1.5 1.5-1.5 1.5-3" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/></svg>';
   function hud() { var h = ""; for (var k = 0; k < 3; k++) h += CUP.replace("<svg", k < lives ? "<svg" : '<svg class="gone"'); $("lives").innerHTML = h; $("lvl").textContent = level; $("stalls").textContent = filled ? Object.keys(filled).length : 0; $("score").textContent = score; }
@@ -189,17 +203,18 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     if (nr > START || nx < -0.4 || nx > COLS - 0.6) return;
     if (nr === GOAL) {
       var slot = null; SLOTS.forEach(function (s) { if (Math.abs(nx - s) < 0.55) slot = s; });
-      if (slot === null || filled[slot]) { sfx("nope"); msg(slot === null ? "That's a stall! Find a gap." : "Already got that one!"); return; }
+      if (slot === null || filled[slot]) { sfx("nope"); msg(slot === null ? "That's a stall! Find a gap." : RC ? (filled[slot] === RC.k ? "You already have that one!" : nameOf(filled[slot]) + " already has that one!") : "Already got that one!"); return; }
       nx = slot;
     }
     if (lane(nr) === "road" || nr === MID || nr === START) nx = Math.round(nx);
     p.fromX = p.x; p.fromRow = p.row; p.x = nx; p.row = nr; p.hop = 1; sfx("hop");
+    if (RC) { if (nr !== GOAL) say({ op: "m", x: +p.x.toFixed(3), r: nr, t: +(t + .12).toFixed(3), lv: RC.S.lv }); return; }
     if (nr < maxRow) { score += 10; maxRow = nr; hud(); }
   }
   function lane(row) { var l = laneAt(row); return l ? l.type : row === GOAL ? "goal" : "safe"; }
 
   function die(why, kind) {
-    if (state !== "play") return; sfx(kind || "splash");
+    if (state !== "play") return; sfx(kind || "splash"); if (RC) { state = "dead"; deadT = .9; say({ op: "x", lv: RC.S.lv, wet: (laneAt(p.row) || {}).type === "river" }); msg(why); return; }
     lives--; hud(); msg(why); state = "dead"; deadT = 0.9; if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
   }
   function reached() {
@@ -212,6 +227,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   }
 
   function update(dt) {
+    if (RC) return raceUpdate(dt);
     if (state === "paused") return;
     t += dt;
     if (state === "dead") { deadT -= dt; if (deadT <= 0) { if (lives <= 0) return gameOver(); state = "play"; resetPlayer(); } return; }
@@ -224,6 +240,10 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     else { bonus.life -= dt; if (bonus.life <= 0) { bonus = null; bonusWait = 8 + Math.random() * 6; } }
     var l = laneAt(p.row);
     if (bonus && l && p.hop === 0 && p.row === bonus.row) { var bx = bonusX(); if (Math.abs(p.x + 0.5 - bx) < 0.75) { var pts = 150 * level; score += pts; hud(); msg("Bonus " + TH().bonus[1] + "! +" + pts); sfx("bonus"); flurry(); bonus = null; bonusWait = 10 + Math.random() * 6; } }
+    traffic(dt);
+  }
+  function traffic(dt) {
+    var l = laneAt(p.row);
     if (l && p.hop === 0) {
       var its = items(l);
       if (l.type === "road") {
@@ -241,7 +261,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     if (score > best) { best = score; try { localStorage.setItem("golf.tramBest", best); } catch (e) {} $("best").textContent = best; }
     $("oh").textContent = "Game over!"; $("op").textContent = "You scored " + score + " points and reached level " + level + ".";
     $("ob").textContent = score >= best && score > 0 ? "New best!" : "best: " + best;
-    $("play").textContent = "Play again"; $("share").classList.remove("hidden"); if (parent !== window) $("closeg").classList.remove("hidden"); $("over").classList.remove("hidden");
+    $("play").textContent = "Play again"; $("race").classList.toggle("hidden", !canRace); $("share").classList.remove("hidden"); if (parent !== window) $("closeg").classList.remove("hidden"); $("over").classList.remove("hidden");
   }
 
   // ---------- trip icons ----------
@@ -335,7 +355,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     for (var c = 0; c < COLS; c++) {
       if (SLOTS.indexOf(c) >= 0) {
         ctx.fillStyle = "#dfe8e4"; ctx.fillRect(c * T + 3, 3, T - 6, T - 6);
-        if (filled && filled[c]) icon(TH().prizes[SLOTS.indexOf(c)], c * T + T / 2, T / 2 + 1, T * .95);
+        if (filled && filled[c]) { if (RC) round(pics(of(filled[c]).a), c * T + T / 2, T / 2, T * .46, colorOf(filled[c])); else icon(TH().prizes[SLOTS.indexOf(c)], c * T + T / 2, T / 2 + 1, T * .95); }
       } else {
         ctx.fillStyle = "#6b4a2f"; ctx.fillRect(c * T + 2, T * .42, T - 4, T * .58);
         for (var s = 0; s < 4; s++) { ctx.fillStyle = s % 2 ? "#fff" : "#c8102e"; ctx.fillRect(c * T + s * T / 4, 2, T / 4, T * .42); }
@@ -445,7 +465,10 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
       for (var s = 0; s < it.len; s++) critter(TH().critter, x + s * T + T / 2, y + T / 2, l.v > 0 ? 1 : -1);
     }
   }
-  var face = new Image(); (function () { var a = QS.get("a") || ""; if (/^\/hartfordcitygames\/img\/av-[a-z0-9]+\.webp(\?v=\w+)?$/.test(a)) face.src = a; })();
+  var face = TRAM ? pics(TRAM.a) : new Image();
+  function url(a) { return "/hartfordcitygames/img/av-" + (/^[a-z]{1,12}$/.test(a) ? a : "dog") + ".webp" + (TRAM ? "?v=" + TRAM.v : ""); }
+  function pics(a) { pics.c = pics.c || {}; if (!pics.c[a]) { pics.c[a] = new Image(); pics.c[a].src = url(a); } return pics.c[a]; }
+  function round(im, x, y, r, ring) { ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (!im.complete || !im.naturalWidth) return; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 2.5, 0, 7); ctx.clip(); ctx.drawImage(im, x - r, y - r, r * 2, r * 2); ctx.restore(); }
   function drawPlayer() {
     var k = p.hop, x = (p.x + (p.fromX - p.x) * k) * T + T / 2, y = (p.row + (p.fromRow - p.row) * k) * T + T / 2, lift = Math.sin(k * Math.PI) * T * .18;
     if (state === "dead") {
@@ -458,7 +481,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x, y + T * .3, T * .26, T * .08, 0, 0, 7); ctx.fill();
     y -= lift;
     if (face.complete && face.naturalWidth) {
-      var fr = T * .43; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, fr, 0, 7); ctx.fill();
+      var fr = T * .43; ctx.fillStyle = RC ? "#ffc93c" : "#fff"; ctx.beginPath(); ctx.arc(x, y, fr + (RC ? 1.5 : 0), 0, 7); ctx.fill();
       ctx.save(); ctx.beginPath(); ctx.arc(x, y, fr - 2, 0, 7); ctx.clip(); ctx.drawImage(face, x - fr, y - fr, fr * 2, fr * 2); ctx.restore(); return;
     }
     ctx.fillStyle = "#a8322d"; ctx.beginPath(); ctx.ellipse(x, y + T * .1, T * .24, T * .22, 0, 0, 7); ctx.fill();
@@ -514,7 +537,8 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     ctx.save(); ctx.translate(0, SKY); drawBG();
     LANES.forEach(function (l) { items(l).forEach(function (it) { drawItem(l, it); }); });
     if (bonus) { var bx = bonusX(), by = bonus.row * T + T / 2; if (bonus.life > 2 || Math.floor(bonus.life * 6) % 2) { ctx.fillStyle = "rgba(255,230,140,.35)"; ctx.beginPath(); ctx.arc(bx * T, by, T * .42 + Math.sin(t * 6) * 2, 0, 7); ctx.fill(); icon(TH().bonus[0], bx * T, by, T * .8); } }
-    if (state === "play" || state === "dead" || (state === "paused" && p)) drawPlayer();
+    if (RC) drawOthers();
+    if (state === "play" || state === "dead" || (state === "paused" && p) || (RC && mine() && (state === "ready" || state === "ask"))) drawPlayer();
     ctx.restore();
     ctx.fillStyle = "rgba(255,255,255,.8)";
     snow.forEach(function (f) { f.y += f.s * .016 * boost; if (f.y > 1) { f.y = 0; f.x = Math.random(); } ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.r, 0, 7); ctx.fill(); });
@@ -544,9 +568,9 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   });
   document.addEventListener("touchmove", function (e) { if (!e.target.closest("a, .over")) e.preventDefault(); }, { passive: false });
   function pause() {
-    if (state !== "play" && state !== "dead") return; pausedFrom = state; state = "paused"; sfx("pause");
+    if (RC || (state !== "play" && state !== "dead")) return; pausedFrom = state; state = "paused"; sfx("pause");
     $("oh").textContent = "Paused"; $("op").textContent = "Level " + level + " · " + TH().city + " · Score " + score; $("ob").textContent = "Take a breather. The trams will wait.";
-    $("play").textContent = "Resume"; $("share").classList.add("hidden"); $("over").classList.remove("hidden"); $("pause").textContent = "Resume";
+    $("play").textContent = "Resume"; $("share").classList.add("hidden"); $("race").classList.add("hidden"); $("over").classList.remove("hidden"); $("pause").textContent = "Resume";
   }
   function resume() { state = pausedFrom || "play"; pausedFrom = null; $("over").classList.add("hidden"); $("pause").textContent = "Pause"; last = performance.now(); sfx("pause"); }
   $("closeg").onclick = function () { parent.postMessage("closeGame", location.origin); };
@@ -560,8 +584,118 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $("share").textContent = "Copied! ✓"; });
   };
 
+  // ================================================================ the race
+  // Everyone sees the same trams because the traffic only depends on the server's clock. This phone moves its own character and says where it
+  // hopped; the server decides who got a square, who goes on and who wins (server/src/race.js)
+  var canRace = !!(TRAM && TRAM.srv), RC = null, COLORS = ["#f0447a", "#3d9bdc", "#4fc47a", "#ff9f1c", "#b48be0", "#19c3c3", "#e8e8e8", "#c98a3d"], STARTS = [4, 3, 5, 2, 6, 1, 7, 0];
+  function of(k) { return (RC.S ? RC.S.P : []).filter(function (x) { return x.k === k; })[0] || { k: k, name: "Someone", a: "dog" }; }
+  function idx(k) { for (var i = 0, P = RC.S ? RC.S.P : []; i < P.length; i++) if (P[i].k === k) return i; return 0; }
+  function nameOf(k) { return k === RC.k ? "You" : of(k).name; }
+  function colorOf(k) { return k === RC.k ? "#ffc93c" : COLORS[idx(k) % 8]; }
+  function column(k) { return STARTS[idx(k) % 8]; }
+  function mine() { return !!of(RC.k).in; }
+  function count(k) { var n = 0; for (var s in RC.S.sq) if (RC.S.sq[s] === k) n++; return n; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function img(x, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : "") + 'src="' + url(x.a) + '">'; }
+  function list(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+  function clock() { return performance.now() + RC.off; }
+  function say(o) { if (RC && RC.ws && RC.ws.readyState === 1) RC.ws.send(JSON.stringify(o)); }
+  function code4() { var a = "BCDFGHJKLMNPRSTVWXZ", s = ""; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
+
+  function enter(room) {
+    RC = { k: TRAM.k, room: room || code4(), fresh: !room, S: null, off: Date.now() - performance.now(), rtt: 1e9, O: {}, ws: null, wait: 500, tries: 0 };
+    state = "lobby"; filled = {}; bonus = null; level = 1; speedMul = 1; $("over").classList.add("hidden"); $("hud").classList.add("hidden"); $("rh").classList.remove("hidden"); $("pause").classList.add("hidden"); $("hint").style.visibility = "hidden"; panel(); resize(); connect();
+  }
+  function quit(quiet) { // back to the menu
+    if (!RC) return; var r = RC; clearTimeout(r.timer); if (r.ws) { r.ws.onclose = r.ws.onmessage = null; try { if (r.ws.readyState === 1) r.ws.send('{"op":"leave"}'); else r.ws.close(); } catch (e) {} }
+    RC = null; filled = {}; level = 1; speedMul = 1; state = "menu"; resetPlayer(); $("rc").classList.add("hidden"); $("rh").classList.add("hidden"); $("hud").classList.remove("hidden"); $("pause").classList.remove("hidden"); $("hint").style.visibility = ""; $("big").innerHTML = ""; hud(); resize(); if (!quiet) $("over").classList.remove("hidden");
+  }
+  window.leaving = function () { if (RC && RC.S && mine() && (RC.S.phase === "run" || RC.S.phase === "gap") && !confirm("Leave the race? You’ll be out.")) return false; quit(true); return true; };
+  function connect() {
+    var r = RC, A = null, ws; if (!r) return; clearTimeout(r.timer); try { A = JSON.parse(localStorage.getItem("golf.acct." + r.k) || "null"); } catch (e) {}
+    if (!A) { r.tries++; panel(); r.timer = setTimeout(connect, 700); return; } // the app is still introducing this phone to the server
+    try { ws = r.ws = new WebSocket(TRAM.srv.replace(/^http/, "ws") + "/race?c=" + r.room + (r.fresh ? "&new=1" : ""), ["hc", A.token]); } catch (e) { return again(); }
+    ws.onopen = function () { if (RC !== r) return; say({ op: "hi", n: TRAM.name, a: TRAM.a }); r.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(function () { if (RC === r) say({ op: "time", c: performance.now() }); }, d); }); };
+    ws.onmessage = function (e) { if (RC !== r) return; var m; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
+    ws.onclose = function (e) { if (RC !== r) return; r.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { r.end = e.code; r.S = null; state = "lobby"; panel(); } else again(); };
+    function again() { r.tries++; r.down = true; panel(); r.timer = setTimeout(connect, r.wait + Math.random() * 300); r.wait = Math.min(8000, r.wait * 1.7); }
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && RC && !RC.end) { if (!RC.ws) { RC.wait = 500; connect(); } else say({ op: "time", c: performance.now() }); } });
+  addEventListener("online", function () { if (RC && !RC.end && !RC.ws) { RC.wait = 500; connect(); } });
+  setInterval(function () { if (RC && RC.ws) say({ op: "time", c: performance.now() }); }, 15000);
+
+  function heard(m) {
+    var r = RC, S = r.S;
+    if (m.op === "time") { var now = performance.now(), d = now - m.c; if (d < r.rtt + 5) { r.rtt = d; r.off = m.now + d / 2 - now; } return; }
+    if (m.op === "s") {
+      r.down = false; r.tries = 0; r.wait = 500; r.fresh = false; if (r.rtt > 1e8) r.off = m.now - performance.now(); r.S = m.S; level = Math.max(1, m.S.lv); speedMul = 1 + (Math.min(level, 8) - 1) * .18; filled = {}; for (var s in m.S.sq) filled[SLOTS[s]] = m.S.sq[s];
+      if (m.S.phase === "run") { if (!S || S.phase !== "run" || S.lv !== m.S.lv) begin(); }
+      else { if (S && S.phase === "run") sfx(m.S.phase === "done" && m.S.win === r.k ? "level" : m.S.res && m.S.res.out.indexOf(r.k) >= 0 ? "over" : "goal"); state = m.S.phase; $("big").innerHTML = ""; }
+      return panel();
+    }
+    if (!S || S.phase !== "run") return; var o = m.k && (r.O[m.k] = r.O[m.k] || home(m.k));
+    if (m.op === "m" && m.lv === S.lv) { var q = where(o); r.O[m.k] = { x: m.x, r: m.r, at: m.t, fx: q.x, fr: q.r, hop: performance.now() }; }
+    else if (m.op === "x" && m.lv === S.lv) { q = where(o); o.x = q.x; o.r = q.r; o.dead = performance.now(); o.wet = m.wet; }
+    else if (m.op === "got") { r.O[m.k] = home(m.k); if (m.k === r.k) { sfx("goal"); flurry(); msg("You got one!"); if (state === "ask") { resetPlayer(); state = "play"; } } else { sfx("bonusin"); msg(nameOf(m.k) + " got one!"); } }
+    else if (m.op === "no") { sfx("nope"); msg((m.k === r.k ? "You already have" : nameOf(m.k) + " just took") + " that one!"); if (state === "ask") { resetPlayer(); state = "play"; } }
+  }
+  function home(k) { return { x: column(k), r: START, at: 0, fx: column(k), fr: START, hop: -1e9 }; }
+  function begin() { RC.O = {}; resetPlayer(); state = "ready"; RC.n = 9; t = raceT(); }
+  function raceT() { return (clock() - RC.S.t0) / 1000 + 100; }
+  function raceUpdate(dt) {
+    var S = RC.S; if (!S || S.phase !== "run") { t += dt; timeLeft = 0; return; }
+    var nt = raceT(), d = nt - t; t = nt; if (d < 0) d = 0; // after a break this can be long: the river has carried on
+    var now = clock(), left = (S.due - now) / 1000, b = Math.ceil(timeLeft * 2); timeLeft = Math.max(0, Math.min(TIME, left / 2)); if (left < 10 && left > 0 && Math.ceil(left) < RC.sec) sfx("tick"); RC.sec = Math.ceil(left);
+    if (now < S.t0) { var n = Math.ceil((S.t0 - now) / 1000); if (n !== RC.n) { RC.n = n; if (n < 4) sfx("tick"); $("big").innerHTML = "<small>Level " + S.lv + ": " + TH().city + "</small>" + (n < 4 ? n : ""); } return; }
+    if (state === "ready") { state = mine() ? "play" : "watch"; $("big").innerHTML = ""; if (now - S.t0 < 1500) { sfx("start"); msg("Go!"); } d = 0; }
+    if (state === "dead") { deadT -= dt; if (deadT <= 0) { resetPlayer(); state = "play"; } return; }
+    if (state === "ask") { if (performance.now() - RC.asked > 2500) { resetPlayer(); state = "play"; } return; }
+    if (state !== "play") return;
+    if (p.hop > 0) { p.hop = Math.max(0, p.hop - d / .12); if (p.hop === 0 && p.row === GOAL) { state = "ask"; RC.asked = performance.now(); say({ op: "goal", s: SLOTS.indexOf(Math.round(p.x)), lv: S.lv }); } return; }
+    traffic(d);
+  }
+  function where(o) { // another player now: a short hop, then carried by the river
+    var l = laneAt(o.r), x = o.x + (l && l.type === "river" && !o.dead ? l.v * speedMul * Math.max(0, t - o.at) : 0), h = Math.max(0, 1 - (performance.now() - o.hop) / 120); return { x: x + (o.fx - x) * h, r: o.r + (o.fr - o.r) * h, h: h };
+  }
+  function drawOthers() {
+    var S = RC.S; if (!S || S.phase !== "run") return; S.P.forEach(function (q) {
+      if (!q.in) return; var me = q.k === RC.k, o = me ? null : RC.O[q.k] = RC.O[q.k] || home(q.k), w, x, y;
+      if (!me) {
+        if (o.dead) { var ph = (performance.now() - o.dead) / 900; if (ph > 1) o = RC.O[q.k] = home(q.k); else { x = o.x * T + T / 2; y = o.r * T + T / 2; ctx.globalAlpha = 1 - ph; ctx.strokeStyle = o.wet ? "#e9f6ff" : "#ffd27a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, T * (.2 + ph * .5), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; return; } }
+        w = where(o); x = w.x * T + T / 2; y = w.r * T + T / 2 - Math.sin(w.h * Math.PI) * T * .18; ctx.globalAlpha = q.on ? .9 : .4; round(pics(q.a), x, y, T * .37, colorOf(q.k)); ctx.globalAlpha = 1;
+      } else { x = column(q.k) * T + T / 2; }
+      if (state === "ready") { ctx.font = "800 " + Math.round(T * .27) + "px Nun, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.65)"; ctx.fillStyle = me ? "#ffe7b0" : "#fff"; var nm = me ? "You" : q.name.slice(0, 8), ny = START * T - (idx(q.k) % 2 ? T * .42 : T * .1); ctx.strokeText(nm, x, ny); ctx.fillText(nm, x, ny); }
+    });
+  }
+
+  // the panel over the board: waiting for players, the end of a level, the winner
+  function panel() {
+    var r = RC, S = r.S, h = "", e = $("rc"), P = S ? S.P : [], hr = $("rh"), racing = S && S.phase !== "lobby";
+    var chips = racing ? P.filter(function (x) { return x.in || x.out; }) : []; hr.className = chips.length > 5 ? "many" : ""; hr.innerHTML = chips.map(function (x) { return '<span class="' + (x.k === r.k ? "me " : "") + (x.in ? "" : "out") + '" style="--c:' + colorOf(x.k) + '" title="' + esc(x.name) + '">' + img(x) + count(x.k) + "</span>"; }).join("");
+    $("hint").style.visibility = S && S.phase === "run" && mine() ? "" : "hidden";
+    if (r.end) h = "<h2>" + (r.end === 4001 ? "You’re racing on another device" : r.end === 4005 ? "This race is full" : "This race is over") + "</h2><button class='btn' data-r='quit'>Back</button>";
+    else if (!S || r.down) { if (S && S.phase === "run") { msg("Reconnecting…"); return e.classList.add("hidden"); } h = "<h2>Connecting…</h2>" + (r.tries > 3 ? "<p>Can’t reach the race right now. Trying again.</p>" : "") + "<button class='btn ghost' data-r='quit'>Back</button>"; }
+    else if (S.phase === "lobby") {
+      var on = P.filter(function (x) { return x.on; }), slots = ""; for (var i = P.length; i < 8; i++) slots += '<div><div class="add"></div></div>';
+      h = '<h2>Race to the market</h2><p style="font-size:14px">There are 5 squares between the stalls, and each can be taken once. After every level, whoever has the fewest is out. With two players, it’s best of three.</p><div class="ppl">' + P.map(function (x) { return '<div class="' + (x.on ? "" : "off") + '" style="--c:' + colorOf(x.k) + '">' + img(x) + esc(x.k === r.k ? "You" : x.name) + "</div>"; }).join("") + slots + "</div>" +
+        '<p style="font-size:14px">Race code <span class="code">' + r.room + "</span></p><button class='btn' data-r='start'" + (on.length < 2 ? " disabled>Waiting for someone to join" : ">Start the race") + "</button><br><button class='btn ghost' data-r='invite'>Send an invite</button><br><button class='btn ghost' data-r='quit' style='border:0;margin-top:4px'>Back</button>";
+    } else if (S.phase === "gap" || S.phase === "done") {
+      var out = S.res ? S.res.out : [], done = S.phase === "done", who = P.filter(function (x) { return x.in || x.out; }).sort(function (a, b) { return (b.k === S.win) - (a.k === S.win) || (b.in ? 99 : b.out) - (a.in ? 99 : a.out) || count(b.k) - count(a.k) || b.w - a.w; }), w = done && S.win ? of(S.win) : null;
+      h = done ? (w ? img(w, "win") + "<h2>" + (S.win === r.k ? "You win!" : esc(w.name) + " wins!") + "</h2>" : "<h2>Nobody won this time</h2>") : "<h2>" + (out.indexOf(r.k) >= 0 ? "You’re out!" : S.res && S.res.won ? (S.res.won === r.k ? "You win this one!" : esc(nameOf(S.res.won)) + " wins this one!") : !out.length ? "It’s a tie!" : esc(list(out.map(nameOf))) + (out.length > 1 ? " are out" : " is out")) + "</h2>" + (out.length ? "" : S.duo ? "<p>" + who.map(function (x) { return esc(x.k === r.k ? "You" : x.name) + " " + (x.lw || 0); }).join(" · ") + ". First to 2 wins.</p>" : "<p>Everyone goes on.</p>");
+      h += '<div class="rk">' + who.map(function (x, i) { return '<div class="' + (x.in || x.k === S.win ? "" : "out") + '">' + (done ? "<span>" + (i + 1) + ".</span>" : "") + img(x) + "<span>" + esc(x.k === r.k ? "You" : x.name) + "</span><b>" + (done ? x.w + (x.w === 1 ? " square" : " squares") : count(x.k)) + "</b></div>"; }).join("") + "</div>";
+      h += done ? "<button class='btn' data-r='again'>Race again</button><br><button class='btn ghost' data-r='quit'>Back</button>" : "<p>Next: " + THEMES[S.lv % THEMES.length].city + ", a little faster" + (mine() ? "" : ". You can watch") + "</p>";
+    }
+    if (!h) { e.classList.add("hidden"); if (!mine() && S.phase === "run") msg("You’re watching"); return; } e.innerHTML = "<div>" + h + "</div>"; e.classList.remove("hidden");
+  }
+  $("rc").onclick = function (e) {
+    var b = e.target.closest("[data-r]"); if (!b || b.disabled) return; var a = b.dataset.r;
+    if (a === "quit") quit(); else if (a === "start" || a === "again") say({ op: a });
+    else if (a === "invite") { var x = "Come play Tram Dash with me! Already have HC Games on your Home Screen? Open it, tap “Join with a code” and enter " + RC.room + ".\n\nDon’t have the web app yet? Play here:\n\nhttps://tinyschemes.com/hartfordcitygames/?t=" + RC.room; if (navigator.share) navigator.share({ text: x }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(x).then(function () { b.textContent = "Copied! ✓"; }); }
+  };
+  if (canRace) { $("race").classList.remove("hidden"); $("play").textContent = "Play solo"; $("play").classList.add("ghost"); $("race").onclick = function () { enter(); }; }
+
   var dbg = /[?&]city=(\d)/.exec(location.search); if (dbg) level = +dbg[1];
-  resize(); filled = {}; resetPlayer(); hud(); requestAnimationFrame(loop);
+  resize(); filled = {}; resetPlayer(); hud(); if (canRace && TRAM.room) enter(TRAM.room); requestAnimationFrame(loop);
 })();
 </script>
 </body>
