@@ -13,6 +13,7 @@ export function judge(P, sq) {
 
 export class Race extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; this.S = this.kv.get('S') || null; this.rate = new WeakMap(); }
+  // S.duo: only two players, so best of three levels
   // S = { code, phase: lobby | run | gap | done, lv, t0, due, sq: { square: player }, dry, P: [{ k, name, a, on, in, out, w }], res, win }
   async save() { this.kv.put('S', this.S); await this.ctx.storage.setAlarm(this.S.due); }
   tell(o, not) { const m = JSON.stringify(o); for (const ws of this.ctx.getWebSockets()) if (ws !== not && ws.deserializeAttachment()) try { ws.send(m); } catch (e) {} }
@@ -53,12 +54,14 @@ export class Race extends DurableObject {
       S.sq[m.s] = a.k; p.w++; this.tell({ op: 'got', k: a.k, s: m.s, lv: S.lv }); if (Object.keys(S.sq).length >= RULES.squares) this.end(); return this.push();
     }
   }
-  lobby() { const S = this.S; S.phase = 'lobby'; S.P = S.P.filter(p => p.on); for (const p of S.P) { p.in = false; p.out = 0; p.w = 0; } S.sq = {}; S.lv = 0; S.win = ''; S.res = null; S.due = Date.now() + RULES.empty; }
-  async start() { this.lobby(); const S = this.S; if (S.P.length < 2) return this.push(); for (const p of S.P) p.in = true; S.dry = 0; this.level(1); return this.push(); }
+  lobby() { const S = this.S; S.phase = 'lobby'; S.P = S.P.filter(p => p.on); for (const p of S.P) { p.in = false; p.out = 0; p.w = 0; p.lw = 0; } S.sq = {}; S.lv = 0; S.win = ''; S.res = null; S.due = Date.now() + RULES.empty; }
+  async start() { this.lobby(); const S = this.S; if (S.P.length < 2) return this.push(); for (const p of S.P) p.in = true; S.dry = 0; S.duo = S.P.length === 2; this.level(1); return this.push(); }
   level(n) { const S = this.S, now = Date.now(); S.phase = 'run'; S.lv = n; S.sq = {}; S.res = null; S.t0 = now + RULES.ready; S.due = S.t0 + RULES.level; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) { a.r = 10; ws.serializeAttachment(a); } } }
   end() {
-    const S = this.S, r = judge(S.P, S.sq); S.dry = Object.keys(S.sq).length ? 0 : S.dry + 1; for (const p of S.P) if (r.out.includes(p.k)) { p.in = false; p.out = S.lv; }
-    S.res = { out: r.out, tie: r.tie, sq: S.sq }; S.phase = 'gap'; S.due = Date.now() + RULES.gap;
+    const S = this.S, r = judge(S.P, S.sq); S.dry = Object.keys(S.sq).length ? 0 : S.dry + 1; let won = '';
+    if (S.duo && r.out.length === 1 && S.P.every(p => !p.in || p.on)) { const w = S.P.find(p => p.k === r.left[0]); w.lw++; won = w.k; if (w.lw < 2) { r.left.push(r.out[0]); r.out = []; } }
+    for (const p of S.P) if (r.out.includes(p.k)) { p.in = false; p.out = S.lv; }
+    S.res = { out: r.out, tie: r.tie, won, sq: S.sq }; S.phase = 'gap'; S.due = Date.now() + RULES.gap;
     if (r.left.length < 2 || S.dry >= 3) this.finish(r.left.length === 1 ? r.left[0] : ''); // three levels in a row without a single square: nobody is playing
   }
   finish(win) { const S = this.S; S.phase = 'done'; S.win = win; S.due = Date.now() + RULES.empty; }
