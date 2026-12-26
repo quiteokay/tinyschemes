@@ -1,0 +1,80 @@
+// Tram Dash races: one of these per race, and it is the referee. Phones steer their own character and tell the others where it hopped;
+// the clock, who got a square first, who is out and who has won are all decided here.
+import { DurableObject } from 'cloudflare:workers';
+
+export const RULES = { players: 8, squares: 5, ready: 4000, level: 60000, gap: 5000, empty: 600000, burst: 130 };
+const COLS = 9, clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
+
+// who goes on after a level? Fewest squares are out, unless everybody left has the same. A phone that is gone at the end of a level is out too
+export function judge(P, sq) {
+  const act = P.filter(p => p.in), has = k => Object.values(sq).filter(x => x === k).length, n = act.map(p => has(p.k)), min = Math.min(...n), level = n.every(x => x === min);
+  const out = act.filter((p, i) => !p.on || (!level && n[i] === min)).map(p => p.k); return { out, tie: level && !out.length, left: act.filter(p => !out.includes(p.k)).map(p => p.k) };
+}
+
+export class Race extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; this.S = this.kv.get('S') || null; this.rate = new WeakMap(); }
+  // S = { code, phase: lobby | run | gap | done, lv, t0, due, sq: { square: player }, dry, P: [{ k, name, a, on, in, out, w }], res, win }
+  async save() { this.kv.put('S', this.S); await this.ctx.storage.setAlarm(this.S.due); }
+  tell(o, not) { const m = JSON.stringify(o); for (const ws of this.ctx.getWebSockets()) if (ws !== not && ws.deserializeAttachment()) try { ws.send(m); } catch (e) {} }
+  async push() { await this.save(); const now = Date.now(); this.tell({ op: 's', S: this.S, now }); await this.list(); }
+  // the home screens show races that are waiting for players
+  async list() {
+    const S = this.S, on = S && S.phase === 'lobby' ? S.P.filter(p => p.on) : [], v = on.length ? { code: S.code, ts: Date.now(), seats: on.map(p => [p.k, p.name, p.a]) } : null, key = v && JSON.stringify(v.seats);
+    if (key === this.told) return; this.told = key; await this.env.GROUP.get(this.env.GROUP.idFromName('main')).note('race/' + S.code, v);
+  }
+  async fetch(req) {
+    const k = req.headers.get('x-player'), u = new URL(req.url), code = u.searchParams.get('c'), [client, server] = Object.values(new WebSocketPair()), res = () => new Response(null, { status: 101, webSocket: client, headers: { 'sec-websocket-protocol': 'hc' } });
+    const no = (c, why) => { server.accept(); server.close(c, why); return res(); };
+    if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone');
+    if (!this.S) this.S = { code, phase: 'lobby', lv: 0, t0: 0, due: Date.now() + RULES.empty, sq: {}, dry: 0, P: [], res: null, win: '' };
+    const S = this.S; let p = S.P.find(x => x.k === k);
+    if (!p) { if (S.P.length >= RULES.players) { const i = S.phase === 'lobby' ? S.P.findIndex(x => !x.on) : -1; if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', on: false, in: false, out: 0, w: 0 }); }
+    for (const ws of this.ctx.getWebSockets(k)) { ws.serializeAttachment(null); ws.close(4001, 'elsewhere'); }
+    this.ctx.acceptWebSocket(server, [k]); server.serializeAttachment({ k, r: 10 }); await this.save(); return res(); // the phone says hi next
+  }
+  async webSocketMessage(ws, msg) {
+    const a = ws.deserializeAttachment(), now = Date.now(); if (!a || typeof msg !== 'string' || msg.length > 500) return;
+    const q = this.rate.get(ws) || { n: 0, t: 0 }; if (now - q.t > 10000) { q.t = now; q.n = 0; } this.rate.set(ws, q); if (++q.n > RULES.burst) return ws.close(4008, 'too fast');
+    let m; try { m = JSON.parse(msg); } catch (e) { return; } const S = this.S; if (!m || !S) return; const p = S.P.find(x => x.k === a.k); if (!p) return;
+    if (m.op === 'time') return ws.send(JSON.stringify({ op: 'time', c: m.c, now }));
+    if (m.op === 'hi') { p.on = true; p.left = false; p.name = clean(m.n, 12) || p.name; p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; return this.push(); }
+    if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
+    if (m.op === 'start') return S.phase === 'lobby' || S.phase === 'done' ? this.start() : undefined;
+    if (m.op === 'again') { if (S.phase !== 'done') return; this.lobby(); return this.push(); }
+    if (S.phase !== 'run' || !p.in || now < S.t0 - 250 || m.lv !== S.lv) return;
+    if (m.op === 'm') { // a hop: at most one row at a time
+      if (!Number.isFinite(m.x) || !Number.isFinite(m.t) || !Number.isInteger(m.r) || m.r < 1 || m.r > 10 || m.x < -1 || m.x > COLS || Math.abs(m.r - a.r) > 1) return;
+      a.r = m.r; ws.serializeAttachment(a); return this.tell({ op: 'm', k: a.k, x: m.x, r: m.r, t: m.t, lv: S.lv }, ws);
+    }
+    if (m.op === 'x') { a.r = 10; ws.serializeAttachment(a); return this.tell({ op: 'x', k: a.k, lv: S.lv, wet: !!m.wet }, ws); }
+    if (m.op === 'goal') {
+      if (!Number.isInteger(m.s) || m.s < 0 || m.s >= RULES.squares || a.r !== 1) return; a.r = 10; ws.serializeAttachment(a);
+      if (S.sq[m.s]) return ws.send(JSON.stringify({ op: 'no', s: m.s, k: S.sq[m.s] }));
+      S.sq[m.s] = a.k; p.w++; this.tell({ op: 'got', k: a.k, s: m.s, lv: S.lv }); if (Object.keys(S.sq).length >= RULES.squares) this.end(); return this.push();
+    }
+  }
+  lobby() { const S = this.S; S.phase = 'lobby'; S.P = S.P.filter(p => p.on); for (const p of S.P) { p.in = false; p.out = 0; p.w = 0; } S.sq = {}; S.lv = 0; S.win = ''; S.res = null; S.due = Date.now() + RULES.empty; }
+  async start() { this.lobby(); const S = this.S; if (S.P.length < 2) return this.push(); for (const p of S.P) p.in = true; S.dry = 0; this.level(1); return this.push(); }
+  level(n) { const S = this.S, now = Date.now(); S.phase = 'run'; S.lv = n; S.sq = {}; S.res = null; S.t0 = now + RULES.ready; S.due = S.t0 + RULES.level; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) { a.r = 10; ws.serializeAttachment(a); } } }
+  end() {
+    const S = this.S, r = judge(S.P, S.sq); S.dry = Object.keys(S.sq).length ? 0 : S.dry + 1; for (const p of S.P) if (r.out.includes(p.k)) { p.in = false; p.out = S.lv; }
+    S.res = { out: r.out, tie: r.tie, sq: S.sq }; S.phase = 'gap'; S.due = Date.now() + RULES.gap;
+    if (r.left.length < 2 || S.dry >= 3) this.finish(r.left.length === 1 ? r.left[0] : ''); // three levels in a row without a single square: nobody is playing
+  }
+  finish(win) { const S = this.S; S.phase = 'done'; S.win = win; S.due = Date.now() + RULES.empty; }
+  async gone(k, left) {
+    const S = this.S; if (!S) return; const p = S.P.find(x => x.k === k); if (!p) return; p.on = false;
+    if (left) { p.left = true; if (p.in && (S.phase === 'run' || S.phase === 'gap')) { p.in = false; p.out = S.lv; const act = S.P.filter(x => x.in); if (act.length < 2) { S.res = { out: [k], tie: false, sq: S.sq }; this.finish(act.length ? act[0].k : ''); } } else if (S.phase === 'lobby' || S.phase === 'done') S.P = S.P.filter(x => x !== p); }
+    if (!S.P.some(x => x.on) && S.phase !== 'run' && S.phase !== 'gap') S.due = Math.min(S.due, Date.now() + (S.P.every(x => x.left) ? 0 : RULES.empty));
+    return this.push();
+  }
+  async webSocketClose(ws, code) { const a = ws.deserializeAttachment(); try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
+  async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
+  async alarm() {
+    const S = this.S; if (!S) return; if (Date.now() < S.due - 20) return this.ctx.storage.setAlarm(S.due);
+    if (S.phase === 'run') this.end(); else if (S.phase === 'gap') this.level(S.lv + 1);
+    else if (S.P.some(p => p.on)) S.due = Date.now() + RULES.empty;
+    else { S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll(); }
+    return this.push();
+  }
+}

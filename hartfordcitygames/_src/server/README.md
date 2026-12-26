@@ -6,6 +6,7 @@ The app uses it together with the public relays in `src/net.js` (see `src/net2.j
 - Every phone becomes a guest by itself: a random id plus a secret kept on the phone. Only a hash of it is stored here. No email or password yet.
 - As before, whoever has a family link plays as that person. Nobody is locked to an account until they add an email (next step).
 - The server checks who may write what. It does not deal the cards yet: phones in a game still hold the whole game, so a technical player could look at other hands.
+- Tram Dash races (`src/race.js`) run only here, not over the relays: one Durable Object per race is the referee. It keeps the clock, gives each square to whoever got there first, and decides who goes on. Rules test: `node race.test.mjs`.
 
 Local: `npm install`, `npx wrangler dev --port 8799 --var DEV:1`, then `npm test`. Simulated phones: `python3 build.py --dev`, then `python3 t/server.py`.
 Online: Cloudflare deploys this folder whenever the repository changes.

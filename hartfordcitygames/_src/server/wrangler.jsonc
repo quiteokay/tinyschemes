@@ -8,7 +8,8 @@
   "durable_objects": { "bindings": [
     { "name": "ACCOUNT", "class_name": "Account" },
     { "name": "GROUP", "class_name": "Group" },
-    { "name": "CODE", "class_name": "Code" }
+    { "name": "CODE", "class_name": "Code" },
+    { "name": "RACE", "class_name": "Race" }
   ] },
-  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Account", "Group", "Code"] } ]
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Account", "Group", "Code"] }, { "tag": "v2", "new_sqlite_classes": ["Race"] } ]
 }

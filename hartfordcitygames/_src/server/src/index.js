@@ -2,6 +2,7 @@
 // A guest is a random id plus a secret kept on the phone, made without asking. Only a hash of the secret is stored here.
 // Everybody plays in one shared space ("main"), like before: people with a family link see each other's tables, others join with a code.
 import { DurableObject } from 'cloudflare:workers';
+export { Race } from './race.js'; // Tram Dash
 
 const DAY = 864e5, LIMITS = { message: 100000, burst: 80, tokens: 10, sockets: 5, kept: 5000 };
 const FAM = ['mom', 'anthony', 'heidi', 'satia', 'ayman', 'lena', 'kim'], okPlayer = k => typeof k === 'string' && (FAM.includes(k) || /^g-[a-z]+-[a-z0-9]{4,8}$/.test(k));
@@ -51,12 +52,17 @@ export class Group extends DurableObject {
     if (typeof msg !== 'string' || msg.length > LIMITS.message) return ws.close(1009, 'too big');
     const r = this.rate.get(ws) || { n: 0, t: 0 }, now = Date.now(); if (now - r.t > 10000) { r.t = now; r.n = 0; } this.rate.set(ws, r); if (++r.n > LIMITS.burst) return ws.close(4008, 'too fast');
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const a = ws.deserializeAttachment(); if (!a) return; if (!m || typeof m.t !== 'string' || m.t.length > 40) return;
-    if (m.op === 'sub') { if (!/^(t|open|live|wins)\/(\+|[\w-]{1,24})$/.test(m.t) || (a.subs.length >= 20 && !a.subs.includes(m.t))) return; if (!a.subs.includes(m.t)) { a.subs.push(m.t); ws.serializeAttachment(a); }
+    if (m.op === 'sub') { if (!/^(t|open|live|wins|race)\/(\+|[\w-]{1,24})$/.test(m.t) || (a.subs.length >= 20 && !a.subs.includes(m.t))) return; if (!a.subs.includes(m.t)) { a.subs.push(m.t); ws.serializeAttachment(a); }
       const all = m.t.endsWith('/+') ? this.rows('SELECT t,v FROM kept WHERE substr(t,1,?)=?', m.t.length - 1, m.t.slice(0, -1)) : this.rows('SELECT t,v FROM kept WHERE t=?', m.t); for (const x of all) ws.send('{"op":"msg","t":' + JSON.stringify(x.t) + ',"o":' + x.v + '}'); return; }
     if (m.op === 'off') { a.subs = a.subs.filter(t => t !== m.t); return ws.serializeAttachment(a); }
     if (m.op !== 'pub') return; const o = m.o === undefined ? null : m.o; if (!this.may(a, m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
     if (m.r) { if (o !== null && this.rows('SELECT count(*) n FROM kept')[0].n >= LIMITS.kept) return; if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', m.t); else { const cur = m.t.startsWith('t/') && this.rows('SELECT v FROM kept WHERE t=?', m.t)[0]; if (!cur || !this.older(JSON.parse(cur.v), o)) this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', m.t, JSON.stringify(o), now); } }
     const out = JSON.stringify({ op: 'msg', t: m.t, o }), star = m.t.replace(/\/.*/, '/+'); for (const s of this.ctx.getWebSockets()) { const b = s.deserializeAttachment(); if (b && (b.subs.includes(m.t) || b.subs.includes(star))) try { s.send(out); } catch (e) {} }
+  }
+  // races that wait for players, told by the race itself. Phones can only read these
+  note(t, o) {
+    if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', t); else this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', t, JSON.stringify(o), Date.now());
+    const out = JSON.stringify({ op: 'msg', t, o }); for (const s of this.ctx.getWebSockets()) { const b = s.deserializeAttachment(); if (b && b.subs.includes('race/+')) try { s.send(out); } catch (e) {} }
   }
   webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} }
   async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); await this.ctx.storage.setAlarm(Date.now() + DAY); }
@@ -72,9 +78,11 @@ export default {
     const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: h });
     try {
       if (from && !ok) return say({ error: 'Not allowed from here' }, 403); if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
-      if (url.pathname === '/ws') {
+      if (url.pathname === '/ws' || url.pathname === '/race') {
         if (req.headers.get('upgrade') !== 'websocket') return say({ error: 'Live connection only' }, 426); const p = await who(env, (req.headers.get('sec-websocket-protocol') || '').split(',').map(s => s.trim())[1]);
-        const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id); return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
+        const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id);
+        if (url.pathname === '/race') { const c = url.searchParams.get('c') || ''; if (!/^[A-Z]{4}$/.test(c)) throw new Bad(400, 'Bad code'); return at(env.RACE, c).fetch(new Request(req, { headers: q })); }
+        return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
       }
       if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
         const what = url.pathname.slice(5), text = await req.text(); if (text.length > 2000) throw new Bad(413, 'Too long'); let b; try { b = JSON.parse(text || '{}'); } catch (e) { throw new Bad(400, 'Bad request'); }
