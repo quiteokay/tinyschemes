@@ -25,7 +25,7 @@ try:
     Q="""()=>{const t=document.querySelector('#toast').getBoundingClientRect(),hit=s=>[...document.querySelectorAll(s)].some(e=>{const r=e.getBoundingClientRect();return r.width&&t.left<r.right&&t.right>r.left&&t.top<r.bottom&&t.bottom>r.top});return {opp:hit('#opps'),deck:hit('#mid .pile'),msg:hit('#msg'),melds:hit('.mld'),inside:t.left>=0&&t.right<=innerWidth,h:Math.round(t.height)}}"""
     k=0
     for (w,h,z) in [(402,752,0),(375,553,2),(844,390,0)]:
-      m=phone(b,E,'m',w,h); m.goto(U('mom/')); m.evaluate(f"localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.size','{z}');localStorage.setItem('golf.surf','\"family-oak\"')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=bear]').click(); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(600)
+      m=phone(b,E,'m',w,h); m.goto(U('mom/')); m.evaluate(f"localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.size','{z}');localStorage.setItem('golf.surf','\"family-oak\"')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=bear]').click(); m.click('#go'); m.wait_for_timeout(600)
       TAKE="()=>{const S=__g.G.clone(__g.T);S.turn=0;S.need='play';S.fresh=0;__g.set(S,true)}"
       m.evaluate(SET,{'hole':3,'turn':0,'need':'draw','h':['3s 5h 8d','2s 6h 7d Kc','3h 9d Ts','4c 5c Jd'],'d':'Kc'}); m.wait_for_timeout(300)
       for st in ('empty','full'):

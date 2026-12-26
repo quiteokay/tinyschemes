@@ -14,7 +14,7 @@
   function enter(g) { var a = acct(); a.g = g; put('acct', a); put('grp', null); again(); }
   function again() { try { history.replaceState(null, '', BASE + (want ? '?t=' + want : '')); } catch (e) {} location.reload(); }
   function account() { if (acct()) return Promise.resolve(); return api('account', { name: draft.name, pet: draft.a }).then(function (r) { put('acct', { url: SURL, token: r.token, id: r.id }); }); }
-  function wipe() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('hct.') === 0 && !/^hct\.(lang|size|col|surf|back|photo|vol|sort|hints|instSeen|tutDone.*)$/.test(k)) localStorage.removeItem(k); }); } catch (e) {} }
+  function wipe() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('hct.') === 0 && !/^hct\.(lang|size|col|surf|back|photo|vol|sort|hints|boxes|beta|instSeen|tutDone.*)$/.test(k)) localStorage.removeItem(k); }); } catch (e) {} }
 
   // names, animals and who is in the group
   function took(r) {

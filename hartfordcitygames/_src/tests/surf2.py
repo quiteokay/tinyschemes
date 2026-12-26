@@ -15,7 +15,7 @@ Q="""()=>{const B=e=>document.querySelector(e).getBoundingClientRect(),s=B('.ptb
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(); E=[]
-    m=phone(b,E,'m',375,667); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.surf','\"textured-glass\"');localStorage.setItem('golf.lang','\"de\"')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=rabbit]').click(); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(900); m.screenshot(path='t/z0.png')
+    m=phone(b,E,'m',375,667); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.surf','\"textured-glass\"');localStorage.setItem('golf.lang','\"de\"')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=rabbit]').click(); m.click('#go'); m.wait_for_timeout(900); m.screenshot(path='t/z0.png')
     for n in (1,2,3):
         c=m.locator('#coach button:visible'); 
         if c.count(): c.last.click(); m.wait_for_timeout(500)
@@ -28,7 +28,7 @@ try:
     m.set_viewport_size({'width':375,'height':667}); m.click('#table [data-a=set]:visible'); m.wait_for_timeout(300); m.screenshot(path='t/z3.png'); m.click('[data-a=surfs]'); m.wait_for_timeout(300); m.screenshot(path='t/z4.png')
     IM="async()=>{const i=new Image();i.src=getComputedStyle(document.documentElement).getPropertyValue('--surf').replace(/^\\s*url\\(\"?|\"?\\)\\s*$/g,'');try{await i.decode();return i.naturalWidth}catch(e){return 0}}"
     m.evaluate("navigator.serviceWorker.register('/hartfordcitygames/sw.js',{scope:'/hartfordcitygames/'}).then(()=>navigator.serviceWorker.ready).then(()=>1)"); m.wait_for_timeout(800); m.reload(); m.wait_for_timeout(1200); print('sw',m.evaluate("!!navigator.serviceWorker.controller")); m.context.set_offline(True); m.reload(); m.wait_for_timeout(600); ok('offline picture',m.evaluate(IM)==884); m.context.close()
-    m=phone(b,E,'m',402,752); m.context.route('**/surface-*',lambda r:r.abort()); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.surf','\"family-oak\"')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=rabbit]').click(); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(600); m.evaluate(MK); m.wait_for_timeout(500); m.screenshot(path='t/z5.png')
+    m=phone(b,E,'m',402,752); m.context.route('**/surface-*',lambda r:r.abort()); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.surf','\"family-oak\"')"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=rabbit]').click(); m.click('#go'); m.wait_for_timeout(600); m.evaluate(MK); m.wait_for_timeout(500); m.screenshot(path='t/z5.png')
     print([e for e in E if 'surface' not in str(e)][:5]); b.close()
 finally: br.kill()
 import cv2,numpy as np

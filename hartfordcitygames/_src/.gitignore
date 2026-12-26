@@ -1,0 +1,6 @@
+dist/
+t/
+node_modules/
+__pycache__/
+out/
+tests/package*.json

@@ -1,6 +1,6 @@
 # The server version of the app, from the same source: /hartfordcitygames/trial/. Own storage (hct.), so it can't touch the family's version.
 import json,os
-TV='0.34'
+TV='0.36'
 P=[ # (old, new, how often)
 ("function get(k, d) { try { var v = localStorage.getItem('golf.' + k);","function sk(k) { var a = null; if (/^(g\\.|ledger$|hidden$)/.test(k)) try { a = JSON.parse(localStorage.getItem('hct.acct') || 'null'); } catch (e) {} return 'hct.' + (a && a.g ? a.g + '.' : '') + k; }\n  function get(k, d) { try { var v = localStorage.getItem(sk(k));",1),
 ("localStorage.removeItem('golf.' + k); else localStorage.setItem('golf.' + k,","localStorage.removeItem(sk(k)); else localStorage.setItem(sk(k),",1),

@@ -1,11 +1,13 @@
-import http.server, threading, functools, subprocess, time
+# Run from this folder's parent, after `python3 build.py --dev`: python3 tests/smoke.py. Two-phone tests need `npm i aedes@0.51 ws` once, in tests/. Pictures land in t/
+import http.server, threading, functools, subprocess, time, os
+SRC=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(SRC); os.makedirs('t',exist_ok=True)
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 def serve():
-    s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='/home/claude/golf/dist')); threading.Thread(target=s.serve_forever,daemon=True).start(); return s.server_port
+    s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=SRC+'/dist')); threading.Thread(target=s.serve_forever,daemon=True).start(); return s.server_port
 def broker():
-    p=subprocess.Popen(['node','broker.js'],cwd='/home/claude/golf/mq',stdout=subprocess.DEVNULL); time.sleep(1.2); return p
+    p=subprocess.Popen(['node','broker.js'],cwd=SRC+'/tests',stdout=subprocess.DEVNULL); time.sleep(1.2); return p
 UA='Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1'
 RELAY='relay=ws://127.0.0.1:9101,ws://127.0.0.1:9102'
 def phone(b,errs,name,w=390,h=760,sa=False,ready=True):

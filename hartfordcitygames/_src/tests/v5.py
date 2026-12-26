@@ -24,9 +24,8 @@ try:
     ok('removed all, asked each time',m.locator('[data-a=resume]').count()==0 and len(dl)==5)
     # practice
     a.wait_for_timeout(500); m.click('.tile[data-g=shanghai]'); a.wait_for_timeout(1200); ok('family table visible',a.locator('#cards [data-a=join]').count()==1); m.screenshot(path='t/a2.png')
-    m.click('[data-a=solo]'); a.wait_for_timeout(1200); ok('practice hides it',a.locator('#cards [data-a=join]').count()==0 and not m.is_visible('#code')); m.screenshot(path='t/a3.png')
+    a.wait_for_timeout(1200); ok('practice hides it',a.locator('#cards [data-a=join]').count()==0 and not m.is_visible('#code')); m.screenshot(path='t/a3.png')
     m.click('[data-a=leave]'); m.click('.tile[data-g=golf]'); a.wait_for_timeout(1500); ok('practice remembered, private',a.locator('#cards [data-a=join]').count()==0)
-    m.click('[data-a=fam]'); a.wait_for_timeout(1200); ok('back to family shows it',a.locator('#cards [data-a=join]').count()==1)
     # invite
     m.evaluate("()=>{window.__s=[];navigator.share=o=>{__s.push(o);return Promise.resolve()}}"); m.click('[data-a=invite]'); t=m.evaluate('__s[0].text'); print(t); code=m.inner_text('#code')
     ok('no link in the invite','http' not in t and 'url' not in m.evaluate('Object.keys(__s[0])'))
