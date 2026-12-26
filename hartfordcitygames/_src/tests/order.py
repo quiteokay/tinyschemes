@@ -7,7 +7,7 @@ SET="(o)=>{"+QC+"let S=__g.G.clone(__g.T);S.n+=20;S.hole=o.hole||1;S.scores=S.se
 
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch(); E=[]; m=phone(b,E,'m'); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.click('.tile[data-g=shanghai]'); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(900)
+    b=p.chromium.launch(); E=[]; m=phone(b,E,'m'); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true')"); m.click('.tile[data-g=shanghai]'); m.click('#go'); m.wait_for_timeout(900)
     cd=m.context.new_cdp_session(m); T=lambda t,x=0,y=0: cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[] if t=='touchEnd' else [{'x':x,'y':y}]})
     IDS="[...document.querySelectorAll('#mine .pc')].map(e=>+e.dataset.c)"; ids=lambda:m.evaluate(IDS)
     def pos(c): return m.evaluate("c=>{const r=document.querySelector('#mine [data-c=\"'+c+'\"]').getBoundingClientRect();return [r.left+12,r.top+16]}",c)

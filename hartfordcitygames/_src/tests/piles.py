@@ -19,12 +19,12 @@ try:
     for (w,h,z,np) in [(402,752,0,4),(390,664,0,6),(375,667,2,4),(320,568,0,4),(844,390,0,4)]:
       m=phone(b,E,'m',w,h); m.goto(U('mom/')); m.evaluate(f"localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.size','{z}');localStorage.setItem('golf.surf',JSON.stringify('family-oak'))"); m.reload(); m.click('.tile[data-g=shanghai]')
       while m.locator('.seat').count()<np: m.click('#adda'); m.locator('.pets button:not([disabled])').first.click()
-      m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(500)
+      m.click('#go'); m.wait_for_timeout(500)
       for cnt in (3,6,9,12,16):
         v=m.evaluate(MANY,cnt); m.wait_for_timeout(200); r=m.evaluate(R); ok(f'{w}x{h} {r}',(v or np==6) and r['overlaps']==0 and r['inside'])
         if (w,cnt) in ((402,12),(320,6),(375,9),(844,12)): m.wait_for_timeout(400); m.screenshot(path=f't/q{k}.png'); k+=1
       m.context.close()
-    m=phone(b,E,'m',402,752); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.surf',JSON.stringify('family-oak'))"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=bear]').click(); m.click('[data-a=solo]'); m.click('#go'); m.wait_for_timeout(500)
+    m=phone(b,E,'m',402,752); m.goto(U('mom/')); m.evaluate("localStorage.setItem('golf.tutDone.sh','true');localStorage.setItem('golf.surf',JSON.stringify('family-oak'))"); m.reload(); m.click('.tile[data-g=shanghai]'); m.click('#adda'); m.locator('.pets [data-k=bear]').click(); m.click('#go'); m.wait_for_timeout(500)
     m.evaluate(SET,{'hole':3,'turn':0,'need':'draw','fresh':1,'h':['3s 5h 8d','2s 6h1 7d Kc','3h 9d Ts','4c 5c Jd'],'d':'Kh 4d 9s 6c Qh'}); m.wait_for_timeout(500); ok('one rectangle, nothing else lit',m.locator('.dps.on').count()==1 and m.locator('#mid .glow').count()==0); m.screenshot(path='t/q4.png')
     t=m.evaluate("()=>new Promise(r=>{const a=performance.now(),i=setInterval(()=>{if(__g.T.need==='play'||performance.now()-a>8000){clearInterval(i);r(Math.round(performance.now()-a))}},5);document.querySelector('[data-r=deck]').click()})"); print('deck tap, only computers:',t,'ms', m.evaluate("__g.T.last.t"))
     m.wait_for_timeout(600); m.click('#mine .pc >> nth=0',position={'x':8,'y':20}); m.click('#mid [data-r=disc]'); m.wait_for_timeout(190); m.screenshot(path='t/q5.png'); m.context.close()
