@@ -21,6 +21,7 @@ for me,title,desc in P:
     # the earlier addresses, /golf and /family, keep working
     for old in ('golf','family'):
         o='dist/%s/'%old+s; os.makedirs(o,exist_ok=True); open(o+'index.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>%s</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><script>var q=new URLSearchParams(location.search);q.delete("v");q=q.toString();location.replace("%s"+(q?"?"+q:""))</script><meta http-equiv="refresh" content="1;url=%s"></head><body style="background:#2b7d50;color:#fff;font:18px sans-serif;padding:40px"><a style="color:#fff" href="%s">Hartford City Games has moved here</a></body></html>'%(title,title,desc,base,base,base))
+import trial; trial.build(R,strip,app,ART,g,p,O)
 json.dump({'version':V},open(O+'/version.json','w')); [json.dump({'version':V},open('dist/%s/version.json'%x,'w')) for x in ('golf','family')]
 sw="""// Pages: the saved copy at once, refreshed in the background (an update asks for ?v=, which always comes from the network). Pictures: saved copy first; their address changes when the art does.
 self.addEventListener('install',function(){self.skipWaiting()});

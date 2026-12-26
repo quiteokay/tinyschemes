@@ -83,7 +83,8 @@ export class Group extends DurableObject {
     if (o === null) return !cur || seated(cur);
     if (typeof o !== 'object' || typeof o.code !== 'string' || o.code.slice(0, 4) !== m[2] || !Array.isArray(o.seats) || o.seats.length > 6) return false;
     // people can be seated only if they belong to this group
-    const ks = new Set(this.rows('SELECT k FROM member').map(r => r.k)); if (!o.seats.every(s => s && (s.ai || ks.has(s.k)))) return false;
+    const ks = new Set(this.rows('SELECT k FROM member').map(r => r.k)); if (cur && cur.code === o.code) for (const s of cur.seats) if (s) ks.add(s.k); // someone who left the group stays seated, a robot plays for them
+    if (!o.seats.every(s => s && (s.ai || ks.has(s.k)))) return false;
     return cur && cur.code === o.code ? seated(cur) || seated(o) && cur.phase === 'lobby' : seated(o);
   }
   // an older copy of a game must not replace a newer one
