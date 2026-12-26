@@ -241,7 +241,7 @@
     if (!same(m, T)) set(m, false);
     if (!same(m, S) && !pubT) pubT = setTimeout(function () { pubT = null; publish(); }, 250 + Math.random() * 500);
   }
-  function sit(S) { T = null; seenAt = {}; Net.start(); set(S, false); Net.on('t/' + room(S), receive); Net.on('live/' + room(S), function (o) { if (o && typeof o.k === 'string') { var was = away(o.k); seenAt[o.k] = Date.now(); if (o.k !== me.k) versions(o.k, String(o.v || '0')); if (was && view === 'table') draw(); else if (was && view === 'lobby') drawLobby(); if (o.new && o.k !== me.k) { publish(); beat(); } } }); beat(true); publish(); }
+  function sit(S) { T = null; seenAt = {}; Net.start(me.k); set(S, false); Net.on('t/' + room(S), receive); Net.on('live/' + room(S), function (o) { if (o && typeof o.k === 'string') { var was = away(o.k); seenAt[o.k] = Date.now(); if (o.k !== me.k) versions(o.k, String(o.v || '0')); if (was && view === 'table') draw(); else if (was && view === 'lobby') drawLobby(); if (o.new && o.k !== me.k) { publish(); beat(); } } }); beat(true); publish(); }
   // phones on different versions can miss each other's moves in the history, so say so once
   var vers = {}, told = {};
   function versions(k, v) {
@@ -264,7 +264,7 @@
   }
   function addMe(S) { if (S.seats.some(function (s) { return s.k === me.k; })) return true; if (humans(S).length >= 6) return false; if (S.seats.length >= 6) { var i = S.seats.findIndex(function (s) { return s.ai; }); if (i < 0) return false; S.seats.splice(i, 1); } S.seats.push({ k: me.k, name: me.name, ai: null, a: me.a }); delete S.solo; return true; }
   function join(code) {
-    code = code.toUpperCase().split('.')[0]; unsit(); Net.start(); var best = null, done = false;
+    code = code.toUpperCase().split('.')[0]; unsit(); Net.start(me.k); var best = null, done = false;
     Net.on('t/' + code, function (S) { if (!S) return; if (G.valid(S) && (!best || (S.t0 || 0) > (best.t0 || 0))) best = S; else if (best && S.code === best.code && G.valid(S)) best = G.merge(best, S); if (best && !done) { done = true; setTimeout(go, 900); } });
     var fail = setTimeout(function () { if (!done) { done = true; wantDone(); Net.off('t/' + code); toast('No table found with the code ' + code); goHome(); } }, 12000); toast('Finding the table…', 13000);
     function go() {
@@ -874,7 +874,7 @@
     var F = {
       new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: function () { var go = sheetId === 'name' && nameSheet.first && want; closeSheet(); if (go) first(); }, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
-      drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
+      drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
       more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
       instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       solo: function () { put('solo', true); noInvite(); edit(function (S) { S.solo = 1; }); }, fam: function () { put('solo', false); edit(function (S) { delete S.solo; }); },
@@ -904,7 +904,7 @@
   function first() { if (want && get('picked', 0)) return join(want); if (!LINK && !get('picked', 0)) return nameSheet(true); if ((IPHONE || IPAD) && !SA && !get('instSeen', 0)) install(true); }
   var wired = false;
   function boot2() {
-    show('home'); drawHome(); Net.start(); if (wired) return; wired = true;
+    show('home'); drawHome(); Net.start(me.k); if (wired) return; wired = true;
     Net.on('open/+', function (o, t) { if (!o) { var q = t.slice(5); if (tables[q]) { gone[q] = tables[q].ts; delete tables[q]; if (view === 'home' && !sheetId) drawHome(); } return; } if ( typeof o.code === 'string' && Array.isArray(o.seats) && o.seats.length < 7 && o.seats.every(function (s) { return Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'string'; })) { var r = t.slice(5); if (!/^[A-Z]{4}$/.test(r)) return; if (gone[r] >= o.ts) return; o.seats.forEach(function (s) { learn(s[0], s[2]); }); if (tables[r]) tables[r].rx = Date.now(); if (tables[r] && tables[r].ts > o.ts) return; o.rx = Date.now(); tables[r] = o; if (view === 'home' && !sheetId) drawHome(); } });
     Net.on('wins/+', takeLed); var once = 0; Net.onUp(function () {
       // back after a break: drop invitations that were closed in the meantime
@@ -921,5 +921,5 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }).catch(function () {});
   // wait a moment for the part that saves pictures on this phone, then fetch them
   (function () { var went = 0, go = function () { if (!went) { went = 1; preload(); } }; if (navigator.serviceWorker && location.protocol === 'https:') { navigator.serviceWorker.ready.then(go); setTimeout(go, 1500); } else setTimeout(go, 200); })();
-  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
+  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
 })();

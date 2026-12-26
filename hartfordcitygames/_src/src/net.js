@@ -1,6 +1,6 @@
 // Online play: a tiny MQTT client that talks to several free public relays at once.
 // Phones never connect to each other directly, so it works on any mix of Wi-Fi and mobile data.
-var Net = (function () {
+var Relay = (function () {
   'use strict';
   var NS = 'tinyschemes-family-3m9x7d', q = new URLSearchParams(location.search).get('relay');
   var URLS = q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? q.split(',') : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
