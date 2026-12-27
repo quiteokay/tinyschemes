@@ -1,4 +1,4 @@
-// Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says and Spot the Difference.
+// Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference and Flappy Flock.
 // The table is the referee: it keeps the clock, whose turn it is and who was first. Phones show it and send what their player does.
 import { DurableObject } from 'cloudflare:workers';
 import { newBot, human, aim, slip, look, rnd } from './bots.js';
@@ -46,6 +46,23 @@ const saysTap = (S, p, i, api) => { // -> true when the turn is over
   p.w++; D.last = { r: 'ok', k: p.k, n: D.n }; D.again = false; D.seq.push(Math.random() * 4 | 0); if (pass(S)) saysShow(S); return true;
 };
 
+// ---- Flappy Flock: everybody flies the same course at the same moment, so all the birds are side by side. Each phone flies its own bird
+// and says when it flaps and when it crashes; the table passes the flaps on, keeps the scores and flies the computers' doom.
+// The course and the physics are also in party/flap.js (FL): a test compares the two
+export const FL = { BX: 100, R: 11, V: 150, X0: 420, SP: 210, PW: 62, GROUND: 540, STALE: 3000, MAXT: 9e5 };
+export const flapPassed = (D, t) => Math.max(0, Math.floor((FL.V * Math.max(0, t - D.t0) / 1000 + FL.BX - FL.R - FL.X0 - FL.PW) / FL.SP) + 1); // pipes behind the bird at moment t
+const flapDoom = lv => Math.round(rnd(...[[2, 8], [6, 18], [15, 45]][lv])); // the pipe a computer will hit
+const flapEnd = (S, now) => { // when nobody is flying any more, or a computer outlasts every person
+  if (S.P.some(p => p.in && human(p))) return false;
+  for (const p of S.P) if (p.in) { p.w = flapPassed(S.D, now); p.t = now; }
+  const P = S.P.slice().sort((a, b) => b.w - a.w || (b.in - a.in) || (b.t || 0) - (a.t || 0)), [a, b] = P;
+  S.win = a && (!b || a.w !== b.w || a.in !== b.in || a.t !== b.t) ? a.k : ''; S.phase = 'done'; S.due = now + EMPTY; return true;
+};
+const flapOut = (S, p, t, w) => { p.in = false; p.t = t; p.w = w; };
+const flapNext = (S, now) => { // the next moment the table has to look: a computer's crash, a phone that has gone quiet, or the time limit
+  const D = S.D; let due = D.end; for (const p of S.P) if (p.in) due = Math.min(due, p.bot ? D.B[p.k].t : Math.max(D.t0, (D.F[p.k] || [0])[0]) + FL.STALE); S.due = Math.max(due, now + 50);
+};
+
 const wrote = (S, k) => Object.values(S.D.C || {}).some(c => c[1] === k); // has letters in the crossword: still theirs after they close it
 export const GAMES = {
   xw: { // anyone can come and go; the puzzle stays for a month
@@ -79,6 +96,36 @@ export const GAMES = {
     },
     due(S, api) { const D = S.D, b = botTurn(S); if (!b) return void saysMiss(S); const i = D.seq[D.pos]; return saysTap(S, S.P.find(p => p.k === D.turn), D.pos === D.slip ? (i + 1 + (Math.random() * 3 | 0)) % 4 : i, api); },
     left(S, k) { if (S.D.turn === k || alive(S).length < 2) { S.D.again = true; if (pass(S)) saysShow(S); } }
+  },
+  flap: {
+    bots: true,
+    start(S) {
+      const now = Date.now(), t0 = now + 3500; for (const p of S.P) { p.in = p.on; p.w = 0; p.t = 0; }
+      S.D = { seed: Math.random() * 2 ** 31 | 0, t0, end: t0 + FL.MAXT, F: {}, B: {}, solo: S.P.length === 1 };
+      for (const p of S.P) if (p.bot) { const n = flapDoom(p.bot - 1); S.D.B[p.k] = { n, t: t0 + (FL.X0 + n * FL.SP - FL.BX - FL.R) / FL.V * 1000 }; }
+      S.phase = 'play'; flapNext(S, now);
+    },
+    msg(S, p, m, api) {
+      const D = S.D, now = Date.now(); if (S.phase !== 'play' || !p.in || now < D.t0 - 200) return;
+      if (m.op === 'f') { // a flap: [moment, height]. Passed straight on, kept for phones that come back
+        if (!num(m.t, Math.max(D.t0 - 50, now - 3000), now + 1500) || !num(m.y, -300, 800)) return; const was = D.F[p.k]; if (was && m.t < was[0]) return;
+        D.F[p.k] = [Math.round(m.t), Math.round(m.y * 10) / 10]; api.tell({ op: 'f', k: p.k, t: D.F[p.k][0], y: D.F[p.k][1] }, true); return;
+      }
+      if (m.op === 'dead') { // crashed at moment t with s pipes behind it. Not more than the clock allows
+        const t = num(m.t, D.t0, now + 1500) ? Math.min(m.t, now) : now, s = Number.isInteger(m.s) ? Math.max(0, Math.min(m.s, flapPassed(D, t + 400))) : flapPassed(D, t);
+        flapOut(S, p, t, s); if (!flapEnd(S, now)) flapNext(S, now); return true;
+      }
+    },
+    due(S, api) {
+      const D = S.D, now = Date.now(); let moved = false;
+      for (const p of S.P) {
+        if (!p.in) continue; if (p.bot) { const b = D.B[p.k]; if (b.t <= now + 20) { flapOut(S, p, b.t, b.n); moved = true; } continue; }
+        const last = Math.max(D.t0, (D.F[p.k] || [0])[0]); if (now - last >= FL.STALE - 20) { flapOut(S, p, last + 900, flapPassed(D, last + 900)); moved = true; } // no flaps for 3 seconds: that bird has come down
+      }
+      if (now >= D.end - 20) { for (const p of S.P) if (p.in && human(p)) flapOut(S, p, now, flapPassed(D, now)); moved = true; }
+      const over = flapEnd(S, now); if (!over) flapNext(S, now); if (!moved && !over) { api.save(); return false; }
+    },
+    left(S, k) { const p = S.P.find(x => x.k === k), now = Date.now(); if (p) { p.t = now; p.w = flapPassed(S.D, now); } if (!flapEnd(S, now)) flapNext(S, now); }
   },
   spot: { // everybody looks at once; the first to tap a difference gets it
     bots: true,
