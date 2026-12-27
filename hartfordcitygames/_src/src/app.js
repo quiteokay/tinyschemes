@@ -5,7 +5,7 @@
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
   function cfg(S) { return CFG[gid(S || T)]; }
-  var LINK = window.GOLF_ME || null, T = null, view = 'home', tut = null, sheetId = '', seenAt = {}, tables = {}, changed = 0, lastPub = 0, missT = 0, holeShown = '', downSince = 0, offline = false, gone = {}, moreSaves = false;
+  var LINK = window.GOLF_ME || (FAM[get('fam', '')] ? get('fam', '') : null), saved = '', canMail = false, T = null, view = 'home', tut = null, sheetId = '', seenAt = {}, tables = {}, changed = 0, lastPub = 0, missT = 0, holeShown = '', downSince = 0, offline = false, gone = {}, moreSaves = false;
   var PETS = ['dog', 'cat', 'bear', 'rabbit', 'raccoon', 'owl', 'fox', 'moose'], OLD = { bunny: 'rabbit', panda: 'raccoon', koala: 'bear', frog: 'owl', penguin: 'moose' }, avm = get('avm', {}), CUTE = 'Waffles Pickles Biscuit Noodle Muffin Peanut Pudding Button Mochi Pancake Dumpling Sprout Nugget Bubbles Twinkle Pumpkin Cupcake Pretzel Jellybean Snickers Tater Pebbles Olive Cocoa Doodle Marbles Truffle Popcorn Clover Sunny'.split(' ');
   // computers: one Grandma, one Grandpa, and any of the animals
   PETS.forEach(function (p) { var n = p[0].toUpperCase() + p.slice(1); AI[p] = [n, '', n]; });
@@ -325,7 +325,7 @@
     led[id] = { t: Date.now(), g: gid(S), p: S.seats.map(function (s, i) { return [s.k, s.name, G.total(S, i), s.ai ? 1 : 0]; }) }; put('ledger', led); shareLed();
   }
   function okGame(g) { return g && typeof g.t === 'number' && Array.isArray(g.p) && g.p.length > 0 && g.p.length < 7 && g.p.every(function (p) { return Array.isArray(p) && /^[\w-]{1,24}$/.test(p[0]) && typeof p[1] === 'string' && p[1].length < 21 && Number.isFinite(p[2]); }); }
-  function shareLed() { if (!FAM[me && me.k]) return; var ids = Object.keys(led).sort(function (a, b) { return led[b].t - led[a].t; }).slice(0, 300), o = {}; ids.forEach(function (i) { o[i] = led[i]; }); if (ids.length) Net.pub('wins/' + me.k, o, true); }
+  function shareLed() { if (!FAM[me && me.k] && !saved) return; var ids = Object.keys(led).sort(function (a, b) { return led[b].t - led[a].t; }).slice(0, 300), o = {}; ids.forEach(function (i) { o[i] = led[i]; }); if (ids.length) (FAM[me.k] ? Net : Srv).pub('wins/' + me.k, o, true); }
   var ledT = null;
   function takeLed(o, t) { if (!o) return; var add = 0, k; for (k in o) if (!led[k] && k.length < 40 && okGame(o[k])) { led[k] = o[k]; add++; } if (add) { put('ledger', led); if (view === 'home') drawHome(); if (sheetId === 'wins') wins(); } if (t === 'wins/' + me.k && (add || Object.keys(led).length > Object.keys(o).length) && !ledT) ledT = setTimeout(function () { ledT = null; shareLed(); }, 1500); }
   function stats(fam, game) {
@@ -774,6 +774,7 @@
       '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
       '<div class="row"><span>Language</span><div class="tabs sec3 lg"><button data-a="lang" data-k="en" class="' + (I18N.lang === 'en' ? 'on' : '') + '">English</button><button data-a="lang" data-k="de" class="' + (I18N.lang === 'de' ? 'on' : '') + '">Deutsch</button></div></div>' +
       (FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your player<small>Name and animal</small></span><em>' + esc(me.name) + ' ›</em></button>') +
+      (saved ? '<button class="row" data-a="acct"><span>Your account<small class="nt">' + esc(saved) + '</small></span><em>›</em></button>' : canMail ? '<button class="row" data-a="save"><span>Save your account<small>Keep your wins, play on any device</small></span><em>›</em></button>' : '') +
       fold('look', 'Table and cards', '<div class="row cr1"><span>Table color</span><em>' + COLS[curCol()][0] + '</em></div><div class="cols">' + Object.keys(COLS).map(function (k) { return '<button data-a="col" data-k="' + k + '" class="' + (k === curCol() ? 'on' : '') + '" aria-label="' + COLS[k][0] + '" style="background:' + COLS[k][1] + '"></button>'; }).join('') + '</div>' +
         '<button class="row" data-a="surfs"><span>Table design</span><em>' + SURF[curSurf()] + ' ›</em></button>' +
         '<button class="row" data-a="backs"><span>Card design</span><em>' + BACKS[curBack()] + ' ›</em></button>', folds.look) +
@@ -821,11 +822,11 @@
   function cropOk() { var c = document.createElement('canvas'); c.width = 360; c.height = 504; cropDraw(c); put('photo', c.toDataURL('image/jpeg', .86)); URL.revokeObjectURL(crop.im.src); crop = null; if (!get('photo', '')) { toast('There’s no room to save the photo on this phone', 3500); return backs(); } put('back', 'photo'); setBack(); backs(); }
   function nameSheet(first) {
     var a = me.a || petOf(me.k); nameSheet.a = a; nameSheet.first = !!first; put('picked', 1);
-    sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="pets">' + PETS.map(function (p) { return '<button data-a="pet" data-k="' + p + '" class="' + (p === a ? 'on' : '') + '" aria-label="' + p[0].toUpperCase() + p.slice(1) + '" aria-pressed="' + (p === a) + '">' + av(p) + '</button>'; }).join('') + '</div><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button class="btn" data-a="namego">' + (first ? want ? 'Join the table' : 'Let’s play' : 'Save') + '</button><button class="btn pl" data-a="namernd">Surprise me with a name</button>');
+    sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="pets">' + PETS.map(function (p) { return '<button data-a="pet" data-k="' + p + '" class="' + (p === a ? 'on' : '') + '" aria-label="' + p[0].toUpperCase() + p.slice(1) + '" aria-pressed="' + (p === a) + '">' + av(p) + '</button>'; }).join('') + '</div><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button class="btn" data-a="namego">' + (first ? want ? 'Join the table' : 'Let’s play' : 'Save') + '</button>' + (first && canMail ? '<button class="btn pl" data-a="save">I have a saved account</button>' : '<button class="btn pl" data-a="namernd">Surprise me with a name</button>'));
   }
   function pet(b) { nameSheet.a = b.dataset.k; document.querySelectorAll('.pets button').forEach(function (e) { e.classList.toggle('on', e === b); e.setAttribute('aria-pressed', e === b); }); }
   function rename(n) {
-    me.name = n; me.a = nameSheet.a; put('me', me); closeSheet(); if (view === 'home') { drawHome(); if (nameSheet.first) first(); return; }
+    me.name = n; me.a = nameSheet.a; put('me', me); closeSheet(); if (saved) Srv.ask('profile', { name: n, pet: me.a }).catch(function () {}); if (view === 'home') { drawHome(); if (nameSheet.first) first(); return; }
     if (T && T.phase === 'lobby') edit(function (S) { var s = S.seats[mySeat()]; if (!s) return false; s.name = n; s.a = me.a; }); else if (T) { draw(); toast('The others see your changes from your next game', 3200); }
   }
   function r4(n, vals, txt) { return '<div class="rule"><div class="grid" style="--n:' + n + '">' + vals.map(function (v) { return mc(v); }).join('') + '</div><div>' + txt + '</div></div>'; }
@@ -919,7 +920,7 @@
       new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: function () { var go = sheetId === 'name' && nameSheet.first && want; closeSheet(); if (go) first(); }, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
-      more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
+      more: function () { moreSaves = true; drawHome(); }, save: saveSheet, mailgo: mailGo, codego: codeGo, acct: acctSheet, signout: function () { if (confirm(I18N.t('Sign out on this device?'))) mailRun(Srv.ask('signout'), function () { unsave(); }); }, acctdel: function () { if (confirm(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'))) mailRun(Srv.ask('delete'), function () { unsave(true); }); }, invite: invite, log: logSheet,
       instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: function () { tramOpen(); }, race: function () { betaOpen(b.dataset.g || 'tram', b.dataset.c); }, party: function () { betaOpen(b.dataset.g); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { join(b.dataset.c); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
@@ -941,6 +942,38 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { layout(); beat(true); check(); } else save(); });
   addEventListener('pagehide', save);
 
+  // ---------------------------------------------------------------- a saved account: an email and a 6-digit code, no password
+  var mailTo = '', mailBusy = false;
+  function mailRun(p, done) { if (mailBusy) return; mailBusy = true; var b = document.querySelector('#ov .btn'); if (b) b.disabled = true; var end = function () { mailBusy = false; if (b) b.disabled = false; }; p.then(function (r) { end(); done(r); }, function (e) { end(); toast(e && e.say || 'Try again', 4500); }); }
+  function saveSheet() {
+    var back = saveSheet.first = sheetId === 'name' ? !!nameSheet.first : sheetId === 'code6' ? saveSheet.first : false;
+    sheet('save', head(back ? 'Sign in' : 'Save your account', 1) + '<p>' + (back ? 'Type the email you saved your account with. We’ll send you a code.' : 'Get your name and wins back on a new phone, or play on your computer too. No password: we email you a code.') + '</p><label class="lab" for="mailin">Your email</label><input id="mailin" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99" style="font-size:20px" value="' + esc(mailTo) + '"><button class="btn" data-a="mailgo">Send me a code</button><p style="text-align:center;margin:14px 0 0;font-size:calc(15px*var(--f))"><a href="/hartfordcitygames/privacy/" target="_blank" rel="noopener" style="color:var(--mut)">What we store</a></p>');
+  }
+  function mailGo() { mailTo = ($('mailin') ? $('mailin').value : mailTo).trim(); if (!/^\S+@\S+\.\S+$/.test(mailTo)) return toast('That email address doesn’t look right', 3500); mailRun(Srv.ask('mail', { email: mailTo, lang: I18N.lang }), function (r) { mailGo.dev = r.code; if (sheetId === 'code6') toast('New code sent', 3000); codeSheet(); }); }
+  function codeSheet() {
+    sheet('code6', head('Check your email', 1) + '<p>We sent a 6-digit code to <b class="nt" style="overflow-wrap:anywhere">' + esc(mailTo) + '</b></p><label class="lab" for="c6">Code</label><input id="c6" inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="letter-spacing:.2em"><button class="btn" data-a="codego">OK</button><button class="btn pl" data-a="mailgo">Send a new code</button><button class="btn pl" data-a="save">Use a different email</button><p style="text-align:center;color:var(--mut);margin:6px 0 0;font-size:calc(15px*var(--f))">Nothing there? Look in the spam folder.</p>');
+    $('c6').oninput = function () { if (this.value.replace(/\D/g, '').length === 6) codeGo(); };
+  }
+  function codeGo() {
+    var c = $('c6').value.replace(/\D/g, ''); if (c.length !== 6) return toast('The code has 6 digits', 3000);
+    mailRun(Srv.ask('verify', { email: mailTo, code: c, name: me.name, pet: me.a || '', only: window.GOLF_ME || '' }), function (r) {
+      saved = r.email; put('mail.' + r.k, saved); if (!r.token) { Srv.again(); closeSheet(); setTimeout(shareLed, 3000); return toast('Saved! Use the same email on your other devices.', 5000); }
+      // this phone now belongs to the saved player
+      try { localStorage.setItem('golf.acct.' + r.k, JSON.stringify({ id: r.id, token: r.token })); if (r.k !== me.k) localStorage.removeItem('golf.acct.' + me.k); } catch (e) {}
+      if (FAM[r.k]) { if (!window.GOLF_ME) put('fam', r.k); put('gift', 1); } else { put('fam', null); put('me', { k: r.k, name: r.name, a: r.pet || petOf(r.k) }); put('picked', 1); }
+      put('hi', 1); location.reload();
+    });
+  }
+  function acctSheet() { sheet('acct', head('Your account') + '<p class="nt" style="font-weight:800;overflow-wrap:anywhere">' + esc(saved) + '</p><p>On another phone or computer, open the game and sign in with this email.</p><button class="btn sec" data-a="signout">Sign out on this device</button><button class="btn pl" data-a="acctdel">Delete my account</button><p style="text-align:center;margin:8px 0 0;font-size:calc(15px*var(--f))"><a href="/hartfordcitygames/privacy/" target="_blank" rel="noopener" style="color:var(--mut)">What we store</a></p>'); }
+  // back to being a guest on this phone. Someone with a personal link stays that person
+  function unsave(gone) { put('mail.' + me.k, null); try { localStorage.removeItem('golf.acct.' + me.k); } catch (e) {} if (!window.GOLF_ME && !gone) { put('fam', null); put('me', null); put('picked', null); put('ledger', null); saves().forEach(function (o) { put('g.' + o.S.code, null); }); } location.reload(); }
+  function acctStart() {
+    saved = get('mail.' + me.k, ''); if (get('hi', 0)) { put('hi', null); toast('Welcome back, ' + me.name + '!', 3500); }
+    Srv.can().then(function (y) { canMail = y; if (sheetId === 'name' && nameSheet.first) { var b = document.querySelector('#sh-name [data-a=namernd]'); if (b && y) { b.dataset.a = 'save'; b.textContent = 'I have a saved account'; } } if (sheetId === 'set') settings(); }).catch(function () {});
+    if (!FAM[me.k]) Srv.on('wins/' + me.k, takeLed);
+    if (saved) Srv.ask('me').then(function (r) { if (r.k !== me.k || !r.email) { saved = ''; put('mail.' + me.k, null); return; } saved = r.email; put('mail.' + me.k, saved); if (!FAM[me.k] && r.name && (r.name !== me.name || r.pet !== me.a)) { me.name = r.name; if (r.pet) me.a = r.pet; put('me', me); if (view === 'home') drawHome(); } }).catch(function (e) { if (e && e.say === 'sign in') { saved = ''; put('mail.' + me.k, null); } });
+  }
+
   // ---------------------------------------------------------------- start
   // came here with a friend's invite link (?t=CODE): pick a player, then straight to that table
   var want = LINK ? '' : ((/^[A-Za-z]{4}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0]).toUpperCase();
@@ -961,12 +994,12 @@
   function shareLedIfNew() { if (Object.keys(led).length && !ledT) shareLed(); }
   setInterval(function () { if (view === 'home' && me && !sheetId && document.visibilityState === 'visible') drawHome(); }, 15000);
   setBack(); layout();
-  boot2(); if (LINK === 'mom' && !SA && !get('gift', 0)) gift(); else first();
+  boot2(); acctStart(); if (LINK === 'mom' && !SA && !get('gift', 0)) gift(); else first();
   setTimeout(check, 1500);
   // the ?v= of an update has done its job. Without it, coming back later can start from the copy saved on this phone
   try { var qv = new URLSearchParams(location.search); if (qv.has('v')) { qv.delete('v'); history.replaceState(null, '', location.pathname + (qv.toString() ? '?' + qv : '')); } } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }).catch(function () {});
   // wait a moment for the part that saves pictures on this phone, then fetch them
   (function () { var went = 0, go = function () { if (!went) { went = 1; preload(); } }; if (navigator.serviceWorker && location.protocol === 'https:') { navigator.serviceWorker.ready.then(go); setTimeout(go, 1500); } else setTimeout(go, 200); })();
-  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
+  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get code6() { return mailGo.dev; }, get saved() { return saved; }, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
 })();

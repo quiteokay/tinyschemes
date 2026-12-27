@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.37'; import hashlib,glob
+V='0.38'; import hashlib,glob
 # pictures and fonts: a local working copy if there is one, otherwise the published ones next door, so a fresh clone builds
 IMG='img' if os.path.isdir('img') else '../img'; FNT=(('out/b.woff2','out/n.woff2') if os.path.isdir('out') else ('../fonts/baloo-800.woff2','../fonts/nunito.woff2'))
 ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('avatars/snd/*'))+sorted(glob.glob(IMG+'/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
@@ -29,7 +29,7 @@ Q=lambda f:open('party/'+f,encoding='utf-8').read(); pj='var PUZZLES = '+Q('puzz
 if not DEV: pj=re.sub(r'/\*T\*/.*?/\*ET\*/\n','',pj,flags=re.S)
 os.makedirs(O+'/party'); shutil.copytree('party/img',O+'/party/img'); shutil.copytree('party/tiles',O+'/party/tiles'); open(O+'/party/index.html','w',encoding='utf-8').write(Q('index.html').replace('__CSS__',Q('style.css')).replace('__JS__',pj.replace('</script','<\\/script')))
 if not DEV: h=open(O+'/tram/index.html').read(); open(O+'/tram/index.html','w').write(re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',h,flags=re.S))
-os.makedirs(O+'/trial'); open(O+'/trial/index.html','w').write('<!DOCTYPE html><meta charset="utf-8"><title>Hartford City Games</title><meta name="robots" content="noindex"><script>try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("hct.")===0)localStorage.removeItem(k)})}catch(e){}location.replace("/hartfordcitygames/anthony/")</script>')
+os.makedirs(O+'/privacy'); shutil.copy('src/pages/privacy.html',O+'/privacy/index.html'); os.makedirs(O+'/trial'); open(O+'/trial/index.html','w').write('<!DOCTYPE html><meta charset="utf-8"><title>Hartford City Games</title><meta name="robots" content="noindex"><script>try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("hct.")===0)localStorage.removeItem(k)})}catch(e){}location.replace("/hartfordcitygames/anthony/")</script>')
 json.dump({'version':V},open(O+'/version.json','w')); [json.dump({'version':V},open('dist/%s/version.json'%x,'w')) for x in ('golf','family')]
 sw="""// Pages: the saved copy at once, refreshed in the background (an update asks for ?v=, which always comes from the network). Pictures: saved copy first; their address changes when the art does.
 self.addEventListener('install',function(){self.skipWaiting()});
