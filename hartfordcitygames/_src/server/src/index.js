@@ -30,7 +30,8 @@ export class Code extends DurableObject {
   // no more than n in this many ms
   async allow(n, ms) { const now = Date.now(), all = (this.kv.get('at') || []).filter(t => now - t < ms); if (all.length >= n) return false; all.push(now); this.kv.put('at', all); if (!this.kv.get('acct')) await this.ctx.storage.setAlarm(now + DAY); return true; }
   async make() { const now = Date.now(), last = this.kv.get('code'); if (last && now - last.ts < 30000) return null; if (!(await this.allow(6, 36e5))) return null; const c = rnd(6, '0123456789'); this.kv.put('code', { h: await sha(c), ts: now, tries: 0 }); return c; }
-  async use(c) { const v = this.kv.get('code'); if (!v || Date.now() - v.ts > 6e5 || v.tries >= 5) return false; if (await sha(c) !== v.h) { v.tries++; this.kv.put('code', v); return false; } this.kv.delete('code'); return true; }
+  async use(c, keep) { const v = this.kv.get('code'); if (!v || Date.now() - v.ts > 6e5 || v.tries >= 5) return false; if (await sha(c) !== v.h) { v.tries++; this.kv.put('code', v); return false; } if (!keep) this.kv.delete('code'); return true; }
+  done() { this.kv.delete('code'); }
   owner() { return this.kv.get('acct') || null; }
   own(id) { const o = this.kv.get('acct'); if (o && o !== id) return false; this.kv.put('acct', id); return true; }
   async drop() { await this.ctx.storage.deleteAll(); }
@@ -107,10 +108,11 @@ const MINE = {
   },
   // step 2: the code. A new address saves this guest; a known one signs this phone in to the saved account
   async verify(env, b, p) {
-    const e = address(b), rec = await mailRec(env, e); if (!(await rec.use(String(b.code || '').replace(/\D/g, '')))) throw new Bad(400, 'That code isn’t right, or it’s too old');
+    const e = address(b), rec = await mailRec(env, e); if (!(await rec.use(String(b.code || '').replace(/\D/g, ''), true))) throw new Bad(400, 'That code isn’t right, or it’s too old');
     const has = await rec.owner(), old = has && await at(env.ACCOUNT, has).info();
-    if (old) { if (b.only && old.k !== b.only) throw Object.assign(new Bad(409, 'This email belongs to another player')); if (old.id === p.id) return { ...face(p), known: true }; const token = await at(env.ACCOUNT, old.id).token(); if (!p.email) await at(env.ACCOUNT, p.id).wipe(); return { ...face(old), token, known: true }; }
-    if (p.email) throw new Bad(409, 'This account already has an email'); if (!(await at(env.CODE, 'player:' + p.k).own(p.id))) throw new Bad(409, 'This player is already saved with another email'); await rec.own(p.id); return face(await at(env.ACCOUNT, p.id).save({ ...looks(b), email: e }));
+    if (old) { if (b.only && old.k !== b.only) throw new Bad(409, 'This email belongs to another player'); if (b.open && old.k !== p.k) return { ask: true }; await rec.done(); if (old.id === p.id) return { ...face(p), known: true }; const token = await at(env.ACCOUNT, old.id).token(); if (!p.email) await at(env.ACCOUNT, p.id).wipe(); return { ...face(old), token, known: true }; }
+    if (b.login) return { none: true }; // the code stays good, so the phone can go on and save with it
+    if (p.email) throw new Bad(409, 'This account already has an email'); if (!(await at(env.CODE, 'player:' + p.k).own(p.id))) throw new Bad(409, 'This player is already saved with another email'); await rec.own(p.id); await rec.done(); return face(await at(env.ACCOUNT, p.id).save({ ...looks(b), email: e }));
   },
   async profile(env, b, p) { return face(await at(env.ACCOUNT, p.id).save(looks(b))); },
   async signout(env, b, p) { if (!p.email) return { ok: true }; await at(env.ACCOUNT, p.id).forget(p.hash); return { ok: true }; },
