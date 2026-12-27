@@ -100,11 +100,14 @@ const MAIL = {
   zh: ['你的 HC Games 验证码：', '请在 Hartford City Games 中输入这个验证码，10 分钟内有效。', '没有请求过验证码？忽略这封邮件就好。'],
   ar: ['رمز HC Games تبعك: ', 'اكتب هالرمز بـ Hartford City Games. بيشتغل 10 دقايق.', 'ما طلبت رمز؟ ولا يهمك، تجاهل هالإيميل.']
 };
-async function post(env, to, code, lang) {
+async function send(env, o) {
   if (!env.RESEND_KEY) { if (env.DEV) return; throw new Bad(503, 'Emails aren’t set up yet'); }
-  const L = Object.hasOwn(MAIL, lang) ? lang : 'en', t = MAIL[L];
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Hartford City Games <games@tinyschemes.com>', to: [to], subject: t[0] + code, text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0" dir="ltr">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' }) });
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' }, body: JSON.stringify(o) });
   if (!r.ok) { console.error('mail', r.status, (await r.text()).slice(0, 300)); throw new Bad(503, 'The email couldn’t be sent. Try again later.'); }
+}
+async function post(env, to, code, lang) {
+  const L = Object.hasOwn(MAIL, lang) ? lang : 'en', t = MAIL[L];
+  await send(env, { from: 'Hartford City Games <games@tinyschemes.com>', to: [to], subject: t[0] + code, text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0" dir="ltr">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' });
 }
 const MINE = {
   me: async (env, b, p) => face(p),
@@ -120,6 +123,15 @@ const MINE = {
     if (old) { if (b.only && old.k !== b.only) throw new Bad(409, 'This email belongs to another player'); if (b.open && old.k !== p.k) return { ask: true }; await rec.done(); if (old.id === p.id) return { ...face(p), known: true }; const token = await at(env.ACCOUNT, old.id).token(); if (!p.email) await at(env.ACCOUNT, p.id).wipe(); return { ...face(old), token, known: true }; }
     if (b.login) return { none: true }; // the code stays good, so the phone can go on and save with it
     if (p.email) throw new Bad(409, 'This account already has an email'); if (!(await at(env.CODE, 'player:' + p.k).own(p.id))) throw new Bad(409, 'This player is already saved with another email'); await rec.own(p.id); await rec.done(); return face(await at(env.ACCOUNT, p.id).save({ ...looks(b), email: e }));
+  },
+  // a message from Settings to us. Plain text only, the game as an attached file. Few enough a day that sign-in codes always get through
+  async feedback(env, b, p, req) {
+    const long = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n), text = long(b.text, 3000); if (!text) throw new Bad(400, 'Write something first'); const back = b.email ? address(b) : '';
+    const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!(await at(env.CODE, 'fb:' + p.id).allow(5, 36e5)) || !env.DEV && (!(await at(env.CODE, 'fbip:' + await sha(ip)).allow(10, 36e5)) || !(await at(env.CODE, 'fball').allow(40, DAY)))) throw new Bad(429, 'Too many messages. Try again later.');
+    const name = clean(b.name) || 'Player', info = [['Player', name + ' (' + p.k + ')'], ['Reply to', back || 'not given'], ['Version', clean(b.v, 10)], ['Where', clean(b.where, 60)], ['Phone', clean(b.ua, 300)], ['Language', clean(b.lang, 5)], ['Errors', long(b.errs, 1500) || 'none']], game = typeof b.game === 'string' && b.game.length < 80000 ? b.game : '';
+    const o = { from: 'HC Games feedback <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: 'HC Games, ' + name + ': ' + clean(text.replace(/\s+/g, ' '), 60), text: text + '\n\n--\n' + info.map(x => x[0] + ': ' + x[1]).join('\n') + (game ? '\nThe game is attached.' : '') };
+    if (back) o.reply_to = back; if (game) { const by = new TextEncoder().encode(game); let s = ''; for (let i = 0; i < by.length; i += 8192) s += String.fromCharCode(...by.subarray(i, i + 8192)); o.attachments = [{ filename: 'game.json', content: btoa(s) }]; }
+    await send(env, o); return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
   },
   async profile(env, b, p) { return face(await at(env.ACCOUNT, p.id).save(looks(b))); },
   async signout(env, b, p) { if (!p.email) return { ok: true }; await at(env.ACCOUNT, p.id).forget(p.hash); return { ok: true }; },
@@ -139,7 +151,7 @@ export default {
         return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
       }
       if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
-        const what = url.pathname.slice(5), text = await req.text(); if (text.length > 2000) throw new Bad(413, 'Too long'); let b; try { b = JSON.parse(text || '{}'); } catch (e) { throw new Bad(400, 'Bad request'); }
+        const what = url.pathname.slice(5), text = await req.text(); if (text.length > (what === 'feedback' ? 90000 : 2000)) throw new Bad(413, 'Too long'); let b; try { b = JSON.parse(text || '{}'); } catch (e) { throw new Bad(400, 'Bad request'); }
         if (what === 'guest') { if (!b || !okPlayer(b.k)) throw new Bad(400, 'Bad player'); const id = rnd(16); return say({ id, token: await at(env.ACCOUNT, id).create(id, b.k) }); }
         const p = await who(env, (req.headers.get('authorization') || '').replace(/^Bearer /, ''));
         if (Object.hasOwn(MINE, what)) return say(await MINE[what](env, b || {}, p, req));
