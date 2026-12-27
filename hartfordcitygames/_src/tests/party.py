@@ -1,7 +1,7 @@
 # The shared beta games between phones. Needs the server: cd server; npx wrangler dev --port 8799 --var DEV:1. One game: python3 tests/party.py xw
 from lib import *
 import sys, time as TM
-port=serve(); br=broker(); SRV='srv=http://127.0.0.1:8799'; U=lambda w:f'http://127.0.0.1:{port}/hartfordcitygames/{w}?{RELAY}&{SRV}'; ONLY=sys.argv[1:] or ['xw','stack','says','spot']
+port=serve(); br=broker(); SRV='srv=http://127.0.0.1:8799'; U=lambda w:f'http://127.0.0.1:{port}/hartfordcitygames/{w}?{RELAY}&{SRV}'; ONLY=[x for x in sys.argv[1:] if x!='slow'] or ['xw','stack','says','spot','flap']
 def ok(n,c): print('ok  ' if c else 'FAIL',n,flush=True)
 fr=lambda m:[f for f in m.frames if '/party/' in f.url][0]
 def until(fn,s=30):
@@ -54,5 +54,16 @@ try:
         a.mouse.move(200,300); a.mouse.wheel(0,-600); a.mouse.wheel(0,-600); a.wait_for_timeout(200); a.screenshot(path='t/pd4.png'); a.wait_for_timeout(1900); f.click('#ft')
         for i in range(3,8): tap(a if i%2 else m,i); a.wait_for_timeout(350)
         ok('all found',until(lambda:f.evaluate('__q.S.phase')=='done',8)); a.wait_for_timeout(3000); a.screenshot(path='t/pd5.png'); f.click('[data-r=again]'); a.wait_for_timeout(300); f.click('[data-o=hall]'); f.click('[data-r=start]'); a.wait_for_timeout(5000); a.screenshot(path='t/pd6.png'); close(W)
+    if 'flap' in ONLY:
+        W=['anthony','mom','heidi']; f,code=table('flap',W); f.click('[data-r=bot][data-i="0"]'); until(lambda:f.evaluate('__q.S.P.length')==4); a.screenshot(path='t/pf0.png'); f.click('[data-r=start]')
+        ok('everybody flies the same course',until(lambda:all(F(n).evaluate("__q.st==='play'") for n in W)) and len({F(n).evaluate('JSON.stringify([__q.S.D.seed,__q.S.D.t0,__q.dbg().pipe(12)])') for n in W})==1)
+        a.wait_for_timeout(1500); a.screenshot(path='t/pf1.png'); F('anthony').evaluate('__q.dbg().auto()'); F('mom').evaluate('__q.dbg().auto()'); until(lambda:f.evaluate('__q.clock()>__q.S.D.t0+4000'),10)
+        ok('Heidi never taps and comes down',until(lambda:not f.evaluate("__q.S.P.find(p=>p.k==='heidi').in"),5)); a.screenshot(path='t/pf2.png'); m.screenshot(path='t/pf3.png')
+        y=[F(n).evaluate("[__q.dbg().y()]")[0] for n in ('anthony','mom')]; ok(f'Anthony and Mom are flying: {y}',all(0<v<540 for v in y) and not F('anthony').evaluate('__q.dbg().dead()'))
+        ok('Mom sees Anthony’s flaps',until(lambda:F('mom').evaluate("__q.dbg().flaps('anthony')")>3,3))
+        F('mom').evaluate('__q.dbg().auto(false)'); ok('Mom stops flapping and crashes',until(lambda:not f.evaluate("__q.S.P.find(p=>p.k==='mom').in"),6))
+        B=f.evaluate("__q.S.D.B[__q.S.P.find(p=>p.bot).k]"); ok(f'the computer crashes at pipe {B["n"]}',until(lambda:not f.evaluate("__q.S.P.find(p=>p.bot).in"),70)); a.screenshot(path='t/pf4.png')
+        F('anthony').evaluate('__q.dbg().auto(false)'); ok('Anthony comes down last and wins',until(lambda:f.evaluate('__q.S.phase')=='done',8) and f.evaluate('__q.S.win')=='anthony'); a.wait_for_timeout(2600); a.screenshot(path='t/pf5.png'); m.screenshot(path='t/pf6.png')
+        print('  ',f.evaluate("__q.S.P.map(p=>[p.k,p.w])")); ok('all agree',len({F(n).evaluate("JSON.stringify(__q.S.P.map(p=>[p.k,p.w,p.in]))") for n in W})==1); close(W)
     print('page errors',E); b.close()
 finally: br.kill()
