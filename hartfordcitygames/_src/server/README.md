@@ -11,3 +11,5 @@ The app uses it together with the public relays in `src/net.js` (see `src/net2.j
 
 Local: `npm install`, `npx wrangler dev --port 8799 --var DEV:1`, then `npm test`. Simulated phones: `python3 build.py --dev`, then `python3 t/server.py`.
 Online: Cloudflare deploys this folder whenever the repository changes.
+
+Feedback from Settings goes by email from feedback@ to games@tinyschemes.com, with the game attached (`game.json`). At most 40 a day, so sign-in codes always get through. Test: `python3 tests/feedback.py`.
