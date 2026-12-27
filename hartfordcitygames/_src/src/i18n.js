@@ -8,7 +8,7 @@ var I18N = (function () {
   'use strict';
   var PACKS = window.PACKS || (function () { try { return parent.PACKS; } catch (e) {} })() || {}, NAMES = /^(Grandma|Grandpa|Dog|Cat|Bear|Rabbit|Raccoon|Owl|Fox|Moose|Penguin|Panda|Koala|Frog)( \d+)?$/;
   var KIND = { n: '(.+?)', l: '(.+?)', d: '([-−]?\\d+)', c: '(\\S+?)', k: '(\\S+?)', j: '(.+?)', q: '(\\d (?:sets?|runs?)(?: \\+ \\d runs?)?)', w: '([\\w ]+?)', t: '(.+?)', r: '(.+?)' };
-  var lang = 'en', D = {}, P = [], B = {}, plural = null, miss = {}, mo = null, A = ['aria-label', 'alt'];
+  var lang = 'en', D = {}, P = [], B = {}, plural = null, miss = {}, mo = null, A = ['aria-label', 'alt', 'placeholder'];
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function load(l) {
     D = {}; B = {}; P = []; var J = PACKS[l] || {}; plural = window.Intl && Intl.PluralRules ? new Intl.PluralRules(l) : null;
@@ -16,6 +16,7 @@ var I18N = (function () {
       if (k.indexOf('<b>') >= 0) return void (B[k] = J[k]); if (!/\{\w\d?\}/.test(k)) return void (D[k] = J[k]); var a = [];
       P.push([new RegExp('^' + k.split(/(\{\w\d?\})/).map(function (s) { var m = /^\{((\w)\d?)\}$/.exec(s); if (!m) return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); a.push(m[1]); return KIND[m[2]]; }).join('') + '$'), a, J[k]]);
     });
+    P.forEach(function (p, i) { p.n = p[0].source.replace(/\(.*?\)+/g, '').length; p.i = i; }); P.sort(function (a, b) { return b.n - a.n || a.i - b.i; }); // the more a pattern says, the sooner it's tried
   }
   function nm(s) { var m = NAMES.exec(s); return m && own(D, m[1]) ? D[m[1]] + (m[2] || '') : s; }
   function list(s) { var a = s.replace(/ and (?=.* and )/g, ', ').split(' and '), z = a.length > 1 ? a.pop() : null, h = a.join(' and ').split(', ').map(nm).join(D['@comma']); return z === null ? h : h + D['@and'] + nm(z); }
