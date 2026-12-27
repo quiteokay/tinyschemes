@@ -275,7 +275,7 @@
   }
   function addMe(S) { if (S.seats.some(function (s) { return s.k === me.k; })) return true; if (humans(S).length >= 6) return false; if (S.seats.length >= 6) { var i = S.seats.findIndex(function (s) { return s.ai; }); if (i < 0) return false; S.seats.splice(i, 1); } S.seats.push({ k: me.k, name: me.name, ai: null, a: me.a }); return true; }
   function join(code) {
-    code = code.toUpperCase().split('.')[0]; unsit(); Net.start(me.k); var best = null, done = false, look = setInterval(function () { if (done) return clearInterval(look); if (races[code]) { done = true; clearInterval(look); clearTimeout(fail); wantDone(); Net.off('t/' + code); $('toast').classList.remove('on'); goHome(); tramOpen(code); } }, 150); // the code may belong to a race
+    code = code.toUpperCase().split('.')[0]; unsit(); Net.start(me.k); var best = null, done = false, look = setInterval(function () { if (done) return clearInterval(look); if (races[code] || parties[code]) { done = true; clearInterval(look); clearTimeout(fail); wantDone(); Net.off('t/' + code); $('toast').classList.remove('on'); goHome(); betaOpen(parties[code] ? parties[code].g : 'tram', code); } }, 150); // the code may belong to a beta game
     Net.on('t/' + code, function (S) { if (!S) return; if (G.valid(S) && (!best || (S.t0 || 0) > (best.t0 || 0))) best = S; else if (best && S.code === best.code && G.valid(S)) best = G.merge(best, S); if (best && !done) { done = true; setTimeout(go, 900); } });
     var fail = setTimeout(function () { if (!done) { done = true; wantDone(); Net.off('t/' + code); toast('No table found with the code ' + code); goHome(); } }, 12000); toast('Finding the table…', 13000);
     function go() {
@@ -359,11 +359,16 @@
       var t = races[r], ppl = t.seats.filter(function (s) { return s[0] !== me.k; }); if (!ppl.length || now - t.ts > 36e5) return;
       h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc(ppl.map(function (s) { return s[1]; }).join(' and ')) + (ppl.length > 1 ? ' want' : ' wants') + ' to play Tram Dash!</b><small>Tap to join the race</small></div><button class="btn sm" data-a="race" data-c="' + esc(r) + '">Join</button></div>';
     });
+    Object.keys(parties).forEach(function (r) { // tables of the other beta games. A crossword I'm in stays here until it's solved, like a saved game
+      var t = parties[r], play = t.phase === 'play', mineSeat = t.seats.some(function (s) { return s[0] === me.k; }), oth = t.seats.filter(function (s) { return s[0] !== me.k; }), on = oth.filter(function (s) { return s[3]; }), btn; if (!PN[t.g] || hid.indexOf(t.code) >= 0 || (!get('beta', false) && !(mineSeat && play))) return;
+      if (play ? !mineSeat && !on.length : !on.length || now - t.ts > 36e5) return; var who = on.length ? on : oth, f = who[0] || t.seats[0], nms = function (a) { return list(a.map(function (s) { return { name: s[1] }; })); }; btn = '<button class="btn sm" data-a="race" data-g="' + esc(t.g) + '" data-c="' + esc(r) + '">';
+      h += '<div class="panel note"' + (on.length ? ' style="background:#fff0c2"' : '') + '>' + av(f[0], 56) + '<div>' + (play ? '<b>' + esc(PZ[t.id] || PN[t.g]) + '</b><small>' + (t.solved ? 'Solved!' : t.pct ? 'Crossword, ' + t.pct + '% done' : 'Crossword, just started') + '</small>' + (on.length ? '<small>' + esc(nms(on)) + (on.length > 1 ? ' are' : ' is') + ' solving now</small>' : oth.length ? '<small>with ' + esc(nms(oth)) + '</small>' : '') : '<b>' + esc(nms(on)) + (on.length > 1 ? ' want' : ' wants') + ' to play ' + PN[t.g] + '!</b><small>Tap to join the table</small>') + '</div>' + btn + (play && mineSeat ? 'Continue' : 'Join') + '</button>' + (play ? '<button class="x" data-a="hide" data-c="' + esc(t.code) + '" aria-label="Hide">✕</button>' : '') + '</div>';
+    });
     paint($('cards'), h);
     var kn = mates(), pal = Object.keys(st).filter(function (k) { return kn[k]; }).sort(function (a, b) { return st[b].w - st[a].w || st[b].n - st[a].n; }).slice(0, 6);
     $('winp').classList.toggle('hid', !Object.keys(led).some(function (i) { return led[i].p.some(function (x) { return x[0] === me.k; }); }));
     paint($('stand'), pal.length > 1 ? pal.map(function (k) { return '<div>' + av(k) + '<b>' + st[k].w + '</b><span>' + esc(st[k].name) + '</span></div>'; }).join('') : '<p style="grid-column:1/4;margin:0;text-align:left;color:var(--mut)">Play a game with someone and your wins show up here.</p>');
-    $('tramt').classList.toggle('hid', !get('beta', false));
+    $('betat').classList.toggle('hid', !get('beta', false));
     $('instb').classList.toggle('hid', SA || !(IPHONE || IPAD || /Android/.test(UA)));
   }
   function list(a) { var n = a.map(function (s) { return s.name; }); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
@@ -779,10 +784,11 @@
       '<div class="row"><span>Version</span><em>v' + VERSION + '</em></div><button class="btn sec" data-a="upd" id="upd">Check for updates</button>');
   }
   // Tram Dash (beta): its own page, shown over the app. It races over our own server only, which is the referee
-  var races = {};
-  function tramOpen(code) {
-    window.TRAM = { k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART };
-    var o = $('tram'); o.innerHTML = '<iframe title="Tram Dash" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/tram/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid');
+  var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference' }, PZ = __PUZ__;
+  function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
+  function tramOpen(code, g) {
+    window.TRAM = { g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART };
+    var o = $('tram'); o.innerHTML = '<iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid');
     var f = o.firstChild; f.onload = function () { try { f.contentWindow.focus(); } catch (e) {} };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'closeGame') { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') drawHome(); } });
@@ -915,7 +921,7 @@
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
       more: function () { moreSaves = true; drawHome(); }, invite: invite, log: logSheet,
       instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
-      fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: function () { tramOpen(); }, race: function () { tramOpen(b.dataset.c); },
+      fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: function () { tramOpen(); }, race: function () { betaOpen(b.dataset.g || 'tram', b.dataset.c); }, party: function () { betaOpen(b.dataset.g); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { join(b.dataset.c); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
       codeb: function () { sheet('codes', head('Join with a code', 1) + '<p>Type the 4 letters shown on the other phone.</p><input id="cin" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em"><button class="btn" data-a="cgo">Join</button>'); },
       cgo: function () { var v = $('cin').value.trim(); if (/^[a-z]{4}$/i.test(v)) join(v); else toast('The code has 4 letters'); },
@@ -945,7 +951,8 @@
     show('home'); drawHome(); Net.start(me.k); if (wired) return; wired = true;
     Net.on('open/+', function (o, t) { if (!o) { var q = t.slice(5); if (tables[q]) { gone[q] = tables[q].ts; delete tables[q]; if (view === 'home' && !sheetId) drawHome(); } return; } if ( typeof o.code === 'string' && Array.isArray(o.seats) && o.seats.length < 7 && o.seats.every(function (s) { return Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'string'; })) { var r = t.slice(5); if (!/^[A-Z]{4}$/.test(r)) return; if (gone[r] >= o.ts) return; o.seats.forEach(function (s) { learn(s[0], s[2]); }); if (tables[r]) tables[r].rx = Date.now(); if (tables[r] && tables[r].ts > o.ts) return; o.rx = Date.now(); tables[r] = o; if (view === 'home' && !sheetId) drawHome(); } });
     Srv.on('race/+', function (o, t) { var r = t.slice(5); if (!/^[A-Z]{4}$/.test(r)) return; if (!o || !Array.isArray(o.seats) || !o.seats.every(function (s) { return Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'string'; })) delete races[r]; else { o.seats.forEach(function (s) { learn(s[0], s[2]); }); races[r] = o; } if (view === 'home' && !sheetId) drawHome(); });
-    Srv.onUp(function () { races = {}; });
+    Srv.on('party/+', function (o, t) { var r = t.slice(6); if (!/^[A-Z]{4}$/.test(r)) return; if (!o || !PN[o.g] || !Array.isArray(o.seats) || !o.seats.length || !o.seats.every(function (s) { return Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'string'; })) delete parties[r]; else { o.seats.forEach(function (s) { learn(s[0], s[2]); }); parties[r] = o; } if (view === 'home' && !sheetId) drawHome(); });
+    Srv.onUp(function () { races = {}; parties = {}; });
     Net.on('wins/+', takeLed); var once = 0; Net.onUp(function () {
       // back after a break: drop invitations that were closed in the meantime
       if (Net.up() === 1) { var t0 = Date.now(); setTimeout(function () { if (!Net.up()) return; for (var r in tables) if (tables[r].rx < t0) delete tables[r]; if (view === 'home' && !sheetId) drawHome(); }, 6000); }

@@ -9,7 +9,8 @@
     { "name": "ACCOUNT", "class_name": "Account" },
     { "name": "GROUP", "class_name": "Group" },
     { "name": "CODE", "class_name": "Code" },
-    { "name": "RACE", "class_name": "Race" }
+    { "name": "RACE", "class_name": "Race" },
+    { "name": "PARTY", "class_name": "Party" }
   ] },
-  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Account", "Group", "Code"] }, { "tag": "v2", "new_sqlite_classes": ["Race"] } ]
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Account", "Group", "Code"] }, { "tag": "v2", "new_sqlite_classes": ["Race"] }, { "tag": "v3", "new_sqlite_classes": ["Party"] } ]
 }
