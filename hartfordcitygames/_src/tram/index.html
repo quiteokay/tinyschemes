@@ -13,14 +13,14 @@
 * { box-sizing: border-box; }
 html, body { min-height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans); -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 button { font: inherit; color: inherit; }
-.wrap { max-width: 480px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
-.topline a { padding: 11px 16px 11px 0; font-size: 16px; font-weight: 700; }
-.topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
-.topline a { color: #fff; opacity: .85; text-decoration: none; }
+.wrap { max-width: 480px; margin: 0 auto; padding: calc(4px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+.topline { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; } .topline h1 { flex: 1; text-align: center; padding-left: 50px; white-space: nowrap; } .topline h1 svg { width: 30px; height: 20px; vertical-align: -1px; margin-left: 6px; } .rt { display: flex; gap: 6px; min-width: 94px; justify-content: flex-end; }
+.ib { width: 44px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 13px; background: rgba(255,255,255,.15); font-size: 17px; font-weight: 800; padding: 0; cursor: pointer; touch-action: manipulation; } .ib svg { width: 21px; height: 21px; }
+.topline a { color: #fff; text-decoration: none; }
 .tag { font: 700 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #ffe7b0; color: #7a5200; padding: 3px 7px; border-radius: 6px; }
-h1 { font: 800 30px/1.1 var(--serif); margin: 8px 0 8px; }
-.hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
-.timebar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); margin-bottom: 8px; overflow: hidden; }
+h1 { font: 800 23px/1.1 var(--serif); margin: 0; }
+.hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.timebar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); margin-bottom: 6px; overflow: hidden; }
 .timebar i { display: block; height: 100%; width: 100%; background: #8fc4a6; transition: background .3s; }
 .stage { position: relative; }
 canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none; background: #333; }
@@ -30,7 +30,7 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 .pad .up { grid-column: 2; } .pad .left { grid-column: 1; grid-row: 2; } .pad .down { grid-column: 2; grid-row: 2; } .pad .right { grid-column: 3; grid-row: 2; }
 .hint { text-align: center; font-size: 13px; opacity: .7; margin-top: 8px; }
 .touchonly { display: none; }
-@media (pointer: coarse) { .pad, .mouseonly { display: none; } .touchonly { display: inline; } .hint { font-size: 15px; opacity: .85; margin-top: 12px; } }
+@media (pointer: coarse) { .pad, .mouseonly { display: none; } .touchonly { display: inline; } .hint { font-size: 14px; opacity: .85; margin: 6px 0 0; } }
 .over { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15,30,22,.82); border-radius: 14px; padding: 18px; text-align: center; }
 .over h2 { font: 800 32px/1.1 var(--serif); margin: 0 0 8px; }
 .over p { margin: 0 0 6px; opacity: .92; }
@@ -44,22 +44,20 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 #rh span { display: flex; align-items: center; gap: 3px; background: rgba(255,255,255,.13); border-radius: 999px; padding: 3px 7px 3px 3px; font: 800 17px/1 var(--serif); }
 #rh img { width: 30px; height: 30px; border-radius: 50%; border: 2.500px solid var(--c); box-sizing: border-box; } #rh .me { background: rgba(255,231,176,.34); } #rh .out { opacity: .4; filter: grayscale(1); }
 #rh.many { gap: 3px; } #rh.many span { padding-right: 5px; gap: 2px; font-size: 15px; } #rh.many img { width: 25px; height: 25px; }
-#rc { position: fixed; inset: 108px 10px 10px; z-index: 3; max-width: 460px; margin: 0 auto; background: rgba(20,42,32,.95); place-items: safe center; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; } #rc > div { width: 100%; max-width: 340px; }
+#rc { position: fixed; inset: 96px 10px 10px; z-index: 3; max-width: 460px; margin: 0 auto; background: rgba(20,42,32,.95); place-items: safe center; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; } #rc > div { width: 100%; max-width: 340px; }
 .ppl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 4px; margin: 12px 0; } .ppl div { font-weight: 700; font-size: 14px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; } .ppl img { display: block; width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 3px; border: 3px solid var(--c); box-sizing: border-box; } .ppl .off { opacity: .45; } .ppl .add { border: 2px dashed rgba(255,255,255,.35); border-radius: 50%; width: 52px; height: 52px; margin: 0 auto; box-sizing: border-box; }
+.ppl button { position: relative; background: none; border: 0; padding: 0; font-weight: 700; font-size: 14px; line-height: 1.2; cursor: pointer; } .ppl small { display: block; font-size: 12px; opacity: .75; } .ppl i { position: absolute; right: calc(50% - 32px); top: -3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; color: #1f3a2e; font: 800 11px/21px var(--sans); }
+.cpu { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; margin: 4px 0 12px; } .cpu span { flex: 1; text-align: left; white-space: nowrap; } .cpu button { border: 0; border-radius: 11px; height: 40px; padding: 0 11px; background: rgba(255,255,255,.18); font-weight: 800; cursor: pointer; }
 .rk { text-align: left; margin: 10px 0; } .rk div { display: flex; align-items: center; gap: 10px; padding: 2px; font-weight: 700; border-top: 1px solid rgba(255,255,255,.16); } .rk div:first-child { border: 0; } .rk img { width: 34px; height: 34px; border-radius: 50%; } .rk b { margin-left: auto; font: 800 18px var(--serif); } .rk .out { opacity: .55; }
 #rc .win { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffc93c; } .code { font: 800 24px var(--serif); letter-spacing: .14em; color: #ffe7b0; } #rc .btn[disabled] { background: rgba(255,255,255,.18); color: rgba(255,255,255,.8); }
 #big { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font: 800 92px/1 var(--serif); text-shadow: 0 4px 18px rgba(0,0,0,.6); pointer-events: none; } #big small { display: block; font-size: 24px; margin-bottom: 6px; }
-.ttl { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.ttl svg { width: 34px; height: 22px; vertical-align: -2px; margin-left: 6px; }
-.snd { border: 1px solid rgba(255,255,255,.35); background: transparent; border-radius: 999px; padding: 5px 11px; font: 600 13px var(--sans); cursor: pointer; }
 #lives svg { width: 20px; height: 22px; margin-right: 3px; vertical-align: -4px; }
 #lives svg.gone { opacity: .25; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topline"><a href="/hartfordcitygames/" id="back">✕ Close</a><span class="tag">Beta</span></div>
-  <div class="ttl"><h1>Tram Dash<svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="15" rx="5" fill="#c8102e"/><rect x="1" y="3" width="32" height="7" rx="5" fill="#f3e7c9"/><rect x="5" y="5" width="6" height="4" fill="#28343c"/><rect x="14" y="5" width="6" height="4" fill="#28343c"/><rect x="23" y="5" width="6" height="4" fill="#28343c"/><circle cx="8" cy="19.5" r="2" fill="#222"/><circle cx="26" cy="19.5" r="2" fill="#222"/></svg></h1><span><button class="snd" id="pause" type="button">Pause</button> <button class="snd" id="snd" type="button">Sound on</button></span></div>
+  <div class="topline"><a href="/hartfordcitygames/" id="back" class="ib" aria-label="Close">✕</a><h1>Tram Dash<svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="15" rx="5" fill="#c8102e"/><rect x="1" y="3" width="32" height="7" rx="5" fill="#f3e7c9"/><rect x="5" y="5" width="6" height="4" fill="#28343c"/><rect x="14" y="5" width="6" height="4" fill="#28343c"/><rect x="23" y="5" width="6" height="4" fill="#28343c"/><circle cx="8" cy="19.5" r="2" fill="#222"/><circle cx="26" cy="19.5" r="2" fill="#222"/></svg></h1><span class="rt"><button class="ib" id="pause" type="button" aria-label="Pause"></button><button class="ib" id="snd" type="button" aria-label="Sound"></button></span></div>
   <div class="hud" id="hud"><span id="lives"></span><span>Level <span id="lvl">1</span> · <span id="stalls">0</span>/5 stalls</span><span>Score <span id="score">0</span></span></div>
   <div id="rh" class="hidden"></div>
   <div class="timebar"><i id="tb"></i></div>
@@ -72,7 +70,7 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
       <h2 id="oh">Get to the market!</h2>
       <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city of our trip, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
       <p id="ob" style="opacity:.8;font-size:14px"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓</span><span class="mouseonly">Use the arrow keys or the buttons below.</span> Don't fall in the river!</p>
-      <button class="btn hidden" id="race">Race together</button><br>
+      <button class="btn hidden" id="race">Race</button><br>
       <button class="btn" id="play">Play</button><br>
       <button class="btn ghost hidden" id="share">Share score</button><br>
       <button class="btn ghost hidden" id="closeg">Close</button>
@@ -84,7 +82,7 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
     <button class="down" data-d="down" aria-label="Down">▼</button>
     <button class="right" data-d="right" aria-label="Right">▶</button>
   </div>
-  <p class="hint" id="hint"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓<br></span><span class="mouseonly">Arrow keys or buttons · P to pause · </span>best: <span id="best">0</span></p>
+  <p class="hint" id="hint"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓ · </span><span class="mouseonly">Arrow keys or buttons · P to pause · </span>best: <span id="best">0</span></p>
 </div>
 <script>
 // Opened inside the app: Close goes back to it instead of loading a page
@@ -122,7 +120,8 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   // ---------- sound ----------
   var AC = null, muted = false;
   var QS = new URLSearchParams(location.search); var TRAM = parent !== window && parent.TRAM || null; muted = !!TRAM && !TRAM.snd; // as set in the app
-  function sndLabel() { $("snd").textContent = muted ? "Sound off" : "Sound on"; }
+  var IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">'; function sndLabel() { $("snd").innerHTML = IC + '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="#fff"/>' + (muted ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>') + "</svg>"; }
+  function pauseIcon(on) { $("pause").innerHTML = IC + (on ? '<path d="M8 5l11 7-11 7z" fill="#fff"/>' : '<path d="M8.500 5.500v13M15.500 5.500v13" stroke-width="3.400"/>') + "</svg>"; $("pause").setAttribute("aria-label", on ? "Resume" : "Pause"); } pauseIcon();
   sndLabel();
   $("snd").onclick = function () { muted = !muted; sndLabel(); if (!muted) { fresh(); sfx("hop"); } };
   function fresh() { try { if (AC) AC.close(); } catch (e) {} AC = null; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return AC; }
@@ -173,7 +172,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   $("best").textContent = best;
 
   function resize() {
-    var w = cv.parentElement.clientWidth, top = cv.getBoundingClientRect().top + scrollY, foot = matchMedia('(pointer: coarse)').matches ? 84 : 206; T = Math.max(24, Math.floor(Math.min(w / COLS, (innerHeight - top - foot) / (ROWS + 1.5)))); W = T * COLS; SKY = Math.round(T * 1.5); H = T * ROWS + SKY;
+    var w = cv.parentElement.clientWidth, top = cv.getBoundingClientRect().top + scrollY, foot = matchMedia('(pointer: coarse)').matches ? 36 : 200; T = Math.max(24, Math.floor(Math.min(w / COLS, (innerHeight - top - foot) / (ROWS + 1.5)))); W = T * COLS; SKY = Math.round(T * 1.5); H = T * ROWS + SKY;
     var d = devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; cv.style.height = H + "px"; cv.style.width = W + "px";
     ctx.setTransform(d, 0, 0, d, 0, 0);
   }
@@ -189,7 +188,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function laneAt(row) { for (var i = 0; i < LANES.length; i++) if (LANES[i].row === row) return LANES[i]; return null; }
 
   function resetPlayer() { var x0 = RC ? column(RC.k) : 4; p = { x: x0, row: START, hop: 0, fromX: x0, fromRow: START, face: "up" }; maxRow = START; timeLeft = TIME; }
-  function newGame() { sfx("start"); bonus = null; bonusWait = 6; $("pause").textContent = "Pause"; level = 1; speedMul = 1; score = 0; lives = 3; filled = {}; t = 0; resetPlayer(); state = "play"; $("over").classList.add("hidden"); hud(); }
+  function newGame() { sfx("start"); bonus = null; bonusWait = 6; pauseIcon(); level = 1; speedMul = 1; score = 0; lives = 3; filled = {}; t = 0; resetPlayer(); state = "play"; $("over").classList.add("hidden"); hud(); }
   var CUP = '<svg viewBox="0 0 20 22"><path d="M3 5h11v11a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#f6efe2"/><rect x="3" y="9" width="11" height="3" fill="#c8102e"/><path d="M14 8h2.5a2.5 2.5 0 0 1 0 5H14" fill="none" stroke="#f6efe2" stroke-width="2"/><ellipse cx="8.5" cy="5" rx="5.5" ry="1.6" fill="#7a1a24"/><path d="M6 3c0-1.5 1.5-1.5 1.5-3M10 3c0-1.5 1.5-1.5 1.5-3" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/></svg>';
   function hud() { var h = ""; for (var k = 0; k < 3; k++) h += CUP.replace("<svg", k < lives ? "<svg" : '<svg class="gone"'); $("lives").innerHTML = h; $("lvl").textContent = level; $("stalls").textContent = filled ? Object.keys(filled).length : 0; $("score").textContent = score; }
 
@@ -570,9 +569,9 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function pause() {
     if (RC || (state !== "play" && state !== "dead")) return; pausedFrom = state; state = "paused"; sfx("pause");
     $("oh").textContent = "Paused"; $("op").textContent = "Level " + level + " · " + TH().city + " · Score " + score; $("ob").textContent = "Take a breather. The trams will wait.";
-    $("play").textContent = "Resume"; $("share").classList.add("hidden"); $("race").classList.add("hidden"); $("over").classList.remove("hidden"); $("pause").textContent = "Resume";
+    $("play").textContent = "Resume"; $("share").classList.add("hidden"); $("race").classList.add("hidden"); $("over").classList.remove("hidden"); pauseIcon(true);
   }
-  function resume() { state = pausedFrom || "play"; pausedFrom = null; $("over").classList.add("hidden"); $("pause").textContent = "Pause"; last = performance.now(); sfx("pause"); }
+  function resume() { state = pausedFrom || "play"; pausedFrom = null; $("over").classList.add("hidden"); pauseIcon(); last = performance.now(); sfx("pause"); }
   $("closeg").onclick = function () { parent.postMessage("closeGame", location.origin); };
   $("pause").onclick = function () { if (state === "paused") resume(); else pause(); };
   document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") pause(); });
@@ -587,7 +586,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   // ================================================================ the race
   // Everyone sees the same trams because the traffic only depends on the server's clock. This phone moves its own character and says where it
   // hopped; the server decides who got a square, who goes on and who wins (server/src/race.js)
-  var canRace = !!(TRAM && TRAM.srv), RC = null, COLORS = ["#f0447a", "#3d9bdc", "#4fc47a", "#ff9f1c", "#b48be0", "#19c3c3", "#e8e8e8", "#c98a3d"], STARTS = [4, 3, 5, 2, 6, 1, 7, 0];
+  var LV = ["Easy", "Medium", "Hard"], canRace = !!(TRAM && TRAM.srv), RC = null, COLORS = ["#f0447a", "#3d9bdc", "#4fc47a", "#ff9f1c", "#b48be0", "#19c3c3", "#e8e8e8", "#c98a3d"], STARTS = [4, 3, 5, 2, 6, 1, 7, 0];
   function of(k) { return (RC.S ? RC.S.P : []).filter(function (x) { return x.k === k; })[0] || { k: k, name: "Someone", a: "dog" }; }
   function idx(k) { for (var i = 0, P = RC.S ? RC.S.P : []; i < P.length; i++) if (P[i].k === k) return i; return 0; }
   function nameOf(k) { return k === RC.k ? "You" : of(k).name; }
@@ -676,9 +675,10 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     if (r.end) h = "<h2>" + (r.end === 4001 ? "You’re racing on another device" : r.end === 4005 ? "This race is full" : "This race is over") + "</h2><button class='btn' data-r='quit'>Back</button>";
     else if (!S || r.down) { if (S && S.phase === "run") { msg("Reconnecting…"); return e.classList.add("hidden"); } h = "<h2>Connecting…</h2>" + (r.tries > 3 ? "<p>Can’t reach the race right now. Trying again.</p>" : "") + "<button class='btn ghost' data-r='quit'>Back</button>"; }
     else if (S.phase === "lobby") {
-      var on = P.filter(function (x) { return x.on; }), slots = ""; for (var i = P.length; i < 8; i++) slots += '<div><div class="add"></div></div>';
-      h = '<h2>Race to the market</h2><p style="font-size:14px">There are 5 squares between the stalls, and each can be taken once. After every level, whoever has the fewest is out. With two players, it’s best of three.</p><div class="ppl">' + P.map(function (x) { return '<div class="' + (x.on ? "" : "off") + '" style="--c:' + colorOf(x.k) + '">' + img(x) + esc(x.k === r.k ? "You" : x.name) + "</div>"; }).join("") + slots + "</div>" +
-        '<p style="font-size:14px">Race code <span class="code">' + r.room + "</span></p><button class='btn' data-r='start'" + (on.length < 2 ? " disabled>Waiting for someone to join" : ">Start the race") + "</button><br><button class='btn ghost' data-r='invite'>Send an invite</button><br><button class='btn ghost' data-r='quit' style='border:0;margin-top:4px'>Back</button>";
+      var on = P.filter(function (x) { return x.on; }), slots = ""; for (var i = P.length; i < (P.length > 4 ? 8 : 4); i++) slots += '<div><div class="add"></div></div>';
+      h = '<h2>Race to the market</h2><p style="font-size:14px">There are 5 squares between the stalls, and each can be taken once. After every level, whoever has the fewest is out. With two players, it’s best of three.</p><div class="ppl">' + P.map(function (x) { return x.bot ? '<button data-r="unbot" data-k="' + x.k + '" aria-label="Remove ' + esc(x.name) + '" style="--c:' + colorOf(x.k) + '"><i>✕</i>' + img(x) + esc(x.name) + "<small>" + LV[x.bot - 1] + "</small></button>" : '<div class="' + (x.on ? "" : "off") + '" style="--c:' + colorOf(x.k) + '">' + img(x) + esc(x.k === r.k ? "You" : x.name) + "</div>"; }).join("") + slots + "</div>" +
+        (P.length < 8 ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + "</button>"; }).join("") + "</div>" : "") +
+        '<p style="font-size:14px">Race code <span class="code">' + r.room + "</span></p><button class='btn' data-r='start'" + (on.length < 2 ? " disabled>Add someone to race" : ">Start the race") + "</button><br><button class='btn ghost' data-r='invite'>Send an invite</button><br><button class='btn ghost' data-r='quit' style='border:0;margin-top:4px'>Back</button>";
     } else if (S.phase === "gap" || S.phase === "done") {
       var out = S.res ? S.res.out : [], done = S.phase === "done", who = P.filter(function (x) { return x.in || x.out; }).sort(function (a, b) { return (b.k === S.win) - (a.k === S.win) || (b.in ? 99 : b.out) - (a.in ? 99 : a.out) || count(b.k) - count(a.k) || b.w - a.w; }), w = done && S.win ? of(S.win) : null;
       h = done ? (w ? img(w, "win") + "<h2>" + (S.win === r.k ? "You win!" : esc(w.name) + " wins!") + "</h2>" : "<h2>Nobody won this time</h2>") : "<h2>" + (out.indexOf(r.k) >= 0 ? "You’re out!" : S.res && S.res.won ? (S.res.won === r.k ? "You win this one!" : esc(nameOf(S.res.won)) + " wins this one!") : !out.length ? "It’s a tie!" : esc(list(out.map(nameOf))) + (out.length > 1 ? " are out" : " is out")) + "</h2>" + (out.length ? "" : S.duo ? "<p>" + who.map(function (x) { return esc(x.k === r.k ? "You" : x.name) + " " + (x.lw || 0); }).join(" · ") + ". First to 2 wins.</p>" : "<p>Everyone goes on.</p>");
@@ -689,7 +689,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   }
   $("rc").onclick = function (e) {
     var b = e.target.closest("[data-r]"); if (!b || b.disabled) return; var a = b.dataset.r;
-    if (a === "quit") quit(); else if (a === "start" || a === "again") say({ op: a });
+    if (a === "quit") quit(); else if (a === "start" || a === "again") say({ op: a }); else if (a === "bot") say({ op: "bot", lv: +b.dataset.i }); else if (a === "unbot") say({ op: "unbot", k: b.dataset.k });
     else if (a === "invite") { var x = "Come play Tram Dash with me! Already have HC Games on your Home Screen? Open it, tap “Join with a code” and enter " + RC.room + ".\n\nDon’t have the web app yet? Play here:\n\nhttps://tinyschemes.com/hartfordcitygames/?t=" + RC.room; if (navigator.share) navigator.share({ text: x }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(x).then(function () { b.textContent = "Copied! ✓"; }); }
   };
   if (canRace) { $("race").classList.remove("hidden"); $("play").textContent = "Play solo"; $("play").classList.add("ghost"); $("race").onclick = function () { enter(); }; }

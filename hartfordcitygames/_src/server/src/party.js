@@ -1,6 +1,7 @@
 // Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says and Spot the Difference.
 // The table is the referee: it keeps the clock, whose turn it is and who was first. Phones show it and send what their player does.
 import { DurableObject } from 'cloudflare:workers';
+import { newBot, human, aim, slip, look, rnd } from './bots.js';
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
 const MAX = 8, EMPTY = 6e5, DAY = 864e5, BURST = 220, num = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
@@ -9,9 +10,10 @@ const MAX = 8, EMPTY = 6e5, DAY = 864e5, BURST = 220, num = (x, a, b) => Number.
 const alive = S => S.P.filter(p => p.in);
 function turns(S) { for (const p of S.P) { p.in = p.on; p.hp = 2; p.w = 0; } S.D.solo = alive(S).length === 1; S.D.turn = ''; }
 function pass(S) { // the next player, or the end
-  const A = alive(S); if (!A.length || (!S.D.solo && A.length === 1)) { S.phase = 'done'; S.win = A.length ? A[0].k : ''; S.due = Date.now() + EMPTY; return false; }
+  const A = alive(S); if (!A.length || (!S.D.solo && A.length === 1) || !A.some(human)) { S.phase = 'done'; S.win = A.length ? A.sort((a, b) => b.hp - a.hp || b.w - a.w)[0].k : ''; S.due = Date.now() + EMPTY; return false; }
   const i = S.P.findIndex(p => p.k === S.D.turn); for (let n = 1; n <= S.P.length; n++) { const p = S.P[(i + n + S.P.length) % S.P.length]; if (p.in) { S.D.turn = p.k; break; } } return true;
 }
+const botTurn = S => { const p = S.P.find(x => x.k === S.D.turn); return p && p.bot || 0; }; // 1 to 3: whose turn it is, is a computer of that level
 function hurt(S, k) { const p = S.P.find(x => x.k === k); if (p && p.in && --p.hp <= 0) p.in = false; }
 
 // ---- Sachertorte Stack, in a kitchen 360 wide. The moving layer only depends on the clock, so everybody sees the same
@@ -24,7 +26,11 @@ export function drop(D, x) { // -> what happened
   D.run = 0; const l = Math.max(x, top.x), r = Math.min(x + w, top.x + w); if (r - l <= 1) return { r: 'miss', x, w };
   D.L.push({ x: l, w: r - l, k: D.turn }); return { r: 'cut', x: x < top.x ? x : top.x + w, w: w - (r - l), left: x < top.x };
 }
-const stackNext = S => { if (!pass(S)) return; S.D.t0 = Date.now() + 1300; S.D.n++; S.due = S.D.t0 + 12000; };
+const stackBot = S => { // a computer waits for the layer to come by and lets go at its best guess. The phones know when, so the layer stops in the right place
+  const D = S.D, b = botTurn(S); D.aim = null; if (!b) return; const x = Math.max(-.4 * D.L.at(-1).w, D.L.at(-1).x + aim(b - 1, D.L.length)), from = D.t0 + rnd(500, 1500); let t = from, last = layerX(D, t) - x;
+  for (; t < from + 9000; t += 8) { const d = layerX(D, t) - x; if (d === 0 || d * last < 0) break; last = d; } D.aim = { x: layerX(D, t), t }; S.due = t;
+};
+const stackNext = S => { if (!pass(S)) return; S.D.t0 = Date.now() + 1300; S.D.n++; S.due = S.D.t0 + 12000; stackBot(S); };
 const stackDrop = (S, x) => {
   const D = S.D, k = D.turn, o = drop(D, x); D.last = { ...o, k, i: D.L.length - (o.r === 'miss' ? 0 : 1) }; const p = S.P.find(q => q.k === k);
   if (o.r === 'miss') { hurt(S, k); const t = D.L[D.L.length - 1]; if (t.w < 110) { const c = t.x + t.w / 2; t.w = 110; t.x = Math.max(0, Math.min(W - 110, c - 55)); } } else if (p) p.w++; stackNext(S); // after a miss the cake gets a wider top again
@@ -32,8 +38,13 @@ const stackDrop = (S, x) => {
 
 // ---- Ankeruhr Says
 export const gap = n => Math.max(280, 660 - n * 28), FIRST = 1400;
-const saysShow = S => { const D = S.D; D.pos = 0; D.noon = D.seq.length > 1 && (D.seq.length - 1) % 5 === 0 && !D.again; D.t0 = Date.now() + FIRST + (D.noon ? 1300 : 0); D.n++; S.due = D.t0 + D.seq.length * gap(D.seq.length) + 10000; };
-const saysMiss = S => { const D = S.D; D.last = { r: 'miss', k: D.turn, want: D.seq[D.pos], n: D.n }; hurt(S, D.turn); D.again = true; if (pass(S)) { saysShow(S); D.t0 += 1500; S.due += 1500; } };
+const saysShow = (S, more = 0) => { const D = S.D; D.pos = 0; D.noon = D.seq.length > 1 && (D.seq.length - 1) % 5 === 0 && !D.again; D.t0 = Date.now() + FIRST + (D.noon ? 1300 : 0) + more; D.n++; const b = botTurn(S), end = D.t0 + D.seq.length * gap(D.seq.length); D.slip = b ? slip(b - 1, D.seq.length) : -1; S.due = end + (b ? rnd(700, 1300) : 10000); };
+const saysMiss = S => { const D = S.D; D.last = { r: 'miss', k: D.turn, want: D.seq[D.pos], n: D.n }; hurt(S, D.turn); D.again = true; if (pass(S)) saysShow(S, 1500); };
+const saysTap = (S, p, i, api) => { // -> true when the turn is over
+  const D = S.D, now = Date.now(); api.tell({ op: 'tap', k: p.k, i, n: D.n }, true); if (i !== D.seq[D.pos]) { saysMiss(S); return true; }
+  if (++D.pos < D.seq.length) { S.due = now + (p.bot ? rnd(330, 520) : 8000); api.save(); return false; }
+  p.w++; D.last = { r: 'ok', k: p.k, n: D.n }; D.again = false; D.seq.push(Math.random() * 4 | 0); if (pass(S)) saysShow(S); return true;
+};
 
 const wrote = (S, k) => Object.values(S.D.C || {}).some(c => c[1] === k); // has letters in the crossword: still theirs after they close it
 export const GAMES = {
@@ -53,43 +64,49 @@ export const GAMES = {
     }
   },
   stack: {
-    start(S) { turns(S); Object.assign(S.D, { L: [{ x: 80, w: BASE, k: '' }], run: 0, n: 0, last: null }); S.phase = 'play'; pass(S); S.D.t0 = Date.now() + 3500; S.due = S.D.t0 + 12000; },
+    bots: true,
+    start(S) { turns(S); Object.assign(S.D, { L: [{ x: 80, w: BASE, k: '' }], run: 0, n: 0, last: null }); S.phase = 'play'; pass(S); S.D.t0 = Date.now() + 3500; S.due = S.D.t0 + 12000; stackBot(S); },
     msg(S, p, m) { const D = S.D; if (S.phase !== 'play' || m.op !== 'drop' || p.k !== D.turn || m.n !== D.n || Date.now() < D.t0 - 100 || !num(m.x, -W, W)) return; stackDrop(S, m.x); return true; },
-    due(S) { if (S.phase === 'play') stackDrop(S, layerX(S.D, Date.now())); },
+    due(S) { if (S.phase === 'play') stackDrop(S, S.D.aim ? S.D.aim.x : layerX(S.D, Date.now())); },
     left(S, k) { if (S.D.turn === k || alive(S).length < 2) stackNext(S); }
   },
   says: {
-    start(S) { turns(S); Object.assign(S.D, { seq: [Math.random() * 4 | 0], n: 0, last: null, again: false }); S.phase = 'play'; pass(S); saysShow(S); S.D.t0 += 1500; S.due += 1500; },
+    bots: true,
+    start(S) { turns(S); Object.assign(S.D, { seq: [Math.random() * 4 | 0], n: 0, last: null, again: false }); S.phase = 'play'; pass(S); saysShow(S, 1500); },
     msg(S, p, m, api) {
       const D = S.D, now = Date.now(); if (S.phase !== 'play' || m.op !== 'tap' || p.k !== D.turn || m.n !== D.n || !num(m.i, 0, 3) || now < D.t0 + D.seq.length * gap(D.seq.length) - 350) return;
-      api.tell({ op: 'tap', k: p.k, i: m.i, n: D.n }, true); if (m.i !== D.seq[D.pos]) { saysMiss(S); return true; }
-      if (++D.pos < D.seq.length) { S.due = now + 8000; api.save(); return; }
-      p.w++; D.last = { r: 'ok', k: p.k, n: D.n }; D.again = false; D.seq.push(Math.random() * 4 | 0); if (pass(S)) saysShow(S); return true;
+      return saysTap(S, p, m.i, api);
     },
-    due(S) { if (S.phase === 'play') saysMiss(S); },
+    due(S, api) { const D = S.D, b = botTurn(S); if (!b) return void saysMiss(S); const i = D.seq[D.pos]; return saysTap(S, S.P.find(p => p.k === D.turn), D.pos === D.slip ? (i + 1 + (Math.random() * 3 | 0)) % 4 : i, api); },
     left(S, k) { if (S.D.turn === k || alive(S).length < 2) { S.D.again = true; if (pass(S)) saysShow(S); } }
   },
   spot: { // everybody looks at once; the first to tap a difference gets it
-    start(S, o) { const pic = ['new', 'hall', 'nut'].includes(o) ? o : 'new'; for (const p of S.P) { p.in = p.on; p.w = 0; } S.D = { pic, seed: Math.random() * 2 ** 31 | 0, n: pic === 'new' ? 8 : 7, F: {}, H: 0, t0: Date.now() + 3500 }; S.phase = 'play'; S.due = S.D.t0 + 240000; },
+    bots: true,
+    start(S, o) { const pic = ['new', 'hall', 'nut'].includes(o) ? o : 'new'; for (const p of S.P) { p.in = p.on; p.w = 0; } S.D = { pic, seed: Math.random() * 2 ** 31 | 0, n: pic === 'new' ? 8 : 7, F: {}, H: 0, t0: Date.now() + 3500 }; S.D.end = S.D.t0 + 240000; S.D.B = {}; for (const p of S.P) if (p.bot) S.D.B[p.k] = S.D.t0 + 4000 + look(p.bot - 1, 0); S.phase = 'play'; GAMES.spot.next(S); },
+    next(S) { S.due = Math.min(S.D.end, ...Object.values(S.D.B)); },
     msg(S, p, m, api) {
       const D = S.D, now = Date.now(); if (S.phase !== 'play' || now < D.t0 - 200) return;
       if (m.op === 'hint') { if (now < D.H) return; const L = []; for (let i = 0; i < D.n; i++) if (!D.F[i]) L.push(i); D.H = now + 20000; api.save(); return api.tell({ op: 'hint', i: L[Math.random() * L.length | 0], k: p.k, a: Math.random(), next: D.H }); }
       if (m.op !== 'found' || !Number.isInteger(m.i) || m.i < 0 || m.i >= D.n || D.F[m.i]) return;
-      p.in = true; D.F[m.i] = p.k; p.w++; if (Object.keys(D.F).length >= D.n) GAMES.spot.end(S); return true;
+      p.in = true; D.F[m.i] = p.k; p.w++; if (Object.keys(D.F).length >= D.n) GAMES.spot.end(S); else GAMES.spot.next(S); return true;
     },
     end(S) { const b = Math.max(...S.P.map(p => p.w)), B = S.P.filter(p => p.w === b); S.D.took = Date.now() - S.D.t0; S.phase = 'done'; S.win = b && B.length === 1 ? B[0].k : ''; S.due = Date.now() + EMPTY; },
-    due(S) { if (S.phase === 'play') GAMES.spot.end(S); }
+    due(S) {
+      const D = S.D, now = Date.now(), k = Object.keys(D.B).find(k => D.B[k] <= now + 20); if (now >= D.end - 20 || !k) return GAMES.spot.end(S); const p = S.P.find(x => x.k === k); if (!p) { delete D.B[k]; return GAMES.spot.next(S); }
+      const L = []; for (let i = 0; i < D.n; i++) if (!D.F[i]) L.push(i); D.F[L[Math.random() * L.length | 0]] = k; p.w++; if (L.length < 2) return GAMES.spot.end(S); D.B[k] = now + look(p.bot - 1, D.n - L.length + 1); GAMES.spot.next(S);
+    }
   }
 };
 
 export class Party extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; this.S = this.kv.get('S') || null; this.rate = new WeakMap(); }
+  free() { const used = this.S.P.map(x => x.c); let c = 0; while (used.includes(c)) c++; return c; } // a color nobody has
   save() { this.kv.put('S', this.S); this.ctx.storage.setAlarm(this.S.due); }
   tell(o, not) { const m = JSON.stringify(o); for (const ws of this.ctx.getWebSockets()) if (ws !== not && ws.deserializeAttachment()) try { ws.send(m); } catch (e) {} }
   push() { this.save(); this.tell({ op: 's', S: this.S, now: Date.now() }); return this.list(); }
   // home screens show tables that wait for players, and crosswords that are being solved
   async list() {
-    const S = this.S, G = GAMES[S.g], on = S.P.filter(p => p.on), seats = P => P.map(p => [p.k, p.name, p.a, p.on ? 1 : 0]);
+    const S = this.S, G = GAMES[S.g], on = S.P.filter(p => p.on && human(p)), seats = P => P.map(p => [p.k, p.name, p.a, p.on ? 1 : 0]);
     const v = S.phase === 'over' ? null : S.phase === 'lobby' ? on.length ? { g: S.g, phase: 'lobby', seats: seats(on) } : null : G.keep && S.phase === 'play' && !(S.D.solved && !on.length) ? { g: S.g, phase: 'play', id: S.D.id, pct: Math.floor(S.D.pct / 10) * 10, solved: S.D.solved ? 1 : 0, seats: seats(S.P.filter(p => !p.left || wrote(S, p.k))) } : null;
     const key = v && JSON.stringify(v); if (key === this.told) return; this.told = key; await this.env.GROUP.get(this.env.GROUP.idFromName('main')).note('party/' + S.code, v && { ...v, code: S.code, ts: Date.now() });
   }
@@ -99,7 +116,7 @@ export class Party extends DurableObject {
     if (!this.S && (u.searchParams.get('new') !== '1' || !Object.hasOwn(GAMES, g))) return no(4004, 'gone');
     if (!this.S) this.S = { code, g, phase: 'lobby', due: Date.now() + EMPTY, P: [], D: {}, win: '' };
     const S = this.S; let p = S.P.find(x => x.k === k);
-    if (!p) { if (S.P.length >= MAX) { const i = S.phase === 'lobby' ? S.P.findIndex(x => !x.on) : S.P.findIndex(x => x.left); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } const used = S.P.map(x => x.c); let c = 0; while (used.includes(c)) c++; S.P.push(p = { k, name: 'Player', a: '', c, on: false, in: false, w: 0, hp: 0 }); }
+    if (!p) { if (S.P.length >= MAX) { const i = S.phase !== 'lobby' ? S.P.findIndex(x => x.left) : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', c: this.free(), on: false, in: false, w: 0, hp: 0 }); }
     for (const ws of this.ctx.getWebSockets(k)) { ws.serializeAttachment(null); ws.close(4001, 'elsewhere'); }
     this.ctx.acceptWebSocket(server, [k]); server.serializeAttachment({ k }); this.save(); return res();
   }
@@ -109,24 +126,26 @@ export class Party extends DurableObject {
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const S = this.S; if (!m || !S) return; const p = S.P.find(x => x.k === a.k), G = GAMES[S.g]; if (!p) return;
     if (m.op === 'time') return ws.send(JSON.stringify({ op: 'time', c: m.c, now }));
     if (m.op === 'hi') { p.on = true; p.left = false; p.name = clean(m.n, 12) || p.name; p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; if (G.keep && S.phase === 'play') p.in = true; return this.push(); }
+    if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby' || !G.bots) return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < MAX && newBot(S.P, m.lv); if (b) S.P.push({ ...b, c: this.free(), hp: 0 }); } return this.push(); }
     if (m.op === 'color') { if (Number.isInteger(m.c) && m.c >= 0 && m.c < 10 && !S.P.some(x => x !== p && x.c === m.c)) p.c = m.c; return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
     if (m.op === 'start') { if (S.phase !== 'lobby') return; S.P = S.P.filter(x => x.on); S.D = {}; S.win = ''; if (G.start(S, String(m.o || '')) === false) return; return this.push(); }
     if (m.op === 'again') { if (S.phase !== 'done' && !(G.keep && S.D.solved)) return; S.P = S.P.filter(x => x.on); for (const x of S.P) { x.in = false; x.w = 0; } S.phase = 'lobby'; S.D = {}; S.win = ''; S.due = now + EMPTY; return this.push(); }
-    if (G.msg(S, p, m, { save: () => this.save(), tell: (o, others) => this.tell(o, others && ws), list: () => this.list() }) === true) return this.push();
+    if (G.msg(S, p, m, this.api(ws)) === true) return this.push();
   }
+  api(ws) { return { save: () => this.save(), tell: (o, others) => this.tell(o, others && ws), list: () => this.list() }; }
   async gone(k, left) {
     const S = this.S; if (!S) return; const p = S.P.find(x => x.k === k), G = GAMES[S.g]; if (!p) return; p.on = false;
     if (left) { p.left = true; if (S.phase === 'play' && !G.keep && p.in) { p.in = false; if (G.left) G.left(S, k); } else if (S.phase !== 'play') S.P = S.P.filter(x => x !== p); }
-    if (!S.P.some(x => x.on)) { const none = S.P.every(x => x.left); if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
+    if (!S.P.some(x => x.on && human(x))) { const none = S.P.every(x => x.left || x.bot); if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
     return this.push();
   }
   async webSocketClose(ws, code) { const a = ws.deserializeAttachment(); try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
   async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
   async alarm() {
     const S = this.S; if (!S) return; if (Date.now() < S.due - 20) return this.ctx.storage.setAlarm(S.due); const G = GAMES[S.g];
-    if (S.phase === 'play' && !G.keep) { G.due(S); return this.push(); }
-    if (S.P.some(p => p.on)) { S.due = Date.now() + (G.keep && S.phase === 'play' ? 30 * DAY : EMPTY); return this.save(); }
+    if (S.phase === 'play' && !G.keep) { if (G.due(S, this.api()) === false) return; return this.push(); }
+    if (S.P.some(p => p.on && human(p))) { S.due = Date.now() + (G.keep && S.phase === 'play' ? 30 * DAY : EMPTY); return this.save(); }
     S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll();
   }
 }
