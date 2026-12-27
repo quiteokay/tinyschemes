@@ -9,8 +9,12 @@ const MAX = 8, EMPTY = 6e5, DAY = 864e5, BURST = 220, num = (x, a, b) => Number.
 // ---- taking turns, with two chances each (Stack and Says). A player whose phone is gone runs out of time, twice, and is out
 const alive = S => S.P.filter(p => p.in);
 function turns(S) { for (const p of S.P) { p.in = p.on; p.hp = 2; p.w = 0; } S.D.solo = alive(S).length === 1; S.D.turn = ''; }
+function best(S) { const A = alive(S); S.phase = 'done'; S.D.ask = false; S.win = A.length ? A.sort((a, b) => b.hp - a.hp || b.w - a.w)[0].k : ''; S.due = Date.now() + EMPTY; }
+const only = S => S.phase === 'play' && alive(S).length > 1 && !alive(S).some(human);
+function enough(S) { const on = S.P.filter(p => p.on && human(p)); if (only(S) && on.length && on.every(p => (S.D.skip || []).includes(p.k))) best(S); } // everybody has seen enough
 function pass(S) { // the next player, or the end
-  const A = alive(S); if (!A.length || (!S.D.solo && A.length === 1) || !A.some(human)) { S.phase = 'done'; S.win = A.length ? A.sort((a, b) => b.hp - a.hp || b.w - a.w)[0].k : ''; S.due = Date.now() + EMPTY; return false; }
+  const A = alive(S); if (!A.length || (!S.D.solo && A.length === 1) ) return best(S), false;
+  if (!S.D.watch && !A.some(human)) { S.D.ask = true; S.D.skip = []; S.D.n++; S.due = Date.now() + EMPTY; return false; } // only computers left: the people decide whether to keep watching
   const i = S.P.findIndex(p => p.k === S.D.turn); for (let n = 1; n <= S.P.length; n++) { const p = S.P[(i + n + S.P.length) % S.P.length]; if (p.in) { S.D.turn = p.k; break; } } return true;
 }
 const botTurn = S => { const p = S.P.find(x => x.k === S.D.turn); return p && p.bot || 0; }; // 1 to 3: whose turn it is, is a computer of that level
@@ -64,17 +68,17 @@ export const GAMES = {
     }
   },
   stack: {
-    bots: true,
+    bots: true, turns: true, next: S => stackNext(S),
     start(S) { turns(S); Object.assign(S.D, { L: [{ x: 80, w: BASE, k: '' }], run: 0, n: 0, last: null }); S.phase = 'play'; pass(S); S.D.t0 = Date.now() + 3500; S.due = S.D.t0 + 12000; stackBot(S); },
-    msg(S, p, m) { const D = S.D; if (S.phase !== 'play' || m.op !== 'drop' || p.k !== D.turn || m.n !== D.n || Date.now() < D.t0 - 100 || !num(m.x, -W, W)) return; stackDrop(S, m.x); return true; },
+    msg(S, p, m) { const D = S.D; if (S.phase !== 'play' || D.ask || m.op !== 'drop' || p.k !== D.turn || m.n !== D.n || Date.now() < D.t0 - 100 || !num(m.x, -W, W)) return; stackDrop(S, m.x); return true; },
     due(S) { if (S.phase === 'play') stackDrop(S, S.D.aim ? S.D.aim.x : layerX(S.D, Date.now())); },
     left(S, k) { if (S.D.turn === k || alive(S).length < 2) stackNext(S); }
   },
   says: {
-    bots: true,
+    bots: true, turns: true, next: S => { S.D.again = true; if (pass(S)) saysShow(S); },
     start(S) { turns(S); Object.assign(S.D, { seq: [Math.random() * 4 | 0], n: 0, last: null, again: false }); S.phase = 'play'; pass(S); saysShow(S, 1500); },
     msg(S, p, m, api) {
-      const D = S.D, now = Date.now(); if (S.phase !== 'play' || m.op !== 'tap' || p.k !== D.turn || m.n !== D.n || !num(m.i, 0, 3) || now < D.t0 + D.seq.length * gap(D.seq.length) - 350) return;
+      const D = S.D, now = Date.now(); if (S.phase !== 'play' || D.ask || m.op !== 'tap' || p.k !== D.turn || m.n !== D.n || !num(m.i, 0, 3) || now < D.t0 + D.seq.length * gap(D.seq.length) - 350) return;
       return saysTap(S, p, m.i, api);
     },
     due(S, api) { const D = S.D, b = botTurn(S); if (!b) return void saysMiss(S); const i = D.seq[D.pos]; return saysTap(S, S.P.find(p => p.k === D.turn), D.pos === D.slip ? (i + 1 + (Math.random() * 3 | 0)) % 4 : i, api); },
@@ -131,12 +135,15 @@ export class Party extends DurableObject {
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
     if (m.op === 'start') { if (S.phase !== 'lobby') return; S.P = S.P.filter(x => x.on); S.D = {}; S.win = ''; if (G.start(S, String(m.o || '')) === false) return; return this.push(); }
     if (m.op === 'again') { if (S.phase !== 'done' && !(G.keep && S.D.solved)) return; S.P = S.P.filter(x => x.on); for (const x of S.P) { x.in = false; x.w = 0; } S.phase = 'lobby'; S.D = {}; S.win = ''; S.due = now + EMPTY; return this.push(); }
+    if (G.turns && m.op === 'watch') { if (!S.D.ask) return; S.D.ask = false; S.D.watch = true; S.D.skip = []; S.D.last = null; G.next(S); return this.push(); }
+    if (G.turns && m.op === 'skip') { if (!only(S)) return; S.D.skip = [...new Set([...(S.D.skip || []), p.k])]; enough(S); return this.push(); }
     if (G.msg(S, p, m, this.api(ws)) === true) return this.push();
   }
   api(ws) { return { save: () => this.save(), tell: (o, others) => this.tell(o, others && ws), list: () => this.list() }; }
   async gone(k, left) {
     const S = this.S; if (!S) return; const p = S.P.find(x => x.k === k), G = GAMES[S.g]; if (!p) return; p.on = false;
     if (left) { p.left = true; if (S.phase === 'play' && !G.keep && p.in) { p.in = false; if (G.left) G.left(S, k); } else if (S.phase !== 'play') S.P = S.P.filter(x => x !== p); }
+    if (G.turns) enough(S);
     if (!S.P.some(x => x.on && human(x))) { const none = S.P.every(x => x.left || x.bot); if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
     return this.push();
   }
@@ -144,7 +151,7 @@ export class Party extends DurableObject {
   async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
   async alarm() {
     const S = this.S; if (!S) return; if (Date.now() < S.due - 20) return this.ctx.storage.setAlarm(S.due); const G = GAMES[S.g];
-    if (S.phase === 'play' && !G.keep) { if (G.due(S, this.api()) === false) return; return this.push(); }
+    if (S.phase === 'play' && !G.keep) { if (S.D.ask) best(S); else if (G.due(S, this.api()) === false) return; return this.push(); }
     if (S.P.some(p => p.on && human(p))) { S.due = Date.now() + (G.keep && S.phase === 'play' ? 30 * DAY : EMPTY); return this.save(); }
     S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll();
   }

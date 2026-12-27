@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.40'; import hashlib,glob
+V='0.41'; import hashlib,glob
 # pictures and fonts: a local working copy if there is one, otherwise the published ones next door, so a fresh clone builds
 IMG='img' if os.path.isdir('img') else '../img'; FNT=(('out/b.woff2','out/n.woff2') if os.path.isdir('out') else ('../fonts/baloo-800.woff2','../fonts/nunito.woff2'))
 ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('avatars/snd/*'))+sorted(glob.glob(IMG+'/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
@@ -7,7 +7,7 @@ R=lambda f:open('src/'+f).read()
 app=R('app.js').replace('__PUZ__',json.dumps({p['id']:p['t'] for p in json.load(open('party/puzzles.json',encoding='utf-8'))},ensure_ascii=False))
 if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
 strip=lambda s,n:s.replace("if (typeof module !== 'undefined') module.exports = %s;\n"%n,'')
-js=strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+R('net2.js')+R('i18n.js')+app.replace('__VER__',V).replace('__ART__',ART)
+js=strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+R('net2.js')+'var PACKS=window.PACKS='+json.dumps({l:json.load(open('src/lang/%s.json'%l,encoding='utf-8')) for l in ('de','es','zh','ar')},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';\n'+R('i18n.js')+app.replace('__VER__',V).replace('__ART__',ART)
 g=re.search(r"gear: '(.*?)'",app).group(1); p=re.search(r"pause: '(.*?)'",app).group(1)
 O='dist/hartfordcitygames'; shutil.rmtree('dist',ignore_errors=True); os.makedirs(O+'/fonts')
 shutil.copytree(IMG,O+'/img'); shutil.copytree('avatars/snd',O+'/snd'); shutil.copy(FNT[0],O+'/fonts/baloo-800.woff2'); shutil.copy(FNT[1],O+'/fonts/nunito.woff2')
@@ -23,9 +23,9 @@ for me,title,desc in P:
     # the earlier addresses, /golf and /family, keep working
     for old in ('golf','family'):
         o='dist/%s/'%old+s; os.makedirs(o,exist_ok=True); open(o+'index.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>%s</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><script>var q=new URLSearchParams(location.search);q.delete("v");q=q.toString();location.replace("%s"+(q?"?"+q:""))</script><meta http-equiv="refresh" content="1;url=%s"></head><body style="background:#2b7d50;color:#fff;font:18px sans-serif;padding:40px"><a style="color:#fff" href="%s">Hartford City Games has moved here</a></body></html>'%(title,title,desc,base,base,base))
-shutil.copytree('tram',O+'/tram') # beta: Tram Dash, opened by the app
+shutil.copytree('tram',O+'/tram'); h=open(O+'/tram/index.html',encoding='utf-8').read(); open(O+'/tram/index.html','w',encoding='utf-8').write(h.replace('__I18N__',R('i18n.js').replace('</','<\\/'))) # beta: Tram Dash, opened by the app
 # beta: the crossword, Sachertorte Stack, Ankeruhr Says and Spot the Difference share one page
-Q=lambda f:open('party/'+f,encoding='utf-8').read(); pj='var PUZZLES = '+Q('puzzles.json')+';\n'+''.join(Q(f) for f in ('core.js','xw.js','stack.js','says.js','scene.js','spot.js','boot.js'))
+Q=lambda f:open('party/'+f,encoding='utf-8').read(); pj='var PUZZLES = '+Q('puzzles.json')+';\n'+R('i18n.js')+''.join(Q(f) for f in ('core.js','xw.js','stack.js','says.js','scene.js','spot.js','boot.js'))
 if not DEV: pj=re.sub(r'/\*T\*/.*?/\*ET\*/\n','',pj,flags=re.S)
 os.makedirs(O+'/party'); shutil.copytree('party/img',O+'/party/img'); shutil.copytree('party/tiles',O+'/party/tiles'); open(O+'/party/index.html','w',encoding='utf-8').write(Q('index.html').replace('__CSS__',Q('style.css')).replace('__JS__',pj.replace('</script','<\\/script')))
 if not DEV: h=open(O+'/tram/index.html').read(); open(O+'/tram/index.html','w').write(re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',h,flags=re.S))

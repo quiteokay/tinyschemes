@@ -44,6 +44,8 @@ export class Race extends DurableObject {
     if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby') return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < RULES.players && newBot(S.P, m.lv); if (b) S.P.push({ ...b, out: 0 }); } return this.push(); }
     if (m.op === 'start') return S.phase === 'lobby' || S.phase === 'done' ? this.start() : undefined;
     if (m.op === 'again') { if (S.phase !== 'done') return; this.lobby(); return this.push(); }
+    if (m.op === 'watch') { if (!S.ask) return; S.ask = false; S.watch = true; S.skip = []; S.due = now + 1500; return this.push(); }
+    if (m.op === 'skip') { if (!['run', 'gap'].includes(S.phase) || !this.bots()) return; S.skip = [...new Set([...(S.skip || []), p.k])]; this.enough(); return this.push(); }
     if (S.phase !== 'run' || !p.in || now < S.t0 - 250 || m.lv !== S.lv) return;
     if (m.op === 'm') { // a hop: at most one row at a time
       if (!Number.isFinite(m.x) || !Number.isFinite(m.t) || !Number.isInteger(m.r) || m.r < 1 || m.r > 10 || m.x < -1 || m.x > COLS || Math.abs(m.r - a.r) > 1) return;
@@ -68,7 +70,7 @@ export class Race extends DurableObject {
     }
     this.run();
   }
-  lobby() { const S = this.S; S.phase = 'lobby'; S.P = S.P.filter(p => p.on); for (const p of S.P) { p.in = false; p.out = 0; p.w = 0; p.lw = 0; } S.sq = {}; S.lv = 0; S.win = ''; S.res = null; S.due = Date.now() + RULES.empty; }
+  lobby() { const S = this.S; S.phase = 'lobby'; S.P = S.P.filter(p => p.on); for (const p of S.P) { p.in = false; p.out = 0; p.w = 0; p.lw = 0; } S.sq = {}; S.lv = 0; S.win = ''; S.res = null; S.ask = S.watch = false; S.skip = []; S.due = Date.now() + RULES.empty; }
   async start() { this.lobby(); const S = this.S; if (S.P.length < 2) return this.push(); for (const p of S.P) p.in = true; S.dry = 0; S.duo = S.P.length === 2; this.level(1); return this.push(); }
   level(n) { const S = this.S, now = Date.now(); S.phase = 'run'; S.lv = n; S.sq = {}; S.res = null; S.t0 = now + RULES.ready; S.due = S.t0 + RULES.level; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) { a.r = 10; ws.serializeAttachment(a); } } this.B = {}; this.run(); }
   end() {
@@ -76,13 +78,19 @@ export class Race extends DurableObject {
     if (S.duo && r.out.length === 1 && S.P.every(p => !p.in || p.on)) { const w = S.P.find(p => p.k === r.left[0]); w.lw++; won = w.k; if (w.lw < 2) { r.left.push(r.out[0]); r.out = []; } }
     for (const p of S.P) if (r.out.includes(p.k)) { p.in = false; p.out = S.lv; }
     S.res = { out: r.out, tie: r.tie, won, sq: S.sq }; S.phase = 'gap'; S.due = Date.now() + RULES.gap;
-    if (r.left.length > 1 && !S.P.some(p => p.in && human(p))) { const w = S.P.filter(p => p.in).sort((a, b) => b.w - a.w)[0]; return this.finish(w.k); } // only computers left: nobody wants to wait for that
     if (r.left.length < 2 || S.dry >= 3) this.finish(r.left.length === 1 ? r.left[0] : ''); // three levels in a row without a single square: nobody is playing
+    else this.only();
   }
-  finish(win) { const S = this.S; S.phase = 'done'; S.win = win; S.due = Date.now() + RULES.empty; }
+  // only computers left: the people decide whether to keep watching. One who wants to is enough; it ends when everybody has had enough
+  bots() { const A = this.S.P.filter(p => p.in); return A.length > 1 && !A.some(human); }
+  only() { const S = this.S; if (S.phase === 'gap' && !S.watch && this.bots()) { S.ask = true; S.skip = []; S.due = Date.now() + RULES.empty; } }
+  best() { this.finish(this.S.P.filter(p => p.in).sort((a, b) => b.w - a.w)[0].k); }
+  enough() { const S = this.S, on = S.P.filter(p => p.on && human(p)); if ((S.phase === 'run' || S.phase === 'gap') && this.bots() && on.length && on.every(p => (S.skip || []).includes(p.k))) this.best(); }
+  finish(win) { const S = this.S; S.ask = false; S.phase = 'done'; S.win = win; S.due = Date.now() + RULES.empty; }
   async gone(k, left) {
     const S = this.S; if (!S) return; const p = S.P.find(x => x.k === k); if (!p) return; p.on = false;
-    if (left) { p.left = true; if (p.in && (S.phase === 'run' || S.phase === 'gap')) { p.in = false; p.out = S.lv; const act = S.P.filter(x => x.in); if (act.length < 2 || !act.some(human)) { S.res = { out: [k], tie: false, sq: S.sq }; this.finish(act.length ? act.sort((a, b) => b.w - a.w)[0].k : ''); } } else if (S.phase === 'lobby' || S.phase === 'done') S.P = S.P.filter(x => x !== p); }
+    if (left) { p.left = true; if (p.in && (S.phase === 'run' || S.phase === 'gap')) { p.in = false; p.out = S.lv; const act = S.P.filter(x => x.in); if (act.length < 2 || !act.some(human) && !S.P.some(x => x.on && human(x))) { S.res = { out: [k], tie: false, sq: S.sq }; this.finish(act.length ? act.sort((a, b) => b.w - a.w)[0].k : ''); } else this.only(); } else if (S.phase === 'lobby' || S.phase === 'done') S.P = S.P.filter(x => x !== p); }
+    this.enough();
     if (!S.P.some(x => x.on && human(x)) && S.phase !== 'run' && S.phase !== 'gap') S.due = Math.min(S.due, Date.now() + (S.P.every(x => x.left || x.bot) ? 0 : RULES.empty));
     return this.push();
   }
@@ -90,7 +98,7 @@ export class Race extends DurableObject {
   async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
   async alarm() {
     const S = this.S; if (!S) return; if (Date.now() < S.due - 20) return this.ctx.storage.setAlarm(S.due);
-    if (S.phase === 'run') this.end(); else if (S.phase === 'gap') this.level(S.lv + 1);
+    if (S.phase === 'run') this.end(); else if (S.phase === 'gap') if (S.ask) this.best(); else this.level(S.lv + 1);
     else if (S.P.some(p => p.on && human(p))) S.due = Date.now() + RULES.empty;
     else { S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll(); }
     return this.push();

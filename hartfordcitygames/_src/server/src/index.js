@@ -93,10 +93,17 @@ const at = (ns, name) => ns.get(ns.idFromName(name));
 async function who(env, token) { const m = /^([a-z0-9]{16})\.([a-z0-9]{40})$/.exec(token || ''); if (!m) throw new Bad(401, 'sign in'); const p = await at(env.ACCOUNT, m[1]).check(m[2]); if (!p) throw new Bad(401, 'sign in'); return p; }
 const face = p => ({ id: p.id, k: p.k, name: p.name || '', pet: p.pet || '', email: p.email || '' }), mailRec = async (env, e) => at(env.CODE, 'mail:' + await sha(e)), looks = b => ({ name: clean(b.name) || 'Player', pet: /^[a-z]{2,10}$/.test(b.pet || '') ? b.pet : '' });
 const address = b => { const e = String(b.email || '').trim().toLowerCase(); if (!mailOk(e)) throw new Bad(400, 'That email address doesn’t look right'); return e; };
-async function post(env, to, code, de) {
+const MAIL = {
+  en: ['Your HC Games code: ', 'Type this code into Hartford City Games. It works for 10 minutes.', 'Didn’t ask for a code? Just ignore this email.'],
+  de: ['Dein Code für HC Games: ', 'Gib diesen Code in Hartford City Games ein. Er gilt 10 Minuten.', 'Du hast keinen Code angefordert? Dann ignoriere diese E-Mail einfach.'],
+  es: ['Tu código de HC Games: ', 'Escribe este código en Hartford City Games. Funciona durante 10 minutos.', '¿No pediste un código? Ignora este correo.'],
+  zh: ['你的 HC Games 验证码：', '请在 Hartford City Games 中输入这个验证码，10 分钟内有效。', '没有请求过验证码？忽略这封邮件就好。'],
+  ar: ['رمز HC Games تبعك: ', 'اكتب هالرمز بـ Hartford City Games. بيشتغل 10 دقايق.', 'ما طلبت رمز؟ ولا يهمك، تجاهل هالإيميل.']
+};
+async function post(env, to, code, lang) {
   if (!env.RESEND_KEY) { if (env.DEV) return; throw new Bad(503, 'Emails aren’t set up yet'); }
-  const t = de ? ['Dein Code für HC Games: ' + code, 'Gib diesen Code in Hartford City Games ein. Er gilt 10 Minuten.', 'Du hast keinen Code angefordert? Dann ignoriere diese E-Mail einfach.'] : ['Your HC Games code: ' + code, 'Type this code into Hartford City Games. It works for 10 minutes.', 'Didn’t ask for a code? Just ignore this email.'];
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Hartford City Games <games@tinyschemes.com>', to: [to], subject: t[0], text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' }) });
+  const L = Object.hasOwn(MAIL, lang) ? lang : 'en', t = MAIL[L];
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Hartford City Games <games@tinyschemes.com>', to: [to], subject: t[0] + code, text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0" dir="ltr">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' }) });
   if (!r.ok) { console.error('mail', r.status, (await r.text()).slice(0, 300)); throw new Bad(503, 'The email couldn’t be sent. Try again later.'); }
 }
 const MINE = {
@@ -104,7 +111,7 @@ const MINE = {
   // step 1: send a code. The answer is the same whether or not the address is known
   async mail(env, b, p, req) {
     const e = address(b), ip = req.headers.get('cf-connecting-ip') || 'local'; if (!env.DEV && !(await at(env.CODE, 'ip:' + await sha(ip)).allow(15, 36e5)) || !(await at(env.CODE, 'by:' + p.id).allow(8, 36e5))) throw new Bad(429, 'Too many codes. Try again in an hour.');
-    const c = await (await mailRec(env, e)).make(); if (!c) throw new Bad(429, 'A code was just sent. Wait a moment, then try again.'); await post(env, e, c, b.lang === 'de'); return env.DEV && !env.RESEND_KEY ? { ok: true, code: c } : { ok: true };
+    const c = await (await mailRec(env, e)).make(); if (!c) throw new Bad(429, 'A code was just sent. Wait a moment, then try again.'); await post(env, e, c, String(b.lang)); return env.DEV && !env.RESEND_KEY ? { ok: true, code: c } : { ok: true };
   },
   // step 2: the code. A new address saves this guest; a known one signs this phone in to the saved account
   async verify(env, b, p) {
