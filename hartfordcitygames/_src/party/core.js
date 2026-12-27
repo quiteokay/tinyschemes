@@ -5,7 +5,7 @@ var COLORS = ['#d3275f', '#1d63c4', '#1c8446', '#b85c00', '#7738bd', '#0a7f89', 
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 function of(k) { return (S ? S.P : []).filter(function (p) { return p.k === k; })[0] || { k: k, name: 'Someone', a: 'dog', c: 7 }; }
 function nm(k) { return k === ME ? 'You' : of(k).name; }
-function col(k) { return COLORS[of(k).c % 10]; }
+function col(k) { return G && G.hue && G.hue(k) || COLORS[of(k).c % 10]; }
 function pic(a) { return '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
 function face(p, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : '') + 'src="' + pic(p.a) + '" style="--c:' + col(p.k) + '">'; }
 var ims = {}; function im(a) { if (!ims[a]) { ims[a] = new Image(); ims[a].src = pic(a); } return ims[a]; }
@@ -48,7 +48,7 @@ function heard(m) {
   if (m.op !== 's') { if (S && G) G.msg(m); return; }
   var prev = S; if (N.rtt > 1e8) N.off = m.now - performance.now(); var back = N.down; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; S = m.S; if (!G) { G = Games[S.g]; $('ttl').textContent = G.name; gear(); }
   st = S.phase; if (st !== 'lobby' && (!prev || prev.phase === 'lobby' || (prev.phase === 'done' && st === 'play'))) G.begin(); if (st !== 'lobby') G.state(prev, back);
-  if (prev && prev.phase === 'play' && st === 'done') { if (S.win === ME || (!S.win && S.P.length === 1)) { sfx('win'); confetti(); } else sfx('got'); N.showAt = Date.now() + (G.linger || 0); setTimeout(panel, G.linger || 0); }
+  if (prev && prev.phase === 'play' && st === 'done') { if (G.won ? G.won() : S.win === ME || (!S.win && S.P.length === 1)) { sfx('win'); confetti(); } else sfx('got'); N.showAt = Date.now() + (G.linger || 0); setTimeout(panel, G.linger || 0); }
   chips(); panel();
 }
 function gear() { if (!G.gear) return; $('snd').setAttribute('aria-label', 'Settings'); $('snd').innerHTML = GEAR; }
@@ -63,9 +63,10 @@ function panel() {
   if (!S) return show('<h2>Connecting…</h2>' + (N.tries > 3 ? '<p>Can’t reach the table right now. Trying again.</p>' : '') + back); if (N.down) { toast('Reconnecting…', 2500); if (st === 'play') return; }
   if (st === 'lobby') {
     var on = S.P.filter(function (p) { return p.on; }); opt = opt || keep('opt.' + S.g, '');
-    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p><div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + face(p) + esc(nm(p.k)) + '</div>'; }).join('') + '</div>' + (G.bots && S.P.length < 8 ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start">' + (on.length < 2 ? 'Start alone' : 'Start') + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code">' + N.room + '</span></p>' + back);
+    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + face(p) + esc(nm(p.k)) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < 8 ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code">' + N.room + '</span></p>' + back);
   }
   if (st === 'done' && Date.now() >= (N.showAt || 0) - 30) {
+    if (G.over) return show(G.over(back));
     var P = S.P.slice().sort(function (a, b) { return (b.k === S.win) - (a.k === S.win) || b.w - a.w; }), w = S.win && of(S.win), solo = S.P.length === 1;
     return show((w ? face(w, 'win') : '') + '<h2>' + (w ? S.win === ME ? 'You win!' : esc(w.name) + ' wins!' : solo ? 'Well done!' : 'It’s a tie!') + '</h2>' + (G.result ? '<p>' + G.result() + '</p>' : '') + (solo ? '' : '<div class="rk">' + P.map(function (p) { return '<div>' + face(p) + '<span>' + esc(nm(p.k)) + '</span><b>' + G.score(p) + '</b></div>'; }).join('') + '</div>') + '<button class="btn" data-r="again">Play again</button>' + back);
   }
