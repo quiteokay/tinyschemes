@@ -32,6 +32,8 @@ A={
  'spot':ant(f'<path d="M322 262L384 340" stroke="{K}" stroke-width="42" stroke-linecap="round"/><path d="M326 268L382 338" stroke="#d62e67" stroke-width="20" stroke-linecap="round"/><circle cx="271" cy="205" r="76" fill="#dff1fb" stroke="{K}" stroke-width="18"/><circle cx="271" cy="205" r="46" fill="{K}"/><circle cx="255" cy="188" r="13" fill="#fff"/>'),
  # the spy
  'cafe':ant(f'<path d="M112 92L124 6Q160 -22 200 0Q240 -22 276 6L288 92Z" fill="#33363c" {W}/><path d="M114 74Q200 50 286 74L290 104Q200 76 110 104Z" fill="#d62e67"/><path d="M34 122Q200 48 366 122Q300 140 200 118T34 122Z" fill="#33363c" {W}/><path d="M74 178H182Q184 236 132 238Q82 238 74 178ZM218 178H326Q318 238 268 238Q216 236 218 178Z" fill="{K}"/><path d="M180 188Q200 178 220 188" stroke="{K}" stroke-width="13" fill="none"/><path d="M94 190L122 190M238 190L266 190" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".8"/>',eyes=''),
+ # a painter's beret for Doodle Post (draw-doodle.py has the same)
+ 'doodle':ant(f'<path d="M70 124Q64 30 196 22Q330 24 326 118Q312 96 200 90T70 124Z" fill="#d62e67" {W}/><path d="M204 24q2 -26 22 -32" fill="none" stroke="%s" stroke-width="14" stroke-linecap="round"/><path d="M112 86Q150 50 212 46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".45"/>'%K),
  # rain hat for the harbor
  'harbor':ant(f'<path d="M96 104Q92 -8 200 -8T304 104Z" fill="#ffc93c" {W}/><path d="M200 -4V84M146 6Q128 40 130 92M254 6Q272 40 270 92" stroke="#d99a16" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M30 146Q70 84 200 84T370 146Q300 118 200 118T30 146Z" fill="#ffc93c" {W}/>'),
  # goggles and a snorkel for Splash Brigade
@@ -49,7 +51,7 @@ for k,b in A.items(): open('ants/%s.svg'%k,'w').write(svg(b))
 w=ant(behind='<path d="M340 262L398 232L388 168" fill="none" stroke="%s" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'%K)
 open('pair.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 84"><path d="M78 40Q180 -8 282 40" fill="none" stroke="#1d1d1f" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 10"/><path d="M180 33c-15 -9 -14 -24 -5 -24q4 0 5 5q1 -5 5 -5c9 0 10 15 -5 24z" fill="#d62e67" stroke="#fbf1dd" stroke-width="7" paint-order="stroke"/><g transform="translate(6 14) scale(.16)">'+w+'</g><g transform="translate(354 14) scale(-.16 .16)">'+w+'</g></svg>')
 # where Tiny stands in each card (360 x 360): center, feet, size, tilt
-P={'golf':(68,352,.27,-6),'shanghai':(104,138,.27,-7),'tram':(62,350,.25,-5),'xw':(180,213,.155,0),'stack':(64,350,.27,-6),'says':(296,352,.26,7),'spot':(294,122,.25,8),'cafe':(298,350,.27,7),'flap':(285,212,.27,-8),'harbor':(62,350,.29,-6),'splash':(64,350,.27,-6),'lane':(62,350,.29,-6)}
+P={'golf':(68,352,.27,-6),'shanghai':(104,138,.27,-7),'tram':(62,350,.25,-5),'xw':(180,213,.155,0),'stack':(64,350,.27,-6),'says':(296,352,.26,7),'spot':(294,122,.25,8),'cafe':(298,350,.27,7),'flap':(285,212,.27,-8),'harbor':(62,350,.29,-6),'splash':(64,350,.27,-6),'lane':(62,350,.29,-6),'doodle':(66,350,.27,-6)}
 T={'golf':'../../img/tile-golf.webp','shanghai':'../../img/tile-shanghai.webp','tram':'../tram/tile.webp','xw':'tile-xw.webp'}
 for k,(x,y,s,r) in P.items():
     im=Image.open(T.get(k,'../party/tiles/%s.webp'%k)).convert('RGB'); n=2; im=im.resize((720,720),Image.LANCZOS)
