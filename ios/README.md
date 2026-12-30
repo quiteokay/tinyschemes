@@ -38,7 +38,7 @@ A new game needs four more things: its server module in the list in `tools/bundl
 
 ## How app and games talk
 
-`tools/bridge.js` runs in every page before the games do. The page sends small messages (`state`, `result`, `share`, `toast`, …), the app calls `TINYAPP.go('new' | 'join' | 'home' | 'hide' | 'report' | …)`. The games' half is at the end of `hartfordcitygames/_src/src/app.js`, the app's in `Games.swift` and `Shelf.swift`.
+`tools/bridge.js` runs in every page before the games do. The page sends small messages (`state`, `result`, `share`, `toast`, …), the app calls `IOSAPP.go('new' | 'join' | 'home' | 'hide' | 'report' | …)`. The games' half is at the end of `hartfordcitygames/_src/src/app.js`, the app's in `Games.swift` and `Shelf.swift`.
 
 ## Messages: "It's your turn"
 

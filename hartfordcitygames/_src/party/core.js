@@ -62,7 +62,7 @@ var TINY = window.TINY, HD = /^(<h2>[^]*?<\/h2>(?:<p>[^]*?<\/p>)?)/; // the publ
 function ant(c) { return TINY ? '<img class="' + c + '" alt="" src="/app/ants/' + (S ? S.g : TR.g) + '.svg">' : ''; }
 function champ(p) { return TINY ? '<div class="duo">' + face(p, 'win') + ant('chant') + '</div>' : face(p, 'win'); }
 if (TINY) addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'me') send({ op: 'hi', n: TR.name, a: TR.a, v: 1 }); });
-function show(h) { if (window.TINYAPP) setTimeout(TINYAPP.tell, 0); var e = $('panel'); if (!h) { shown = ''; e.classList.add('hid'); return; } if (h !== shown) { $('toast').classList.remove('on'); var o = e.querySelector('.pick.sc'), y = o ? o.scrollTop : 0; shown = h; var rm = TINY && (!S || N.end || st === 'lobby'); e.classList.toggle('room', !!rm); e.innerHTML = rm ? '<div>' + ant('ant') + h.replace(HD, '$1<div class="card">') + '</div></div>' : '<div class="card">' + h + '</div>'; o = e.querySelector('.pick.sc'); if (o) o.scrollTop = y; } e.classList.remove('hid'); }
+function show(h) { if (window.IOSAPP) setTimeout(IOSAPP.tell, 0); var e = $('panel'); if (!h) { shown = ''; e.classList.add('hid'); return; } if (h !== shown) { $('toast').classList.remove('on'); var o = e.querySelector('.pick.sc'), y = o ? o.scrollTop : 0; shown = h; var rm = TINY && (!S || N.end || st === 'lobby'); e.classList.toggle('room', !!rm); e.innerHTML = rm ? '<div>' + ant('ant') + h.replace(HD, '$1<div class="card">') + '</div></div>' : '<div class="card">' + h + '</div>'; o = e.querySelector('.pick.sc'); if (o) o.scrollTop = y; } e.classList.remove('hid'); }
 function panel() {
   var back = '<button class="btn pl" data-r="quit">Back</button>';
   if (N.end) return show('<h2>' + (N.end === 4001 ? 'You’re playing on another device' : N.end === 4005 ? 'This table is full' : N.end === 4006 ? 'Someone you’ve hidden is at this table' : 'This table is closed') + '</h2><button class="btn" data-r="quit">Back</button>');
@@ -92,11 +92,11 @@ var last = 0; (function loop(t) { var dt = Math.min(.1, (t - last) / 1000); last
 // ---- inside the iPhone app (see the end of src/app.js)
 function appRoom() { return { g: TR.g, code: TR.local ? '' : N.room, play: st !== 'lobby' && !!S && !N.end, gear: true, set: !!(G && G.gear), sound: sound, people: S ? S.P.filter(function (p) { return !p.bot && p.k !== ME; }).map(function (p) { return { k: p.k, name: p.name, a: pic(p.a).replace(/^.*av-(\w+)\.webp.*$/, '$1') }; }) : [] }; }
 function appQuit() { quit(); }
-function appGear() { $('snd').onclick(); TINYAPP.tell(); }
+function appGear() { $('snd').onclick(); IOSAPP.tell(); }
 function appSleep() { if (TR.local || !N.ws || N.end || !G || !(G.stay || G.keep || st === 'lobby' || st === 'done')) return; var w = N.ws; N.ws = null; w.onclose = null; N.down = true; try { w.close(); } catch (e) {} } // connects again when the app comes back
 function appResult(prev) { // a game has just ended here
-  if (!window.TINYAPP || !prev || !S) return; var xw = S.g === 'xw' && prev.phase === 'play' && S.D.solved && !prev.D.solved; if (!xw && !(prev.phase === 'play' && st === 'done')) return; var p = of(ME), D = S.D; if (!xw && !p.in && !p.w && !p.t && S.win !== ME) return;
-  TINYAPP.post({ t: 'result', id: N.room + '.' + Date.now(), g: S.g, won: xw || (G.won ? !!G.won() : S.win === ME), alone: S.P.filter(function (q) { return !q.bot; }).length < 2, score: S.g === 'stack' ? D.L.length - 1 : S.g === 'says' ? D.seq.length - 1 : p.w || 0, hard: S.P.some(function (q) { return q.bot === 3; }) });
+  if (!window.IOSAPP || !prev || !S) return; var xw = S.g === 'xw' && prev.phase === 'play' && S.D.solved && !prev.D.solved; if (!xw && !(prev.phase === 'play' && st === 'done')) return; var p = of(ME), D = S.D; if (!xw && !p.in && !p.w && !p.t && S.win !== ME) return;
+  IOSAPP.post({ t: 'result', id: N.room + '.' + Date.now(), g: S.g, won: xw || (G.won ? !!G.won() : S.win === ME), alone: S.P.filter(function (q) { return !q.bot; }).length < 2, score: S.g === 'stack' ? D.L.length - 1 : S.g === 'says' ? D.seq.length - 1 : p.w || 0, hard: S.P.some(function (q) { return q.bot === 3; }) });
 }
 // "3, 2, 1" before a game that starts for everybody at once
 var bigWas = ''; function count(t0, text) { var n = Math.ceil((t0 - clock()) / 1000), h = n > 0 && n < 4 ? (text ? '<small>' + text + '</small>' : '') + n : ''; if (h !== bigWas) { bigWas = h; $('big').innerHTML = h; if (h) sfx('tick'); } return n > 0; }

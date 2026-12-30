@@ -4,7 +4,7 @@
   var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena', kim: 'Kim' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'], tiny: ['Tiny', 'easy', 'Tiny'], schemer: ['Schemer', 'hard', 'Schemer'] };
   // the public app at tinyschemes.com: the same games without the family. build.py makes it from this file, with public/texts.json and public/style.css
   var PUB = !!window.TINY, FPET = { mom: 'rabbit', anthony: 'bear', heidi: 'fox', satia: 'cat', ayman: 'owl', lena: 'raccoon', kim: 'moose', gma: 'tiny', gpa: 'schemer' };
-  var APP = window.TINYAPP || null; // the iPhone app (ios/): it has a start screen of its own, see the end of this file
+  var IOS = window.IOSAPP || null; // the iPhone app (ios/): it has a start screen of its own, see the end of this file
   function betaOn() { return PUB || get('beta', false); }
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
@@ -23,7 +23,7 @@
   ['table', 'table.sh'].forEach(function (k) { var S = get(k, null); if (S && G.valid(S) && S.phase !== 'lobby' && S.phase !== 'done') put('g.' + S.code, { t: Date.now(), S: S }); if (S) put(k, null); });
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   // language: the phone's own unless picked in Settings. Text size: 0, 1 or 2
-  I18N.set(APP && APP.lang || get('lang', '') || I18N.phone());
+  I18N.set(IOS && IOS.lang || get('lang', '') || I18N.phone());
   function sizes() { var z = get('size', 0), s = document.documentElement.style; s.setProperty('--f', [1, 1.16, 1.32][z]); s.setProperty('--ft', [1, 1.12, 1.24][z]); document.body.classList.toggle('big', z > 0); }
   sizes();
   // table color, only on this phone: [name, background, title shadow]
@@ -46,7 +46,7 @@
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; if (sheetId === 'inst') install(); });
   addEventListener('appinstalled', function () { offer = null; if (sheetId === 'inst') closeSheet(); toast('Installed! Open HC Games from your Home Screen', 6000); });
   function instGo() { var o = offer; if (!o) return install(); offer = null; o.prompt(); if (o.userChoice) o.userChoice.then(function (q) { if (q.outcome !== 'accepted' && sheetId === 'inst') install(); }); }
-  var SA = !!APP || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var SA = !!IOS || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null) || guest(), led = get('ledger', {}), vol = get('vol', get('sound', true) ? 2 : 0), sound = vol > 0;
   if (!LINK && Names.rude(me.name)) { me.name = any(CUTE); put('me', me); } // picked before there was a filter
   var tap = window.PointerEvent ? 'click' : 'click';
@@ -174,7 +174,7 @@
     I18N.flush();
     var h = window.innerHeight, w = window.innerWidth, rs = document.documentElement.style;
     rs.setProperty('--appH', h + 'px');
-    if (SA && !APP && (IPHONE || IPAD)) { rs.setProperty('--drop', '14px'); if (IPHONE && w < h && Math.max(screen.width, screen.height) - h > 30) rs.setProperty('--sab', '0px'); else rs.removeProperty('--sab'); }
+    if (SA && !IOS && (IPHONE || IPAD)) { rs.setProperty('--drop', '14px'); if (IPHONE && w < h && Math.max(screen.width, screen.height) - h > 30) rs.setProperty('--sab', '0px'); else rs.removeProperty('--sab'); }
     document.body.classList.toggle('shv', !!T && view === 'table' && isSh(T)); var wide = w > h * 1.25 && h < 620; document.body.classList.toggle('wide', wide);
     if (!T || view !== 'table') return;
     var cs = getComputedStyle($('app')), H = h - parseFloat(cs.paddingTop) - ((+document.documentElement.style.getPropertyValue('--ft') || 1) - 1) * (wide ? 60 : 130), W = Math.min(w, wide ? 940 : 560), n = Math.max(1, T.seats.length - 1), sab = parseFloat(getComputedStyle($('mine')).paddingBottom) || 12;
@@ -204,7 +204,7 @@
   }
   // translate a message, then show card names like K♠ as small cards in the suit's color
   function rich(t) { return esc(I18N.t(t)).replace(/(10|[2-9AJQK])([♠♥♦♣])\uFE0E?/g, function (_, k, s) { var n = '♠♥♦♣'.indexOf(s); return '<i class="cn s' + n + '" role="img" aria-label="' + k + ' of ' + ['spades', 'hearts', 'diamonds', 'clubs'][n] + '">' + k + '<i class="su' + n + '"></i></i>'; }).replace(/(<i class="cn[^>]*>[^<]*<i[^>]*><\/i><\/i>)([?!.,”“]+)/g, '<span class="nw1">$1$2</span>'); }
-  var tt; function toast(m, ms) { if (APP && view === 'home' && !appWin()) APP.post({ t: 'toast', m: I18N.t(m), ms: ms || 2600 }); $('toast').innerHTML = rich(m); placeToast(); $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 2600); }
+  var tt; function toast(m, ms) { if (IOS && view === 'home' && !appWin()) IOS.post({ t: 'toast', m: I18N.t(m), ms: ms || 2600 }); $('toast').innerHTML = rich(m); placeToast(); $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 2600); }
   // At the Shanghai table: on the free part of the table, so it doesn't hide the other players. With a full table: on the recent moves.
   function placeToast() {
     var t = $('toast'), st = t.style, p = document.querySelector('#mid .ptb'); st.top = st.left = st.maxWidth = ''; t.classList.remove('tny'); t.classList.toggle('tb', !!T && view === 'table' && !sheetId);
@@ -272,7 +272,7 @@
   function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
   function newTable(game) {
     game = CFG[game] ? game : 'golf';
-    if (tut) endTut(); unsit(); var S = (game === 'shanghai' ? Shanghai : Golf).lobby(code4() + '.' + Date.now().toString(36), me.k, me.name), mate = get(game === 'golf' ? 'mates' : 'mates.sh', game === 'golf' ? ['gma'] : ['gma', 'gpa']); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); if (APP) S[newTable.alone ? 'alone' : 'priv'] = 1; if (game === 'shanghai') S.meta.wait = { s: get('mayi', 5), ts: Date.now() };
+    if (tut) endTut(); unsit(); var S = (game === 'shanghai' ? Shanghai : Golf).lobby(code4() + '.' + Date.now().toString(36), me.k, me.name), mate = get(game === 'golf' ? 'mates' : 'mates.sh', game === 'golf' ? ['gma'] : ['gma', 'gpa']); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); if (IOS) S[newTable.alone ? 'alone' : 'priv'] = 1; if (game === 'shanghai') S.meta.wait = { s: get('mayi', 5), ts: Date.now() };
     mate.forEach(function (k) { k = k.split(':'); addBot(S, k[0], k[1]); }); show('lobby'); sit(S);
   }
   function edit(fn) { var S = G.clone(T); if (fn(S) === false) return; S.n++; set(S, true); }
@@ -392,9 +392,9 @@
     var S = T, hum = humans(S), full = S.seats.length >= 6;
     paint($('seats'), S.seats.map(function (s, i) { var off = !s.ai && away(s.k); return '<div class="seat">' + av(s.k, 50) + '<div class="nm">' + esc(fullName(s.k, s.name)) + '<small>' + (s.k === me.k ? 'You' : s.ai ? (s.ai === 'easy' ? 'Computer, easy' : 'Computer, hard') : off ? 'Joined, not here right now' : vers[s.k] && newer(VERSION, vers[s.k]) ? 'Needs an update: Settings, Check for updates' : 'Here!') + '</small></div>' + (s.k === me.k ? PUB ? '<button class="chg" data-a="name">Change</button>' : '' : '<button class="x" data-a="unseat" data-i="' + i + '" aria-label="Remove ' + esc(s.name) + '">✕</button>') + '</div>'; }).join(''));
     var has = function (k) { return S.seats.some(function (s) { return s.k === k; }); }; $('adde').classList.toggle('hid', has('gma')); $('addh').classList.toggle('hid', has('gpa')); $('adde').disabled = $('addh').disabled = $('adda').disabled = full; $('code').textContent = room();
-    if (APP) $('wait').parentNode.classList.toggle('hid', !!S.alone); var b = $('go'); b.disabled = S.seats.length < 2; b.textContent = S.seats.length < 2 ? 'Add someone to play with' : cfg().go;
+    if (IOS) $('wait').parentNode.classList.toggle('hid', !!S.alone); var b = $('go'); b.disabled = S.seats.length < 2; b.textContent = S.seats.length < 2 ? 'Add someone to play with' : cfg().go;
     $('lname').textContent = cfg().name; if (PUB && $('lant').dataset.g !== gid(S)) { $('lant').dataset.g = gid(S); $('lant').src = ant(gid(S)); } paint($('learn'), get(cfg().tut, false) ? '' : '<div class="panel note">' + av('gma', 52) + '<div><b>New to ' + cfg().name + '?</b><small>Grandma teaches you in 2 minutes</small></div><button class="btn sm" data-a="tut" data-g="' + gid(S) + '">Learn</button><button class="x" data-a="tutno" aria-label="No thanks">✕</button></div>');
-    $('wait').textContent = offline ? 'No connection right now, so nobody can see this table. Trying again…' : hum.length > 1 ? 'Everyone here? Any of you can start.' : APP ? 'Send an invite, or tell them this code.' : PUB || FAM[me.k] ? 'Family sees your table when they open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
+    $('wait').textContent = offline ? 'No connection right now, so nobody can see this table. Trying again…' : hum.length > 1 ? 'Everyone here? Any of you can start.' : IOS ? 'Send an invite, or tell them this code.' : PUB || FAM[me.k] ? 'Family sees your table when they open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
   }
 
   // ---------------------------------------------------------------- the table
@@ -786,7 +786,7 @@
     var at = T && view !== 'home' ? gid(T) : '';
     sheet('set', head('Settings') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<div class="row cr1"><span>Sound effects<small>Off when your phone is on silent</small></span></div><div class="tabs vols">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, k) { return '<button data-a="snd" data-k="' + k + '" class="' + (k === vol ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
       '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
-      (APP ? '' : '<div class="row lgs"><span>Language</span><div class="tabs" translate="no">' + Object.keys(I18N.ALL).map(function (l) { return '<button data-a="lang" data-k="' + l + '" lang="' + l + '" class="' + (I18N.lang === l ? 'on' : '') + '">' + I18N.ALL[l] + '</button>'; }).join('') + '</div></div>') +
+      (IOS ? '' : '<div class="row lgs"><span>Language</span><div class="tabs" translate="no">' + Object.keys(I18N.ALL).map(function (l) { return '<button data-a="lang" data-k="' + l + '" lang="' + l + '" class="' + (I18N.lang === l ? 'on' : '') + '">' + I18N.ALL[l] + '</button>'; }).join('') + '</div></div>') +
       (FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your player<small>Name and animal</small></span><em>' + esc(me.name) + ' ›</em></button>') +
       (saved ? '<button class="row" data-a="acct"><span>Your account<small class="nt">' + esc(saved) + '</small></span><em>›</em></button>' : canMail ? '<button class="row" data-a="save"><span>Save your account<small>Keep your wins, play on any device</small></span><em>›</em></button>' + (T && view !== 'home' ? '' : '<button class="row" data-a="login"><span>Have an account? Log in</span><em>›</em></button>') : '') +
       fold('look', 'Table and cards', '<div class="row cr1"><span>Table color</span><em>' + COLS[curCol()][0] + '</em></div><div class="cols">' + Object.keys(COLS).map(function (k) { return '<button data-a="col" data-k="' + k + '" class="' + (k === curCol() ? 'on' : '') + '" aria-label="' + COLS[k][0] + '" style="background:' + COLS[k][1] + '"></button>'; }).join('') + '</div>' +
@@ -803,7 +803,7 @@
   var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Flappy Flock', harbor: 'Harbor & Hearth' }, PZ = __PUZ__;
   function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
   function tramOpen(code, g) {
-    var loc = APP && APP.local && (tramOpen.alone || code && APP.local.has(code)); window.TRAM = { local: loc ? APP.local.open : null, alone: !!tramOpen.alone, friends: !!tramOpen.friends, priv: !!APP, g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART, lang: I18N.lang };
+    var loc = IOS && IOS.local && (tramOpen.alone || code && IOS.local.has(code)); window.TRAM = { local: loc ? IOS.local.open : null, alone: !!tramOpen.alone, friends: !!tramOpen.friends, priv: !!IOS, g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART, lang: I18N.lang };
     var o = $('tram'); o.innerHTML = '<div class="opn"><b>Connecting…</b><button class="btn sec" data-a="closeg">Back</button></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid');
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
     var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) w.remove(); try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
@@ -883,7 +883,7 @@
     if (on && Srv.ready()) Srv.ask('pass').then(function (r) { if (sheetId === 'inst') history.replaceState(null, '', location.pathname + location.search + '&h=' + r.pass); }).catch(function () {}); } // the pass makes it the same player there, not a stranger with the same name
   function newer(a, b) { var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
   function check(manual) {
-    if (APP) return; // the App Store brings updates
+    if (IOS) return; // the App Store brings updates
     if (manual) $('upd').textContent = 'Checking…';
     fetch('/hartfordcitygames/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (!newer(j.version, VERSION)) { if (manual && $('upd')) $('upd').textContent = 'You have the latest version ✓'; return; }
@@ -1069,10 +1069,10 @@
   (function () { var went = 0, go = function () { if (!went) { went = 1; preload(); } }; if (navigator.serviceWorker && location.protocol === 'https:') { navigator.serviceWorker.ready.then(go); setTimeout(go, 1500); } else setTimeout(go, 200); })();
   // ---------------------------------------------------------------- inside the iPhone app (ios/). Its own start screen opens the games here with go(), and hears what is going on through post()
   function appWin() { var f = $('tram').classList.contains('hid') ? null : $('tram').lastChild; return f && f.contentWindow || null; }
-  function appTell() { if (!APP || appTell.t) return; appTell.t = setTimeout(function () { appTell.t = 0; if (!me) return; var s = appState(), j = JSON.stringify(s); if (j !== appTell.was) { appTell.was = j; APP.post(s); } }, 40); }
+  function appTell() { if (!IOS || appTell.t) return; appTell.t = setTimeout(function () { appTell.t = 0; if (!me) return; var s = appState(), j = JSON.stringify(s); if (j !== appTell.was) { appTell.was = j; IOS.post(s); } }, 40); }
   function appResult(S) { // a finished card game, for Game Center and the scores in the app
-    if (!APP || S.tut) return; var i = S.seats.findIndex(function (s) { return s.k === me.k; }); if (i < 0) return; var P = S.seats.map(function (_, j) { return G.total(S, j); });
-    APP.post({ t: 'result', id: S.code + '#' + S.g, g: gid(S), won: P[i] === Math.min.apply(null, P), alone: humans(S).length < 2, score: P[i], hard: S.seats.some(function (s) { return s.ai === 'hard'; }) });
+    if (!IOS || S.tut) return; var i = S.seats.findIndex(function (s) { return s.k === me.k; }); if (i < 0) return; var P = S.seats.map(function (_, j) { return G.total(S, j); });
+    IOS.post({ t: 'result', id: S.code + '#' + S.g, g: gid(S), won: P[i] === Math.min.apply(null, P), alone: humans(S).length < 2, score: P[i], hard: S.seats.some(function (s) { return s.ai === 'hard'; }) });
   }
   function appFace(k, n, ai) { return { k: k, name: n, a: pic(k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), ai: ai ? 1 : 0 }; }
   function appState() {
@@ -1084,16 +1084,16 @@
     var at = R || (T ? { g: gid(T), code: T.alone || T.tut ? '' : room(), people: T.seats.filter(function (s) { return !s.ai && s.k !== me.k && !T.tut; }).map(function (s) { return appFace(s.k, s.name); }), play: T.phase !== 'lobby' } : null);
     return { t: 'state', me: appFace(me.k, me.name), picked: !!get('picked', 0), email: saved || '', canMail: canMail, offline: offline, lang: I18N.lang, at: view === 'home' && !w ? sheetId ? 'sheet' : 'home' : 'game', bg: w ? R && R.play ? '#17707a' : '#fbf1dd' : view === 'table' ? COLS[curCol()][1] : '#fbf1dd', game: view === 'home' && !w ? null : at, cards: L.sort(function (a, b) { return b.turn - a.turn || b.ts - a.ts; }).slice(0, 12) };
   }
-  if (APP) {
-    APP.tell = appTell; APP.pets = PETS.concat(Object.keys(TINYS));
-    if (APP.local) APP.local.boot(function (r, o) { if (o) { o.local = 1; parties[r] = o; } else delete parties[r]; if (view === 'home') drawHome(); });
+  if (IOS) {
+    IOS.tell = appTell; IOS.pets = PETS.concat(Object.keys(TINYS));
+    if (IOS.local) IOS.local.boot(function (r, o) { if (o) { o.local = 1; parties[r] = o; } else delete parties[r]; if (view === 'home') drawHome(); });
     // what the app can ask for. Answers 'ok' or what went wrong
-    APP.go = function (a, o) {
+    IOS.go = function (a, o) {
       o = o || {}; var say = function (p) { return p.then(function () { return 'ok'; }, function (e) { return I18N.t(e && e.say || 'Try again'); }); }, away = function () { closeGame(); closeSheet(); if (T && T.phase === 'lobby') leaveLobby(); if (view !== 'home') goHome(); };
       if (a === 'new') { away(); if (CFG[o.g]) { put('last', o.g); newTable.alone = !!o.alone; newTable(o.g); } else { tramOpen.alone = !!o.alone; tramOpen.friends = !o.alone; tramOpen('', o.g === 'tram' ? '' : o.g); tramOpen.alone = tramOpen.friends = false; } }
       else if (a === 'join') { away(); join(String(o.code || '')); }
       else if (a === 'card') { away(); if (o.room) tramOpen(o.room, o.g); else if (o.join) join(o.join); else resume(o.id); }
-      else if (a === 'drop') { if (o.room && APP.local && APP.local.has(o.room)) APP.local.drop(o.room); var s = get('g.' + o.id, null), S = s && s.S; put('hidden', get('hidden', []).concat(o.id).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + o.id, null); drawHome(); }
+      else if (a === 'drop') { if (o.room && IOS.local && IOS.local.has(o.room)) IOS.local.drop(o.room); var s = get('g.' + o.id, null), S = s && s.S; put('hidden', get('hidden', []).concat(o.id).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + o.id, null); drawHome(); }
       else if (a === 'home') { var w = appWin(); if (w && w.appQuit) w.appQuit(); else if (w) closeGame(); else away(); }
       else if (a === 'gear') { w = appWin(); if (w && w.appGear) w.appGear(); }
       else if (a === 'set') { away(); settings(); }
@@ -1104,7 +1104,7 @@
       else if (a === 'push') return say(Srv.ask('push', { t: o.token, dev: !!o.dev, on: o.on !== false }));
       else if (a === 'hide') return say(Srv.ask('hide', { k: o.k, on: o.on !== false }));
       else if (a === 'report') return say(Srv.ask('report', { k: o.k, name: o.name, why: o.why, text: o.text, code: o.code, g: o.g, me: me.name }));
-      else if (a === 'erase') return say(Srv.ask('delete')).then(function (r) { if (r === 'ok') { try { localStorage.clear(); } catch (e) {} APP.post({ t: 'erased' }); location.reload(); } return r; });
+      else if (a === 'erase') return say(Srv.ask('delete')).then(function (r) { if (r === 'ok') { try { localStorage.clear(); } catch (e) {} IOS.post({ t: 'erased' }); location.reload(); } return r; });
       return 'ok';
     };
     appTell();

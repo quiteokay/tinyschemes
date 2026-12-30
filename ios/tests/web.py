@@ -16,7 +16,7 @@ def ok(n, c, x=''):
     global bad; bad += not c; print('ok  ' if c else 'FAIL', n, '' if c else x, flush=True)
 def state(m): return m.evaluate("(__got||[]).filter(o=>o.t==='state').pop()")
 def got(m, t): return m.evaluate("t=>(__got||[]).filter(o=>o.t===t)", t)
-def go(m, what, **o): return m.evaluate("([a,o])=>TINYAPP.go(a,o)", [what, o])
+def go(m, what, **o): return m.evaluate("([a,o])=>IOSAPP.go(a,o)", [what, o])
 def till(m, js, ms=8000): m.wait_for_function(js, timeout=ms)
 def shot(m, n):
     if SHOTS: m.screenshot(path=SHOTS + '/' + n + '.png')
@@ -72,7 +72,7 @@ try:
             ok('report', go(a, 'report', k=q[0]['k'], name='Ben', why='clue', text='test', code=code, g='cafe') == 'ok'); go(a, 'sleep'); a.wait_for_timeout(300); ok('in the background the line is closed', h.evaluate("__q.S.P.filter(p=>p.name==='Ann')[0].on") is False and a.evaluate('__g.Srv.up()') == 0); go(a, 'wake'); f.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_function('__g.Srv.up()==1'); h.wait_for_function("__q.S.P.filter(p=>p.name==='Ann')[0].on"); ok('and opens again', True)
             ok('hide', go(a, 'hide', k=q[0]['k']) == 'ok'); go(a, 'home'); go(c, 'home'); a.wait_for_timeout(300); go(a, 'new', g='golf'); a.wait_for_timeout(600); code = state(a)['game']['code']; go(c, 'join', code=code); c.wait_for_timeout(1500); ok('hidden players stay out', c.evaluate('__g.view') == 'home' and state(a)['game']['people'] == []); ok('and are told only that there is nothing', any('Finding' in x['m'] for x in got(c, 'toast')))
             go(a, 'home'); a.wait_for_timeout(200); go(c, 'new', g='golf'); c.wait_for_timeout(600); go(a, 'join', code=state(c)['game']['code']); a.wait_for_timeout(700); ok('whoever hid them is told why', any('hidden' in x['m'] for x in got(a, 'toast')), got(a, 'toast'))
-            c.evaluate("void TINYAPP.go('erase')"); c.wait_for_timeout(1500); ok('erase everything: a new player', state(c)['me']['name'] != 'Ben' and len(got(c, 'boot')) == 1 and got(c, 'boot')[0]['empty'], state(c)['me'])
+            c.evaluate("void IOSAPP.go('erase')"); c.wait_for_timeout(1500); ok('erase everything: a new player', state(c)['me']['name'] != 'Ben' and len(got(c, 'boot')) == 1 and got(c, 'boot')[0]['empty'], state(c)['me'])
         if want('small'):  # the smallest iPhone, under the app's own bar
             m = phone('small', w=375, h=603, offline=True)
             for g in ('golf', 'shanghai'): go(m, 'new', g=g, alone=True); m.wait_for_timeout(200); m.click('#go'); m.wait_for_timeout(700); shot(m, 'small-' + g); ok(g + ' fits a small iPhone', m.evaluate("(()=>{var r=document.querySelector('#mine').getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>0})()")); go(m, 'home')

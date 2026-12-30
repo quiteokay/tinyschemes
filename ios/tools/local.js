@@ -2,7 +2,7 @@
 // So Tiny is always there, also without internet. Made by ios/tools/bundle.py, from hartfordcitygames/_src/server/src
 (function () {
   'use strict';
-  var A = window.TINYAPP; if (!A || window !== window.top) return;
+  var A = window.IOSAPP; if (!A || window !== window.top) return;
   var KEY = 'golf.l.', note = function () {}, all = {}, copy = function (v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); };
   function read(id) { try { return JSON.parse(localStorage.getItem(KEY + id)) || {}; } catch (e) { return {}; } }
   function write(id, o) { try { if (o) localStorage.setItem(KEY + id, JSON.stringify(o)); else localStorage.removeItem(KEY + id); } catch (e) {} }

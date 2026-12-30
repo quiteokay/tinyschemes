@@ -45,7 +45,7 @@ final class Games: NSObject {
     func go(_ what: String, _ o: [String: Any] = [:]) async -> String {
         for _ in 0..<200 where !ready { try? await Task.sleep(nanoseconds: 50_000_000) }
         do {
-            return try await view.callAsyncJavaScript("return await TINYAPP.go(a, o)", arguments: ["a": what, "o": o], in: nil, contentWorld: .page) as? String ?? "ok"
+            return try await view.callAsyncJavaScript("return await IOSAPP.go(a, o)", arguments: ["a": what, "o": o], in: nil, contentWorld: .page) as? String ?? "ok"
         } catch {
             print("TinySchemes:", what, error)
             return tr("Try again")
