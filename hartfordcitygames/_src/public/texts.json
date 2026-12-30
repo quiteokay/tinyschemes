@@ -86,5 +86,53 @@
   "es": "Esquiva los tranvías y los Škodas, cruza el Moldava saltando sobre hielo, cisnes y botes, y llena los 5 espacios entre los puestos del mercado navideño. Cada nivel pasa a la siguiente ciudad, de Praga a Múnich. ¡Atrapa el trdelník que flota en el río y gana puntos extra!",
   "zh": "躲开电车和斯柯达汽车，踩着浮冰、天鹅和小船跳过伏尔塔瓦河，填满圣诞市场摊位之间的 5 个空位。每一关都会来到下一座城市，从布拉格到慕尼黑。抓住河上漂来的肉桂卷，可以得奖励分！",
   "ar": "ابعد عن الترامات وسيارات السكودا، ونط فوق نهر الفلتافا على قطع التلج والبجع والقوارب، وعبّي الـ 5 فراغات بين أكشاك سوق الميلاد. كل مرحلة بمدينة جديدة، من براغ لميونخ. والقط الـ trdelník اللي عايم بالنهر لتاخد نقاط زيادة!"
+ },
+ {
+  "old": "",
+  "new": "Making giant distances a little tinier.",
+  "de": "Macht große Entfernungen ein bisschen kleiner.",
+  "es": "Hacemos las grandes distancias un poquito más chiquitas.",
+  "zh": "让遥远的距离，变小一点点。",
+  "ar": "منخلّي المسافات الكبيرة أصغر شوي."
+ },
+ {
+  "old": "",
+  "new": "Keep in touch. Keep it fun.",
+  "de": "In Kontakt bleiben. Spaß haben.",
+  "es": "Sigamos en contacto. Sigamos jugando.",
+  "zh": "常联系，常开心。",
+  "ar": "خلّينا على تواصل. وخلّيها حلوة."
+ },
+ {
+  "old": "",
+  "new": "Got 4 letters from someone? Type them here.",
+  "de": "Hat dir jemand 4 Buchstaben geschickt? Tipp sie hier ein.",
+  "es": "¿Alguien te dio 4 letras? Escríbelas aquí.",
+  "zh": "有人发给你 4 个字母？在这里输入。",
+  "ar": "حدا بعتلك 4 أحرف؟ اكتبهن هون."
+ },
+ {
+  "old": "",
+  "new": "Pick a game",
+  "de": "Such dir ein Spiel aus",
+  "es": "Elige un juego",
+  "zh": "选个游戏",
+  "ar": "اختار لعبة"
+ },
+ {
+  "old": "",
+  "new": "Play on your own, or with people anywhere.",
+  "de": "Allein oder mit anderen, egal wo sie sind.",
+  "es": "Juega por tu cuenta o con gente de cualquier lugar.",
+  "zh": "自己玩，或者和任何地方的人一起玩。",
+  "ar": "العب لحالك، أو مع ناس وين ما كانوا."
+ },
+ {
+  "old": "",
+  "new": "Change",
+  "de": "Ändern",
+  "es": "Cambiar",
+  "zh": "更改",
+  "ar": "تغيير"
  }
 ]

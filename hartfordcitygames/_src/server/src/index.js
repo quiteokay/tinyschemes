@@ -106,7 +106,7 @@ async function send(env, o) {
   if (!r.ok) { console.error('mail', r.status, (await r.text()).slice(0, 300)); throw new Bad(503, 'The email couldn’t be sent. Try again later.'); }
 }
 // the public app at tinyschemes.com has its own name
-const titled = (b, s) => b.app === 'tiny' ? s.replace(/HC Games|Hartford City Games/g, 'Tiny Schemes') : s;
+const titled = (b, s) => b.app === 'tiny' ? s.replace(/HC Games|Hartford City Games/g, 'TinySchemes') : s;
 async function post(env, to, code, b) {
   const lang = String(b.lang), L = Object.hasOwn(MAIL, lang) ? lang : 'en', t = MAIL[L].map(s => titled(b, s));
   await send(env, { from: titled(b, 'Hartford City Games') + ' <games@tinyschemes.com>', to: [to], subject: t[0] + code, text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0" dir="ltr">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' });

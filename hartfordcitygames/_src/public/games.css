@@ -1,0 +1,29 @@
+/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
+html:root{--bg:#17707a}
+.btn,.over .btn{display:block;width:100%;min-width:0;min-height:56px;padding:6px 14px;border:0;border-radius:18px;background:#d62e67;color:#fff;font:800 19px/1.2 Nun,system-ui,sans-serif;box-shadow:0 4px 0 #a3204c;margin-top:12px;cursor:pointer}
+.btn:active,.over .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3204c}
+.btn.sec,.over .btn.ghost{background:#fff;color:#27343b;border:2px solid #eadcbf;box-shadow:0 4px 0 #eadcbf}
+.btn.pl,.over .btn.ghost[data-r=quit],#closeg.btn.ghost{background:none;border:0;box-shadow:none;color:#5b6a71;min-height:46px;margin-top:6px;font-size:17px}
+.btn:disabled,#rc .btn[disabled]{background:#e6dcc6;color:#756b57;box-shadow:none}
+.over>div>br{display:none}.over .btn.hidden{display:none!important}
+.card,.over>div{background:#fff;color:#27343b;border-radius:24px;box-shadow:0 4px 0 #eadcbf;padding:18px;width:100%;max-width:440px}
+#panel,.over{background:rgba(11,52,58,.72)}
+.over p{color:#5b6a71;opacity:1}
+/* the waiting room */
+#panel.room,.over.room,.intro #over{position:fixed;inset:0;max-width:none;border-radius:0;background:#fbf1dd;z-index:20;padding:14px 16px 24px;overflow-y:auto;place-items:safe center}
+.room>div,.intro #over>div{background:none;box-shadow:none;padding:0;width:100%;max-width:440px!important;color:#27343b;text-align:center}
+.room h2,.intro #over h2,.intro #over .hd{font:800 36px/1.1 Baloo,Nun,sans-serif;margin:0 0 6px}.room>div>p{color:#5b6a71;font-weight:700;margin:0 8px 14px;opacity:1}
+.ant{display:block;width:112px;height:112px;margin:-8px auto 0}.duo{position:relative;width:max-content;margin:0 auto 6px}.duo .win{display:block;margin:0}.chant{position:absolute;width:70px;height:70px;inset-inline-end:-46px;bottom:-9px}
+.room .pick button{border-color:#eadcbf;box-shadow:none}.room .pick .on{border-color:#d62e67}.room .tabs{background:#fbf1dd}
+.room .cpu button,.over .cpu button{background:#fbf1dd;color:#27343b;box-shadow:0 2px 0 #eadcbf}
+.ppl small,.over .ppl small{opacity:1;color:#5b6a71}.ppl i{background:#27343b!important;color:#fff!important}.ppl .ed{font-size:13px;font-style:normal}.ppl .add{border-color:#d9c9a4}
+.code{color:#c0245a}.over .rk div{border-color:#eadcbf}
+#skip{color:#27343b}#rh .me{background:rgba(255,201,60,.45)}
+.timebar i{background:#ffc93c}
+button:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}.room button:focus-visible{outline-color:#1c63c7}
+@media(min-width:700px){.ant{width:136px;height:136px}}
+.ppl div,.ppl button{overflow:visible}.ppl .ed{line-height:21px}
+#rc.room{position:fixed;inset:0;max-width:none;background:#fbf1dd;padding:14px 16px 24px}#rc.room>div{max-width:440px}
+#rc.over:not(.room){background:none}#rc:not(.room)>div{max-width:380px}
+.over .card>br{display:none}.room p,.over p{text-wrap:balance}
+#race.hidden~#play.btn.ghost{background:#d62e67;color:#fff;border:0;box-shadow:0 4px 0 #a3204c}

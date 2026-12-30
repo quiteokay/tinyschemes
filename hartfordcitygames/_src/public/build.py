@@ -4,8 +4,8 @@ TXT=json.load(open('public/texts.json',encoding='utf-8')); used=set()
 def pub(s):
     for t in TXT:
         if t['old'] and t['old'] in s: used.add(t['old']); s=s.replace(t['old'],t['new'])
-    for a,b in (('https://tinyschemes.com/hartfordcitygames/?t=','https://tinyschemes.com/?t='),("/hartfordcitygames/' + (g ?","/app/' + (g ?"),('/hartfordcitygames/version.json','/app/version.json'),('/hartfordcitygames/privacy/','/app/privacy/'),('/hartfordcitygames/img/icon-','/app/icon-'),("'/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }","'/sw.js', { scope: '/' }"),('/hartfordcitygames/?p=','/?p='),("'/hartfordcitygames/'","'/'"),('href="/hartfordcitygames/"','href="/"'),('/hartfordcitygames/party/tiles/xw.webp','/app/tile-xw.webp'),
-        ('img/back-family.webp','img/back-tiny.webp'),("'gma'","'tiny'"),("'gpa'","'schemer'"),("name: 'Grandma'","name: 'Tiny'"),("name: 'Grandpa'","name: 'Schemer'"),('Hartford City Games','Tiny Schemes'),('HC Games','Tiny Schemes')): s=s.replace(a,b)
+    for a,b in (('https://tinyschemes.com/hartfordcitygames/?t=','https://tinyschemes.com/?t='),("/hartfordcitygames/' + (g ?","/app/' + (g ?"),('/hartfordcitygames/version.json','/app/version.json'),('/hartfordcitygames/privacy/','/app/privacy/'),('/hartfordcitygames/img/icon-','/app/icon-'),("'/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }","'/sw.js', { scope: '/' }"),('/hartfordcitygames/?p=','/?p='),("'/hartfordcitygames/'","'/'"),('href="/hartfordcitygames/"','href="/"'),('/hartfordcitygames/img/tile-golf.webp','/app/tiles/golf.webp'),('/hartfordcitygames/img/tile-shanghai.webp','/app/tiles/shanghai.webp'),('/hartfordcitygames/tram/tile.webp','/app/tiles/tram.webp'),('/hartfordcitygames/party/tiles/','/app/tiles/'),
+        ('img/back-family.webp','img/back-tiny.webp'),("'gma'","'tiny'"),("'gpa'","'schemer'"),("name: 'Grandma'","name: 'Tiny'"),("name: 'Grandpa'","name: 'Schemer'"),('Hartford City Games','TinySchemes'),('HC Games','TinySchemes')): s=s.replace(a,b)
     return s
 packs={l:json.load(open('src/lang/%s.json'%l,encoding='utf-8')) for l in ('de','es','zh','ar')}
 for l,J in packs.items():
@@ -25,30 +25,37 @@ APP,n1=re.subn(r"var BACKS = \{ family:.*?\}; if \(PUB\) BACKS = ",'var BACKS = 
 i=js.index('var PACKS=window.PACKS='); e=js.index(';\n',i)
 J2=pub(js[:i])+'var PACKS=window.PACKS='+json.dumps(packs,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+pub(APP)
 A='dist/app'; os.makedirs(A)
-for f in ('icon-180.png','icon-192.png','icon-512.png','icon-mask.png','preview.jpg','tile-xw.webp','ant.svg'): shutil.copy('public/'+f,A+'/'+f)
-PV=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob(A+'/*')))).hexdigest()[:8]
+for f in ('icon-180.png','icon-192.png','icon-512.png','icon-mask.png','preview.jpg','ant.svg'): shutil.copy('public/'+f,A+'/'+f)
+shutil.copy('public/art/xw.webp',A+'/tile-xw.webp') # pages opened before 0.46 still ask for it
+for d in ('ants','tiles'): shutil.copytree('public/'+d,A+'/'+d)
+PV=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob(A+'/**/*.*',recursive=True)))).hexdigest()[:8]
 h=R('index.html'); sub=lambda a,b:(h.count(a)==1 or sys.exit('public/build.py: not found once: '+a[:60])) and h.replace(a,b)
 svgf=lambda f,c:re.sub('<svg ','<svg class="%s" aria-hidden="true" '%c,open('public/'+f).read(),count=1)
-h=sub('<h1 class="two">Hartford<br>City Games</h1>','<h1 class="brand" aria-label="Tiny Schemes">'+svgf('ant.svg','bant')+svgf('logo.svg','blog')+'</h1>')
+h=sub('<h1 class="two">Hartford<br>City Games</h1>','<h1 class="brand" aria-label="TinySchemes">'+svgf('ant.svg','bant')+svgf('logo.svg','blog')+'</h1><p class="tag">Making giant distances a little tinier.</p>'); h=sub('<div class="hi" id="hello"></div>','<button class="hi hid" id="hello" data-a="name"></button>')
 h=sub('<body>','<body class="tiny">'); h=sub('content="#2b7d50"','content="#fbf1dd"')
+# playing together comes first: the code of a friend's table, right under the name
+h=sub('<div id="cards"></div>','<div class="panel" id="joinp"><h2>Join with a code</h2><p>Got 4 letters from someone? Type them here.</p><div><input id="hcode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" aria-label="Join with a code" enterkeyhint="go"><button class="btn" data-a="hgo">Join</button></div></div><div id="cards"></div>')
+h=sub('<button class="btn pl" data-a="codeb" style="color:#fff;margin:-4px 0 12px">Join with a code</button>','')
+h=sub('<button class="btn sec" id="instb" data-a="inst">Add to my Home Screen</button>','<button class="btn sec" id="instb" data-a="inst">Add to my Home Screen</button><div id="foot">'+svgf('pair.svg','far')+'<p>Keep in touch. Keep it fun.</p></div>')
+h=sub('__GEAR__</button><h1 style="font-size:44px" id="lname"></h1>','__GEAR__</button><img id="lant" alt=""><h1 id="lname"></h1>')
 # all games in one grid
-m=re.search(r'<div class="tiles">(.*?)</div><div id="betat" class="hid"><h2>Beta games</h2><div>',h); h=h.replace(m.group(0),'<div id="betat"><div>'+m.group(1).replace('class="tile"','class="tile beta"'))
+m=re.search(r'<div class="tiles">(.*?)</div><div id="betat" class="hid"><h2>Beta games</h2><div>',h); h=h.replace(m.group(0),'<div id="betat"><h2>Pick a game</h2><p class="sub">Play on your own, or with people anywhere.</p><div>'+m.group(1).replace('class="tile"','class="tile beta"'))
 h=sub('https://tinyschemes.com/hartfordcitygames/img/preview.jpg','https://tinyschemes.com/app/preview.jpg?v='+PV)
 h=sub('<meta property="og:type" content="website">','<meta property="og:type" content="website"><meta property="og:url" content="https://tinyschemes.com/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">')
 h=sub('class="av" alt="" src="/hartfordcitygames/img/av-gma.webp','class="av" alt="" src="/hartfordcitygames/img/av-tiny.webp'); h=sub('/hartfordcitygames/img/av-gpa.webp','/hartfordcitygames/img/av-schemer.webp'); h=sub('+ Grandma<','+ Tiny<'); h=sub('+ Grandpa<','+ Schemer<')
 h=sub('window.GOLF_ME=__ME__;','window.TINY=1;window.GOLF_ME=null;')
-h=re.sub(r'(/hartfordcitygames/img/icon-\d+\.png\?v=)__ART__',lambda q:q.group(1)+PV,h); h=pub(h)
-for a,b in (('__VER__',V),('__TITLE__','Tiny Schemes'),('__DESC__','Little games to play with friends, live on your phones. No download, no sign-up.'),('__MAN__','/app.webmanifest'),('__CSS__',pub(R('style.css'))+open('public/style.css').read()),('__ART__',ART),('__GEAR__',g),('__PAUSE__',p),('__JS__',J2)): h=h.replace(a,b)
+h=re.sub(r'(/hartfordcitygames/img/icon-\d+\.png\?v=)__ART__',lambda q:q.group(1)+PV,h); h=pub(h).replace('__PV__',PV)
+for a,b in (('__VER__',V),('__TITLE__','TinySchemes'),('__DESC__','Making giant distances a little tinier. Little games to play with friends and family, wherever they are. No download, no sign-up.'),('__MAN__','/app.webmanifest'),('__CSS__',pub(R('style.css'))+open('public/style.css').read()),('__ART__',ART),('__GEAR__',g),('__PAUSE__',p),('__JS__',J2)): h=h.replace(a,b)
 open('dist/index.html','w').write(h)
-json.dump({'name':'Tiny Schemes','short_name':'Tiny Schemes','id':'/','start_url':'/','scope':'/','display':'standalone','background_color':'#fbf1dd','theme_color':'#fbf1dd','icons':[{'src':'/app/icon-%d.png?v=%s'%(n,PV),'sizes':'%dx%d'%(n,n),'type':'image/png'} for n in (192,512)]+[{'src':'/app/icon-mask.png?v='+PV,'sizes':'512x512','type':'image/png','purpose':'maskable'}]},open('dist/app.webmanifest','w'))
+json.dump({'name':'TinySchemes','short_name':'TinySchemes','id':'/','start_url':'/','scope':'/','display':'standalone','background_color':'#fbf1dd','theme_color':'#fbf1dd','icons':[{'src':'/app/icon-%d.png?v=%s'%(n,PV),'sizes':'%dx%d'%(n,n),'type':'image/png'} for n in (192,512)]+[{'src':'/app/icon-mask.png?v='+PV,'sizes':'512x512','type':'image/png','purpose':'maskable'}]},open('dist/app.webmanifest','w'))
 json.dump({'version':V},open(A+'/version.json','w'))
 # the other games, as built above
 for d in ('party','tram'):
-    os.makedirs(A+'/'+d); s=pub(open(O+'/%s/index.html'%d,encoding='utf-8').read()).replace(':root{--bg:#2b7d50','html{--bg:#17707a'); assert s.count('<script>')>=1; open(A+'/%s/index.html'%d,'w',encoding='utf-8').write(s.replace('<script>','<script>window.TINY=1;</script>\n<script>',1))
+    os.makedirs(A+'/'+d); s=pub(open(O+'/%s/index.html'%d,encoding='utf-8').read()).replace(':root{--bg:#2b7d50','html{--bg:#17707a'); assert s.count('<script>')>=1; s=s.replace('</head>','<style>'+open('public/games.css').read()+'</style>\n</head>',1).replace('<body>','<body class="tiny">',1); open(A+'/%s/index.html'%d,'w',encoding='utf-8').write(s.replace('<script>','<script>window.TINY=1;</script>\n<script>',1))
 # what we store: the same page without the part about family links, plus a line about open tables
 os.makedirs(A+'/privacy'); s=pub(open('src/pages/privacy.html',encoding='utf-8').read()); P2=re.split(r'(?=<h2>)',s); FL=[x for x in P2 if re.search('Family links|Familien-Links|Enlaces de la familia|家庭链接|روابط العيلة',x)]; assert len(FL)==5,len(FL)
 s=''.join(x for x in P2 if x not in FL)
-SEE=['Everyone who uses Tiny Schemes can see open tables, with the names and animals of the players, and join them.','Alle, die Tiny Schemes benutzen, sehen offene Tische mit den Namen und Tieren der Spieler und können mitspielen.','Todos los que usan Tiny Schemes pueden ver las mesas abiertas, con los nombres y animales de los jugadores, y unirse.','所有使用 Tiny Schemes 的人都能看到开放的牌桌（包括玩家的名字和动物），并可以加入。','كل مين بيستعمل Tiny Schemes بيشوف الطاولات المفتوحة مع أسماء اللاعبين وحيواناتهم، وفيه ينضم.']
+SEE=['Everyone who uses TinySchemes can see open tables, with the names and animals of the players, and join them.','Alle, die TinySchemes benutzen, sehen offene Tische mit den Namen und Tieren der Spieler und können mitspielen.','Todos los que usan TinySchemes pueden ver las mesas abiertas, con los nombres y animales de los jugadores, y unirse.','所有使用 TinySchemes 的人都能看到开放的牌桌（包括玩家的名字和动物），并可以加入。','كل مين بيستعمل TinySchemes بيشوف الطاولات المفتوحة مع أسماء اللاعبين وحيواناتهم، وفيه ينضم.']
 parts=s.split('</ul>'); assert len(parts)==11,len(parts)
 for n,x in enumerate(SEE): parts[n*2]+='<li>'+x+'</li>'
 open(A+'/privacy/index.html','w',encoding='utf-8').write('</ul>'.join(parts))

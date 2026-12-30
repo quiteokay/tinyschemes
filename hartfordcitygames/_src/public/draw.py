@@ -29,15 +29,9 @@ from PIL import ImageFont,ImageDraw
 sc=4; q=im.resize((360*sc,360*sc),Image.LANCZOS); d=ImageDraw.Draw(q); f=ImageFont.truetype('/tmp/b.ttf',70*sc)
 for (x,y),(c,co) in C.items():
     cx,cy=(82+98*x)*sc,(82+98*y)*sc; bg='#ffc93c' if (x,y)==(1,2) else '#fffef9'; d.rectangle([cx-33*sc,cy-33*sc,cx+33*sc,cy+33*sc],fill=bg); d.text((cx,cy+25*sc),c,fill=co,font=f,anchor='ms')
-q.resize((360,360),Image.LANCZOS).save(S+'public/tile-xw.webp',quality=92,method=6)
-# link preview, 1200 x 630
-T=['../img/tile-golf.webp','../img/tile-shanghai.webp','tram/tile.webp','public/tile-xw.webp']+['party/tiles/%s.webp'%t for t in('stack','says','spot','cafe','flap')]
-png(svg(1200,630,f'<rect width="1200" height="630" fill="#fbf1dd"/><g transform="translate(205 62) scale(.68)">{ant()}</g><g transform="translate(64 372) scale(1.38)"><path fill="{INK}" fill-rule="evenodd" d="{LOGO}"/></g>'),'/tmp/og.png',1200)
-o=Image.open('/tmp/og.png').convert('RGB'); m=Image.new('L',(166*4,166*4),0); ImageDraw.Draw(m).rounded_rectangle([0,0,663,663],120,fill=255); m=m.resize((166,166),Image.LANCZOS)
-for i,t in enumerate(T): o.paste(Image.open(S+t).convert('RGB').resize((166,166),Image.LANCZOS),(640+i%3*180,48+i//3*180),m)
-o.save(S+'public/preview.jpg',quality=88)
+q.resize((360,360),Image.LANCZOS).save(S+'public/art/xw.webp',quality=92,method=6)
 # look
 W=Image.new('RGB',(1500,900),'#777'); x=0
-for f,w in((S+'public/icon-512.png',250),(S+'public/icon-mask.png',250),(S+'../img/av-tiny.webp',200),(S+'../img/av-schemer.webp',200),(S+'../img/back-tiny.webp',200),(S+'public/tile-xw.webp',250)):
+for f,w in((S+'public/icon-512.png',250),(S+'public/icon-mask.png',250),(S+'../img/av-tiny.webp',200),(S+'../img/av-schemer.webp',200),(S+'../img/back-tiny.webp',200),(S+'public/art/xw.webp',250)):
     i=Image.open(f).convert('RGBA'); i=i.resize((w,w*i.height//i.width)); W.paste(i,(x,0),i); x+=w+20
-W.paste(o.resize((1000,525)),(0,320)); W.save('look.png')
+W.save('look.png')

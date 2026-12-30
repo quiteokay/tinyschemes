@@ -23,6 +23,6 @@ try:
     A,B=[m.evaluate("JSON.stringify([__g.T.n,__g.T.turn,__g.T.up,__g.T.hole])") for m in (mom,f)]; ok('both phones show the same game '+A,A==B)
     fs=f.evaluate("[...document.images].map(i=>i.src).filter(s=>/av-(mom|gma|gpa|anthony|heidi|satia)|back-(mom|family|egypt|petra|throwback)/.test(s))"); ok('no family pictures '+str(fs),not fs)
     f2=b.new_context().new_page(); r=f2.request; import json
-    g=r.post('http://127.0.0.1:8799/api/guest',data=json.dumps({'k':'g-owl-zzz999'})).json(); q=r.post('http://127.0.0.1:8799/api/feedback',data=json.dumps({'app':'tiny','text':'hi','name':'Finn'}),headers={'authorization':'Bearer '+g['token']}).json(); ok('emails carry the public name '+q['sent']['subject'],'Tiny Schemes' in q['sent']['subject']+q['sent']['from'] and 'HC' not in q['sent']['subject'])
+    g=r.post('http://127.0.0.1:8799/api/guest',data=json.dumps({'k':'g-owl-zzz999'})).json(); q=r.post('http://127.0.0.1:8799/api/feedback',data=json.dumps({'app':'tiny','text':'hi','name':'Finn'}),headers={'authorization':'Bearer '+g['token']}).json(); ok('emails carry the public name '+q['sent']['subject'],'TinySchemes' in q['sent']['subject']+q['sent']['from'] and 'HC' not in q['sent']['subject'])
     print('errors',E); print('ALL OK' if not bad and not E else 'PROBLEMS')
 finally: br.kill()

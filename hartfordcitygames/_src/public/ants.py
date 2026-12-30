@@ -1,0 +1,60 @@
+# Tiny, dressed for every game. Run by hand after a change: cd public; python3 ants.py. Makes ants/*.svg (waiting rooms, results) and tiles/*.webp (the game cards with Tiny in them).
+# The ant is Satia's drawing: only add things to it, don't redraw it.
+import cairosvg,io,os
+from PIL import Image
+K='#1d1d1f'; W='stroke="%s" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"'%K
+FEEL='<path d="M14 78Q72 68 115 35L150 82M386 78Q328 68 285 35L250 82" fill="none" stroke="%s" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'%K
+LEGS='<path d="M116 342L86 375L129 405M284 342L314 375L271 405" fill="none" stroke="%s" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'%K
+HEAD='<path d="M200 92C293 92 357 106 357 190C357 288 282 362 200 362C118 362 43 288 43 190C43 106 107 92 200 92Z" fill="#fff" stroke="%s" stroke-width="28"/><ellipse cx="106" cy="252" rx="22" ry="14" fill="#ff9db5"/><ellipse cx="294" cy="252" rx="22" ry="14" fill="#ff9db5"/>'%K
+EYES='<circle cx="129" cy="205" r="28" fill="%s"/><circle cx="271" cy="205" r="28" fill="%s"/>'%(K,K)
+SMILE='<path d="M172 262q28 30 56 0" fill="none" stroke="%s" stroke-width="15" stroke-linecap="round"/>'%K
+GRIN='<path d="M160 254q40 62 80 0z" fill="#d62e67" stroke="%s" stroke-width="13" stroke-linejoin="round"/>'%K
+HAPPY='<path d="M100 212q29 -36 58 0M242 212q29 -36 58 0" fill="none" stroke="%s" stroke-width="16" stroke-linecap="round"/>'%K
+def ant(over='',behind='',eyes=EYES,mouth=SMILE): return behind+FEEL+LEGS+HEAD+eyes+mouth+over
+A={
+ 'tiny':ant(),
+ # arms up
+ 'cheer':ant(eyes=HAPPY,mouth=GRIN,behind='<path d="M60 250L8 205L22 150M340 250L392 205L378 150" fill="none" stroke="%s" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'%K),
+ 'wave':ant(behind='<path d="M340 262L398 232L388 168" fill="none" stroke="%s" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'%K),
+ # a golf cap
+ 'golf':ant(f'<path d="M92 112C92 34 150 14 200 14S308 34 308 112Q200 78 92 112Z" fill="#d62e67" {W}/><path d="M200 16V92" stroke="#fff" stroke-width="9" opacity=".55"/><circle cx="200" cy="12" r="13" fill="#fff" {W}/><path d="M92 112Q200 72 308 112Q372 116 394 142Q300 128 200 126T86 134Z" fill="#a3204c" {W}/>'),
+ # a dealer's visor
+ 'shanghai':ant(f'<path d="M58 130Q200 62 342 130L336 92Q200 28 64 92Z" fill="#ffc93c" {W}/><path d="M66 128Q200 74 334 128Q318 176 200 168T66 128Z" fill="#2fae73" fill-opacity=".86" {W}/>'),
+ # the conductor
+ 'tram':ant(f'<path d="M70 100Q48 30 120 14Q200 -8 280 14Q352 30 330 100Q200 62 70 100Z" fill="#24406f" {W}/><path d="M72 96Q200 56 328 96L324 132Q200 92 76 132Z" fill="#c8102e" {W}/><path d="M88 130Q200 96 312 130Q300 160 200 152T88 130Z" fill="{K}" {W}/><circle cx="200" cy="52" r="20" fill="#ffc93c" {W}/>'),
+ # glasses and a pencil
+ 'xw':ant(f'<g fill="none" stroke="#1c63c7" stroke-width="15"><circle cx="129" cy="205" r="52"/><circle cx="271" cy="205" r="52"/><path d="M181 200Q200 186 219 200"/></g><g transform="rotate(24 330 90)"><path d="M308 -14h44v150l-22 36l-22 -36z" fill="#ffc93c" {W}/><path d="M308 -14h44v26h-44z" fill="#ff9db5" {W}/><path d="M318 152h24l-12 20z" fill="{K}"/></g>'),
+ # the baker
+ 'stack':ant(f'<path d="M104 104L96 44Q40 26 66 -20Q92 -54 132 -36Q160 -78 212 -66Q262 -76 278 -36Q330 -46 342 -4Q346 36 304 46L296 104Q200 72 104 104Z" fill="#fff" {W}/><path d="M160 60L156 16M240 60L244 16" stroke="#d9ceb6" stroke-width="10" stroke-linecap="round"/><path d="M104 104Q200 70 296 104L298 76Q200 42 102 76Z" fill="#f3e7c9" {W}/>'),
+ # the emperor on the clock
+ 'says':ant(f'<path d="M84 112L66 4L132 50L200 -22L268 50L334 4L316 112Q200 74 84 112Z" fill="#ffc93c" {W}/><circle cx="66" cy="2" r="13" fill="#d62e67" {W}/><circle cx="200" cy="-24" r="13" fill="#1c63c7" {W}/><circle cx="334" cy="2" r="13" fill="#d62e67" {W}/>'),
+ # the magnifying glass, with a big eye in it
+ 'spot':ant(f'<path d="M322 262L384 340" stroke="{K}" stroke-width="42" stroke-linecap="round"/><path d="M326 268L382 338" stroke="#d62e67" stroke-width="20" stroke-linecap="round"/><circle cx="271" cy="205" r="76" fill="#dff1fb" stroke="{K}" stroke-width="18"/><circle cx="271" cy="205" r="46" fill="{K}"/><circle cx="255" cy="188" r="13" fill="#fff"/>'),
+ # the spy
+ 'cafe':ant(f'<path d="M112 92L124 6Q160 -22 200 0Q240 -22 276 6L288 92Z" fill="#33363c" {W}/><path d="M114 74Q200 50 286 74L290 104Q200 76 110 104Z" fill="#d62e67"/><path d="M34 122Q200 48 366 122Q300 140 200 118T34 122Z" fill="#33363c" {W}/><path d="M74 178H182Q184 236 132 238Q82 238 74 178ZM218 178H326Q318 238 268 238Q216 236 218 178Z" fill="{K}"/><path d="M180 188Q200 178 220 188" stroke="{K}" stroke-width="13" fill="none"/><path d="M94 190L122 190M238 190L266 190" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".8"/>',eyes=''),
+ # the pilot
+ 'flap':ant(f'<path d="M58 168Q48 66 200 62Q352 66 342 168Q300 118 200 116T58 168Z" fill="#8a5a33" {W}/><path d="M50 118Q200 70 350 118" fill="none" stroke="#5b3a20" stroke-width="22"/><circle cx="140" cy="104" r="44" fill="#a8dcf5" {W}/><circle cx="260" cy="104" r="44" fill="#a8dcf5" {W}/><path d="M118 98q8 -20 26 -20M238 98q8 -20 26 -20" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>',
+   behind=f'<path d="M66 268Q-40 196 -66 246Q-58 290 -14 292Q-6 326 46 312ZM334 268Q440 196 466 246Q458 290 414 292Q406 326 354 312Z" fill="#fff" {W}/>'),
+}
+svg=lambda b,box='-70 -90 540 540':f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}">{b}</svg>'
+os.makedirs('ants',exist_ok=True); os.makedirs('tiles',exist_ok=True)
+for k,b in A.items(): open('ants/%s.svg'%k,'w').write(svg(b))
+# the sign-off on the homepage: two of them, far apart, with a heart on the line between them
+w=ant(behind='<path d="M340 262L398 232L388 168" fill="none" stroke="%s" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'%K)
+open('pair.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 84"><path d="M78 40Q180 -8 282 40" fill="none" stroke="#1d1d1f" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 10"/><path d="M180 33c-15 -9 -14 -24 -5 -24q4 0 5 5q1 -5 5 -5c9 0 10 15 -5 24z" fill="#d62e67" stroke="#fbf1dd" stroke-width="7" paint-order="stroke"/><g transform="translate(6 14) scale(.16)">'+w+'</g><g transform="translate(354 14) scale(-.16 .16)">'+w+'</g></svg>')
+# where Tiny stands in each card (360 x 360): center, feet, size, tilt
+P={'golf':(68,352,.27,-6),'shanghai':(104,138,.27,-7),'tram':(62,350,.25,-5),'xw':(180,213,.155,0),'stack':(64,350,.27,-6),'says':(296,352,.26,7),'spot':(294,122,.25,8),'cafe':(298,350,.27,7),'flap':(262,170,.27,-10)}
+T={'golf':'../../img/tile-golf.webp','shanghai':'../../img/tile-shanghai.webp','tram':'../tram/tile.webp','xw':'art/xw.webp'}
+for k,(x,y,s,r) in P.items():
+    im=Image.open(T.get(k,'../party/tiles/%s.webp'%k)).convert('RGB'); n=2; im=im.resize((720,720),Image.LANCZOS)
+    o=cairosvg.svg2png(svg(f'<ellipse cx="{x}" cy="{y-2}" rx="{120*s}" ry="{14*s if k not in ("flap","xw") else 0}" fill="#000" opacity=".22"/><g transform="translate({x} {y}) rotate({r}) scale({s}) translate(-200 -412)">{A[k]}</g>','0 0 360 360').encode(),output_width=720)
+    o=Image.open(io.BytesIO(o)).convert('RGBA'); im.paste(o,(0,0),o); im.resize((480,480),Image.LANCZOS).save('tiles/%s.webp'%k,quality=90,method=6)
+# link preview, 1200 x 630
+from PIL import ImageDraw,ImageFont; from fontTools.ttLib import TTFont
+F=TTFont('../../fonts/baloo-800.woff2'); F.flavor=None; F.save('/tmp/baloo.ttf'); png=lambda x,w:Image.open(io.BytesIO(cairosvg.svg2png(x.encode(),output_width=w))).convert('RGBA')
+o=Image.new('RGB',(1200,630),'#fbf1dd'); a=png(open('ant.svg').read(),230); o.paste(a,(205,52),a); l=png(open('logo.svg').read().replace('currentColor','#1d1d1f'),500); o.paste(l,(70,312),l)
+d=ImageDraw.Draw(o); f=ImageFont.truetype('/tmp/baloo.ttf',38)
+for i,x in enumerate(('Making giant distances','a little tinier.')): d.text((320,500+i*44),x,font=f,fill='#27343b',anchor='mm')
+m=Image.new('L',(664,664),0); ImageDraw.Draw(m).rounded_rectangle([0,0,663,663],120,fill=255); m=m.resize((178,178),Image.LANCZOS)
+for i,t in enumerate(('golf','shanghai','tram','xw','stack','says','spot','cafe','flap')): o.paste(Image.open('tiles/%s.webp'%t).resize((178,178),Image.LANCZOS),(612+i%3*192,34+i//3*192),m)
+o.save('preview.jpg',quality=88)

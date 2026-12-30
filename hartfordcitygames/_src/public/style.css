@@ -1,11 +1,37 @@
-/* the public app: cream pages with the ant, and a colored table once the cards are out */
+/* the public app: cream pages with Tiny, and a colored table once the cards are out. The other games get the same look from games.css */
 .tiny #home .hero,.tiny #lobby .hero{color:var(--ink)}.tiny .hero h1{text-shadow:none}
 .tiny #home .ic,.tiny #lobby .ic{background:#fff;color:var(--ink);box-shadow:0 3px 0 #eadcbf}
 .tiny .hero .brand{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:2px;line-height:0}.brand .bant{width:86px;height:auto}.brand .blog{width:min(250px,66vw);height:auto}
-.tiny .hero .hi{margin-top:10px}
+.tag{margin:12px auto 0;font-weight:800;font-size:calc(17.5px*var(--f));line-height:1.3;color:var(--ink);text-wrap:balance}
+.tiny .hero .hi{margin-top:12px;font-size:calc(17px*var(--f));background:#fff;border-radius:99px;padding:3px 17px 3px 4px;box-shadow:0 3px 0 #eadcbf;min-height:46px}
 .tiny #home .panel,.tiny #lobby .panel,.tiny .tile{background:#fff;box-shadow:0 4px 0 #eadcbf}
 .tiny #home .btn.pl,.tiny #lobby .btn.pl{color:var(--mut)!important}
 .tiny #home .btn.sec{box-shadow:0 4px 0 #eadcbf}
 .tiny #home #net{background:var(--ink);color:#fff}
 .tiny .tile.beta{padding:7px 6px 10px}
-@media(min-width:700px){.tiny #home .scroll{max-width:640px;width:100%;margin:0 auto}}
+/* join with a code */
+#joinp{padding:15px 16px 17px;text-align:center}#joinp h2{font-size:calc(24px*var(--f));margin:0}#joinp p{margin:2px 0 11px;color:var(--mut);font-weight:700;font-size:calc(15.500px*var(--f));line-height:1.3}
+#joinp>div{display:flex;gap:10px;align-items:stretch}#joinp input{flex:1.25;min-width:0;width:auto;margin:0;height:56px;text-align:center;text-transform:uppercase;font:800 27px/1 Baloo;letter-spacing:.24em;padding:0 0 0 .24em;background:#fbf1dd;border:2.500px solid #eadcbf;border-radius:17px;color:var(--ink);direction:ltr}#joinp input:focus{border-color:#d62e67;outline:0}#joinp input::placeholder{color:#a08f6a;opacity:.75}#joinp .btn{flex:1;width:auto;margin:0;min-height:56px}
+.tiny #betat h2{color:var(--ink);font-size:calc(24px*var(--f));margin:6px 0 0 4px}.sub{margin:1px 0 10px 4px;color:var(--mut);font-weight:700;font-size:calc(15.500px*var(--f));line-height:1.3}[dir=rtl] .tiny #betat h2,[dir=rtl] .sub{margin-left:0;margin-right:4px}
+#foot{text-align:center;padding:18px 0 4px}#foot .far{width:min(270px,74%);height:auto}#foot p{margin:7px 0 0;font:800 calc(18px*var(--f))/1.25 Baloo,Nun,sans-serif;color:var(--ink)}
+/* the waiting room of the card games */
+#lant{display:block;width:104px;height:104px;margin:-8px auto -2px}.tiny #lname{font-size:40px}
+.chg{color:#c0245a;font-weight:800;font-size:calc(15.500px*var(--f));min-height:44px;padding:0 6px}
+.tiny #lobby .btn.sec{box-shadow:0 4px 0 #eadcbf;border:2px solid #eadcbf}
+.duo{position:relative;width:max-content;margin:0 auto}.chant{position:absolute;width:86px;height:86px;inset-inline-end:-54px;bottom:-10px}
+.tiny #ov{z-index:45}.tiny #toast{z-index:60}.tiny #tram{background:#17707a}.tiny #tram.pale{background:#fbf1dd}
+@media(min-width:700px){.tiny #home .scroll{max-width:640px;width:100%;margin:0 auto}.tiny #lobby .scroll{max-width:500px;width:100%;margin:0 auto}}
+/* a computer or a tablet on its side: name and code on the left, all games on the right */
+@media(min-width:1010px){
+ .tiny #app:has(>#home:not(.hid)){max-width:none}
+ .tiny #home{overflow-y:auto}
+ .tiny #home .scroll{--gw:clamp(520px,calc((100vh - 132px)*.79),720px);position:relative;overflow:visible;box-sizing:border-box;max-width:none;width:max-content;min-height:100%;padding:28px 24px;display:grid;grid-template-columns:372px var(--gw);column-gap:64px;grid-template-rows:auto auto auto auto auto 1fr;align-items:start}
+ .tiny #home .scroll>*{grid-column:1}.tiny #betat{grid-column:2!important;grid-row:1/7;margin:0}
+ .tiny .hero{position:static;padding:10px 0 20px}.tiny #home .ic{right:24px;top:26px}[dir=rtl] .tiny #home .ic{left:24px;right:auto}
+ .brand .bant{width:128px}.brand .blog{width:310px}.tag{font-size:calc(20px*var(--f));margin-top:16px}
+ .tiny #betat>div{gap:14px;grid-template-columns:1fr 1fr 1fr!important}.tiny .tile.beta{padding:9px 9px 12px;border-radius:22px;transition:transform .12s}.tiny .tile.beta img{border-radius:15px}.tiny .tile.beta b{font-size:calc(19px*var(--f))}.tiny .tile.beta small{font-size:calc(13.500px*var(--f))}
+ .tiny #betat h2{font-size:calc(28px*var(--f));margin-top:0}.sub{margin-bottom:14px}
+ #foot{align-self:end;padding-bottom:0}
+}
+@media(hover:hover){.tiny .tile:hover{transform:translateY(-3px);box-shadow:0 7px 0 #eadcbf}.tiny .tile:active{transform:translateY(3px)}}
+.tiny button:focus-visible{outline:3px solid #1c63c7;outline-offset:2px}

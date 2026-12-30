@@ -70,7 +70,7 @@
     over: function (back) {
       if (menu) return this.panel(); if (look) return ''; var r = D().res, co = D().mode === 'co', h = co ? r.ok ? 'You did it!' : r.why === 'x' ? 'Caught!' : 'Out of clues' : 'Team ' + TEAM[r.team][0] + ' wins!';
       var t = co ? r.ok ? 'All 15 contacts found' + (D().left > 1 ? ', with ' + (D().left - 1) + (D().left > 2 ? ' clues' : ' clue') + ' to spare.' : ' with the very last clue!') : (r.why === 'x' ? 'You walked right into the Inspector. ' : '') + 'You found ' + got() + ' of 15 contacts.' : r.why === 'x' ? 'Team ' + TEAM[1 - r.team][0] + ' walked right into the Inspector.' : 'All of their contacts are found.';
-      var P = co ? S.P.filter(function (p) { return p.in; }) : team(r.team); return '<div class="wn">' + P.map(function (p) { return face(p); }).join('') + '</div><h2>' + h + '</h2><p>' + t + '</p><button class="btn" data-r="again">Play again</button><button class="btn sec" data-r="look">Look at the table</button>' + back;
+      var P = co ? S.P.filter(function (p) { return p.in; }) : team(r.team); return ant('ant') + '<div class="wn">' + P.map(function (p) { return face(p); }).join('') + '</div><h2>' + h + '</h2><p>' + t + '</p><button class="btn" data-r="again">Play again</button><button class="btn sec" data-r="look">Look at the table</button>' + back;
     },
     panel: function () {
       if (!menu || st === 'lobby') return ''; var d = D(), x = '<button class="btn pl" data-r="shut">Close</button>';
