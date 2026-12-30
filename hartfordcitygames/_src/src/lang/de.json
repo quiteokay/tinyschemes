@@ -951,5 +951,22 @@
 "Pirate": "Pirat",
 "Astronaut": "Astronaut",
 "Cowboy": "Cowboy",
-"Flowers": "Blumen"
+"Flowers": "Blumen",
+"Double Solitaire": "Doppel-Solitär",
+"Race on shared piles": "Wettlauf auf gemeinsamen Stapeln",
+"Classic solitaire with everyone at once. You each have your own cards and seven piles. The piles in the middle are shared: build them up from Ace to King in one suit. Most cards in the middle wins.": "Klassisches Solitär, mit allen gleichzeitig. Jeder hat eigene Karten und sieben Stapel. Die Stapel in der Mitte gehören allen: Baut sie vom Ass bis zum König in einer Farbe auf. Wer die meisten Karten in der Mitte hat, gewinnt.",
+"Tap a card to play it, or drag it.": "Tippe auf eine Karte, um sie zu spielen, oder zieh sie.",
+"You’re done. The others are still playing.": "Du bist fertig. Die anderen spielen noch.",
+"No moves left for you right now.": "Gerade kannst du nichts mehr legen.",
+"Your piles go down in alternating colors. Kings go in empty spaces.": "Auf deinen Stapeln geht es abwärts, abwechselnd rot und schwarz. Könige kommen in leere Plätze.",
+"Most cards in the middle wins.": "Die meisten Karten in der Mitte gewinnen.",
+"Stop playing? Your cards stay where they are.": "Aufhören? Deine Karten bleiben, wo sie sind.",
+"Shared piles": "Gemeinsame Stapel",
+"Your stock": "Dein Talon",
+"I’m done": "Ich bin fertig",
+"Someone got there first!": "Da war jemand schneller!",
+"That doesn’t fit there.": "Das passt da nicht hin.",
+"{n} got all 52 cards up!": "{n} hat alle 52 Karten in die Mitte gebracht!",
+"Time’s up.": "Die Zeit ist um.",
+"Nobody could move any more.": "Niemand konnte mehr etwas legen."
 }

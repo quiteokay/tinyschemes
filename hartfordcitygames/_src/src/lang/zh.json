@@ -951,5 +951,22 @@
 "Pirate": "海盗",
 "Astronaut": "宇航员",
 "Cowboy": "牛仔",
-"Flowers": "花朵"
+"Flowers": "花朵",
+"Double Solitaire": "双人接龙",
+"Race on shared piles": "在共用牌堆上比快",
+"Classic solitaire with everyone at once. You each have your own cards and seven piles. The piles in the middle are shared: build them up from Ace to King in one suit. Most cards in the middle wins.": "经典接龙，大家同时玩。每人有自己的一副牌和七列牌。中间的牌堆大家共用：同一花色从 A 一直放到 K。中间放牌最多的人赢。",
+"Tap a card to play it, or drag it.": "点一张牌就能出牌，也可以拖动它。",
+"You’re done. The others are still playing.": "你已经结束了，其他人还在玩。",
+"No moves left for you right now.": "你现在没有可走的牌了。",
+"Your piles go down in alternating colors. Kings go in empty spaces.": "你的列从大到小排，红黑交替。空位只能放 K。",
+"Most cards in the middle wins.": "中间放牌最多的人赢。",
+"Stop playing? Your cards stay where they are.": "不玩了吗？你的牌会留在原处。",
+"Shared piles": "共用牌堆",
+"Your stock": "你的牌堆",
+"I’m done": "我不玩了",
+"Someone got there first!": "有人抢先了！",
+"That doesn’t fit there.": "那张牌放不到那里。",
+"{n} got all 52 cards up!": "{n}把 52 张牌全放上去了！",
+"Time’s up.": "时间到了。",
+"Nobody could move any more.": "没有人还能走牌了。"
 }
