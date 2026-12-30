@@ -798,7 +798,6 @@
   }
   // Tram Dash (beta): its own page, shown over the app. It races over our own server only, which is the referee
   var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Flappy Flock', harbor: 'Harbor & Hearth' }, PZ = __PUZ__;
-  PN.cake = 'Cake Parade';
   function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
   function tramOpen(code, g) {
     window.TRAM = { g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART, lang: I18N.lang };
@@ -806,6 +805,7 @@
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
     var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) w.remove(); try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
   }
+  PN.cake = 'Cake Parade';
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'hcode' || e.target.id === 'cin')) codeJoin(e.target.id); });
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); });
   function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') drawHome(); }
