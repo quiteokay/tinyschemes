@@ -59,7 +59,8 @@ s=''.join(x for x in P2 if x not in FL)
 SEE=['Everyone who uses TinySchemes can see open tables, with the names and animals of the players, and join them.','Alle, die TinySchemes benutzen, sehen offene Tische mit den Namen und Tieren der Spieler und können mitspielen.','Todos los que usan TinySchemes pueden ver las mesas abiertas, con los nombres y animales de los jugadores, y unirse.','所有使用 TinySchemes 的人都能看到开放的牌桌（包括玩家的名字和动物），并可以加入。','كل مين بيستعمل TinySchemes بيشوف الطاولات المفتوحة مع أسماء اللاعبين وحيواناتهم، وفيه ينضم.']
 parts=s.split('</ul>'); assert len(parts)==11,len(parts)
 for n,x in enumerate(SEE): parts[n*2]+='<li>'+x+'</li>'
-open(A+'/privacy/index.html','w',encoding='utf-8').write('</ul>'.join(parts))
+exec(open('public/pages.py',encoding='utf-8').read()); s=privacy('</ul>'.join(parts)); open(A+'/privacy/index.html','w',encoding='utf-8').write(s)
+os.makedirs(A+'/support'); open(A+'/support/index.html','w',encoding='utf-8').write(support(re.search(r'<style>.*?</style>',s,re.S).group(0)))
 # only the app's own page and files. Everything else on tinyschemes.com is left alone
 open('dist/sw.js','w').write("""self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
@@ -72,7 +73,7 @@ if(e.request.mode==='navigate'&&u.search.indexOf('v=')<0){var f=fresh();e.waitUn
 e.respondWith(fresh().catch(function(){return caches.open('tiny').then(function(k){return k.match(u.pathname)}).then(function(m){return m||Response.error()})}))});
 """)
 # nothing of the family may be left in what strangers download
-for f in ('dist/index.html','dist/app/party/index.html','dist/app/tram/index.html','dist/app/privacy/index.html'):
+for f in ('dist/index.html','dist/app/party/index.html','dist/app/tram/index.html','dist/app/privacy/index.html','dist/app/support/index.html'):
     s=open(f,encoding='utf-8').read(); bad=re.findall(r'Hartford City|HC Games|av-mom|back-family|For Mom|Merry Christmas, Mom',s)
     if bad: print('public app: family left in',f,sorted(set(bad)))
 assert not [t for t in TXT if t['old'] and t['old'] not in used],[t['old'] for t in TXT if t['old'] not in used]
