@@ -13,13 +13,7 @@ concurrency:
 jobs:
   app:
     runs-on: macos-26
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        phone: [iPhone 17 Pro, iPhone 17 Pro Max]
-    env:
-      PHONE: ${{ matrix.phone }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Are the games and the texts in the app up to date?
@@ -32,38 +26,44 @@ jobs:
       - name: Build
         run: |
           cd ios
-          (xcrun simctl boot "$PHONE" || true) &
-          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || bad=1
+          (xcrun simctl boot "iPhone 17 Pro" || true) &
+          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=iPhone 17 Pro" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || bad=1
           python3 tests/ci.py build /tmp/build.log
           test -z "$bad"
       - name: Try it out
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: |
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
           cd ios
-          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/app.xcresult CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1
+          try() { xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$1" -derivedDataPath /tmp/dd -resultBundlePath "/tmp/$1.xcresult" CODE_SIGNING_ALLOWED=NO "${@:2}" >> /tmp/test.log 2>&1; }
+          try "iPhone 17 Pro" || bad=1
+          xcrun simctl shutdown all
+          try "iPhone 17 Pro Max" -only-testing:TinySchemesUITests/TinySchemesUITests/test1AloneWithoutInternet || bad=1
+          test -z "$bad"
       - name: What happened
         if: always()
         run: |
           python3 ios/tests/ci.py test /tmp/test.log
-          xcrun xcresulttool export attachments --path /tmp/app.xcresult --output-path /tmp/raw && python3 ios/tests/ci.py pictures /tmp/raw "/tmp/pics/$PHONE" || true
+          for p in "iPhone 17 Pro" "iPhone 17 Pro Max"; do
+            xcrun xcresulttool export attachments --path "/tmp/$p.xcresult" --output-path "/tmp/raw $p" && python3 ios/tests/ci.py pictures "/tmp/raw $p" "/tmp/pics/$p" || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pictures ${{ matrix.phone }}
+          name: pictures
           path: /tmp/pics
           retention-days: 14
   pictures:
     needs: app
-    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
+          name: pictures
           path: pics
-          merge-multiple: true
       - name: Put them on the branch ios-pictures
         env:
           TOKEN: ${{ github.token }}

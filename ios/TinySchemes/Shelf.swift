@@ -58,9 +58,9 @@ final class Shelf: ObservableObject {
                 for p in g.people where !hidden.contains(where: { $0.id == p.id }) { met = Array(([Person(p, g)] + met.filter { $0.id != p.id }).prefix(30)) }
                 if g.play, !g.people.isEmpty { hadFriends = true }
             }
+            if n.picked { scores.start() }  // Game Center comes after your name, not on top of it
             if was == nil {
                 if !n.picked { sheet = .player(first: true) }
-                scores.start()
                 alerts.wake()
             } else if n.home, was?.home == false, hadFriends, alerts.shouldAsk, sheet == nil {
                 sheet = .alerts  // after the first game with friends, not before
