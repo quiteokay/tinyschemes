@@ -16,10 +16,11 @@ The same games for friends, without the family. Also built from `hartfordcitygam
 - Changed a text that mentions Grandma, Grandpa or the family? Give it a version in `public/texts.json` too, in all languages.
 - Both apps share one server and one space, so they see each other's open tables. The family's win history only goes to the family.
 
-### The iPhone app (`hartfordcitygames/_src/ios/`, see its README)
-The same games, packed into an app: `python3 ios/bundle.py` copies the built pages into it. A change to the games reaches the website at once, but the app only with its next upload.
-- `front()` and `window.TinyApp` in `src/app.js` are the connection to the app's own start screen. Renaming a tile, a card or `#cards`, `#betat`, `#stand` changes what it shows. `tests/people.py` checks it.
-- `APP` is true inside the app, `PUB` in both.
+### The iPhone app
+Two chats built it at the same time. Don't start a third one.
+- The one to continue, unless Anthony says otherwise: branch `ios-app`, folder `ios/`. It is further along.
+- `hartfordcitygames/_src/ios/` is the other one. Not finished, never built on a Mac.
+- v0.52 on `main` already has Hide and Report for players, `/api/push`, the page `/app/support/` and tables marked `f: 1`. `ios-app` has its own versions of most of this, so merging it needs care: `server/src/index.js`, `party.js`, `race.js`, `push.js`, `src/app.js`, `src/net2.js`, `party/core.js`, `tram/index.html`.
 
 ## Hartford City Games (`hartfordcitygames/`, with `golf/` and `family/` as old addresses)
 The family really plays this. Everything outside `hartfordcitygames/_src/` is built; edit only `_src/`.
