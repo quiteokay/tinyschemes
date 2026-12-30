@@ -1,6 +1,6 @@
 // Café Spies: the rules, thousands of random games, and that nobody is told what they mustn't know. No server needed: node spies.test.mjs
 import A from 'node:assert'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-const f = path.join(os.tmpdir(), 'spies-' + process.pid + '.mjs'); fs.copyFileSync(new URL('./src/spies.js', import.meta.url), f); const { cafe, LIST, wrong, found, team } = await import(f); fs.unlinkSync(f);
+const f = path.join(os.tmpdir(), 'spies-' + process.pid + '.mjs'); fs.writeFileSync(f, fs.readFileSync(new URL('./src/spies.js', import.meta.url), 'utf8').replace('./rude.js', new URL('./src/rude.js', import.meta.url).href)); const { cafe, LIST, wrong, found, team } = await import(f); fs.unlinkSync(f);
 const all = [...LIST[0], ...LIST[1]]; A.equal(new Set(all.map(w => w.toLowerCase())).size, all.length); A(all.every(w => /^[A-Z][a-z]{1,7}$/.test(w))); console.log('ok   ' + all.length + ' words, no doubles');
 const T = n => { const S = { code: 'ABCD', g: 'cafe', phase: 'lobby', due: 0, D: {}, win: '', P: Array.from({ length: n }, (_, i) => ({ k: 'p' + i, name: 'P' + i, on: true, in: false, w: 0 })) }; cafe.view(S, 'p0'); return S; }, P = (S, k) => S.P.find(p => p.k === k), api = { say() {} }, go = (S, k, m) => cafe.msg(S, P(S, k), m, api), R = n => Math.random() * n | 0;
 { const S = T(1); A.equal(cafe.start(S, ''), false); const S3 = T(4); S3.P.forEach((p, i) => p.t = i ? 1 : 0); A.equal(cafe.start(S3, ''), false); }

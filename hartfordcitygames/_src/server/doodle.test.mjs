@@ -1,6 +1,6 @@
 // Doodle Post: the rules, many random games, and that nobody is told a word before they're done guessing it. No server needed: node doodle.test.mjs
 import A from 'node:assert'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-const f = path.join(os.tmpdir(), 'doodle-' + process.pid + '.mjs'); fs.copyFileSync(new URL('./src/doodle.js', import.meta.url), f); const { doodle, WORDS, right, up, fin, STROKE, TRIES, INK } = await import(f); fs.unlinkSync(f);
+const f = path.join(os.tmpdir(), 'doodle-' + process.pid + '.mjs'); fs.writeFileSync(f, fs.readFileSync(new URL('./src/doodle.js', import.meta.url), 'utf8').replace('./rude.js', new URL('./src/rude.js', import.meta.url).href)); const { doodle, WORDS, right, up, fin, STROKE, TRIES, INK } = await import(f); fs.unlinkSync(f);
 const ok = s => console.log('ok   ' + s), R = n => Math.random() * n | 0;
 A.equal(new Set(WORDS.map(w => w.toLowerCase())).size, WORDS.length); A(WORDS.every(w => /^[A-Z][a-z]{1,10}$/.test(w))); A(WORDS.length >= 200); ok(WORDS.length + ' words, no doubles');
 // guesses
@@ -56,6 +56,8 @@ ok(games + ' random games of 2 to 8 players, ' + rounds + ' rounds after the fir
   // everybody has it before it is posted: nothing more to draw
   go(S, 'p2', { op: 'guess', k: 'p1', w: a.w.toLowerCase() }); A.equal(a.G.p2.ok, 2); A(a.done); A.deepEqual(up(S).sort(), ['p0', 'p2'], 'p1 has nothing left to do until the others draw');
   ok('three tries, the word shown when you’re done, a drawing everyone has got is finished'); }
+// rude guesses aren't shown to anybody
+{ const S = T(2); doodle.start(S, '1'); go(S, 'p1', { op: 'pick', i: 0 }); go(S, 'p1', { op: 'ink', s: stroke() }); told.length = 0; const w = (await import(new URL('./src/rude.js', import.meta.url).href)).Names.words()[0][0]; A.equal(go(S, 'p0', { op: 'guess', k: 'p1', w }), undefined); A(told.some(o => o.op === 'bad')); A(!S.D.A.p1.G.p0); ok('rude guesses are turned away'); }
 // too much ink
 { const S = T(2); doodle.start(S, '1'); go(S, 'p0', { op: 'pick', i: 1 }); told.length = 0; let n = 0; while (go(S, 'p0', { op: 'ink', s: '00' + 'AAAA'.repeat(400) }) === undefined && !told.length && n < 100) n++; A(told.some(o => o.op === 'full')); A(S.D.A.p0.ink <= INK); ok('a drawing can hold ' + S.D.A.p0.L.length + ' long strokes, then it is full'); }
 // somebody is away: the others can go on without them, but not while they're here
