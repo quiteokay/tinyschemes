@@ -199,3 +199,4 @@ textarea{display:block;font:inherit;font-size:18px;font-weight:600;line-height:1
 [dir=rtl] .grid,[dir=rtl] .mc,[dir=rtl] .card{direction:ltr}[dir=rtl] #sh-rules td{direction:rtl}[dir=rtl] #mine .h span,[dir=rtl] .opp small{display:inline-flex;flex-direction:row-reverse;gap:5px;justify-content:flex-end;align-items:baseline}
 .tile.beta.wd{grid-column:1/-1;flex-direction:row;gap:13px;text-align:start;padding:8px}.tile.beta.wd img{width:92px;margin:0;flex:none}.tile.beta.wd b{font-size:calc(22px*var(--f))}.tile.beta.wd small{font-size:calc(14.5px*var(--f))}
 .opp b.no,.so b.no{display:flex;justify-content:center;gap:.28em}.opp .h b.no{justify-content:flex-start}.tight .opp .h b.no{justify-content:center}b.no span{overflow:hidden;text-overflow:ellipsis;min-width:0}b.no var{flex:none;font-style:normal}
+.hidh{margin:18px 0 4px;font:800 calc(19px*var(--f))/1.2 Baloo}[data-a=who][role=button]{cursor:pointer}.whop{display:flex;justify-content:center;margin:4px 0 14px}

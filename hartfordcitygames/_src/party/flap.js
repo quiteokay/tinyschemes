@@ -1,4 +1,4 @@
-// Flappy Flock: up to 8 birds fly the same course at the same moment, side by side. Each phone flies its own bird and tells the table
+// Flock Party: up to 8 birds fly the same course at the same moment, side by side. Each phone flies its own bird and tells the table
 // when it flaps and when it crashes; everybody else's bird is drawn from those flaps. The computers fly here too, from the same seed,
 // so every phone sees them do the same. What the table does is in server/src/party.js (flap); the numbers in FL must match its FL
 (function () {
@@ -91,7 +91,7 @@
   }
   function txt(t, y, size, c) { t = T(t); x.font = '800 ' + size + 'px Baloo, system-ui'; x.textAlign = 'center'; x.lineWidth = size / 6; x.strokeStyle = 'rgba(40,40,40,.55)'; x.strokeText(t, VW / 2, y); x.fillStyle = c || '#fff'; x.fillText(t, VW / 2, y); }
   Games.flap = {
-    name: 'Flappy Flock', bots: true, few: 0, linger: 1800, how: 'Everyone flies the same course at the same time, side by side. Tap to flap through the gates. Hit a gate or the ground and you’re out. The bird that gets the farthest wins.',
+    name: 'Flock Party', bots: true, few: 0, linger: 1800, how: 'Everyone flies the same course at the same time, side by side. Tap to flap through the gates. Hit a gate or the ground and you’re out. The bird that gets the farthest wins.',
     begin: function () {
       F = {}; bots = {}; gone = {}; pops = []; seed = -1; auto = false; me = { dead: 0 }; chk = 0; seenPass = 0; $('game').innerHTML = '<div id="flp"><canvas></canvas></div>'; cv = $('flp').firstChild; x = cv.getContext('2d'); size();
       $('flp').addEventListener('pointerdown', function (e) { e.preventDefault(); tap(); }); Games.flap.state();
