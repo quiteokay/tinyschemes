@@ -4,12 +4,13 @@ var Srv = (function () {
   var L = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), URL0 = L ? new URLSearchParams(location.search).get('srv') : 'https://hc-games.quiteokay.workers.dev';
   var me = '', A = null, subs = {}, onUp = [], started = false, ws = null, up = false, wait = 1000, rx = 0, timer = null, fails = 0;
   function store(v) { A = v; try { if (v) localStorage.setItem('golf.acct.' + me, JSON.stringify(v)); else localStorage.removeItem('golf.acct.' + me); } catch (e) {} }
+  function read(k) { try { return JSON.parse(localStorage.getItem('golf.' + k) || 'null'); } catch (e) { return null; } }
   function ask(p, b) { return !URL0 ? Promise.reject(0) : fetch(URL0 + '/api/' + p, { method: 'POST', headers: A ? { authorization: 'Bearer ' + A.token } : {}, body: JSON.stringify(window.TINY ? Object.assign({ app: 'tiny' }, b) : b || {}) }); }
   function send(o) { try { if (ws && ws.readyState === 1) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) {} }
   function match(f, t) { if (f === t) return true; var a = f.split('/'), b = t.split('/'); return a.length === b.length && a.every(function (x, i) { return x === '+' || x === b[i]; }); }
   function open() {
     clearTimeout(timer); if (ws) { ws.onclose = ws.onmessage = null; try { ws.close(); } catch (e) {} ws = null; } up = false; rx = Date.now();
-    if (!A) return void ask('guest', { k: me }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { store({ id: j.id, token: j.token }); open(); }).catch(retry);
+    if (!A) return void ask('guest', { k: me, pass: read('pass') || undefined }).then(function (r) { if (r.status === 409 && api.taken) { api.taken(); throw 'taken'; } if (!r.ok) throw 0; return r.json(); }).then(function (j) { store({ id: j.id, token: j.token }); try { localStorage.removeItem('golf.pass'); if (j.email) localStorage.setItem('golf.mail.' + me, JSON.stringify(j.email)); } catch (e) {} open(); }).catch(function (e) { if (e !== 'taken') retry(); });
     // turned away again and again: does the server still know this guest?
     if (fails > 2) { fails = 0; return void ask('me').then(function (r) { if (r.status === 401) store(null); open(); }).catch(retry); }
     var w; fails++; try { w = ws = new WebSocket(URL0.replace(/^http/, 'ws') + '/ws', ['hc', A.token]); } catch (e) { return retry(); }
@@ -21,8 +22,8 @@ var Srv = (function () {
     w.onclose = function () { up = false; retry(); };
   }
   function retry() { clearTimeout(timer); timer = setTimeout(open, wait + Math.random() * 500); wait = Math.min(60000, wait * 1.8); }
-  return {
-    url: URL0,
+  var api = {
+    url: URL0, taken: null, // called when somebody else has this player already
     start: function (k) {
       if (started || !URL0 || !k) return; started = true; me = k; try { A = JSON.parse(localStorage.getItem('golf.acct.' + me) || 'null'); } catch (e) {} open();
       setInterval(function () { if (!up) return; if (Date.now() - rx > 50000) open(); else send('ping'); }, 18000);
@@ -34,7 +35,7 @@ var Srv = (function () {
     pub: function (t, o, retain) { if (up) send({ op: 'pub', t: t, o: o, r: retain ? 1 : 0 }); },
     onUp: function (f) { onUp.push(f); }, up: function () { return up ? 1 : 0; }, ask: function (p, b) { return ask(p, b).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw { say: j.error || 'Try again' }; return j; }); }, function () { throw { say: 'No connection. Try again.' }; }); },
     ready: function () { return !!A; }, can: function () { return URL0 ? fetch(URL0 + '/').then(function (r) { return r.json(); }).then(function (j) { return !!j.mail; }) : Promise.resolve(false); }, become: store, again: open, drop: function () { try { ws.close(); } catch (e) {} }
-  };
+  }; return api;
 })();
 // Both at once: phones that haven't updated yet still play along, and if one way is down the other carries on. Copies that arrive twice are merged like any other
 var Net = window.TINY ? Srv : {

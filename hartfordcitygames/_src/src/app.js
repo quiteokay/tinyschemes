@@ -53,7 +53,7 @@
   // no personal link: hand out a cute name and animal. ?p= carries them over when the page is added to the Home Screen
   function guest() {
     var q = new URLSearchParams(location.search), c = /^(g-[a-z]+-[a-z0-9]{4,8})\.(.{1,16})$/.exec(q.get('p') || ''), a = canBe(q.get('a')) ? q.get('a') : any(PETS);
-    if (c) put('picked', 1); var g = c ? { k: c[1], name: c[2], a: q.get('a') ? a : petOf(c[1]) } : { k: 'g-' + a + '-' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'), name: any(CUTE), a: a }; put('me', g); return g;
+    if (c) { put('picked', 1); if (/^[a-z0-9]{24}$/.test(q.get('h') || '')) put('pass', q.get('h')); } var g = c ? { k: c[1], name: c[2], a: q.get('a') ? a : petOf(c[1]) } : { k: 'g-' + a + '-' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'), name: any(CUTE), a: a }; put('me', g); return g;
   }
 
   // ---------------------------------------------------------------- pictures
@@ -297,7 +297,7 @@
   // leaving a table before the cards are dealt: take my name off, or close it if nobody else is there
   function leaveLobby() {
     if (!T || T.tut || T.phase !== 'lobby') return; var S = G.clone(T); S.seats = S.seats.filter(function (s) { return s.k !== me.k; }); S.n++;
-    if (humans(S).length) { Net.pub('t/' + room(), S, true); Net.pub('open/' + room(), { code: S.code, game: gid(S), phase: 'lobby', hole: 0, seats: S.seats.map(function (s) { return [s.k, s.name, s.a]; }), ts: Date.now() }, true); } else noInvite();
+    if (humans(S).length) { Net.pub('open/' + room(), { code: S.code, game: gid(S), phase: 'lobby', hole: 0, seats: S.seats.map(function (s) { return [s.k, s.name, s.a]; }), ts: Date.now() }, true); Net.pub('t/' + room(), S, true); } else noInvite();
     delete tables[room()]; unsit();
   }
   function act(a) { var i = mySeat(); if (i < 0 || paused()) return false; var S = G.act(T, i, a); if (!S) return false; set(S, true); return true; }
@@ -800,11 +800,13 @@
   function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
   function tramOpen(code, g) {
     window.TRAM = { g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART, lang: I18N.lang };
-    var o = $('tram'); o.innerHTML = '<iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid');
-    var f = o.firstChild; f.onload = function () { try { f.contentWindow.focus(); } catch (e) {} };
+    var o = $('tram'); o.innerHTML = '<div class="opn"><b>Connecting…</b><button class="btn sec" data-a="closeg">Back</button></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid');
+    // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
+    var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) w.remove(); try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'hcode' || e.target.id === 'cin')) codeJoin(e.target.id); });
-  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') drawHome(); } });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); });
+  function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') drawHome(); }
   var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' }; if (PUB) BACKS = { tiny: 'Ants', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
     var b = curBack(), ph = get('photo', ''); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return k === 'photo' && !ph ? '<button data-a="pick"><span class="plus">+</span>Your photo</button>' : '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="' + backUrl(k) + '">' + BACKS[k] + '</button>'; }).join('') + '</div>' +
@@ -841,7 +843,7 @@
   }
   function pet(b) { nameSheet.a = b.dataset.k; document.querySelectorAll('.pets button').forEach(function (e) { e.classList.toggle('on', e === b); e.setAttribute('aria-pressed', e === b); }); }
   function rename(n) {
-    me.name = n; me.a = nameSheet.a; put('me', me); closeSheet(); if (saved) Srv.ask('profile', { name: n, pet: me.a }).catch(function () {}); if (view === 'home') { drawHome(); if (nameSheet.first) first(); if (window.TRAM && $('tram').firstChild && !$('tram').classList.contains('hid')) { TRAM.name = n; TRAM.a = pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'); $('tram').firstChild.contentWindow.postMessage('me', location.origin); } return; }
+    me.name = n; me.a = nameSheet.a; put('me', me); closeSheet(); if (saved) Srv.ask('profile', { name: n, pet: me.a }).catch(function () {}); if (view === 'home') { drawHome(); if (nameSheet.first) first(); if (window.TRAM && $('tram').lastChild && !$('tram').classList.contains('hid')) { TRAM.name = n; TRAM.a = pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'); $('tram').lastChild.contentWindow.postMessage('me', location.origin); } return; }
     if (T && T.phase === 'lobby') edit(function (S) { var s = S.seats[mySeat()]; if (!s) return false; s.name = n; s.a = me.a; }); else if (T) { draw(); toast('The others see your changes from your next game', 3200); }
   }
   function r4(n, vals, txt) { return '<div class="rule"><div class="grid" style="--n:' + n + '">' + vals.map(function (v) { return mc(v); }).join('') + '</div><div>' + txt + '</div></div>'; }
@@ -873,7 +875,8 @@
   }
   // Home Screen apps start with empty storage, so while the install steps are open the address carries a guest's name and animal
   function carry(on) { if (FAM[me.k] || SA || ANDR) return; // on Android the app shares the browser's storage, and needs the manifest
-    var m = document.querySelector('link[rel=manifest]'); if (on && m) m.remove(); try { history.replaceState(null, '', on ? '/hartfordcitygames/?p=' + encodeURIComponent(me.k + '.' + me.name) + (me.a ? '&a=' + me.a : '') : '/hartfordcitygames/'); } catch (e) {} }
+    var m = document.querySelector('link[rel=manifest]'); if (on && m) m.remove(); try { history.replaceState(null, '', on ? '/hartfordcitygames/?p=' + encodeURIComponent(me.k + '.' + me.name) + (me.a ? '&a=' + me.a : '') : '/hartfordcitygames/'); } catch (e) {}
+    if (on && Srv.ready()) Srv.ask('pass').then(function (r) { if (sheetId === 'inst') history.replaceState(null, '', location.pathname + location.search + '&h=' + r.pass); }).catch(function () {}); } // the pass makes it the same player there, not a stranger with the same name
   function newer(a, b) { var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
   function check(manual) {
     if (manual) $('upd').textContent = 'Checking…';
@@ -936,7 +939,7 @@
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
       more: function () { moreSaves = true; drawHome(); }, save: saveSheet, fb: fbSheet, fbgo: fbSend, login: loginSheet, mailback: mailSheet, mailgo: mailGo, codego: codeGo, loginyes: function () { codeGo(true); }, mailsave: function () { logging = false; codeGo(); }, newguest: function () { nameSheet(true); }, acct: acctSheet, signout: function () { if (confirm(I18N.t('Log out on this device?'))) mailRun(Srv.ask('signout'), function () { unsave(); }); }, acctdel: function () { if (confirm(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'))) mailRun(Srv.ask('delete'), function () { unsave(true); }); }, invite: invite, log: logSheet,
-      instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); if (view === 'home') drawHome(); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
+      closeg: closeGame, instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); if (view === 'home') drawHome(); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: function () { tramOpen(); }, race: function () { var g = b.dataset.g || 'tram', c = b.dataset.c; sitDown(function () { betaOpen(g, c); }); }, party: function () { betaOpen(b.dataset.g); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { var c = b.dataset.c; sitDown(function () { join(c); }); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
       codeb: function () { sheet('codes', head('Join with a code', 1) + '<p>Type the 4 letters shown on the other phone.</p><input id="cin" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em"><button class="btn" data-a="cgo">Join</button>'); },
@@ -1029,6 +1032,8 @@
   // came here with a friend's invite link (?t=CODE): pick a player, then straight to that table
   var want = LINK ? '' : ((/^[A-Za-z]{4}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0]).toUpperCase();
   function wantDone() { if (!want) return; want = ''; try { history.replaceState(null, '', '/hartfordcitygames/'); } catch (e) {} }
+  // somebody else already has this player (their phone was first): be a new one with the same name and picture
+  Srv.taken = function () { if (FAM[me.k]) return; var a = me.a || petOf(me.k); put('me', { k: 'g-' + a + '-' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'), name: me.name, a: a }); put('pass', null); location.replace(location.pathname + (want ? '?t=' + want : '')); };
   function first() { var f = nameSheet.then; nameSheet.then = null; if (f) return f(); if (want && get('picked', 0)) return join(want); if (!LINK && !get('picked', 0) && (!PUB || want)) return nameSheet(true); if ((IPHONE || IPAD) && !SA && !PUB && !get('instSeen', 0)) install(true); }
   var wired = false;
   function boot2() {

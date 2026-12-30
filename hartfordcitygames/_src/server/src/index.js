@@ -6,7 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 export { Race } from './race.js'; // Tram Dash
 export { Party } from './party.js'; // the other beta games
 
-const DAY = 864e5, LIMITS = { message: 100000, burst: 80, tokens: 10, sockets: 5, kept: 5000 };
+const DAY = 864e5, LIMITS = { message: 100000, burst: 80, tokens: 10, sockets: 5, kept: 5000, made: 60, guests: 60 }; // made: new tables per player and day, guests: new ones per network and hour
 const FAM = ['mom', 'anthony', 'heidi', 'satia', 'ayman', 'lena', 'kim'], okPlayer = k => typeof k === 'string' && (FAM.includes(k) || /^g-[a-z]+-[a-z0-9]{4,8}$/.test(k));
 const rnd = (n, abc = 'abcdefghijklmnopqrstuvwxyz0123456789') => { let s = ''; while (s.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) if (b < 256 - 256 % abc.length && s.length < n) s += abc[b % abc.length]; return s; };
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -16,7 +16,7 @@ class Bad extends Error { constructor(status, msg) { super(msg); this.status = s
 // ---------------------------------------------------------------- one per guest
 export class Account extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; }
-  async create(id, k) { if (this.kv.get('me')) throw new Error('taken'); this.kv.put('me', { id, k, made: Date.now() }); return this.token(); }
+  async create(id, k) { if (this.kv.get('me')) throw new Error('taken'); this.kv.put('me', { id, k, made: Date.now(), mine: 1 }); return this.token(); }
   async token() { const s = rnd(40), all = this.kv.get('tokens') || []; all.push({ h: await sha(s), ts: Date.now() }); this.kv.put('tokens', all.slice(-LIMITS.tokens)); return this.kv.get('me').id + '.' + s; }
   async check(secret) { const h = await sha(secret), me = this.kv.get('me'); return me && me.k && (this.kv.get('tokens') || []).some(t => t.h === h) ? { ...me, hash: h } : null; }
   forget(h) { this.kv.put('tokens', (this.kv.get('tokens') || []).filter(t => t.h !== h)); }
@@ -34,7 +34,10 @@ export class Code extends DurableObject {
   done() { this.kv.delete('code'); }
   owner() { return this.kv.get('acct') || null; }
   own(id) { const o = this.kv.get('acct'); if (o && o !== id) return false; this.kv.put('acct', id); return true; }
-  async drop() { await this.ctx.storage.deleteAll(); }
+  async drop(id) { if (!id || this.kv.get('acct') === id) await this.ctx.storage.deleteAll(); }
+  // a pass that works once: Safari and the Home Screen app don't share storage, so it takes a guest from one to the other
+  async lend(id) { this.kv.put('for', id); await this.ctx.storage.setAlarm(Date.now() + 60 * DAY); }
+  async take() { const id = this.kv.get('for') || null; await this.ctx.storage.deleteAll(); return id; }
   async alarm() { if (!this.kv.get('acct')) await this.ctx.storage.deleteAll(); }
 }
 
@@ -43,6 +46,7 @@ export class Group extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql; this.rate = new WeakMap();
     this.sql.exec('CREATE TABLE IF NOT EXISTS kept (t TEXT PRIMARY KEY, v TEXT, ts INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS made (k TEXT PRIMARY KEY, n INTEGER)');
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
   rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
@@ -58,10 +62,16 @@ export class Group extends DurableObject {
     if (m[1] === 'wins') return m[2] === a.k && (FAM.includes(a.k) || !!a.saved) && o !== null; if (!/^[A-Z]{4}$/.test(m[2])) return false;
     if (m[1] === 'live') return !!o && o.k === a.k;
     const now = this.rows('SELECT v FROM kept WHERE t=?', 't/' + m[2])[0], cur = now && JSON.parse(now.v), seated = S => !!S && Array.isArray(S.seats) && S.seats.some(s => s && s.k === a.k);
-    if (m[1] === 'open') return !cur || seated(cur) || seated({ seats: ((o && o.seats) || []).map(s => ({ k: s && s[0] })) });
+    if (m[1] === 'open') return o === null && !cur || seated(cur) || seated({ seats: ((o && o.seats) || []).map(s => ({ k: s && s[0] })) });
     if (o === null) return !cur || seated(cur);
     if (typeof o !== 'object' || typeof o.code !== 'string' || o.code.slice(0, 4) !== m[2] || !Array.isArray(o.seats) || o.seats.length > 6 || !o.seats.every(s => s && (s.ai || okPlayer(s.k)))) return false;
     return cur && cur.code === o.code ? seated(cur) || seated(o) && cur.phase === 'lobby' : seated(o);
+  }
+  // an invitation on everybody's homepage: only what belongs there, in the right shape. null if it isn't one
+  invite(o, c) {
+    if (!o || typeof o !== 'object' || typeof o.code !== 'string' || !/^[A-Z]{4}\.[a-z0-9]{1,12}$/.test(o.code) || o.code.slice(0, 4) !== c || !Array.isArray(o.seats) || !o.seats.length || o.seats.length > 6) return null;
+    const seats = o.seats.map(s => Array.isArray(s) && typeof s[0] === 'string' && /^[\w-]{1,24}$/.test(s[0]) ? [s[0], clean(s[1], 20) || 'Player', /^[a-z]{1,12}$/.test(s[2]) ? s[2] : ''] : null), now = Date.now(); if (seats.includes(null)) return null;
+    return { code: o.code, game: o.game === 'shanghai' ? 'shanghai' : 'golf', phase: ['lobby', 'tee', 'play', 'holeend'].includes(o.phase) ? o.phase : 'lobby', hole: Number.isInteger(o.hole) && o.hole >= 0 && o.hole < 20 ? o.hole : 0, seats, ts: Number.isFinite(o.ts) ? Math.min(o.ts, now) : now };
   }
   forgetWins(k) { this.sql.exec('DELETE FROM kept WHERE t=?', 'wins/' + k); }
   // a guest's own wins go only to that guest's devices, the family's only to the family
@@ -72,11 +82,14 @@ export class Group extends DurableObject {
     if (typeof msg !== 'string' || msg.length > LIMITS.message) return ws.close(1009, 'too big');
     const r = this.rate.get(ws) || { n: 0, t: 0 }, now = Date.now(); if (now - r.t > 10000) { r.t = now; r.n = 0; } this.rate.set(ws, r); if (++r.n > LIMITS.burst) return ws.close(4008, 'too fast');
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const a = ws.deserializeAttachment(); if (!a) return; if (!m || typeof m.t !== 'string' || m.t.length > 40) return;
-    if (m.op === 'sub') { if (!/^(t|open|live|wins|race|party)\/(\+|[\w-]{1,24})$/.test(m.t) || (a.subs.length >= 20 && !a.subs.includes(m.t))) return; if (!a.subs.includes(m.t)) { a.subs.push(m.t); ws.serializeAttachment(a); }
+    if (m.op === 'sub') { if (!/^((open|wins|race|party)\/(\+|[\w-]{1,24})|(t|live)\/[\w-]{1,24})$/.test(m.t) || (a.subs.length >= 20 && !a.subs.includes(m.t))) return; if (!a.subs.includes(m.t)) { a.subs.push(m.t); ws.serializeAttachment(a); }
       const all = m.t.endsWith('/+') ? this.rows('SELECT t,v FROM kept WHERE substr(t,1,?)=?', m.t.length - 1, m.t.slice(0, -1)) : this.rows('SELECT t,v FROM kept WHERE t=?', m.t); for (const x of all) if (this.mayRead(a, x.t)) ws.send('{"op":"msg","t":' + JSON.stringify(x.t) + ',"o":' + x.v + '}'); return; }
     if (m.op === 'off') { a.subs = a.subs.filter(t => t !== m.t); return ws.serializeAttachment(a); }
-    if (m.op !== 'pub') return; const o = m.o === undefined ? null : m.o; if (!this.may(a, m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
-    if (m.r) { if (o !== null && this.rows('SELECT count(*) n FROM kept')[0].n >= LIMITS.kept) return; if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', m.t); else { const cur = m.t.startsWith('t/') && this.rows('SELECT v FROM kept WHERE t=?', m.t)[0]; if (!cur || !this.older(JSON.parse(cur.v), o)) this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', m.t, JSON.stringify(o), now); } }
+    if (m.op !== 'pub') return; let o = m.o === undefined ? null : m.o; const inv = o !== null && /^open\/(.*)$/.exec(m.t); if (inv) o = this.invite(o, inv[1]); if (inv && !o || !this.may(a, m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
+    if (m.r && o !== null && !this.rows('SELECT 1 FROM kept WHERE t=?', m.t).length) { // nobody needs that many new tables
+      if (m.t.startsWith('t/')) { this.sql.exec('INSERT INTO made VALUES (?,1) ON CONFLICT(k) DO UPDATE SET n=n+1', a.k); if (this.rows('SELECT n FROM made WHERE k=?', a.k)[0].n > LIMITS.made) return ws.send(JSON.stringify({ op: 'no', t: m.t })); }
+      if (this.rows('SELECT count(*) n FROM kept')[0].n >= LIMITS.kept) return ws.send(JSON.stringify({ op: 'no', t: m.t })); }
+    if (m.r) { if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', m.t); else { const cur = m.t.startsWith('t/') && this.rows('SELECT v FROM kept WHERE t=?', m.t)[0]; if (!cur || !this.older(JSON.parse(cur.v), o)) this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', m.t, JSON.stringify(o), now); } }
     const out = JSON.stringify({ op: 'msg', t: m.t, o }), star = m.t.replace(/\/.*/, '/+'); for (const s of this.ctx.getWebSockets()) { const b = s.deserializeAttachment(); if (b && (b.subs.includes(m.t) || b.subs.includes(star)) && this.mayRead(b, m.t)) try { s.send(out); } catch (e) {} }
   }
   // races that wait for players, told by the race itself. Phones can only read these
@@ -85,7 +98,7 @@ export class Group extends DurableObject {
     const out = JSON.stringify({ op: 'msg', t, o }); for (const s of this.ctx.getWebSockets()) { const b = s.deserializeAttachment(); if (b && b.subs.includes(t.replace(/\/.*/, '/+'))) try { s.send(out); } catch (e) {} }
   }
   webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} }
-  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); await this.ctx.storage.setAlarm(Date.now() + DAY); }
+  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); await this.ctx.storage.setAlarm(Date.now() + DAY); }
 }
 
 // ---------------------------------------------------------------- the front door
@@ -122,7 +135,7 @@ const MINE = {
   async verify(env, b, p) {
     const e = address(b), rec = await mailRec(env, e); if (!(await rec.use(String(b.code || '').replace(/\D/g, ''), true))) throw new Bad(400, 'That code isn’t right, or it’s too old');
     const has = await rec.owner(), old = has && await at(env.ACCOUNT, has).info();
-    if (old) { if (b.only && old.k !== b.only) throw new Bad(409, 'This email belongs to another player'); if (b.open && old.k !== p.k) return { ask: true }; await rec.done(); if (old.id === p.id) return { ...face(p), known: true }; const token = await at(env.ACCOUNT, old.id).token(); if (!p.email) await at(env.ACCOUNT, p.id).wipe(); return { ...face(old), token, known: true }; }
+    if (old) { if (b.only && old.k !== b.only) throw new Bad(409, 'This email belongs to another player'); if (b.open && old.k !== p.k) return { ask: true }; await rec.done(); if (old.id === p.id) return { ...face(p), known: true }; const token = await at(env.ACCOUNT, old.id).token(); if (!p.email) { await at(env.CODE, 'player:' + p.k).drop(p.id); await at(env.ACCOUNT, p.id).wipe(); } return { ...face(old), token, known: true }; }
     if (b.login) return { none: true }; // the code stays good, so the phone can go on and save with it
     if (p.email) throw new Bad(409, 'This account already has an email'); if (!(await at(env.CODE, 'player:' + p.k).own(p.id))) throw new Bad(409, 'This player is already saved with another email'); await rec.own(p.id); await rec.done(); return face(await at(env.ACCOUNT, p.id).save({ ...looks(b), email: e }));
   },
@@ -137,7 +150,9 @@ const MINE = {
   },
   async profile(env, b, p) { return face(await at(env.ACCOUNT, p.id).save(looks(b))); },
   async signout(env, b, p) { if (!p.email) return { ok: true }; await at(env.ACCOUNT, p.id).forget(p.hash); return { ok: true }; },
-  async delete(env, b, p) { if (p.email) { await (await mailRec(env, p.email)).drop(); await at(env.CODE, 'player:' + p.k).drop(); await at(env.GROUP, 'main').forgetWins(p.k); } await at(env.ACCOUNT, p.id).wipe(); return { ok: true }; }
+  // for the same guest in the Home Screen app
+  async pass(env, b, p) { const c = rnd(24); await at(env.CODE, 'pass:' + await sha(c)).lend(p.id); return { pass: c }; },
+  async delete(env, b, p) { await at(env.CODE, 'player:' + p.k).drop(p.id); if (p.email) { await (await mailRec(env, p.email)).drop(); await at(env.GROUP, 'main').forgetWins(p.k); } await at(env.ACCOUNT, p.id).wipe(); return { ok: true }; }
 };
 export default {
   async fetch(req, env) {
@@ -148,13 +163,19 @@ export default {
       if (from && !ok) return say({ error: 'Not allowed from here' }, 403); if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
       if (['/ws', '/race', '/party'].includes(url.pathname)) {
         if (req.headers.get('upgrade') !== 'websocket') return say({ error: 'Live connection only' }, 426); const p = await who(env, (req.headers.get('sec-websocket-protocol') || '').split(',').map(s => s.trim())[1]);
+        if (!p.mine && !FAM.includes(p.k) && await at(env.CODE, 'player:' + p.k).own(p.id)) await at(env.ACCOUNT, p.id).save({ mine: 1 }); // guests from before players had an owner
         const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id); q.set('x-saved', p.email ? '1' : '0');
         if (url.pathname !== '/ws') { const c = url.searchParams.get('c') || ''; if (!/^[A-Z]{4}$/.test(c)) throw new Bad(400, 'Bad code'); return at(url.pathname === '/race' ? env.RACE : env.PARTY, c).fetch(new Request(req, { headers: q })); }
         return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
       }
       if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
         const what = url.pathname.slice(5), text = await req.text(); if (text.length > (what === 'feedback' ? 90000 : 2000)) throw new Bad(413, 'Too long'); let b; try { b = JSON.parse(text || '{}'); } catch (e) { throw new Bad(400, 'Bad request'); }
-        if (what === 'guest') { if (!b || !okPlayer(b.k)) throw new Bad(400, 'Bad player'); const id = rnd(16); return say({ id, token: await at(env.ACCOUNT, id).create(id, b.k) }); }
+        if (what === 'guest') { if (!b || !okPlayer(b.k)) throw new Bad(400, 'Bad player');
+          if (typeof b.pass === 'string' && b.pass.length < 50) { const id = await at(env.CODE, 'pass:' + await sha(b.pass)).take(), a = id && at(env.ACCOUNT, id), me = a && await a.info(); if (me && me.k === b.k) return say({ id, token: await a.token(), email: me.email || '' }); }
+          if (!env.DEV && !(await at(env.CODE, 'new:' + await sha(req.headers.get('cf-connecting-ip') || 'local')).allow(LIMITS.guests, 36e5))) throw new Bad(429, 'Too many new players from here. Try again later.');
+          // a player belongs to the first phone that has it: everybody at a table can see the id, so knowing it proves nothing. The family's links are meant to be shared
+          const id = rnd(16); if (!FAM.includes(b.k) && !(await at(env.CODE, 'player:' + b.k).own(id))) throw new Bad(409, 'taken');
+          return say({ id, token: await at(env.ACCOUNT, id).create(id, b.k) }); }
         const p = await who(env, (req.headers.get('authorization') || '').replace(/^Bearer /, ''));
         if (Object.hasOwn(MINE, what)) return say(await MINE[what](env, b || {}, p, req));
       }

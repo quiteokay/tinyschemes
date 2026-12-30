@@ -8,7 +8,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']); E=[]
     def ph(n,pet,w,h,q='',lang='',mob=True):
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,has_touch=mob,is_mobile=mob); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e))); m.on('dialog',lambda d:d.accept())
-        m.add_init_script("localStorage.setItem('golf.srvkeep','1')"+(f";localStorage.setItem('golf.lang','\"{lang}\"')" if lang else '')); m.goto(U+q); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); m.fill('#gname',n); m.click(f'.pets [data-k={pet}]'); m.click('[data-a=namego]'); m.wait_for_timeout(500); return m
+        m.add_init_script("localStorage.setItem('golf.srvkeep','1')"+(f";localStorage.setItem('golf.lang','\"{lang}\"')" if lang else '')); m.goto(U+q); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); m.is_visible('#gname') or (m.click('#home [data-a=set]'),m.click('#ov [data-a=name]'),m.wait_for_timeout(300)); m.fill('#gname',n); m.click(f'.pets [data-k={pet}]'); m.click('[data-a=namego]'); m.wait_for_timeout(500); return m
     def F(m): return next(f for f in m.frames if '/app/party' in f.url)
     def until(f,s=9):
         t=time.time()
