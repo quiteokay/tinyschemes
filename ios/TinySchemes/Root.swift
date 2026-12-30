@@ -69,7 +69,7 @@ struct TableBar: View {
     var body: some View {
         let t = shelf.now?.game
         ZStack {
-            Text(t.map { Game.named($0.g).name } ?? "").font(.round(.headline, .heavy)).lineLimit(1).padding(.horizontal, 110).accessibilityAddTraits(.isHeader)
+            Text(t.map { Game.named($0.g).name } ?? "").font(.round(.headline, .heavy)).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 100).accessibilityAddTraits(.isHeader)
             HStack(spacing: 6) {
                 Button { shelf.goHome() } label: {
                     HStack(spacing: 5) { Image(systemName: "chevron.backward").fontWeight(.bold); Text(tr(t == nil ? "Done" : "Home")).font(.round(.body)) }.frame(minHeight: 44).contentShape(Rectangle())
