@@ -1,4 +1,4 @@
-# Builds the iPhone app and tries it on two simulated iPhones, for every pull request that touches it. It publishes nothing.
+# Builds the iPhone app and tries it on simulated iPhones, on three Macs side by side, for every pull request that touches it. It publishes nothing.
 # Pictures of every screen go to the branch ios-pictures (only the newest set), in the two sizes the App Store wants.
 name: iPhone app
 on:
@@ -12,8 +12,19 @@ concurrency:
   cancel-in-progress: true
 jobs:
   app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4Languages }
+          - { part: games, phone: iPhone 17 Pro, tests: test1AloneWithoutInternet test5MoreGamesWithoutInternet }
+          - { part: big, phone: iPhone 17 Pro Max, tests: test1AloneWithoutInternet }
+    name: ${{ matrix.part }}
+    env:
+      PHONE: ${{ matrix.phone }}
+      TESTS: ${{ matrix.tests }}
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Are the games and the texts in the app up to date?
@@ -26,31 +37,26 @@ jobs:
       - name: Build
         run: |
           cd ios
-          (xcrun simctl boot "iPhone 17 Pro" || true) &
-          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=iPhone 17 Pro" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || bad=1
+          (xcrun simctl boot "$PHONE" || true) &
+          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || bad=1
           python3 tests/ci.py build /tmp/build.log
           test -z "$bad"
       - name: Try it out
-        timeout-minutes: 45
+        timeout-minutes: 25
         run: |
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
           cd ios
-          try() { xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$1" -derivedDataPath /tmp/dd -resultBundlePath "/tmp/$1.xcresult" -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 420 CODE_SIGNING_ALLOWED=NO "${@:2}" >> /tmp/test.log 2>&1; }
-          try "iPhone 17 Pro" || bad=1
-          xcrun simctl shutdown all
-          try "iPhone 17 Pro Max" -only-testing:TinySchemesUITests/TinySchemesUITests/test1AloneWithoutInternet || bad=1
-          test -z "$bad"
+          only=(); for t in $TESTS; do only+=("-only-testing:TinySchemesUITests/TinySchemesUITests/$t"); done
+          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 420 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
       - name: What happened
         if: always()
         run: |
           python3 ios/tests/ci.py test /tmp/test.log
-          for p in "iPhone 17 Pro" "iPhone 17 Pro Max"; do
-            xcrun xcresulttool export attachments --path "/tmp/$p.xcresult" --output-path "/tmp/raw $p" && python3 ios/tests/ci.py pictures "/tmp/raw $p" "/tmp/pics/$p" || true
-          done
+          xcrun xcresulttool export attachments --path /tmp/result.xcresult --output-path /tmp/raw && python3 ios/tests/ci.py pictures /tmp/raw "/tmp/pics/$PHONE" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pictures
+          name: pictures-${{ matrix.part }}
           path: /tmp/pics
           retention-days: 14
   pictures:
@@ -62,7 +68,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: pictures
+          pattern: pictures-*
+          merge-multiple: true
           path: pics
       - name: Put them on the branch ios-pictures
         env:

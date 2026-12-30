@@ -23,6 +23,9 @@ if what == 'build':
 done = re.findall(r"^Test Case '-\[\S+ (\w+)\]' (passed|failed) \((.*?) seconds", log, re.M); say('notice', 'Tests:\n' + '\n'.join('%s %s (%s s)' % d for d in done))
 page = sorted(set(re.findall(r'^.*TinySchemes(?: page)?:.*$', log, re.M)))
 if page: say('notice', 'The app said:\n' + '\n'.join(page[:20]))
+if bad:
+    seen = [l[7:] for l in log.split('\n') if l.startswith('SCREEN ')]
+    if seen: say('warning', 'On the screen then:\n' + '\n'.join(re.sub(r', 0x\w+', '', l) for l in seen if 'Window' in l or 'label:' in l or 'identifier:' in l)[:9000])
 if bad or not done:
     for part in re.split(r"(?=^Test Case '.*' started)", log, flags=re.M):
         if 'error: ' in part or part.startswith('Test Case') and not re.search(r"' (passed|failed)", part): say('warning', '\n'.join(part[:part.find('error: ') + 400 if 'error: ' in part else None].split('\n')[-30:])[-3500:])

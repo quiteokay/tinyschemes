@@ -7,6 +7,12 @@ final class TinySchemesUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
+    /// What was on the screen when something went wrong
+    override func record(_ issue: XCTIssue) {
+        if app != nil { picture("failed"); print("SCREEN " + app.debugDescription.replacingOccurrences(of: "\n", with: "\nSCREEN ")) }
+        super.record(issue)
+    }
+
     private func start(offline: Bool = false, _ more: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = ["-srv", offline ? "http://127.0.0.1:1" : "http://127.0.0.1:8799"] + more + ["-fresh"]
@@ -58,7 +64,20 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(app.buttons["home"].waitForExistence(timeout: 10), "the game is still there")
         tap(app.buttons["home"])
         XCTAssert(app.buttons["card.golf"].waitForExistence(timeout: 10))
-        for (i, g) in ["harbor", "flap", "tram", "xw", "stack", "says", "spot", "shanghai"].enumerated() {
+        games(["harbor", "flap", "tram", "xw"])
+        picture("6 games that wait")
+    }
+
+    func test5MoreGamesWithoutInternet() {
+        start(offline: true)
+        tap(app.buttons["save"])
+        XCTAssert(app.buttons["game.golf"].waitForExistence(timeout: 10))
+        games(["stack", "says", "spot", "shanghai"])
+    }
+
+    /// Opens each of them, looks at it and goes home
+    private func games(_ list: [String]) {
+        for g in list {
             open(g)
             tap(app.buttons["alone"])
             XCTAssert(app.buttons["home"].waitForExistence(timeout: 10))
@@ -69,12 +88,11 @@ final class TinySchemesUITests: XCTestCase {
                 tap(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Start'")).firstMatch)
                 sleep(3)
             }
-            picture("5\(i) \(g)")
+            picture("5 \(g)")
             tap(app.buttons["home"])
             XCTAssert(app.buttons["me"].waitForExistence(timeout: 10), "back from \(g)")
             app.swipeDown(velocity: .fast)
         }
-        picture("6 games that wait")
     }
 
     func test2ReportAndHide() {
@@ -114,6 +132,7 @@ final class TinySchemesUITests: XCTestCase {
         sleep(1)
         picture("3 privacy")
         tap(app.buttons["Done"].firstMatch)
+        XCTAssert(gone(app.navigationBars["Privacy policy"]), "the privacy page closes")
         tap(app.buttons["look"])
         sleep(1)
         picture("4 table and cards")

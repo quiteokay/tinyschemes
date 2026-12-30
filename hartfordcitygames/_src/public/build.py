@@ -56,7 +56,7 @@ for d in ('party','tram'):
 # what we store: the same page without the part about family links, plus a line about open tables
 os.makedirs(A+'/privacy'); s=pub(open('src/pages/privacy.html',encoding='utf-8').read()); P2=re.split(r'(?=<h2>)',s); FL=[x for x in P2 if re.search('Family links|Familien-Links|Enlaces de la familia|家庭链接|روابط العيلة',x)]; assert len(FL)==5,len(FL)
 s=''.join(x for x in P2 if x not in FL)
-SEE=['Everyone who uses TinySchemes can see open tables, with the names and animals of the players, and join them.','Alle, die TinySchemes benutzen, sehen offene Tische mit den Namen und Tieren der Spieler und können mitspielen.','Todos los que usan TinySchemes pueden ver las mesas abiertas, con los nombres y animales de los jugadores, y unirse.','所有使用 TinySchemes 的人都能看到开放的牌桌（包括玩家的名字和动物），并可以加入。','كل مين بيستعمل TinySchemes بيشوف الطاولات المفتوحة مع أسماء اللاعبين وحيواناتهم، وفيه ينضم.']
+SEE=['On the website, everyone can see open tables, with the names and animals of the players, and join them.','Auf der Website sehen alle die offenen Tische mit den Namen und Tieren der Spieler und können mitspielen.','En el sitio web, todos pueden ver las mesas abiertas, con los nombres y animales de los jugadores, y unirse.','在网站上，所有人都能看到开放的牌桌（包括玩家的名字和动物），并可以加入。','على الموقع كل واحد بيشوف الطاولات المفتوحة مع أسماء اللاعبين وحيواناتهم، وفيه ينضم.']
 parts=s.split('</ul>'); assert len(parts)==11,len(parts)
 for n,x in enumerate(SEE): parts[n*2]+='<li>'+x+'</li>'
 exec(open('public/pages.py',encoding='utf-8').read()); s=privacy('</ul>'.join(parts)); open(A+'/privacy/index.html','w',encoding='utf-8').write(s)
