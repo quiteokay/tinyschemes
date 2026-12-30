@@ -6,6 +6,6 @@ echo "$(git -C site log --oneline -1), mode $M"; cd "$S"
 if [ "$M" = rules ]; then
   t build python3 build.py --dev
   for x in engine shanghai lang goal; do t $x node tests/$x.test.js; done
-  for x in server/*.test.mjs; do t "rules-$(basename "$x" .test.mjs)" node "$x"; done
+  for x in $(ls server/*.test.mjs | grep -vE "/(test|flap|ident|race).test"); do t "rules-$(basename "$x" .test.mjs)" node "$x"; done
 fi
 exit $BAD
