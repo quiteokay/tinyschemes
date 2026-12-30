@@ -1,0 +1,93 @@
+import SwiftUI
+
+/// A text in the phone's language. All of them are in Localizable.xcstrings, and ios/tests/texts.py checks that none is missing
+func tr(_ text: String, _ values: CVarArg...) -> String {
+    let t = NSLocalizedString(text, comment: "")
+    return values.isEmpty ? t : String(format: t, arguments: values)
+}
+
+extension Color {
+    static let cream = Color(hex: "#fbf1dd"), sand = Color(hex: "#d9ceb6"), ink = Color(hex: "#27343b"), soft = Color(hex: "#5b6a71")
+    static let pink = Color(hex: "#d62e67"), berry = Color(hex: "#9c1c48"), gold = Color(hex: "#ffc93c"), sea = Color(hex: "#17707a")
+
+    init(hex: String) {
+        let n = UInt32(hex.dropFirst(), radix: 16) ?? 0
+        self.init(red: Double(n >> 16 & 255) / 255, green: Double(n >> 8 & 255) / 255, blue: Double(n & 255) / 255)
+    }
+}
+
+/// Is white text easier to read on it?
+func isDark(_ hex: String) -> Bool {
+    let n = UInt32(hex.dropFirst(), radix: 16) ?? 0xffffff
+    return 0.3 * Double(n >> 16 & 255) + 0.59 * Double(n >> 8 & 255) + 0.11 * Double(n & 255) < 140
+}
+
+extension Font {
+    static func round(_ style: TextStyle, _ weight: Weight = .bold) -> Font { .system(style, design: .rounded, weight: weight) }
+}
+
+/// The games' big buttons
+struct Chunky: ButtonStyle {
+    var plain = false
+    @Environment(\.isEnabled) private var on
+
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label
+            .font(.round(.title3, .heavy)).multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 34).padding(.horizontal, 16).padding(.vertical, 10)
+            .foregroundStyle(plain ? Color.ink : .white)
+            .background(plain ? Color.white : Color.pink, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(plain ? Color.sand : Color.berry).offset(y: c.isPressed ? 1 : 4))
+            .offset(y: c.isPressed ? 3 : 0)
+            .opacity(on ? 1 : 0.45)
+            .animation(.easeOut(duration: 0.08), value: c.isPressed)
+    }
+}
+
+struct Squish: ButtonStyle {
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.scaleEffect(c.isPressed ? 0.96 : 1).animation(.easeOut(duration: 0.1), value: c.isPressed)
+    }
+}
+
+extension View {
+    func paper() -> some View {
+        background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white))
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.sand).offset(y: 4))
+    }
+}
+
+/// Pictures from the games themselves
+@MainActor enum Pics {
+    private static var kept: [String: UIImage] = [:]
+
+    static func get(_ path: String) -> UIImage? {
+        if let i = kept[path] { return i }
+        guard let i = UIImage(contentsOfFile: Files.root.appendingPathComponent(path).path) else { return nil }
+        kept[path] = i
+        return i
+    }
+}
+
+struct Tile: View {
+    let game: String
+
+    var body: some View {
+        Group {
+            if let i = Pics.get("app/tiles/\(game).webp") { Image(uiImage: i).resizable() } else { Color.gold }
+        }
+        .aspectRatio(1, contentMode: .fit).accessibilityHidden(true)
+    }
+}
+
+struct FacePic: View {
+    let a: String
+    var size: CGFloat = 44
+
+    var body: some View {
+        Group {
+            if let i = Pics.get("hartfordcitygames/img/av-\(a).webp") { Image(uiImage: i).resizable().scaledToFill() } else { Image("Ant").resizable().scaledToFit().padding(size * 0.12).background(Color.gold) }
+        }
+        .frame(width: size, height: size).clipShape(Circle()).accessibilityHidden(true)
+    }
+}

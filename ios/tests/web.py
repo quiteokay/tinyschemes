@@ -10,7 +10,7 @@ s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, direc
 if not ONLY or 'together' in ONLY:  # and the website, for somebody without the app
     G = os.path.dirname(IOS) + '/hartfordcitygames/_src'; subprocess.run([sys.executable, 'build.py', '--dev'], cwd=G, check=True); z = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=G + '/dist')); threading.Thread(target=z.serve_forever, daemon=True).start(); SITE = 'http://127.0.0.1:%d/' % z.server_port
 PORT = 8700 + os.getpid() % 90; SRV = 'http://127.0.0.1:%d' % PORT; game = subprocess.Popen(['node', '--no-warnings', IOS + '/tools/devserver.mjs', str(PORT)], stdout=subprocess.DEVNULL); time.sleep(1.2)
-BR = "window.webkit={messageHandlers:{tiny:{postMessage:function(o){(window.top.__got=window.top.__got||[]).push(JSON.parse(JSON.stringify(o)))}}}};" + open(IOS + '/TinySchemes/bridge.js', encoding='utf-8').read().replace('__SRV__', SRV)
+BR = "window.webkit={messageHandlers:{tiny:{postMessage:function(o){(window.top.__got=window.top.__got||[]).push(JSON.parse(JSON.stringify(o)))}}}};" + open(IOS + '/tools/bridge.js', encoding='utf-8').read().replace('__SRV__', SRV).replace('__LANG__', 'en')
 bad = 0; E = []
 def ok(n, c, x=''):
     global bad; bad += not c; print('ok  ' if c else 'FAIL', n, '' if c else x, flush=True)

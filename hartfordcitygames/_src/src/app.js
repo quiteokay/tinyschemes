@@ -23,7 +23,7 @@
   ['table', 'table.sh'].forEach(function (k) { var S = get(k, null); if (S && G.valid(S) && S.phase !== 'lobby' && S.phase !== 'done') put('g.' + S.code, { t: Date.now(), S: S }); if (S) put(k, null); });
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   // language: the phone's own unless picked in Settings. Text size: 0, 1 or 2
-  I18N.set(get('lang', '') || I18N.phone());
+  I18N.set(APP && APP.lang || get('lang', '') || I18N.phone());
   function sizes() { var z = get('size', 0), s = document.documentElement.style; s.setProperty('--f', [1, 1.16, 1.32][z]); s.setProperty('--ft', [1, 1.12, 1.24][z]); document.body.classList.toggle('big', z > 0); }
   sizes();
   // table color, only on this phone: [name, background, title shadow]
@@ -786,7 +786,7 @@
     var at = T && view !== 'home' ? gid(T) : '';
     sheet('set', head('Settings') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<div class="row cr1"><span>Sound effects<small>Off when your phone is on silent</small></span></div><div class="tabs vols">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, k) { return '<button data-a="snd" data-k="' + k + '" class="' + (k === vol ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
       '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
-      '<div class="row lgs"><span>Language</span><div class="tabs" translate="no">' + Object.keys(I18N.ALL).map(function (l) { return '<button data-a="lang" data-k="' + l + '" lang="' + l + '" class="' + (I18N.lang === l ? 'on' : '') + '">' + I18N.ALL[l] + '</button>'; }).join('') + '</div></div>' +
+      (APP ? '' : '<div class="row lgs"><span>Language</span><div class="tabs" translate="no">' + Object.keys(I18N.ALL).map(function (l) { return '<button data-a="lang" data-k="' + l + '" lang="' + l + '" class="' + (I18N.lang === l ? 'on' : '') + '">' + I18N.ALL[l] + '</button>'; }).join('') + '</div></div>') +
       (FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your player<small>Name and animal</small></span><em>' + esc(me.name) + ' ›</em></button>') +
       (saved ? '<button class="row" data-a="acct"><span>Your account<small class="nt">' + esc(saved) + '</small></span><em>›</em></button>' : canMail ? '<button class="row" data-a="save"><span>Save your account<small>Keep your wins, play on any device</small></span><em>›</em></button>' + (T && view !== 'home' ? '' : '<button class="row" data-a="login"><span>Have an account? Log in</span><em>›</em></button>') : '') +
       fold('look', 'Table and cards', '<div class="row cr1"><span>Table color</span><em>' + COLS[curCol()][0] + '</em></div><div class="cols">' + Object.keys(COLS).map(function (k) { return '<button data-a="col" data-k="' + k + '" class="' + (k === curCol() ? 'on' : '') + '" aria-label="' + COLS[k][0] + '" style="background:' + COLS[k][1] + '"></button>'; }).join('') + '</div>' +
@@ -1089,7 +1089,7 @@
     if (APP.local) APP.local.boot(function (r, o) { if (o) { o.local = 1; parties[r] = o; } else delete parties[r]; if (view === 'home') drawHome(); });
     // what the app can ask for. Answers 'ok' or what went wrong
     APP.go = function (a, o) {
-      o = o || {}; var say = function (p) { return p.then(function () { return 'ok'; }, function (e) { return e && e.say || 'Try again'; }); }, away = function () { closeGame(); closeSheet(); if (T && T.phase === 'lobby') leaveLobby(); if (view !== 'home') goHome(); };
+      o = o || {}; var say = function (p) { return p.then(function () { return 'ok'; }, function (e) { return I18N.t(e && e.say || 'Try again'); }); }, away = function () { closeGame(); closeSheet(); if (T && T.phase === 'lobby') leaveLobby(); if (view !== 'home') goHome(); };
       if (a === 'new') { away(); if (CFG[o.g]) { put('last', o.g); newTable.alone = !!o.alone; newTable(o.g); } else { tramOpen.alone = !!o.alone; tramOpen.friends = !o.alone; tramOpen('', o.g === 'tram' ? '' : o.g); tramOpen.alone = tramOpen.friends = false; } }
       else if (a === 'join') { away(); join(String(o.code || '')); }
       else if (a === 'card') { away(); if (o.room) tramOpen(o.room, o.g); else if (o.join) join(o.join); else resume(o.id); }

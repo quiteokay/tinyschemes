@@ -50,7 +50,7 @@ def build(web):
                 s = re.sub(r'<link rel="(manifest|apple-touch-icon)"[^>]*>|<meta (property="og:|name="twitter:|name="apple-mobile|name="mobile-web)[^>]*>', '', s)
                 local = read(HERE, 'local.js').replace('/*SERVER*/', server())
                 for a, b in NAMES.items(): local = local.replace(a, b['en'])
-                open(os.path.join(web, 'app', 'local.js'), 'w', encoding='utf-8').write(local); a = '<script>window.TINY=1;'; assert s.count(a) == 1; s = s.replace(a, '<script src="/app/local.js"></script>\n' + a)
+                open(os.path.join(web, 'app', 'local.js'), 'w', encoding='utf-8').write(local); shutil.copy(os.path.join(HERE, 'bridge.js'), os.path.join(web, 'app', 'bridge.js')); a = '<script>window.TINY=1;'; assert s.count(a) == 1; s = s.replace(a, '<script src="/app/local.js"></script>\n' + a)
             open(os.path.join(web, f), 'w', encoding='utf-8').write(s)
         # nothing may be loaded from anywhere else: that is the whole point
         for f in ('index.html', 'app/party/index.html', 'app/tram/index.html', 'app/local.js'):

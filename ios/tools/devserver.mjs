@@ -51,4 +51,9 @@ web.on('upgrade', async (req, sock) => {
     }
   }); sock.on('close', () => done(1006)); sock.on('error', () => done(1006));
 });
+// FRIEND=1: "Rosa" sits down at every new table of the party games, so that the app's tests aren't alone
+if (process.env.FRIEND) web.on('upgrade', q => {
+  const u = new URL(q.url, 'http://x'), c = u.searchParams.get('c'), here = '127.0.0.1:' + port; if (u.pathname !== '/party' || !u.searchParams.get('new')) return;
+  setTimeout(async () => { const k = 'g-fox-' + crypto.randomBytes(3).toString('hex'), t = await (await fetch('http://' + here + '/api/guest', { method: 'POST', body: JSON.stringify({ k }) })).json(), w = new WebSocket('ws://' + here + '/party?c=' + c + '&g=' + u.searchParams.get('g'), ['hc', t.token]); w.onopen = () => w.send(JSON.stringify({ op: 'hi', n: 'Rosa', a: 'fox' })); }, 1500);
+});
 web.listen(port, '127.0.0.1', () => console.log('game server on http://127.0.0.1:' + port));

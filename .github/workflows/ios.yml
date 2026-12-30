@@ -1,0 +1,56 @@
+# Builds the iPhone app and tries it on a simulated iPhone, for every pull request that touches it. It publishes nothing.
+name: iPhone app
+on:
+  pull_request:
+    paths: ["ios/**", "hartfordcitygames/_src/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Are the games and the texts in the app up to date?
+        run: |
+          python3 ios/tests/texts.py
+          python3 ios/tools/bundle.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -version
+          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log | grep -E 'error:|warning:|BUILD|TEST BUILD' || true
+          test "${PIPESTATUS[0]}" = 0
+      - name: What went wrong while building
+        if: failure()
+        run: |
+          grep -E 'error:' /tmp/build.log | sort -u | head -40 | sed -E "s#$PWD/##" | sed 's/^/::error::/'
+      - name: Try it out
+        run: |
+          FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 &
+          cd ios
+          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/dd -resultBundlePath /tmp/app.xcresult CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1 || bad=1
+          grep -E "error:|Test Case.*(passed|failed)|TinySchemes page:|TinySchemes:" /tmp/test.log | sort -u | head -60
+          grep -E "error:" /tmp/test.log | sort -u | head -20 | sed -E "s#$GITHUB_WORKSPACE/##" | sed 's/^/::error::/'
+          test -z "$bad"
+      - name: Pictures
+        if: always()
+        run: |
+          mkdir -p /tmp/pics
+          xcrun xcresulttool export attachments --path /tmp/app.xcresult --output-path /tmp/pics || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: |
+            /tmp/pics
+            /tmp/test.log
+          retention-days: 14

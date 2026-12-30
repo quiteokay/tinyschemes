@@ -1,11 +1,11 @@
-// Runs in the games' pages before their own scripts. It connects them to the app: Game.swift gets what post() sends, and calls TINYAPP.go(),
+// Runs in the games' pages before their own scripts. It connects them to the app: Games.swift gets what post() sends, and calls TINYAPP.go(),
 // which the games provide (hartfordcitygames/_src/src/app.js, at the end). The games themselves are in ios/_web, nothing is loaded from a website.
 (function () {
   if (window.TINYAPP) return;
   var top = window === window.top, main = top ? null : window.parent.TINYAPP;
   function post(o) { try { window.webkit.messageHandlers.tiny.postMessage(o); } catch (e) {} }
   function set(o, k, v) { try { Object.defineProperty(o, k, { value: v, configurable: true, writable: true }); } catch (e) {} }
-  window.TINYAPP = main || { platform: 'ios', srv: '__SRV__', post: post, tell: function () {}, go: null, local: null };
+  window.TINYAPP = main || { platform: 'ios', srv: '__SRV__', lang: '__LANG__', post: post, tell: function () {}, go: null, local: null };
 
   // the share sheet, and a little buzz
   set(navigator, 'share', function (d) { if (!d || (d.text == null && d.url == null)) return Promise.reject(new TypeError('Nothing to share')); post({ t: 'share', text: [d.text, d.url].filter(Boolean).join('\n') }); return Promise.resolve(); });
