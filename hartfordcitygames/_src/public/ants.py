@@ -34,6 +34,8 @@ A={
  'cafe':ant(f'<path d="M112 92L124 6Q160 -22 200 0Q240 -22 276 6L288 92Z" fill="#33363c" {W}/><path d="M114 74Q200 50 286 74L290 104Q200 76 110 104Z" fill="#d62e67"/><path d="M34 122Q200 48 366 122Q300 140 200 118T34 122Z" fill="#33363c" {W}/><path d="M74 178H182Q184 236 132 238Q82 238 74 178ZM218 178H326Q318 238 268 238Q216 236 218 178Z" fill="{K}"/><path d="M180 188Q200 178 220 188" stroke="{K}" stroke-width="13" fill="none"/><path d="M94 190L122 190M238 190L266 190" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".8"/>',eyes=''),
  # rain hat for the harbor
  'harbor':ant(f'<path d="M96 104Q92 -8 200 -8T304 104Z" fill="#ffc93c" {W}/><path d="M200 -4V84M146 6Q128 40 130 92M254 6Q272 40 270 92" stroke="#d99a16" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M30 146Q70 84 200 84T370 146Q300 118 200 118T30 146Z" fill="#ffc93c" {W}/>'),
+ # a sun hat with a lemon for Lemonade Lane
+ 'lane':ant(f'<path d="M104 112Q100 16 200 16T296 112Z" fill="#ffe08a" {W}/><path d="M108 92Q200 70 292 92" stroke="#d62e67" stroke-width="18" fill="none"/><path d="M24 146Q60 92 200 92T376 146Q300 120 200 120T24 146Z" fill="#f2cf73" {W}/><circle cx="262" cy="58" r="30" fill="#ffe14d" {W}/><path d="M262 34V82M238 58H286M245 41L279 75M279 41L245 75" stroke="#e8b923" stroke-width="5"/>'),
  # the pilot
  'flap':ant(f'<path d="M58 168Q48 66 200 62Q352 66 342 168Q300 118 200 116T58 168Z" fill="#8a5a33" {W}/><path d="M50 118Q200 70 350 118" fill="none" stroke="#5b3a20" stroke-width="22"/><circle cx="140" cy="104" r="44" fill="#a8dcf5" {W}/><circle cx="260" cy="104" r="44" fill="#a8dcf5" {W}/><path d="M118 98q8 -20 26 -20M238 98q8 -20 26 -20" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>',
    behind=f'<path d="M66 268Q-40 196 -66 246Q-58 290 -14 292Q-6 326 46 312ZM334 268Q440 196 466 246Q458 290 414 292Q406 326 354 312Z" fill="#fff" {W}/>'),
@@ -45,7 +47,7 @@ for k,b in A.items(): open('ants/%s.svg'%k,'w').write(svg(b))
 w=ant(behind='<path d="M340 262L398 232L388 168" fill="none" stroke="%s" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'%K)
 open('pair.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 84"><path d="M78 40Q180 -8 282 40" fill="none" stroke="#1d1d1f" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 10"/><path d="M180 33c-15 -9 -14 -24 -5 -24q4 0 5 5q1 -5 5 -5c9 0 10 15 -5 24z" fill="#d62e67" stroke="#fbf1dd" stroke-width="7" paint-order="stroke"/><g transform="translate(6 14) scale(.16)">'+w+'</g><g transform="translate(354 14) scale(-.16 .16)">'+w+'</g></svg>')
 # where Tiny stands in each card (360 x 360): center, feet, size, tilt
-P={'golf':(68,352,.27,-6),'shanghai':(104,138,.27,-7),'tram':(62,350,.25,-5),'xw':(180,213,.155,0),'stack':(64,350,.27,-6),'says':(296,352,.26,7),'spot':(294,122,.25,8),'cafe':(298,350,.27,7),'flap':(285,212,.27,-8),'harbor':(62,350,.29,-6)}
+P={'golf':(68,352,.27,-6),'shanghai':(104,138,.27,-7),'tram':(62,350,.25,-5),'xw':(180,213,.155,0),'stack':(64,350,.27,-6),'says':(296,352,.26,7),'spot':(294,122,.25,8),'cafe':(298,350,.27,7),'flap':(285,212,.27,-8),'harbor':(62,350,.29,-6),'lane':(62,350,.29,-6)}
 T={'golf':'../../img/tile-golf.webp','shanghai':'../../img/tile-shanghai.webp','tram':'../tram/tile.webp','xw':'tile-xw.webp'}
 for k,(x,y,s,r) in P.items():
     im=Image.open(T.get(k,'../party/tiles/%s.webp'%k)).convert('RGB'); n=2; im=im.resize((720,720),Image.LANCZOS)
