@@ -51,7 +51,7 @@
     var d = D(), e = $('stb'); if (!e || !d || !d.T) return; var T = d.T[ME] || [], H = e.clientHeight || 400, me = of(ME), can = playing();
     $('sf').innerHTML = d.F.map(function (F, i) { var c = top(F); return '<div class="slot" data-f="' + i + '">' + (c === undefined ? '' : face(c, -2, (c === seen ? 'pop ' : '') + (F.length > 1 ? 'pl' : ''))) + '</div>'; }).join('');
     var K = d.K[ME] || 0, W = d.W[ME] || [];
-    $('stk').className = K ? 'cd bk' : W.length ? 'slot re' : 'slot'; $('stk').style.setProperty('--c', col(ME)); $('stk').innerHTML = K ? '<span>' + K + '</span>' : W.length ? '<span>↺</span>' : ''; $('stk').disabled = !can || !(K || W.length);
+    $('sstk').className = K ? 'cd bk' : W.length ? 'slot re' : 'slot'; $('sstk').style.setProperty('--c', col(ME)); $('sstk').innerHTML = K ? '<span>' + K + '</span>' : W.length ? '<span>↺</span>' : ''; $('sstk').disabled = !can || !(K || W.length);
     $('wst').innerHTML = W.length ? (W.length > 1 ? '<div class="under">' + face(W[W.length - 2], 0) + '</div>' : '') + face(top(W), 0, shk === top(W) ? 'shk' : '') : '<div class="slot"></div>';
     var od = Math.round(ch * .13); e.innerHTML = T.map(function (P, i) {
       var up = P.c.length - P.u, oy = Math.max(Math.round(ch * .2), Math.min(Math.round(ch * .3), Math.floor((H - ch - P.u * od) / Math.max(1, up - 1)))), y = 0, h = '';
@@ -88,14 +88,14 @@
       draw();
     };
     e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
-    $('stk').onclick = function () { if (!playing()) return; send({ op: 'draw' }); tone(1250, 0, .04, .05); };
+    $('sstk').onclick = function () { if (!playing()) return; send({ op: 'draw' }); tone(1250, 0, .04, .05); };
     $('sdone').onclick = function () { if (st !== 'play' || !of(ME).in) return; if (!D().X[ME] && !confirm(T('Stop playing? Your cards stay where they are.'))) return; send({ op: 'done' }); };
   }
   Games.sol = {
     name: 'Double Solitaire', bots: true, max: 4, few: 0, linger: 1800,
     how: 'Classic solitaire with everyone at once. You each have your own cards and seven piles. The piles in the middle are shared: build them up from Ace to King in one suit. Most cards in the middle wins.',
     begin: function () {
-      $('game').innerHTML = '<div id="sol"><div class="say" id="sm"></div><div id="sf" aria-label="Shared piles"></div><div id="sk"><button id="stk" aria-label="Your stock"></button><div id="wst"></div><span></span><button id="sdone">I’m done</button></div><div id="stb"></div></div>';
+      $('game').innerHTML = '<div id="sol"><div class="say" id="sm"></div><div id="sf" aria-label="Shared piles"></div><div id="sk"><button id="sstk" aria-label="Your stock"></button><div id="wst"></div><span></span><button id="sdone">I’m done</button></div><div id="stb"></div></div>';
       seen = 0; said = null; wire(); size(); setTimeout(size, 60);
     },
     state: function (prev) {
