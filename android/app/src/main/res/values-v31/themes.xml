@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later also show Satia's handwritten logo at the bottom of the splash screen. -->
+    <style name="Theme.TinySchemes.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/cream</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/sun</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.TinySchemes</item>
+    </style>
+</resources>

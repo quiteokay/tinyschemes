@@ -1,0 +1,13 @@
+.gradle/
+build/
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+# signing: never commit the key or its passwords
+keystore.properties
+*.jks
+*.keystore
