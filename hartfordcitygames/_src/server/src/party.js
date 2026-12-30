@@ -1,6 +1,7 @@
 // Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference and Flappy Flock (and, in their own files, Café Spies, Harbor & Hearth, Splash Brigade, Lemonade Lane, Doodle Post and Double Solitaire).
 // The table is the referee: it keeps the clock, whose turn it is and who was first. Phones show it and send what their player does.
 import { DurableObject } from 'cloudflare:workers';
+import { moth } from './moth.js';
 import { Names } from './rude.js';
 import { newBot, human, aim, slip, look, rnd } from './bots.js';
 import { splash } from './splash.js';
@@ -93,6 +94,7 @@ export const GAMES = {
       if (m.op === 'solved' && !D.solved) { D.solved = Date.now(); D.pct = 100; return true; }
     }
   },
+  moth, // one team, and nobody can do it alone. enough: a phone is gone, back: somebody is here (again)
   stack: {
     bots: true, turns: true, next: S => stackNext(S),
     start(S) { turns(S); Object.assign(S.D, { L: [{ x: 80, w: BASE, k: '' }], run: 0, n: 0, last: null }); S.phase = 'play'; pass(S); S.D.t0 = Date.now() + 3500; S.due = S.D.t0 + 12000; stackBot(S); },
