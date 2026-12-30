@@ -26,7 +26,7 @@ i=js.index('var PACKS=window.PACKS='); e=js.index(';\n',i)
 J2=pub(js[:i])+'var PACKS=window.PACKS='+json.dumps(packs,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+pub(APP)
 A='dist/app'; os.makedirs(A)
 for f in ('icon-180.png','icon-192.png','icon-512.png','icon-mask.png','preview.jpg','ant.svg'): shutil.copy('public/'+f,A+'/'+f)
-shutil.copy('public/art/xw.webp',A+'/tile-xw.webp') # pages opened before 0.46 still ask for it
+shutil.copy('public/tile-xw.webp',A+'/tile-xw.webp') # pages opened before 0.46 still ask for it
 for d in ('ants','tiles'): shutil.copytree('public/'+d,A+'/'+d)
 PV=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob(A+'/**/*.*',recursive=True)))).hexdigest()[:8]
 h=R('index.html'); sub=lambda a,b:(h.count(a)==1 or sys.exit('public/build.py: not found once: '+a[:60])) and h.replace(a,b)

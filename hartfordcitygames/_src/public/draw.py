@@ -29,9 +29,9 @@ from PIL import ImageFont,ImageDraw
 sc=4; q=im.resize((360*sc,360*sc),Image.LANCZOS); d=ImageDraw.Draw(q); f=ImageFont.truetype('/tmp/b.ttf',70*sc)
 for (x,y),(c,co) in C.items():
     cx,cy=(82+98*x)*sc,(82+98*y)*sc; bg='#ffc93c' if (x,y)==(1,2) else '#fffef9'; d.rectangle([cx-33*sc,cy-33*sc,cx+33*sc,cy+33*sc],fill=bg); d.text((cx,cy+25*sc),c,fill=co,font=f,anchor='ms')
-q.resize((360,360),Image.LANCZOS).save(S+'public/art/xw.webp',quality=92,method=6)
+q.resize((360,360),Image.LANCZOS).save(S+'public/tile-xw.webp',quality=92,method=6)
 # look
 W=Image.new('RGB',(1500,900),'#777'); x=0
-for f,w in((S+'public/icon-512.png',250),(S+'public/icon-mask.png',250),(S+'../img/av-tiny.webp',200),(S+'../img/av-schemer.webp',200),(S+'../img/back-tiny.webp',200),(S+'public/art/xw.webp',250)):
+for f,w in((S+'public/icon-512.png',250),(S+'public/icon-mask.png',250),(S+'../img/av-tiny.webp',200),(S+'../img/av-schemer.webp',200),(S+'../img/back-tiny.webp',200),(S+'public/tile-xw.webp',250)):
     i=Image.open(f).convert('RGBA'); i=i.resize((w,w*i.height//i.width)); W.paste(i,(x,0),i); x+=w+20
 W.save('look.png')
