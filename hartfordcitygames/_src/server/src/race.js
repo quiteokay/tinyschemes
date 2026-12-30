@@ -22,14 +22,17 @@ export class Race extends DurableObject {
   async push() { await this.save(); const now = Date.now(); this.tell({ op: 's', S: this.S, now }); await this.list(); }
   // the home screens show races that are waiting for players
   async list() {
-    const S = this.S, on = S && S.phase === 'lobby' ? S.P.filter(p => p.on && human(p)) : [], v = on.length ? { code: S.code, ts: Date.now(), seats: on.map(p => [p.k, p.name, p.a]) } : null, key = v && JSON.stringify(v.seats);
+    const S = this.S, on = S && S.phase === 'lobby' ? S.P.filter(p => p.on && human(p)) : [], v = on.length ? { ...(S.f ? { f: 1 } : {}), code: S.code, ts: Date.now(), seats: on.map(p => [p.k, p.name, p.a]) } : null, key = v && JSON.stringify(v.seats);
     if (key === this.told) return; this.told = key; await this.env.GROUP.get(this.env.GROUP.idFromName('main')).note('race/' + S.code, v);
   }
   async fetch(req) {
     const k = req.headers.get('x-player'), u = new URL(req.url), code = u.searchParams.get('c'), [client, server] = Object.values(new WebSocketPair()), res = () => new Response(null, { status: 101, webSocket: client, headers: { 'sec-websocket-protocol': 'hc' } });
     const no = (c, why) => { server.accept(); server.close(c, why); return res(); };
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone');
+    if (!(await this.env.GROUP.get(this.env.GROUP.idFromName('main')).sits(k, this.S ? this.S.P.filter(human).map(p => p.k).filter(x => x !== k) : []))) return no(4004, 'gone'); // locked out, or somebody here has hidden them
+    if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone'); // closed while we were asking
     if (!this.S) this.S = { code, phase: 'lobby', lv: 0, t0: 0, due: Date.now() + RULES.empty, sq: {}, dry: 0, P: [], res: null, win: '' };
+    if (u.searchParams.get('f') === '1' && !this.S.P.length) this.S.f = 1; // only people who know somebody here see this table on their home page
     const S = this.S; let p = S.P.find(x => x.k === k);
     if (!p) { if (S.P.length >= RULES.players) { const i = S.phase !== 'lobby' ? -1 : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', on: false, in: false, out: 0, w: 0 }); }
     for (const ws of this.ctx.getWebSockets(k)) { ws.serializeAttachment(null); ws.close(4001, 'elsewhere'); }

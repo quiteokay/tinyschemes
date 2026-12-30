@@ -54,7 +54,7 @@
     var d = D(), o = d.offer, c = cargo(), h = '', k; if (st === 'done') return '<button class="btn" data-h="res">Results</button>';
     if (asked()) h = '<div class="ofr"><span>You get</span>' + many(o.gn, o.g) + '<span>You give</span>' + many(o.wn, o.w) + '</div><div class="two"><button class="btn" data-h="yes"' + (c[o.w] < o.wn ? ' disabled>You don’t have that' : '>Trade') + '</button><button class="btn sec" data-h="no">No thanks</button></div>';
     else if (my() && o) h = '<div class="ofr">' + many(o.gn, o.g) + '<i>⇄</i>' + many(o.wn, o.w) + '</div><button class="btn sec" data-h="cancel">Take it back</button>';
-    else if (my() && d.stage === 'found') h = '<button class="btn" data-h="found"' + (sel < 0 ? ' disabled>Tap a region' : '>Settle here') + '</button>';
+    else if (my() && d.stage === 'found') h = '<button class="btn" data-h="found"' + (sel < 0 ? ' disabled>Tap a region' : '>Start here') + '</button>';
     else if (my() && d.stage === 'roll') h = '<button class="btn" data-h="roll">Roll the die</button>';
     else if (my() && sel >= 0 && (k = kind(sel))) h = cost(CO[k]) + '<div class="two"><button class="btn" data-h="build"' + (can(CO[k]) ? '' : ' disabled') + '>' + (k === 'town' ? 'Turn it into a town' : k === 'near' ? 'Build a hamlet' : 'Sail there and build') + '</button><button class="btn sec" data-h="unsel">Cancel</button></div>';
     else if (my()) h = '<div class="two"><button class="btn sec" data-h="trade">Trade</button><button class="btn" data-h="end">Finish turn</button></div>';
@@ -69,10 +69,10 @@
   }
   function pickRow(key) { var c = cargo(); return '<div class="tr5">' + RN.map(function (n, r) { return '<button data-r="t' + key + '" data-i="' + r + '" class="' + (tr[key] === r ? 'on' : '') + '" aria-label="' + n + '" aria-pressed="' + (tr[key] === r) + '">' + ic(r) + (key === 'g' ? '<small>' + c[r] + '</small>' : '') + '</button>'; }).join('') + '</div>'; }
   function step(key, max) { return '<div class="stp"><button data-r="n' + key + '" data-i="-1" aria-label="Less"' + (tr[key] < 2 ? ' disabled' : '') + '>−</button><b>' + tr[key] + '</b><button data-r="n' + key + '" data-i="1" aria-label="More"' + (tr[key] >= max ? ' disabled' : '') + '>+</button></div>'; }
-  var HOW = '<p>Settle the islands. Every hamlet is worth <b>1 point</b>, every town <b>2</b>. The first to <b>8 points</b> wins.</p><p>First, everybody founds two hamlets. Then roll the die on your turn: every region with that number gives its owner one of its goods, a town gives two. This happens on everybody’s roll. The player who rolls also gets one random card.</p><p>Then build and trade as much as you like. Swap <b>3 for 1</b> at the market, or offer the others a trade.</p>';
+  var HOW = '<p>Build on the islands. Every hamlet is worth <b>1 point</b>, every town <b>2</b>. The first to <b>8 points</b> wins.</p><p>First, everybody founds two hamlets. Then roll the die on your turn: every region with that number gives its owner one of its goods, a town gives two. This happens on everybody’s roll. The player who rolls also gets one random card.</p><p>Then build and trade as much as you like. Swap <b>3 for 1</b> at the market, or offer the others a trade.</p>';
   function price(k, t) { return '<div><span>' + t + '</span>' + cost(CO[k]).replace(/ no"/g, '"') + '</div>'; }
   Games.harbor = {
-    name: 'Harbor & Hearth', stay: true, bots: true, max: 4, linger: 2600, how: 'Settle the islands, gather goods and trade. First to 8 points wins. For 2 to 4 players. No hurry: the game waits for you.',
+    name: 'Harbor & Hearth', stay: true, bots: true, max: 4, linger: 2600, how: 'Build harbors on the islands, gather goods and trade. First to 8 points wins. For 2 to 4 players. No hurry: the game waits for you.',
     wait: function (on) { return on.length < 2 ? 'Add a computer or a friend' : on.length > 4 ? 'At most 4 can play' : ''; },
     resize: function () { $('app').classList.toggle('wide', innerWidth > 860 && innerHeight > 520); },
     begin: function () {
