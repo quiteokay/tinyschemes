@@ -4,6 +4,7 @@
   var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena', kim: 'Kim' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'], tiny: ['Tiny', 'easy', 'Tiny'], schemer: ['Schemer', 'hard', 'Schemer'] };
   // the public app at tinyschemes.com: the same games without the family. build.py makes it from this file, with public/texts.json and public/style.css
   var PUB = !!window.TINY, FPET = { mom: 'rabbit', anthony: 'bear', heidi: 'fox', satia: 'cat', ayman: 'owl', lena: 'raccoon', kim: 'moose', gma: 'tiny', gpa: 'schemer' };
+  var APP = window.TINYAPP || null; // the iPhone app (ios/): it has a start screen of its own, see the end of this file
   function betaOn() { return PUB || get('beta', false); }
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
@@ -45,7 +46,7 @@
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; if (sheetId === 'inst') install(); });
   addEventListener('appinstalled', function () { offer = null; if (sheetId === 'inst') closeSheet(); toast('Installed! Open HC Games from your Home Screen', 6000); });
   function instGo() { var o = offer; if (!o) return install(); offer = null; o.prompt(); if (o.userChoice) o.userChoice.then(function (q) { if (q.outcome !== 'accepted' && sheetId === 'inst') install(); }); }
-  var SA = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var SA = !!APP || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   var me = LINK ? { k: LINK, name: FAM[LINK] } : get('me', null) || guest(), led = get('ledger', {}), vol = get('vol', get('sound', true) ? 2 : 0), sound = vol > 0;
   if (!LINK && Names.rude(me.name)) { me.name = any(CUTE); put('me', me); } // picked before there was a filter
   var tap = window.PointerEvent ? 'click' : 'click';
@@ -173,7 +174,7 @@
     I18N.flush();
     var h = window.innerHeight, w = window.innerWidth, rs = document.documentElement.style;
     rs.setProperty('--appH', h + 'px');
-    if (SA && (IPHONE || IPAD)) { rs.setProperty('--drop', '14px'); if (IPHONE && w < h && Math.max(screen.width, screen.height) - h > 30) rs.setProperty('--sab', '0px'); else rs.removeProperty('--sab'); }
+    if (SA && !APP && (IPHONE || IPAD)) { rs.setProperty('--drop', '14px'); if (IPHONE && w < h && Math.max(screen.width, screen.height) - h > 30) rs.setProperty('--sab', '0px'); else rs.removeProperty('--sab'); }
     document.body.classList.toggle('shv', !!T && view === 'table' && isSh(T)); var wide = w > h * 1.25 && h < 620; document.body.classList.toggle('wide', wide);
     if (!T || view !== 'table') return;
     var cs = getComputedStyle($('app')), H = h - parseFloat(cs.paddingTop) - ((+document.documentElement.style.getPropertyValue('--ft') || 1) - 1) * (wide ? 60 : 130), W = Math.min(w, wide ? 940 : 560), n = Math.max(1, T.seats.length - 1), sab = parseFloat(getComputedStyle($('mine')).paddingBottom) || 12;
@@ -193,7 +194,7 @@
   function backUrl(k) { return k === 'photo' ? get('photo', '') : '/hartfordcitygames/img/back-' + k + '.webp?v=' + ART; }
   function curBack() { var b = get('back', 'family'); return !BACKS[b] || (b === 'photo' && !get('photo', '')) ? PUB ? 'tiny' : 'family' : b; }
   function setBack() { if (curBack() !== 'photo') new Image().src = backUrl(curBack()); document.documentElement.style.setProperty('--back', 'url(' + backUrl(curBack()) + ')'); }
-  function show(v) { view = v; if (PUB) colors(); ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); if (v !== 'table') $('coach').classList.add('hid'); }
+  function show(v) { view = v; appTell(); if (PUB) colors(); ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); if (v !== 'table') $('coach').classList.add('hid'); }
   // change only what is different, so pictures and pop-ups never blink
   function paint(el, html) { if (el._h === html && el.firstChild) return; el._h = html; var t = document.createElement('template'); t.innerHTML = html; blend(el, t.content); }
   function blend(a, b) {
@@ -203,7 +204,7 @@
   }
   // translate a message, then show card names like K♠ as small cards in the suit's color
   function rich(t) { return esc(I18N.t(t)).replace(/(10|[2-9AJQK])([♠♥♦♣])\uFE0E?/g, function (_, k, s) { var n = '♠♥♦♣'.indexOf(s); return '<i class="cn s' + n + '" role="img" aria-label="' + k + ' of ' + ['spades', 'hearts', 'diamonds', 'clubs'][n] + '">' + k + '<i class="su' + n + '"></i></i>'; }).replace(/(<i class="cn[^>]*>[^<]*<i[^>]*><\/i><\/i>)([?!.,”“]+)/g, '<span class="nw1">$1$2</span>'); }
-  var tt; function toast(m, ms) { $('toast').innerHTML = rich(m); placeToast(); $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 2600); }
+  var tt; function toast(m, ms) { if (APP && view === 'home' && !appWin()) APP.post({ t: 'toast', m: I18N.t(m), ms: ms || 2600 }); $('toast').innerHTML = rich(m); placeToast(); $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 2600); }
   // At the Shanghai table: on the free part of the table, so it doesn't hide the other players. With a full table: on the recent moves.
   function placeToast() {
     var t = $('toast'), st = t.style, p = document.querySelector('#mid .ptb'); st.top = st.left = st.maxWidth = ''; t.classList.remove('tny'); t.classList.toggle('tb', !!T && view === 'table' && !sheetId);
@@ -229,17 +230,17 @@
     var o = $('ov'), old = o.firstChild, fresh = o.classList.contains('hid') && Date.now() - shut > 80; if (sheetId === 'inst' && id !== 'inst') carry(false);
     if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
     puttStop();
-    sheetId = id; o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) closeSheet(); };
+    sheetId = id; appTell(); o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) closeSheet(); };
   }
   var shut = 0;
-  function closeSheet() { if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); }
+  function closeSheet() { if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; appTell(); $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); }
   function head(t, x) { return '<div class="top"><h2>' + t + '</h2>' + (x ? '<button class="cl" data-a="close" aria-label="Close">✕</button>' : '<button class="dnb" data-a="close">Done</button>') + '</div>'; }
   var FULL = { set: 1, rules: 1, log: 1, card: 1, wins: 1, backs: 1, inst: 1, surf: 1 };
 
   // ---------------------------------------------------------------- game state
   function mySeat() { return T ? T.seats.findIndex(function (s) { return s.k === me.k; }) : -1; }
   function humans(S) { return S.seats.filter(function (s) { return !s.ai; }); }
-  function online() { return !!T && !T.tut && (humans(T).length > 1 || T.phase === 'lobby'); }
+  function online() { return !!T && !T.tut && !T.alone && (humans(T).length > 1 || T.phase === 'lobby'); }
   function room(S) { return (S || T).code.split('.')[0]; }
   function paused() { return !!(T && T.meta.pause.on); }
   function away(k) { return k !== me.k && Date.now() - (seenAt[k] || 0) > 17000; }
@@ -248,7 +249,7 @@
   function publish() { if (!online()) return; lastPub = Date.now(); Net.pub('t/' + room(), T, true); announce(); }
   function announce() { if (!T || T.tut) return; if (T.phase === 'done') Net.pub('open/' + room(), null, true); else if (online()) Net.pub('open/' + room(), { code: T.code, game: gid(T), phase: T.phase, hole: T.hole, seats: T.seats.map(function (s) { return [s.k, s.name, s.a]; }), ts: Date.now() }, true); }
   function set(S, pub) {
-    var prev = T; T = S; S.seats.forEach(function (s) { learn(s.k, s.a); }); if (!prev || G.cmp(prev, S) !== 0 || !same(prev.up, S.up)) changed = Date.now(); save(); if (pub) publish();
+    var prev = T; T = S; appTell(); S.seats.forEach(function (s) { learn(s.k, s.a); }); if (!prev || G.cmp(prev, S) !== 0 || !same(prev.up, S.up)) changed = Date.now(); save(); if (pub) publish();
     if (S.phase === 'done') record(S); else if (S.phase !== 'holeend') puttStop();
     if (S.phase === 'lobby') { if (view !== 'lobby') show('lobby'); drawLobby(); }
     else { if (view === 'lobby') show('table'); if (view === 'table') draw(prev); }
@@ -271,7 +272,7 @@
   function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
   function newTable(game) {
     game = CFG[game] ? game : 'golf';
-    if (tut) endTut(); unsit(); var S = (game === 'shanghai' ? Shanghai : Golf).lobby(code4() + '.' + Date.now().toString(36), me.k, me.name), mate = get(game === 'golf' ? 'mates' : 'mates.sh', game === 'golf' ? ['gma'] : ['gma', 'gpa']); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); if (game === 'shanghai') S.meta.wait = { s: get('mayi', 5), ts: Date.now() };
+    if (tut) endTut(); unsit(); var S = (game === 'shanghai' ? Shanghai : Golf).lobby(code4() + '.' + Date.now().toString(36), me.k, me.name), mate = get(game === 'golf' ? 'mates' : 'mates.sh', game === 'golf' ? ['gma'] : ['gma', 'gpa']); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); if (APP) S[newTable.alone ? 'alone' : 'priv'] = 1; if (game === 'shanghai') S.meta.wait = { s: get('mayi', 5), ts: Date.now() };
     mate.forEach(function (k) { k = k.split(':'); addBot(S, k[0], k[1]); }); show('lobby'); sit(S);
   }
   function edit(fn) { var S = G.clone(T); if (fn(S) === false) return; S.n++; set(S, true); }
@@ -283,11 +284,13 @@
   function addMe(S) { if (S.seats.some(function (s) { return s.k === me.k; })) return true; if (humans(S).length >= 6) return false; if (S.seats.length >= 6) { var i = S.seats.findIndex(function (s) { return s.ai; }); if (i < 0) return false; S.seats.splice(i, 1); } S.seats.push({ k: me.k, name: nm(S, me.name), ai: null, a: me.a }); return true; }
   function codeJoin(id) { var e = $(id), v = e.value.trim(); if (!/^[a-z]{4}$/i.test(v)) { toast('The code has 4 letters'); return e.focus(); } e.blur(); if (id === 'hcode') e.value = ''; sitDown(function () { join(v); }); }
   function join(code) {
-    code = code.toUpperCase().split('.')[0]; unsit(); Net.start(me.k); var best = null, done = false, look = setInterval(function () { if (done) return clearInterval(look); if (races[code] || parties[code]) { done = true; clearInterval(look); clearTimeout(fail); wantDone(); Net.off('t/' + code); $('toast').classList.remove('on'); goHome(); betaOpen(parties[code] ? parties[code].g : 'tram', code); } }, 150); // the code may belong to a beta game
+    code = code.toUpperCase().split('.')[0]; unsit(); Net.start(me.k); var best = null, done = false, look = setInterval(function () { if (done) return clearInterval(look); if (races[code] || parties[code]) { done = true; clearInterval(look); clearTimeout(fail); wantDone(); asked(); Net.off('t/' + code); $('toast').classList.remove('on'); goHome(); betaOpen(parties[code] ? parties[code].g : 'tram', code); } }, 150); // the code may belong to a beta game
+    ['party/', 'race/'].forEach(function (t) { Srv.on(t + code, function () {}); }); var asked = function () { Srv.off('party/' + code); Srv.off('race/' + code); }; // tables made in the iPhone app aren't on any list, only whoever has the code gets to see them
+    Srv.no = function (t) { if (done || t.split('/')[1] !== code) return; done = true; clearTimeout(fail); wantDone(); asked(); Net.off('t/' + code); toast('Someone you’ve hidden is at this table', 4500); goHome(); };
     Net.on('t/' + code, function (S) { if (!S) return; if (G.valid(S) && (!best || (S.t0 || 0) > (best.t0 || 0))) best = S; else if (best && S.code === best.code && G.valid(S)) best = G.merge(best, S); if (best && !done) { done = true; setTimeout(go, 900); } });
-    var fail = setTimeout(function () { if (!done) { done = true; wantDone(); Net.off('t/' + code); toast('No table found with the code ' + code); goHome(); } }, 12000); toast('Finding the table…', 13000);
+    var fail = setTimeout(function () { if (!done) { done = true; wantDone(); asked(); Net.off('t/' + code); toast('No table found with the code ' + code); goHome(); } }, 12000); toast('Finding the table…', 13000);
     function go() {
-      clearTimeout(fail); wantDone(); var S = best; $('toast').classList.remove('on'); closeSheet();
+      clearTimeout(fail); wantDone(); asked(); var S = best; $('toast').classList.remove('on'); closeSheet();
       if (S.phase !== 'lobby' && !S.seats.some(function (s) { return s.k === me.k; })) { Net.off('t/' + code); toast('That game has already started', 3500); return goHome(); }
       if (S.phase === 'lobby') { S = G.clone(S); if (!S.seats.some(function (s) { return s.k === me.k; })) { if (!addMe(S)) { toast('That table is full'); return goHome(); } S.n++; } }
       show(S.phase === 'lobby' ? 'lobby' : 'table'); sit(S);
@@ -330,7 +333,7 @@
   // ---------------------------------------------------------------- win totals, shared between the family's phones
   function record(S) {
     if (S.tut) return; var id = S.code + '#' + S.g; if (led[id]) return;
-    led[id] = { t: Date.now(), g: gid(S), p: S.seats.map(function (s, i) { return [s.k, s.name, G.total(S, i), s.ai ? 1 : 0]; }) }; put('ledger', led); shareLed();
+    led[id] = { t: Date.now(), g: gid(S), p: S.seats.map(function (s, i) { return [s.k, s.name, G.total(S, i), s.ai ? 1 : 0]; }) }; put('ledger', led); shareLed(); appResult(S);
   }
   function okGame(g) { return g && typeof g.t === 'number' && Array.isArray(g.p) && g.p.length > 0 && g.p.length < 7 && g.p.every(function (p) { return Array.isArray(p) && /^[\w-]{1,24}$/.test(p[0]) && typeof p[1] === 'string' && p[1].length < 21 && Number.isFinite(p[2]); }); }
   function shareLed() { if (!FAM[me && me.k] && !saved) return; var ids = Object.keys(led).sort(function (a, b) { return led[b].t - led[a].t; }).slice(0, 300), o = {}; ids.forEach(function (i) { o[i] = led[i]; }); if (ids.length) (FAM[me.k] ? Net : Srv).pub('wins/' + me.k, o, true); }
@@ -351,7 +354,7 @@
   // ---------------------------------------------------------------- home
   function drawHome() {
     var h = '', st = stats(true), hid = get('hidden', []), now = Date.now(), mine = {};
-    paint($('hello'), av(me.k, 40) + 'Hi, ' + esc(me.name) + '!'); if (PUB) $('hello').classList.toggle('hid', !get('picked', 0)); $('net').classList.toggle('hid', !offline);
+    appTell(); paint($('hello'), av(me.k, 40) + 'Hi, ' + esc(me.name) + '!'); if (PUB) $('hello').classList.toggle('hid', !get('picked', 0)); $('net').classList.toggle('hid', !offline);
     var sv = saves(); sv.forEach(function (o) { mine[o.S.code] = 1; }); (moreSaves ? sv : sv.slice(0, 3)).forEach(function (o) {
       var S = o.S, c = CFG[gid(S)], ot = S.seats.filter(function (s) { return s.k !== me.k; }), d = ' data-c="' + esc(S.code) + '"';
       h += '<div class="panel note">' + av(ot.length ? ot[0].k : me.k, 52) + '<div><b>' + c.name + '</b><small>' + c.unit + ' ' + S.hole + ' of ' + c.n + ' with ' + esc(list(ot)) + '</small></div><button class="btn sm" data-a="resume"' + d + '>Continue</button><button class="x" data-a="drop"' + d + ' aria-label="Remove this game">✕</button></div>';
@@ -389,9 +392,9 @@
     var S = T, hum = humans(S), full = S.seats.length >= 6;
     paint($('seats'), S.seats.map(function (s, i) { var off = !s.ai && away(s.k); return '<div class="seat">' + av(s.k, 50) + '<div class="nm">' + esc(fullName(s.k, s.name)) + '<small>' + (s.k === me.k ? 'You' : s.ai ? (s.ai === 'easy' ? 'Computer, easy' : 'Computer, hard') : off ? 'Joined, not here right now' : vers[s.k] && newer(VERSION, vers[s.k]) ? 'Needs an update: Settings, Check for updates' : 'Here!') + '</small></div>' + (s.k === me.k ? PUB ? '<button class="chg" data-a="name">Change</button>' : '' : '<button class="x" data-a="unseat" data-i="' + i + '" aria-label="Remove ' + esc(s.name) + '">✕</button>') + '</div>'; }).join(''));
     var has = function (k) { return S.seats.some(function (s) { return s.k === k; }); }; $('adde').classList.toggle('hid', has('gma')); $('addh').classList.toggle('hid', has('gpa')); $('adde').disabled = $('addh').disabled = $('adda').disabled = full; $('code').textContent = room();
-    var b = $('go'); b.disabled = S.seats.length < 2; b.textContent = S.seats.length < 2 ? 'Add someone to play with' : cfg().go;
+    if (APP) $('wait').parentNode.classList.toggle('hid', !!S.alone); var b = $('go'); b.disabled = S.seats.length < 2; b.textContent = S.seats.length < 2 ? 'Add someone to play with' : cfg().go;
     $('lname').textContent = cfg().name; if (PUB && $('lant').dataset.g !== gid(S)) { $('lant').dataset.g = gid(S); $('lant').src = ant(gid(S)); } paint($('learn'), get(cfg().tut, false) ? '' : '<div class="panel note">' + av('gma', 52) + '<div><b>New to ' + cfg().name + '?</b><small>Grandma teaches you in 2 minutes</small></div><button class="btn sm" data-a="tut" data-g="' + gid(S) + '">Learn</button><button class="x" data-a="tutno" aria-label="No thanks">✕</button></div>');
-    $('wait').textContent = offline ? 'No connection right now, so nobody can see this table. Trying again…' : hum.length > 1 ? 'Everyone here? Any of you can start.' : PUB || FAM[me.k] ? 'Family sees your table when they open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
+    $('wait').textContent = offline ? 'No connection right now, so nobody can see this table. Trying again…' : hum.length > 1 ? 'Everyone here? Any of you can start.' : APP ? 'Send an invite, or tell them this code.' : PUB || FAM[me.k] ? 'Family sees your table when they open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
   }
 
   // ---------------------------------------------------------------- the table
@@ -445,7 +448,7 @@
     if (L.t === 'deal') { dealt(); return; }
     if (L.t === 'draw' || L.t === 'take') { un = hideTill('held'); sfx('draw'); fly(L.t === 'draw' ? '<div class="card"></div>' : face(L.c), from[L.t === 'draw' ? 'deck' : 'disc'], to.held, 300, function () { un(); if (L.t === 'draw') flipIn('held'); }); }
     else if (L.t === 'put') {
-      var r = 'c' + seat + '-' + L.p; un = hideTill(r); u2 = hideTill('disc'); fly(face(L.c), from.held, to[r], 330, function () { un(); sfx('disc'); if (L.c === -5) shine(r); if (G.score(G.seen(T, seat)).cols.indexOf(L.p % 4) >= 0 && G.score(G.seen(prev, seat)).cols.indexOf(L.p % 4) < 0) sfx(L.c === -5 ? 'cup' : 'pair'); }); fly(face(L.o), from[r], to.disc, 380, u2);
+      var r = 'c' + seat + '-' + L.p; un = hideTill(r); u2 = hideTill('disc'); fly(face(L.c), from.held, to[r], 330, function () { un(); sfx('disc'); if (!T) return; if (L.c === -5) shine(r); if (G.score(G.seen(T, seat)).cols.indexOf(L.p % 4) >= 0 && G.score(G.seen(prev, seat)).cols.indexOf(L.p % 4) < 0) sfx(L.c === -5 ? 'cup' : 'pair'); }); fly(face(L.o), from[r], to.disc, 380, u2);
     } else if (L.t === 'toss' || L.t === 'back') { un = hideTill('disc'); fly(face(L.c), from.held, to.disc, 280, function () { un(); sfx('disc'); }); }
     else if (L.t === 'turn' || L.t === 'flip') { flipIn('c' + seat + '-' + L.p); sfx('draw'); if (G.seen(T, seat)[L.p] === -5) setTimeout(function () { shine('c' + seat + '-' + L.p); sfx('cup'); }, 240); }
     else if (L.t === 'go') T.up.forEach(function (u, s) { for (var p = 0; p < 8; p++) if ((u & ~prev.up[s]) >> p & 1) flipIn('c' + s + '-' + p); });
@@ -800,14 +803,14 @@
   var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Flappy Flock', harbor: 'Harbor & Hearth' }, PZ = __PUZ__;
   function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
   function tramOpen(code, g) {
-    window.TRAM = { g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART, lang: I18N.lang };
+    var loc = APP && APP.local && (tramOpen.alone || code && APP.local.has(code)); window.TRAM = { local: loc ? APP.local.open : null, alone: !!tramOpen.alone, friends: !!tramOpen.friends, priv: !!APP, g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART, lang: I18N.lang };
     var o = $('tram'); o.innerHTML = '<div class="opn"><b>Connecting…</b><button class="btn sec" data-a="closeg">Back</button></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid');
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
     var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) w.remove(); try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'hcode' || e.target.id === 'cin')) codeJoin(e.target.id); });
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); });
-  function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') drawHome(); }
+  function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; appTell(); if (view === 'home') drawHome(); }
   var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' }; if (PUB) BACKS = { tiny: 'Ants', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
     var b = curBack(), ph = get('photo', ''); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return k === 'photo' && !ph ? '<button data-a="pick"><span class="plus">+</span>Your photo</button>' : '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="' + backUrl(k) + '">' + BACKS[k] + '</button>'; }).join('') + '</div>' +
@@ -880,6 +883,7 @@
     if (on && Srv.ready()) Srv.ask('pass').then(function (r) { if (sheetId === 'inst') history.replaceState(null, '', location.pathname + location.search + '&h=' + r.pass); }).catch(function () {}); } // the pass makes it the same player there, not a stranger with the same name
   function newer(a, b) { var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
   function check(manual) {
+    if (APP) return; // the App Store brings updates
     if (manual) $('upd').textContent = 'Checking…';
     fetch('/hartfordcitygames/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (!newer(j.version, VERSION)) { if (manual && $('upd')) $('upd').textContent = 'You have the latest version ✓'; return; }
@@ -1029,7 +1033,7 @@
   function unsave(gone) { put('mail.' + me.k, null); try { localStorage.removeItem('golf.acct.' + me.k); } catch (e) {} if (!window.GOLF_ME && !gone) { put('fam', null); put('me', null); put('picked', null); put('ledger', null); saves().forEach(function (o) { put('g.' + o.S.code, null); }); } location.reload(); }
   function acctStart() {
     saved = get('mail.' + me.k, ''); if (get('hi', 0)) { var hi = get('hi', 0); put('hi', null); toast('Welcome back, ' + me.name + '!' + (hi === 2 ? ' Your wins came along.' : ''), 4500); }
-    Srv.can().then(function (y) { canMail = y; if (sheetId === 'name' && nameSheet.first) { var b = document.querySelector('#sh-name [data-a=namernd]'); if (b && y) { b.dataset.a = 'login'; b.textContent = I18N.t('Have an account? Log in'); } } if (sheetId === 'set') settings(); }).catch(function () {});
+    Srv.can().then(function (y) { canMail = y; appTell(); if (sheetId === 'name' && nameSheet.first) { var b = document.querySelector('#sh-name [data-a=namernd]'); if (b && y) { b.dataset.a = 'login'; b.textContent = I18N.t('Have an account? Log in'); } } if (sheetId === 'set') settings(); }).catch(function () {});
     if (!FAM[me.k]) Srv.on('wins/' + me.k, takeLed);
     if (saved) Srv.ask('me').then(function (r) { if (r.k !== me.k || !r.email) { saved = ''; put('mail.' + me.k, null); return; } saved = r.email; put('mail.' + me.k, saved); if (!FAM[me.k] && r.name && (r.name !== me.name || r.pet !== me.a)) { me.name = r.name; if (r.pet) me.a = r.pet; put('me', me); if (view === 'home') drawHome(); } }).catch(function (e) { if (e && e.say === 'sign in') { saved = ''; put('mail.' + me.k, null); } });
   }
@@ -1047,7 +1051,7 @@
     Net.on('open/+', function (o, t) { if (!o) { var q = t.slice(5); if (tables[q]) { gone[q] = tables[q].ts; delete tables[q]; if (view === 'home' && !sheetId) drawHome(); } return; } if ( typeof o.code === 'string' && Array.isArray(o.seats) && o.seats.length < 7 && o.seats.every(function (s) { return Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'string'; })) { var r = t.slice(5); if (!/^[A-Z]{4}$/.test(r)) return; if (gone[r] >= o.ts) return; o.seats.forEach(function (s) { learn(s[0], s[2]); }); if (tables[r]) tables[r].rx = Date.now(); if (tables[r] && tables[r].ts > o.ts) return; o.rx = Date.now(); tables[r] = o; if (view === 'home' && !sheetId) drawHome(); } });
     Srv.on('race/+', function (o, t) { var r = t.slice(5); if (!/^[A-Z]{4}$/.test(r)) return; if (!o || !Array.isArray(o.seats) || !o.seats.every(function (s) { return Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'string'; })) delete races[r]; else { o.seats.forEach(function (s) { learn(s[0], s[2]); }); races[r] = o; } if (view === 'home' && !sheetId) drawHome(); });
     Srv.on('party/+', function (o, t) { var r = t.slice(6); if (!/^[A-Z]{4}$/.test(r)) return; if (!o || !PN[o.g] || !Array.isArray(o.seats) || !o.seats.length || !o.seats.every(function (s) { return Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'string'; })) delete parties[r]; else { o.seats.forEach(function (s) { learn(s[0], s[2]); }); parties[r] = o; } if (view === 'home' && !sheetId) drawHome(); });
-    Srv.onUp(function () { races = {}; parties = {}; });
+    Srv.onUp(function () { races = {}; for (var r in parties) if (!parties[r].local) delete parties[r]; });
     Net.on('wins/+', takeLed); var once = 0; Net.onUp(function () {
       // back after a break: drop invitations that were closed in the meantime
       if (Net.up() === 1) { var t0 = Date.now(); setTimeout(function () { if (!Net.up()) return; for (var r in tables) if (tables[r].rx < t0) delete tables[r]; if (view === 'home' && !sheetId) drawHome(); }, 6000); }
@@ -1063,5 +1067,47 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }).catch(function () {});
   // wait a moment for the part that saves pictures on this phone, then fetch them
   (function () { var went = 0, go = function () { if (!went) { went = 1; preload(); } }; if (navigator.serviceWorker && location.protocol === 'https:') { navigator.serviceWorker.ready.then(go); setTimeout(go, 1500); } else setTimeout(go, 200); })();
+  // ---------------------------------------------------------------- inside the iPhone app (ios/). Its own start screen opens the games here with go(), and hears what is going on through post()
+  function appWin() { var f = $('tram').classList.contains('hid') ? null : $('tram').lastChild; return f && f.contentWindow || null; }
+  function appTell() { if (!APP || appTell.t) return; appTell.t = setTimeout(function () { appTell.t = 0; if (!me) return; var s = appState(), j = JSON.stringify(s); if (j !== appTell.was) { appTell.was = j; APP.post(s); } }, 40); }
+  function appResult(S) { // a finished card game, for Game Center and the scores in the app
+    if (!APP || S.tut) return; var i = S.seats.findIndex(function (s) { return s.k === me.k; }); if (i < 0) return; var P = S.seats.map(function (_, j) { return G.total(S, j); });
+    APP.post({ t: 'result', id: S.code + '#' + S.g, g: gid(S), won: P[i] === Math.min.apply(null, P), alone: humans(S).length < 2, score: P[i], hard: S.seats.some(function (s) { return s.ai === 'hard'; }) });
+  }
+  function appFace(k, n, ai) { return { k: k, name: n, a: pic(k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), ai: ai ? 1 : 0 }; }
+  function appState() {
+    var w = appWin(), R = w && w.appRoom ? w.appRoom() : null, hid = get('hidden', []), L = [], had = {}, seats = function (a) { return a.filter(function (s) { return s[0] !== me.k; }).map(function (s) { return appFace(s[0], s[1], !!AI[s[0]] || /^cpu/.test(s[0])); }); };
+    var ups = function (S) { var i = S.seats.findIndex(function (s) { return s.k === me.k; }); return i >= 0 && (S.phase === 'tee' ? G.bits(S.up[i]) < 2 : S.phase === 'play' ? S.turn === i : S.phase === 'holeend' && !S.ready[i]); };
+    saves().forEach(function (o) { var S = o.S, r = S.code.split('.')[0], q = tables[r], fresh = q && q.code === S.code && q.up; had[S.code] = 1; L.push({ id: S.code, g: gid(S), at: S.hole, of: CFG[gid(S)].n, turn: fresh ? q.up.indexOf(me.k) >= 0 : ups(S), with: S.seats.filter(function (s) { return s.k !== me.k; }).map(function (s) { return appFace(s.k, s.name, s.ai); }), ts: o.t }); });
+    Object.keys(tables).forEach(function (r) { var t = tables[r]; if (had[t.code] || hid.indexOf(t.code) >= 0 || t.phase === 'lobby' || !t.seats.some(function (s) { return s[0] === me.k; })) return; L.push({ id: t.code, join: r, g: t.game === 'shanghai' ? 'shanghai' : 'golf', at: t.hole || 1, of: CFG[t.game === 'shanghai' ? 'shanghai' : 'golf'].n, turn: !!t.up && t.up.indexOf(me.k) >= 0, with: seats(t.seats), ts: t.ts }); });
+    Object.keys(parties).forEach(function (r) { var t = parties[r]; if (t.phase !== 'play' || hid.indexOf(t.code) >= 0 || !t.seats.some(function (s) { return s[0] === me.k; })) return; L.push({ id: t.code, room: r, g: t.g, pct: t.pct || 0, solved: !!t.solved, name: t.id ? PZ[t.id] || '' : '', turn: !!t.up && t.up.indexOf(me.k) >= 0, alone: !!t.local, with: seats(t.seats), ts: t.ts }); });
+    var at = R || (T ? { g: gid(T), code: T.alone || T.tut ? '' : room(), people: T.seats.filter(function (s) { return !s.ai && s.k !== me.k && !T.tut; }).map(function (s) { return appFace(s.k, s.name); }), play: T.phase !== 'lobby' } : null);
+    return { t: 'state', me: appFace(me.k, me.name), picked: !!get('picked', 0), email: saved || '', canMail: canMail, offline: offline, lang: I18N.lang, at: view === 'home' && !w ? sheetId ? 'sheet' : 'home' : 'game', bg: w ? R && R.play ? '#17707a' : '#fbf1dd' : view === 'table' ? COLS[curCol()][1] : '#fbf1dd', game: view === 'home' && !w ? null : at, cards: L.sort(function (a, b) { return b.turn - a.turn || b.ts - a.ts; }).slice(0, 12) };
+  }
+  if (APP) {
+    APP.tell = appTell; APP.pets = PETS.concat(Object.keys(TINYS));
+    if (APP.local) APP.local.boot(function (r, o) { if (o) { o.local = 1; parties[r] = o; } else delete parties[r]; if (view === 'home') drawHome(); });
+    // what the app can ask for. Answers 'ok' or what went wrong
+    APP.go = function (a, o) {
+      o = o || {}; var say = function (p) { return p.then(function () { return 'ok'; }, function (e) { return e && e.say || 'Try again'; }); }, away = function () { closeGame(); closeSheet(); if (T && T.phase === 'lobby') leaveLobby(); if (view !== 'home') goHome(); };
+      if (a === 'new') { away(); if (CFG[o.g]) { put('last', o.g); newTable.alone = !!o.alone; newTable(o.g); } else { tramOpen.alone = !!o.alone; tramOpen.friends = !o.alone; tramOpen('', o.g === 'tram' ? '' : o.g); tramOpen.alone = tramOpen.friends = false; } }
+      else if (a === 'join') { away(); join(String(o.code || '')); }
+      else if (a === 'card') { away(); if (o.room) tramOpen(o.room, o.g); else if (o.join) join(o.join); else resume(o.id); }
+      else if (a === 'drop') { if (o.room && APP.local && APP.local.has(o.room)) APP.local.drop(o.room); var s = get('g.' + o.id, null), S = s && s.S; put('hidden', get('hidden', []).concat(o.id).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + o.id, null); drawHome(); }
+      else if (a === 'home') { var w = appWin(); if (w && w.appQuit) w.appQuit(); else if (w) closeGame(); else away(); }
+      else if (a === 'gear') { w = appWin(); if (w && w.appGear) w.appGear(); }
+      else if (a === 'set') { away(); settings(); }
+      else if (a === 'account') { away(); if (saved) acctSheet(); else saveSheet(); }
+      else if (a === 'me') { var n = String(o.name || '').trim().slice(0, 12); if (Names.rude(n)) return 'rude'; nameSheet.then = null; nameSheet.first = false; nameSheet.a = canBe(o.a) ? o.a : me.a; put('picked', 1); rename(n || me.name); }
+      else if (a === 'sleep') { if (T) save(); w = appWin(); if (w && w.appSleep) w.appSleep(); if (!T || !online()) Srv.sleep(); }
+      else if (a === 'wake') { Srv.wake(); }
+      else if (a === 'push') return say(Srv.ask('push', { t: o.token, dev: !!o.dev, on: o.on !== false }));
+      else if (a === 'hide') return say(Srv.ask('hide', { k: o.k, on: o.on !== false }));
+      else if (a === 'report') return say(Srv.ask('report', { k: o.k, name: o.name, why: o.why, text: o.text, code: o.code, g: o.g, me: me.name }));
+      else if (a === 'erase') return say(Srv.ask('delete')).then(function (r) { if (r === 'ok') { try { localStorage.clear(); } catch (e) {} APP.post({ t: 'erased' }); location.reload(); } return r; });
+      return 'ok';
+    };
+    appTell();
+  }
   /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get code6() { return mailGo.dev; }, get fb() { return fbSend.dev; }, get saved() { return saved; }, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
 })();

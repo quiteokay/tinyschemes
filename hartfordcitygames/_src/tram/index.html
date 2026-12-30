@@ -260,7 +260,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     }
   }
   function gameOver() {
-    state = "over"; setTimeout(function () { sfx("over"); }, 200);
+    state = "over"; setTimeout(function () { sfx("over"); }, 200); appResult({ won: false, alone: true, score: score });
     if (score > best) { best = score; try { localStorage.setItem("golf.tramBest", best); } catch (e) {} $("best").textContent = best; }
     $("oh").textContent = "Game over!"; $("op").textContent = "You scored " + score + " points and reached level " + level + ".";
     $("ob").textContent = score >= best && score > 0 ? "New best!" : "best: " + best;
@@ -616,11 +616,11 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   window.leaving = function () { if (RC && RC.S && mine() && (RC.S.phase === "run" || RC.S.phase === "gap") && !confirm(TX("Leave the race? You’ll be out."))) return false; quit(true); return true; };
   function connect() {
     var r = RC, A = null, ws; if (!r) return; clearTimeout(r.timer); try { A = JSON.parse(localStorage.getItem("golf.acct." + r.k) || "null"); } catch (e) {}
-    if (!A) { r.tries++; panel(); r.timer = setTimeout(connect, 700); return; } // the app is still introducing this phone to the server
-    try { ws = r.ws = new WebSocket(TRAM.srv.replace(/^http/, "ws") + "/race?c=" + r.room + (r.fresh ? "&new=1" : ""), ["hc", A.token]); } catch (e) { return again(); }
+    if (!A && !TRAM.local) { r.tries++; panel(); r.timer = setTimeout(connect, 700); return; } // the app is still introducing this phone to the server
+    try { ws = r.ws = TRAM.local ? TRAM.local("race", r.k, r.room, r.fresh ? "tram" : "") : new WebSocket(TRAM.srv.replace(/^http/, "ws") + "/race?c=" + r.room + (r.fresh ? "&new=1" + (TRAM.priv ? "&priv=1" : "") : ""), ["hc", A.token]); } catch (e) { return again(); }
     ws.onopen = function () { if (RC !== r) return; say({ op: "hi", n: TRAM.name, a: TRAM.a }); r.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(function () { if (RC === r) say({ op: "time", c: performance.now() }); }, d); }); };
     ws.onmessage = function (e) { if (RC !== r) return; var m; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
-    ws.onclose = function (e) { if (RC !== r) return; r.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { r.end = e.code; r.S = null; state = "lobby"; panel(); } else again(); };
+    ws.onclose = function (e) { if (RC !== r) return; r.ws = null; if (e.code === 4001 || e.code >= 4004 && e.code <= 4006) { r.end = e.code; r.S = null; state = "lobby"; panel(); } else again(); };
     function again() { r.tries++; r.down = true; panel(); r.timer = setTimeout(connect, r.wait + Math.random() * 300); r.wait = Math.min(8000, r.wait * 1.7); }
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && RC && !RC.end) { if (!RC.ws) { RC.wait = 500; connect(); } else say({ op: "time", c: performance.now() }); } });
@@ -634,6 +634,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
       r.down = false; r.tries = 0; r.wait = 500; r.fresh = false; if (r.rtt > 1e8) r.off = m.now - performance.now(); r.S = m.S; if (window.TINY) r.S.P.forEach(function (p) { if (p.bot && p.a === "gma") p.name = "Tiny"; if (p.bot && p.a === "gpa") p.name = "Schemer"; }); level = Math.max(1, m.S.lv); speedMul = 1 + (Math.min(level, 8) - 1) * .18; filled = {}; for (var s in m.S.sq) filled[SLOTS[s]] = m.S.sq[s];
       if (m.S.phase === "run") { if (!S || S.phase !== "run" || S.lv !== m.S.lv) begin(); }
       else { if (S && S.phase === "run") sfx(m.S.phase === "done" && m.S.win === r.k ? "level" : m.S.res && m.S.res.out.indexOf(r.k) >= 0 ? "over" : "goal"); state = m.S.phase; $("big").innerHTML = ""; }
+      if (S && (S.phase === "run" || S.phase === "gap") && m.S.phase === "done") appResult({ won: m.S.win === r.k, alone: m.S.P.filter(function (q) { return !q.bot; }).length < 2, score: 0, hard: m.S.P.some(function (q) { return q.bot === 3; }) });
       return panel();
     }
     if (!S || S.phase !== "run") return; var o = m.k && (r.O[m.k] = r.O[m.k] || home(m.k));
@@ -678,13 +679,13 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     var r = RC, S = r.S, h = "", e = $("rc"), P = S ? S.P : [], hr = $("rh"), racing = S && S.phase !== "lobby", left = P.filter(function (x) { return x.in; }), few = racing && S.phase === "run" && left.length > 1 && !left.some(function (x) { return !x.bot; }), skipped = S && (S.skip || []).indexOf(r.k) >= 0; $("skip").classList.toggle("hidden", !few); $("skip").disabled = skipped; $("skip").textContent = skipped ? "Waiting for the others" : "Skip to the end";
     var chips = racing ? P.filter(function (x) { return x.in || x.out; }) : []; hr.className = chips.length > 5 ? "many" : ""; hr.innerHTML = chips.map(function (x) { return '<span class="' + (x.k === r.k ? "me " : "") + (x.in ? "" : "out") + '" style="--c:' + colorOf(x.k) + '" title="' + esc(x.name) + '">' + img(x) + count(x.k) + "</span>"; }).join("");
     $("hint").style.visibility = S && S.phase === "run" && mine() ? "" : "hidden";
-    if (r.end) h = "<h2>" + (r.end === 4001 ? "You’re racing on another device" : r.end === 4005 ? "This race is full" : "This race is over") + "</h2><button class='btn' data-r='quit'>Back</button>";
+    if (r.end) h = "<h2>" + (r.end === 4001 ? "You’re racing on another device" : r.end === 4005 ? "This race is full" : r.end === 4006 ? "Someone you’ve hidden is at this table" : "This race is over") + "</h2><button class='btn' data-r='quit'>Back</button>";
     else if (!S || r.down) { if (S && S.phase === "run") { msg("Reconnecting…"); return e.classList.add("hidden"); } h = "<h2>Connecting…</h2>" + (r.tries > 3 ? "<p>Can’t reach the race right now. Trying again.</p>" : "") + "<button class='btn ghost' data-r='quit'>Back</button>"; }
     else if (S.phase === "lobby") {
       var on = P.filter(function (x) { return x.on; }), slots = ""; for (var i = P.length; i < (P.length > 4 ? 8 : 4); i++) slots += '<div><div class="add"></div></div>';
       h = '<h2>Race to the market</h2><p style="font-size:14px">There are 5 squares between the stalls, and each can be taken once. After every level, whoever has the fewest is out. With two players, it’s best of three.</p><div class="ppl">' + P.map(function (x) { return x.bot ? '<button data-r="unbot" data-k="' + x.k + '" aria-label="Remove ' + esc(x.name) + '" style="--c:' + colorOf(x.k) + '"><i>✕</i>' + img(x) + esc(x.name) + "<small>" + LV[x.bot - 1] + "</small></button>" : '<div class="' + (x.on ? "" : "off") + '" style="--c:' + colorOf(x.k) + '">' + (ROOM && x.k === r.k ? '<button data-r="me" aria-label="Your player" style="--c:' + colorOf(x.k) + '"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + img(x) + esc(x.name) + "<small>You</small></button>" : img(x) + esc(x.k === r.k ? "You" : x.name)) + "</div>"; }).join("") + slots + "</div>" +
         (P.length < 8 ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + "</button>"; }).join("") + "</div>" : "") +
-        '<p style="font-size:14px">Race code <span class="code">' + r.room + "</span></p><button class='btn' data-r='start'" + (on.length < 2 ? " disabled>Add someone to race" : ">Start the race") + "</button><br><button class='btn ghost' data-r='invite'>Send an invite</button><br><button class='btn ghost' data-r='quit' style='border:0;margin-top:4px'>Back</button>";
+        (TRAM.local ? "" : '<p style="font-size:14px">Race code <span class="code">' + r.room + "</span></p>") + "<button class='btn' data-r='start'" + (on.length < 2 ? " disabled>Add someone to race" : ">Start the race") + "</button><br>" + (TRAM.local ? "" : "<button class='btn ghost' data-r='invite'>Send an invite</button><br>") + "<button class='btn ghost' data-r='quit' style='border:0;margin-top:4px'>Back</button>";
     } else if (S.phase === "gap" || S.phase === "done") {
       var out = S.res ? S.res.out : [], done = S.phase === "done", who = P.filter(function (x) { return x.in || x.out; }).sort(function (a, b) { return (b.k === S.win) - (a.k === S.win) || (b.in ? 99 : b.out) - (a.in ? 99 : a.out) || count(b.k) - count(a.k) || b.w - a.w; }), w = done && S.win ? of(S.win) : null;
       h = done ? (w ? (ROOM ? '<div class="duo">' + img(w, "win") + ANT.replace("'ant'", "'chant'") + "</div>" : img(w, "win")) + "<h2>" + (S.win === r.k ? "You win!" : esc(w.name) + " wins!") + "</h2>" : "<h2>Nobody won this time</h2>") : "<h2>" + (out.indexOf(r.k) >= 0 ? "You’re out!" : S.res && S.res.won ? (S.res.won === r.k ? "You win this one!" : esc(nameOf(S.res.won)) + " wins this one!") : !out.length ? "It’s a tie!" : esc(list(out.map(nameOf))) + (out.length > 1 ? " are out" : " is out")) + "</h2>" + (out.length ? "" : S.duo ? "<p>" + who.map(function (x) { return "<span>" + esc(x.k === r.k ? "You" : x.name) + "</span> " + (x.lw || 0); }).join(" · ") + "<br>First to 2 wins.</p>" : "<p>Everyone goes on.</p>");
@@ -701,8 +702,14 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   };
   if (canRace) { $("race").classList.remove("hidden"); $("play").textContent = "Play solo"; $("play").classList.add("ghost"); $("race").onclick = function () { enter(); }; }
 
+  // inside the iPhone app (see the end of src/app.js)
+  function appResult(o) { if (!window.TINYAPP) return; o.t = "result"; o.g = "tram"; o.id = "tram." + Date.now(); TINYAPP.post(o); }
+  window.appRoom = function () { var P = RC && RC.S ? RC.S.P : []; return { g: "tram", code: RC && !TRAM.local ? RC.room : "", play: !document.body.classList.contains("intro") && !(RC && $("rc").classList.contains("room") && !$("rc").classList.contains("hidden")), gear: true, sound: !muted, people: P.filter(function (q) { return !q.bot && q.k !== RC.k; }).map(function (q) { return { k: q.k, name: q.name, a: q.a }; }) }; };
+  window.appQuit = function () { $("back").onclick({ preventDefault: function () {} }); }; window.appGear = function () { $("snd").onclick(); TINYAPP.tell(); };
+  if (window.TINYAPP) new MutationObserver(function () { TINYAPP.tell(); }).observe($("rc"), { attributes: true, attributeFilter: ["class"] });
+
   var dbg = /[?&]city=(\d)/.exec(location.search); if (dbg) level = +dbg[1];
-  resize(); filled = {}; resetPlayer(); hud(); if (canRace && TRAM.room) enter(TRAM.room); requestAnimationFrame(loop);
+  resize(); filled = {}; resetPlayer(); hud(); if (canRace && (TRAM.room || TRAM.friends)) enter(TRAM.room); if (window.TINYAPP) TINYAPP.tell(); requestAnimationFrame(loop);
   /*T*/window.__r = { get RC() { return RC; }, get p() { return p; }, get state() { return state; }, get t() { return t; }, items: items, laneAt: laneAt, move: move, where: where, get mul() { return speedMul; } };/*ET*/
 })();
 </script>

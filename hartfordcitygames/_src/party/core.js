@@ -36,11 +36,11 @@ function send(o) { if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify
 function ping() { send({ op: 'time', c: performance.now() }); }
 function connect() {
   clearTimeout(N.timer); var A = null, ws; try { A = JSON.parse(localStorage.getItem('golf.acct.' + ME) || 'null'); } catch (e) {}
-  if (!A || !TR.srv) { N.tries++; panel(); N.timer = setTimeout(connect, 700); return; }
-  try { ws = N.ws = new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' : ''), ['hc', A.token]); } catch (e) { return again(); }
+  if (!TR.local && (!A || !TR.srv)) { N.tries++; panel(); N.timer = setTimeout(connect, 700); return; }
+  try { ws = N.ws = TR.local ? TR.local('party', ME, N.room, N.fresh ? TR.g : '') : new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' + (TR.priv ? '&priv=1' : '') : ''), ['hc', A.token]); } catch (e) { return again(); }
   ws.onopen = function () { send({ op: 'hi', n: TR.name, a: TR.a }); N.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(ping, d); }); };
   ws.onmessage = function (e) { var m; if (N.ws !== ws) return; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
-  ws.onclose = function (e) { if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { N.end = e.code; S = null; panel(); } else again(); };
+  ws.onclose = function (e) { if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code >= 4004 && e.code <= 4006) { N.end = e.code; S = null; panel(); } else again(); };
   function again() { N.tries++; N.down = true; N.back = true; panel(); N.timer = setTimeout(connect, N.wait + Math.random() * 300); N.wait = Math.min(8000, N.wait * 1.7); }
 }
 document.addEventListener('visibilitychange', function () { if (document.hidden || N.end) return; if (!N.ws) { N.wait = 500; connect(); } else ping(); });
@@ -51,7 +51,7 @@ function heard(m) {
   var prev = S; if (N.rtt > 1e8) N.off = m.now - performance.now(); var back = N.down; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; S = m.S; if (window.TINY) S.P.forEach(function (p) { if (p.bot && PUBA[p.a] === 'tiny') p.name = 'Tiny'; if (p.bot && PUBA[p.a] === 'schemer') p.name = 'Schemer'; }); if (!G) { G = Games[S.g]; $('ttl').textContent = G.name; gear(); }
   st = S.phase; if (st !== 'lobby' && (!prev || prev.phase === 'lobby' || (prev.phase === 'done' && st === 'play'))) G.begin(); if (st !== 'lobby') G.state(prev, back);
   if (prev && prev.phase === 'play' && st === 'done') { if (G.won ? G.won() : S.win === ME || (!S.win && S.P.length === 1)) { sfx('win'); confetti(); } else sfx('got'); N.showAt = Date.now() + (G.linger || 0); setTimeout(panel, G.linger || 0); }
-  chips(); panel();
+  appResult(prev); chips(); panel();
 }
 function gear() { if (!G.gear) return; $('snd').setAttribute('aria-label', 'Settings'); $('snd').innerHTML = GEAR; }
 var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M10.300 3h3.400l.6 2.500 1.900 1.100 2.500-.7 1.700 2.900-1.800 1.800v2.800l1.800 1.800-1.700 2.900-2.500-.7-1.900 1.100-.6 2.500h-3.400l-.6-2.500-1.900-1.100-2.500.7-1.700-2.900 1.800-1.800v-2.800L3.600 8.800l1.700-2.900 2.500.7 1.900-1.100z"/></svg>';
@@ -62,14 +62,14 @@ var TINY = window.TINY, HD = /^(<h2>[^]*?<\/h2>(?:<p>[^]*?<\/p>)?)/; // the publ
 function ant(c) { return TINY ? '<img class="' + c + '" alt="" src="/app/ants/' + (S ? S.g : TR.g) + '.svg">' : ''; }
 function champ(p) { return TINY ? '<div class="duo">' + face(p, 'win') + ant('chant') + '</div>' : face(p, 'win'); }
 if (TINY) addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'me') send({ op: 'hi', n: TR.name, a: TR.a }); });
-function show(h) { var e = $('panel'); if (!h) { shown = ''; e.classList.add('hid'); return; } if (h !== shown) { $('toast').classList.remove('on'); var o = e.querySelector('.pick.sc'), y = o ? o.scrollTop : 0; shown = h; var rm = TINY && (!S || N.end || st === 'lobby'); e.classList.toggle('room', !!rm); e.innerHTML = rm ? '<div>' + ant('ant') + h.replace(HD, '$1<div class="card">') + '</div></div>' : '<div class="card">' + h + '</div>'; o = e.querySelector('.pick.sc'); if (o) o.scrollTop = y; } e.classList.remove('hid'); }
+function show(h) { if (window.TINYAPP) setTimeout(TINYAPP.tell, 0); var e = $('panel'); if (!h) { shown = ''; e.classList.add('hid'); return; } if (h !== shown) { $('toast').classList.remove('on'); var o = e.querySelector('.pick.sc'), y = o ? o.scrollTop : 0; shown = h; var rm = TINY && (!S || N.end || st === 'lobby'); e.classList.toggle('room', !!rm); e.innerHTML = rm ? '<div>' + ant('ant') + h.replace(HD, '$1<div class="card">') + '</div></div>' : '<div class="card">' + h + '</div>'; o = e.querySelector('.pick.sc'); if (o) o.scrollTop = y; } e.classList.remove('hid'); }
 function panel() {
   var back = '<button class="btn pl" data-r="quit">Back</button>';
-  if (N.end) return show('<h2>' + (N.end === 4001 ? 'You’re playing on another device' : N.end === 4005 ? 'This table is full' : 'This table is closed') + '</h2><button class="btn" data-r="quit">Back</button>');
+  if (N.end) return show('<h2>' + (N.end === 4001 ? 'You’re playing on another device' : N.end === 4005 ? 'This table is full' : N.end === 4006 ? 'Someone you’ve hidden is at this table' : 'This table is closed') + '</h2><button class="btn" data-r="quit">Back</button>');
   if (!S) return show('<h2>Connecting…</h2>' + (N.tries > 3 ? '<p>Can’t reach the table right now. Trying again.</p>' : '') + back); if (N.down) { toast('Reconnecting…', 2500); if (st === 'play') return; }
   if (st === 'lobby') {
     var on = S.P.filter(function (p) { return p.on; }); opt = opt || keep('opt.' + S.g, '');
-    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + (TINY && p.k === ME ? '<button data-r="me" aria-label="Your player"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + face(p) + esc(p.name) + '<small>You</small></button>' : face(p) + esc(nm(p.k))) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < (G.max || 8) ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code" translate="no">' + N.room + '</span></p>' + back);
+    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + (TINY && p.k === ME ? '<button data-r="me" aria-label="Your player"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + face(p) + esc(p.name) + '<small>You</small></button>' : face(p) + esc(nm(p.k))) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < (G.max || 8) ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button>' + (TR.local ? '' : '<button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code" translate="no">' + N.room + '</span></p>') + back);
   }
   if (st === 'done' && Date.now() >= (N.showAt || 0) - 30) {
     if (G.over) return show(G.over(back));
@@ -89,5 +89,14 @@ $('panel').onclick = function (e) {
 function quit() { if (S && st === 'play' && !G.stay && of(ME).in && S.P.filter(function (p) { return p.in; }).length > 1 && !confirm(T('Leave the game? You’ll be out.'))) return; if (N.ws) { var w = N.ws; N.ws = null; w.onclose = null; try { if (w.readyState === 1) w.send('{"op":"leave"}'); else w.close(); } catch (e) {} } N.end = N.end || 1; clearTimeout(N.timer); if (parent !== window) parent.postMessage('closeGame', location.origin); }
 $('x').onclick = quit; $('skip').onclick = function () { send({ op: 'skip' }); }; document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 var last = 0; (function loop(t) { var dt = Math.min(.1, (t - last) / 1000); last = t; if (S && G && G.frame && st !== 'lobby') G.frame(dt); requestAnimationFrame(loop); })(0);
+// ---- inside the iPhone app (see the end of src/app.js)
+function appRoom() { return { g: TR.g, code: TR.local ? '' : N.room, play: st !== 'lobby' && !!S && !N.end, gear: true, set: !!(G && G.gear), sound: sound, people: S ? S.P.filter(function (p) { return !p.bot && p.k !== ME; }).map(function (p) { return { k: p.k, name: p.name, a: pic(p.a).replace(/^.*av-(\w+)\.webp.*$/, '$1') }; }) : [] }; }
+function appQuit() { quit(); }
+function appGear() { $('snd').onclick(); TINYAPP.tell(); }
+function appSleep() { if (TR.local || !N.ws || N.end || !G || !(G.stay || G.keep || st === 'lobby' || st === 'done')) return; var w = N.ws; N.ws = null; w.onclose = null; N.down = true; try { w.close(); } catch (e) {} } // connects again when the app comes back
+function appResult(prev) { // a game has just ended here
+  if (!window.TINYAPP || !prev || !S) return; var xw = S.g === 'xw' && prev.phase === 'play' && S.D.solved && !prev.D.solved; if (!xw && !(prev.phase === 'play' && st === 'done')) return; var p = of(ME), D = S.D; if (!xw && !p.in && !p.w && !p.t && S.win !== ME) return;
+  TINYAPP.post({ t: 'result', id: N.room + '.' + Date.now(), g: S.g, won: xw || (G.won ? !!G.won() : S.win === ME), alone: S.P.filter(function (q) { return !q.bot; }).length < 2, score: S.g === 'stack' ? D.L.length - 1 : S.g === 'says' ? D.seq.length - 1 : p.w || 0, hard: S.P.some(function (q) { return q.bot === 3; }) });
+}
 // "3, 2, 1" before a game that starts for everybody at once
 var bigWas = ''; function count(t0, text) { var n = Math.ceil((t0 - clock()) / 1000), h = n > 0 && n < 4 ? (text ? '<small>' + text + '</small>' : '') + n : ''; if (h !== bigWas) { bigWas = h; $('big').innerHTML = h; if (h) sfx('tick'); } return n > 0; }

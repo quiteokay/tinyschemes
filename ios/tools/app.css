@@ -1,0 +1,9 @@
+/* Only inside the iPhone app: things its own bar and start screen do already. Added by ios/tools/bundle.py */
+#upd,#instb,#home,.tiny [data-a=leave],.tiny [data-a=home].btn.pl{display:none!important}
+html{-webkit-text-size-adjust:100%}
+/* the games: name, close button and sound are in the app's bar */
+body>#app>header{display:none}
+#chips{padding-top:7px}
+.topline{height:0;margin:0;position:relative;z-index:4;align-items:flex-start}.topline #back,.topline h1,.topline #snd{display:none}.topline .rt{margin-inline-start:auto;min-width:0}
+.hud{padding-inline-end:56px;min-height:40px}
+.room [data-r=quit],.over [data-r=quit],#closeg{display:none!important}

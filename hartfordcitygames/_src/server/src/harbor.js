@@ -2,14 +2,15 @@
 // The table rolls, pays out and checks every build and trade. A phone only sees its own cargo; for the others it gets the number of cards.
 const DAY = 864e5, rnd = n => Math.random() * n | 0, mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const RES = ['wood', 'stone', 'grain', 'wool', 'ore'], GOAL = 8, COST = { near: [1, 1, 1, 1, 0], far: [2, 1, 1, 2, 0], town: [0, 2, 2, 0, 1] };
-// the map: rows of 3, 4, 5, 4, 3
-const ROWS = [3, 4, 5, 4, 3], XY = ROWS.flatMap((n, y) => Array.from({ length: n }, (_, x) => [x * 2 - n + 1, y]));
-export const NEXT = XY.map(([x, y]) => XY.flatMap(([a, b], j) => b === y && Math.abs(a - x) === 2 || Math.abs(b - y) === 1 && Math.abs(a - x) === 1 ? [j] : []));
+// the map: an archipelago around a lagoon, row by row. Games from before it was drawn (without D.map) go on with their old one, rows of 3, 4, 5, 4, 3. Both are also in party/harbor.js
+export const ISLES = [[-2, 0, 4], [-3, -1, 3], [-4, -2, 2, 4], [-3, 1, 3], [-4, -2, 0, 2], [-1, 1]].flatMap((r, y) => r.map(x => [x, y]));
+const OLD = [3, 4, 5, 4, 3].flatMap((n, y) => Array.from({ length: n }, (_, x) => [x * 2 - n + 1, y])), beside = XY => XY.map(([x, y]) => XY.flatMap(([a, b], j) => b === y && Math.abs(a - x) === 2 || Math.abs(b - y) === 1 && Math.abs(a - x) === 1 ? [j] : []));
+export const NEXT = beside(ISLES), BEFORE = beside(OLD), next = D => D.map ? NEXT : BEFORE;
 export const has = (R, C) => C.every((c, i) => R[i] >= c), pay = (R, C) => C.forEach((c, i) => R[i] -= c), sum = R => R.reduce((a, b) => a + b, 0);
 const who = (S, k) => S.P.find(p => p.k === k), inn = S => S.P.filter(p => p.in);
 export const own = (D, k) => Object.keys(D.O).filter(i => D.O[i].k === k).map(Number), pts = (D, k) => own(D, k).reduce((a, i) => a + D.O[i].t, 0);
 // what player k would pay on region i: 'near', 'far' or 'town'. '' if nothing can be built there
-export const kind = (D, k, i) => { const o = D.O[i]; return o ? o.k === k && o.t === 1 ? 'town' : '' : NEXT[i].some(j => D.O[j] && D.O[j].k === k) ? 'near' : 'far'; };
+export const kind = (D, k, i) => { const o = D.O[i]; return o ? o.k === k && o.t === 1 ? 'town' : '' : next(D)[i].some(j => D.O[j] && D.O[j].k === k) ? 'near' : 'far'; };
 const note = (D, e) => { D.ev = { ...e, id: (D.ev ? D.ev.id : 0) + 1 }; };
 const pending = S => S.phase === 'play' && (who(S, S.D.turn) || {}).bot || S.phase === 'play' && !!S.D.offer && inn(S).some(p => p.bot && p.k !== S.D.turn && !S.D.offer.no.includes(p.k)); // a computer is about to do something
 const touch = (S, ms) => { S.due = Date.now() + (pending(S) ? ms || 1100 : 3 * DAY); };
@@ -31,7 +32,7 @@ function refuse(S, k) { const D = S.D; D.offer.no.push(k); if (inn(S).every(p =>
 
 // ---- computer players: level 0 to 2
 const lack = (R, C) => { let m = 0, x = 0; C.forEach((c, i) => { m += Math.max(0, c - R[i]); x += Math.floor(Math.max(0, R[i] - c) / 3); }); return Math.max(0, m - x); }; // cards still missing, after going to the market
-const worth = (D, k, i) => { const mine = own(D, k), n = new Set(mine.map(j => D.H[j].n)), r = new Set(mine.map(j => D.H[j].r)); return (n.has(D.H[i].n) ? 0 : 2) + (r.has(D.H[i].r) ? 0 : 1.5) + NEXT[i].filter(j => !D.O[j]).length * .25 + Math.random() * .4; };
+const worth = (D, k, i) => { const mine = own(D, k), n = new Set(mine.map(j => D.H[j].n)), r = new Set(mine.map(j => D.H[j].r)); return (n.has(D.H[i].n) ? 0 : 2) + (r.has(D.H[i].r) ? 0 : 1.5) + next(D)[i].filter(j => !D.O[j]).length * .25 + Math.random() * .4; };
 export function goal(D, k, lv) { // the best thing to save up for: [region, kind]
   let b = null; for (let i = 0; i < 19; i++) { const w = kind(D, k, i); if (!w) continue; const v = -lack(D.R[k], COST[w]) * 1.6 + worth(D, k, i) * (lv ? .5 : 0) + (w === 'town' ? .8 : 0) + (lv ? 0 : Math.random() * 3); if (!b || v > b[2]) b = [i, w, v]; } return b;
 }
@@ -52,7 +53,7 @@ export const harbor = {
   start(S) {
     const P = S.P; if (P.length < 2 || P.length > 4) return false; const r = mix([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4]), order = mix(P.map(p => p.k)); let N, t = 0;
     do N = mix([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, rnd(6) + 1]); while (++t < 200 && N.some((n, i) => NEXT[i].some(j => N[j] === n))); // the same number never twice side by side, if it works out
-    for (const p of P) { p.in = true; p.w = 0; } S.D = { H: r.map((x, i) => ({ r: x, n: N[i] })), O: {}, R: Object.fromEntries(order.map(k => [k, [0, 0, 0, 0, 0]])), order, line: [...order, ...order.slice().reverse()], stage: 'found', turn: order[0], n: 1, offer: null, ev: null }; S.phase = 'play'; touch(S, 1800);
+    for (const p of P) { p.in = true; p.w = 0; } S.D = { map: 1, H: r.map((x, i) => ({ r: x, n: N[i] })), O: {}, R: Object.fromEntries(order.map(k => [k, [0, 0, 0, 0, 0]])), order, line: [...order, ...order.slice().reverse()], stage: 'found', turn: order[0], n: 1, offer: null, ev: null }; S.phase = 'play'; touch(S, 1800);
   },
   view(S, k) { if (S.phase !== 'play') return S; const D = S.D, e = D.ev; return { ...S, D: { ...D, R: Object.fromEntries(D.order.map(q => [q, q === k ? D.R[q] : sum(D.R[q])])) } }; },
   up: S => S.phase !== 'play' ? [] : S.D.offer ? inn(S).filter(p => p.k !== S.D.turn && !S.D.offer.no.includes(p.k)).map(p => p.k) : [S.D.turn],

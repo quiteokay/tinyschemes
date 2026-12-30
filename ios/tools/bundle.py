@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Puts the games into the iPhone app: makes ios/_web from the same source as tinyschemes.com.
+
+    python3 ios/tools/bundle.py            after every change to the games, then build in Xcode
+    python3 ios/tools/bundle.py --check    only says whether ios/_web is up to date (exit code 1 if not)
+    python3 ios/tools/bundle.py --dev --out DIR   with the test hooks, for ios/tests/web.py
+
+It changes nothing on the website. Needs only Python 3, which every Mac with Xcode has.
+"""
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SRC = os.path.join(ROOT, 'hartfordcitygames', '_src'); OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join(ROOT, 'ios', '_web')
+# Another name inside the app only. The website keeps its own until Anthony decides.
+NAMES = json.load(open(os.path.join(HERE, 'names.json'), encoding='utf-8'))
+read = lambda *p: open(os.path.join(*p), encoding='utf-8').read()
+
+def server():
+    """The rules from the game server as plain functions, for games played alone (see local.js)."""
+    mods = {n: read(SRC, 'server', 'src', n + '.js') for n in ('rude', 'bots', 'spies', 'harbor', 'race', 'party')}; imp = re.compile(r"^import \{([^}]+)\} from '\./(\w+)\.js';.*$", re.M)
+    wanted = {'race': {'Race'}, 'party': {'Party', 'GAMES'}}; out = []
+    for s in mods.values():
+        for names, m in imp.findall(s): wanted.setdefault(m, set()).update(x.strip() for x in names.split(','))
+    extra = set(wanted) - set(mods) - {'push'}; assert not extra, 'bundle.py: add the new game to the list of modules: %s' % extra
+    for n, s in mods.items():
+        s = re.sub(r"^import \{ DurableObject \} from 'cloudflare:workers';\n", '', s, flags=re.M); s = imp.sub(lambda m: 'const {%s} = M.%s;' % (m[1], m[2]), s); assert not re.search(r'^import ', s, flags=re.M), n
+        out.append('  M.%s = (function () {\n%s\n  return { %s };\n  })();' % (n, re.sub(r'^export ', '', s, flags=re.M).rstrip(), ', '.join(sorted(wanted.get(n, ())))))
+    return '\n'.join(out)
+
+def build(web):
+    with tempfile.TemporaryDirectory() as t:  # a copy, so building never touches what others are working on
+        src = os.path.join(t, 'hartfordcitygames', '_src'); shutil.copytree(SRC, src, ignore=shutil.ignore_patterns('dist', 't', 'node_modules', '__pycache__', 'tests', '.wrangler'))
+        for d in ('img', 'fonts'): shutil.copytree(os.path.join(ROOT, 'hartfordcitygames', d), os.path.join(t, 'hartfordcitygames', d))
+        r = subprocess.run([sys.executable, 'build.py'] + (['--dev'] if '--dev' in sys.argv else []), cwd=src, capture_output=True, text=True)
+        if r.returncode: sys.exit('The games could not be built:\n' + r.stdout + r.stderr)
+        dist = os.path.join(src, 'dist'); shutil.rmtree(web, ignore_errors=True); os.makedirs(web)
+        for f in ('app/ants', 'app/tiles', 'app/party', 'app/tram', 'app/privacy', 'hartfordcitygames/fonts', 'hartfordcitygames/snd', 'hartfordcitygames/party/img'): shutil.copytree(os.path.join(dist, f), os.path.join(web, f))
+        for f in ('index.html', 'app/ant.svg', 'app/version.json', 'app/icon-180.png', 'app/icon-192.png'): shutil.copy(os.path.join(dist, f), os.path.join(web, f))
+        css = read(HERE, 'app.css'); pages = {}
+        for f in ('index.html', 'app/party/index.html', 'app/tram/index.html', 'app/privacy/index.html'): pages[f] = read(web, f)
+        text = ''.join(pages.values())
+        # pictures: only those the public app uses, never the family's
+        img = os.path.join(dist, 'hartfordcitygames', 'img'); os.makedirs(os.path.join(web, 'hartfordcitygames', 'img')); fam = re.compile(r'^(av-(anthony|ayman|heidi|kim|lena|mom|satia|gma|gpa|guest)|back-(egypt|family|mom|petra|throwback)|icon-|og|preview|tile-)')
+        for f in sorted(os.listdir(img)):
+            if not fam.match(f): shutil.copy(os.path.join(img, f), os.path.join(web, 'hartfordcitygames', 'img', f))
+        for f, s in pages.items():
+            for a, b in NAMES.items():
+                s = s.replace(a, b['en'])
+                for l in ('de', 'es', 'zh', 'ar'): s = s.replace('"%s":"%s"' % (b['en'], b['was'][l]), '"%s":"%s"' % (b['en'], b[l]))
+            if f != 'app/privacy/index.html': assert s.count('</style>') >= 1; i = s.rindex('</head>'); s = s[:i] + '<style>' + css + '</style>\n' + s[i:]
+            if f == 'index.html':
+                s = re.sub(r'<link rel="(manifest|apple-touch-icon)"[^>]*>|<meta (property="og:|name="twitter:|name="apple-mobile|name="mobile-web)[^>]*>', '', s)
+                local = read(HERE, 'local.js').replace('/*SERVER*/', server())
+                for a, b in NAMES.items(): local = local.replace(a, b['en'])
+                open(os.path.join(web, 'app', 'local.js'), 'w', encoding='utf-8').write(local); a = '<script>window.TINY=1;'; assert s.count(a) == 1; s = s.replace(a, '<script src="/app/local.js"></script>\n' + a)
+            open(os.path.join(web, f), 'w', encoding='utf-8').write(s)
+        # nothing may be loaded from anywhere else: that is the whole point
+        for f in ('index.html', 'app/party/index.html', 'app/tram/index.html', 'app/local.js'):
+            s = read(web, f); bad = [u for u in re.findall(r'''(?:src=|href=|url\(|fetch\(|import\()["']?(https?:[^"')\s]+)''', s)]; assert not bad, (f, bad[:3])
+            bad = re.findall(r'Hartford City|HC Games|av-mom|back-family|For Mom|Merry Christmas, Mom', s); assert f == 'app/local.js' or not bad, (f, set(bad))
+            for u in set(re.findall(r'["\'(](/(?:app|hartfordcitygames)/[\w./-]+\.(?:webp|png|svg|woff2|mp3|js))\b', s)): assert os.path.exists(os.path.join(web, u[1:])) or re.search(r'icon-|sw\.js|preview|tile-', u), (f, u)
+
+def digest(d):
+    h = hashlib.sha256()
+    for p, _, fs in sorted(os.walk(d)):
+        for f in sorted(fs):
+            if f != '.DS_Store': h.update(os.path.relpath(os.path.join(p, f), d).encode() + b'\0' + open(os.path.join(p, f), 'rb').read())
+    return h.hexdigest()
+
+if '--check' in sys.argv:
+    with tempfile.TemporaryDirectory() as t:
+        build(os.path.join(t, 'w')); same = os.path.isdir(OUT) and digest(os.path.join(t, 'w')) == digest(OUT)
+    print('ios/_web is up to date' if same else 'ios/_web is out of date: run python3 ios/tools/bundle.py'); sys.exit(0 if same else 1)
+build(OUT); size = sum(os.path.getsize(os.path.join(p, f)) for p, _, fs in os.walk(OUT) for f in fs); print('ios/_web: version %s, %.1f MB' % (json.load(open(os.path.join(OUT, 'app', 'version.json')))['version'], size / 1e6))
