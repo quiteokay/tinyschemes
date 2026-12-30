@@ -16,7 +16,7 @@ with sync_playwright() as p:
             try:
                 if f(): return True
             except Exception: pass
-            time.sleep(.1)
+            b.contexts[-1].pages[0].wait_for_timeout(100) # not sleep: the browser's news only arrive while Playwright is waiting
         return False
     a=ph('Alex','fox',390,844); a.screenshot(path='t/h-home.png'); ok('tile on the home page',a.is_visible('.tile[data-g=harbor]'))
     a.click('.tile[data-g=harbor]'); until(lambda:F(a).locator('.code').count()); f=F(a); ok('alone: has to wait','Add a computer' in f.inner_text('[data-r=start]')); a.screenshot(path='t/h-lobby.png'); code=f.inner_text('.code')

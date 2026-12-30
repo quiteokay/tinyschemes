@@ -178,19 +178,21 @@ function ping() { send({ op: 'time', c: performance.now() }); }
 function connect() {
   clearTimeout(N.timer); var A = null, ws; try { A = JSON.parse(localStorage.getItem('golf.acct.' + ME) || 'null'); } catch (e) {}
   if (!A || !TR.srv) { N.tries++; panel(); N.timer = setTimeout(connect, 700); return; }
-  try { ws = N.ws = new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' : ''), ['hc', A.token]); } catch (e) { return again(); }
+  try { ws = N.ws = new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' : '') + (TR.f ? '&f=1' : ''), ['hc', A.token]); } catch (e) { return again(); }
   ws.onopen = function () { send({ op: 'hi', n: TR.name, a: TR.a }); N.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(ping, d); }); };
   ws.onmessage = function (e) { var m; if (N.ws !== ws) return; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
   ws.onclose = function (e) { if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { N.end = e.code; S = null; panel(); } else again(); };
   function again() { N.tries++; N.down = true; N.back = true; panel(); N.timer = setTimeout(connect, N.wait + Math.random() * 300); N.wait = Math.min(8000, N.wait * 1.7); }
 }
-document.addEventListener('visibilitychange', function () { if (document.hidden || N.end) return; if (!N.ws) { N.wait = 500; connect(); } else ping(); });
+document.addEventListener('visibilitychange', function () { if (document.hidden && window.TINYAPP && N.ws) { var w = N.ws; N.ws = w.onclose = w.onmessage = null; N.down = true; try { w.close(); } catch (e) {} } if (document.hidden || N.end) return; if (!N.ws) { N.wait = 500; connect(); } else ping(); });
 addEventListener('online', function () { if (!N.ws && !N.end) { N.wait = 500; connect(); } }); setInterval(ping, 15000);
 function heard(m) {
   if (m.op === 'time') { var now = performance.now(), d = now - m.c; if (d < N.rtt + 5) { N.rtt = d; N.off = m.now + d / 2 - now; } return; }
   if (m.op !== 's') { if (S && G) G.msg(m); return; }
   var prev = S; if (N.rtt > 1e8) N.off = m.now - performance.now(); var back = N.down; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; S = m.S; if (window.TINY) S.P.forEach(function (p) { if (p.bot && PUBA[p.a] === 'tiny') p.name = 'Tiny'; if (p.bot && PUBA[p.a] === 'schemer') p.name = 'Schemer'; }); if (!G) { G = Games[S.g]; $('ttl').textContent = G.name; gear(); }
   st = S.phase; if (st !== 'lobby' && (!prev || prev.phase === 'lobby' || (prev.phase === 'done' && st === 'play'))) G.begin(); if (st !== 'lobby') G.state(prev, back);
+  if (TINY && parent !== window) { var L = S.P.filter(function (p) { return !p.bot; }).map(function (p) { return [p.k, p.name, p.a]; }), j = JSON.stringify(L); if (j !== N.met) { N.met = j; parent.postMessage({ met: L }, location.origin); } if (G.stay && st === 'play' && prev && prev.phase === 'lobby' && L.length > 1) parent.postMessage({ turns: 1 }, location.origin); }
+  if (TINY && parent !== window && prev && prev.phase === 'play' && (st === 'done' || S.D.solved && !prev.D.solved)) parent.postMessage({ done: { g: S.g, win: G.won ? !!G.won() : S.win ? S.win === ME : !!S.D.solved || S.P.length === 1, n: of(ME).w || 0, ppl: S.P.filter(function (p) { return !p.bot; }).length } }, location.origin);
   if (prev && prev.phase === 'play' && st === 'done') { if (G.won ? G.won() : S.win === ME || (!S.win && S.P.length === 1)) { sfx('win'); confetti(); } else sfx('got'); N.showAt = Date.now() + (G.linger || 0); setTimeout(panel, G.linger || 0); }
   chips(); panel();
 }
@@ -210,7 +212,7 @@ function panel() {
   if (!S) return show('<h2>Connecting…</h2>' + (N.tries > 3 ? '<p>Can’t reach the table right now. Trying again.</p>' : '') + back); if (N.down) { toast('Reconnecting…', 2500); if (st === 'play') return; }
   if (st === 'lobby') {
     var on = S.P.filter(function (p) { return p.on; }); opt = opt || keep('opt.' + S.g, '');
-    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + (TINY && p.k === ME ? '<button data-r="me" aria-label="Your player"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + face(p) + esc(p.name) + '<small>You</small></button>' : face(p) + esc(nm(p.k))) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < (G.max || 8) ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code" translate="no">' + N.room + '</span></p>' + back);
+    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + (TINY && p.k !== ME ? '<button data-r="who" data-k="' + esc(p.k) + '">' + face(p) + esc(p.name) + '</button>' : TINY && p.k === ME ? '<button data-r="me" aria-label="Your player"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + face(p) + esc(p.name) + '<small>You</small></button>' : face(p) + esc(nm(p.k))) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < (G.max || 8) ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code" translate="no">' + N.room + '</span></p>' + back);
   }
   if (st === 'done' && Date.now() >= (N.showAt || 0) - 30) {
     if (G.over) return show(G.over(back));
@@ -223,7 +225,7 @@ function panel() {
 }
 $('panel').onclick = function (e) {
   var b = e.target.closest('[data-r],[data-o]'); if (!b || b.disabled) { if (e.target === $('panel') && G && G.shut) G.shut(); return; } if (b.dataset.o) { opt = b.dataset.o; put('opt.' + S.g, opt); return panel(); } var a = b.dataset.r;
-  if (a === 'me') parent.postMessage('player', location.origin); else if (a === 'quit') quit(); else if (a === 'start') send({ op: 'start', o: opt || G.first || '' }); else if (a === 'again') send({ op: 'again' }); else if (a === 'watch' || a === 'skip') send({ op: a }); else if (a === 'bot') send({ op: 'bot', lv: +b.dataset.i }); else if (a === 'unbot') send({ op: 'unbot', k: b.dataset.k });
+  if (a === 'me') parent.postMessage('player', location.origin); else if (a === 'who') parent.postMessage({ who: b.dataset.k }, location.origin); else if (a === 'quit') quit(); else if (a === 'start') send({ op: 'start', o: opt || G.first || '' }); else if (a === 'again') send({ op: 'again' }); else if (a === 'watch' || a === 'skip') send({ op: a }); else if (a === 'bot') send({ op: 'bot', lv: +b.dataset.i }); else if (a === 'unbot') send({ op: 'unbot', k: b.dataset.k });
   else if (a === 'invite') { var x = T('Come play ' + G.name + ' with me! Already have HC Games on your Home Screen? Open it, tap “Join with a code” and enter ' + N.room + '.') + '\n\n' + T('Don’t have the web app yet? Play here:') + '\n\nhttps://tinyschemes.com/hartfordcitygames/?t=' + N.room; if (navigator.share) navigator.share({ text: x }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(x).then(function () { b.textContent = 'Copied! ✓'; }); }
   else if (G.act) G.act(a, b);
 };
@@ -614,7 +616,7 @@ var Scene = (function () {
     dbg: function () { return { sz: sz, turn: turn, mine: mine, giver: giver, key: key, draw: draw }; }
   };
 })();
-// Flappy Flock: up to 8 birds fly the same course at the same moment, side by side. Each phone flies its own bird and tells the table
+// Flock Party: up to 8 birds fly the same course at the same moment, side by side. Each phone flies its own bird and tells the table
 // when it flaps and when it crashes; everybody else's bird is drawn from those flaps. The computers fly here too, from the same seed,
 // so every phone sees them do the same. What the table does is in server/src/party.js (flap); the numbers in FL must match its FL
 (function () {
@@ -707,7 +709,7 @@ var Scene = (function () {
   }
   function txt(t, y, size, c) { t = T(t); x.font = '800 ' + size + 'px Baloo, system-ui'; x.textAlign = 'center'; x.lineWidth = size / 6; x.strokeStyle = 'rgba(40,40,40,.55)'; x.strokeText(t, VW / 2, y); x.fillStyle = c || '#fff'; x.fillText(t, VW / 2, y); }
   Games.flap = {
-    name: 'Flappy Flock', bots: true, few: 0, linger: 1800, how: 'Everyone flies the same course at the same time, side by side. Tap to flap through the gates. Hit a gate or the ground and you’re out. The bird that gets the farthest wins.',
+    name: 'Flock Party', bots: true, few: 0, linger: 1800, how: 'Everyone flies the same course at the same time, side by side. Tap to flap through the gates. Hit a gate or the ground and you’re out. The bird that gets the farthest wins.',
     begin: function () {
       F = {}; bots = {}; gone = {}; pops = []; seed = -1; auto = false; me = { dead: 0 }; chk = 0; seenPass = 0; $('game').innerHTML = '<div id="flp"><canvas></canvas></div>'; cv = $('flp').firstChild; x = cv.getContext('2d'); size();
       $('flp').addEventListener('pointerdown', function (e) { e.preventDefault(); tap(); }); Games.flap.state();
@@ -808,7 +810,7 @@ var Scene = (function () {
     var d = D(), o = d.offer, c = cargo(), h = '', k; if (st === 'done') return '<button class="btn" data-h="res">Results</button>';
     if (asked()) h = '<div class="ofr"><span>You get</span>' + many(o.gn, o.g) + '<span>You give</span>' + many(o.wn, o.w) + '</div><div class="two"><button class="btn" data-h="yes"' + (c[o.w] < o.wn ? ' disabled>You don’t have that' : '>Trade') + '</button><button class="btn sec" data-h="no">No thanks</button></div>';
     else if (my() && o) h = '<div class="ofr">' + many(o.gn, o.g) + '<i>⇄</i>' + many(o.wn, o.w) + '</div><button class="btn sec" data-h="cancel">Take it back</button>';
-    else if (my() && d.stage === 'found') h = '<button class="btn" data-h="found"' + (sel < 0 ? ' disabled>Tap a region' : '>Settle here') + '</button>';
+    else if (my() && d.stage === 'found') h = '<button class="btn" data-h="found"' + (sel < 0 ? ' disabled>Tap a region' : '>Start here') + '</button>';
     else if (my() && d.stage === 'roll') h = '<button class="btn" data-h="roll">Roll the die</button>';
     else if (my() && sel >= 0 && (k = kind(sel))) h = cost(CO[k]) + '<div class="two"><button class="btn" data-h="build"' + (can(CO[k]) ? '' : ' disabled') + '>' + (k === 'town' ? 'Turn it into a town' : k === 'near' ? 'Build a hamlet' : 'Sail there and build') + '</button><button class="btn sec" data-h="unsel">Cancel</button></div>';
     else if (my()) h = '<div class="two"><button class="btn sec" data-h="trade">Trade</button><button class="btn" data-h="end">Finish turn</button></div>';
@@ -823,10 +825,10 @@ var Scene = (function () {
   }
   function pickRow(key) { var c = cargo(); return '<div class="tr5">' + RN.map(function (n, r) { return '<button data-r="t' + key + '" data-i="' + r + '" class="' + (tr[key] === r ? 'on' : '') + '" aria-label="' + n + '" aria-pressed="' + (tr[key] === r) + '">' + ic(r) + (key === 'g' ? '<small>' + c[r] + '</small>' : '') + '</button>'; }).join('') + '</div>'; }
   function step(key, max) { return '<div class="stp"><button data-r="n' + key + '" data-i="-1" aria-label="Less"' + (tr[key] < 2 ? ' disabled' : '') + '>−</button><b>' + tr[key] + '</b><button data-r="n' + key + '" data-i="1" aria-label="More"' + (tr[key] >= max ? ' disabled' : '') + '>+</button></div>'; }
-  var HOW = '<p>Settle the islands. Every hamlet is worth <b>1 point</b>, every town <b>2</b>. The first to <b>8 points</b> wins.</p><p>First, everybody founds two hamlets. Then roll the die on your turn: every region with that number gives its owner one of its goods, a town gives two. This happens on everybody’s roll. The player who rolls also gets one random card.</p><p>Then build and trade as much as you like. Swap <b>3 for 1</b> at the market, or offer the others a trade.</p>';
+  var HOW = '<p>Build on the islands. Every hamlet is worth <b>1 point</b>, every town <b>2</b>. The first to <b>8 points</b> wins.</p><p>First, everybody founds two hamlets. Then roll the die on your turn: every region with that number gives its owner one of its goods, a town gives two. This happens on everybody’s roll. The player who rolls also gets one random card.</p><p>Then build and trade as much as you like. Swap <b>3 for 1</b> at the market, or offer the others a trade.</p>';
   function price(k, t) { return '<div><span>' + t + '</span>' + cost(CO[k]).replace(/ no"/g, '"') + '</div>'; }
   Games.harbor = {
-    name: 'Harbor & Hearth', stay: true, bots: true, max: 4, linger: 2600, how: 'Settle the islands, gather goods and trade. First to 8 points wins. For 2 to 4 players. No hurry: the game waits for you.',
+    name: 'Harbor & Hearth', stay: true, bots: true, max: 4, linger: 2600, how: 'Build harbors on the islands, gather goods and trade. First to 8 points wins. For 2 to 4 players. No hurry: the game waits for you.',
     wait: function (on) { return on.length < 2 ? 'Add a computer or a friend' : on.length > 4 ? 'At most 4 can play' : ''; },
     resize: function () { $('app').classList.toggle('wide', innerWidth > 860 && innerHeight > 520); },
     begin: function () {

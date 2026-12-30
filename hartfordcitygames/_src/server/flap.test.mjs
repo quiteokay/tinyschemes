@@ -1,4 +1,4 @@
-// Flappy Flock: the phones and the table must agree on the course, then a real game against a local copy: npx wrangler dev --port 8799 --var DEV:1
+// Flock Party: the phones and the table must agree on the course, then a real game against a local copy: npx wrangler dev --port 8799 --var DEV:1
 import A from 'node:assert'; import fs from 'node:fs'; import WebSocket from 'ws';
 const srv = fs.readFileSync(new URL('./src/party.js', import.meta.url), 'utf8'), phone = fs.readFileSync(new URL('../party/flap.js', import.meta.url), 'utf8'), ok = s => console.log('ok  ', s);
 const T = JSON.parse(srv.match(/export const FL = (\{.*?\});/)[1].replace(/(\w+):/g, '"$1":')), P = JSON.parse(phone.match(/var FL = (\{.*?\});/)[1].replace(/(\w+):/g, '"$1":'));
