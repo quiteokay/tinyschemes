@@ -942,5 +942,13 @@
 "{n}: {d} point, {d2} card": "{n}: {d} punto, {d2} carta",
 "{n}: {d} point, {d2} cards": "{n}: {d} punto, {d2} cartas",
 "{n}: {d} points, {d2} card": "{n}: {d} puntos, {d2} carta",
-"{n}: {d} points, {d2} cards": "{n}: {d} puntos, {d2} cartas"
+"{n}: {d} points, {d2} cards": "{n}: {d} puntos, {d2} cartas",
+"Chef": "Chef",
+"Royal": "Realeza",
+"Spy": "Espía",
+"Pilot": "Piloto",
+"Pirate": "Pirata",
+"Astronaut": "Astronauta",
+"Cowboy": "Vaquero",
+"Flowers": "Flores"
 }

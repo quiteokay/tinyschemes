@@ -942,5 +942,13 @@
 "{n}: {d} point, {d2} card": "{n}: نقاط {d}، ورق {d2}",
 "{n}: {d} point, {d2} cards": "{n}: نقاط {d}، ورق {d2}",
 "{n}: {d} points, {d2} card": "{n}: نقاط {d}، ورق {d2}",
-"{n}: {d} points, {d2} cards": "{n}: نقاط {d}، ورق {d2}"
+"{n}: {d} points, {d2} cards": "{n}: نقاط {d}، ورق {d2}",
+"Chef": "طبّاخ",
+"Royal": "ملكي",
+"Spy": "جاسوس",
+"Pilot": "طيّار",
+"Pirate": "قرصان",
+"Astronaut": "رائد فضاء",
+"Cowboy": "كاوبوي",
+"Flowers": "ورود"
 }

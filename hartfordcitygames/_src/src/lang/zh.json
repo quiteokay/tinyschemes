@@ -942,5 +942,13 @@
 "{n}: {d} point, {d2} card": "{n}：{d} 分，{d2} 张牌",
 "{n}: {d} point, {d2} cards": "{n}：{d} 分，{d2} 张牌",
 "{n}: {d} points, {d2} card": "{n}：{d} 分，{d2} 张牌",
-"{n}: {d} points, {d2} cards": "{n}：{d} 分，{d2} 张牌"
+"{n}: {d} points, {d2} cards": "{n}：{d} 分，{d2} 张牌",
+"Chef": "厨师",
+"Royal": "国王",
+"Spy": "间谍",
+"Pilot": "飞行员",
+"Pirate": "海盗",
+"Astronaut": "宇航员",
+"Cowboy": "牛仔",
+"Flowers": "花朵"
 }
