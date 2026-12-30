@@ -34,7 +34,7 @@ A new game needs four more things: its server module in the list in `tools/bundl
 | Every text in every language | `python3 ios/tests/texts.py` |
 | What the server does for the app | `node hartfordcitygames/_src/server/app.test.mjs`, see the top of that file |
 
-`devserver.mjs` runs the real server code on your computer, without Cloudflare. GitHub runs the first and third for every pull request that touches the app (`.github/workflows/ios.yml`) and keeps pictures of every screen for two weeks.
+`devserver.mjs` runs the real server code on your computer, without Cloudflare. GitHub runs the first and third for every pull request that touches the app (`.github/workflows/ios.yml`), and puts pictures of every screen on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures).
 
 ## How app and games talk
 

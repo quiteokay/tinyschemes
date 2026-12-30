@@ -1,4 +1,5 @@
-# Builds the iPhone app and tries it on a simulated iPhone, for every pull request that touches it. It publishes nothing.
+# Builds the iPhone app and tries it on two simulated iPhones, for every pull request that touches it. It publishes nothing.
+# Pictures of every screen go to the branch ios-pictures (only the newest set), in the two sizes the App Store wants.
 name: iPhone app
 on:
   pull_request:
@@ -12,12 +13,13 @@ concurrency:
 jobs:
   app:
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        # the two sizes the App Store wants pictures of
         phone: [iPhone 17 Pro, iPhone 17 Pro Max]
+    env:
+      PHONE: ${{ matrix.phone }}
     steps:
       - uses: actions/checkout@v4
       - name: Are the games and the texts in the app up to date?
@@ -29,33 +31,44 @@ jobs:
           node-version: 24
       - name: Build
         run: |
-          set -o pipefail
           cd ios
-          xcodebuild -version
-          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination 'platform=iOS Simulator,name=${{ matrix.phone }}' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log | grep -E 'error:|warning:|BUILD|TEST BUILD' || true
-          test "${PIPESTATUS[0]}" = 0
-      - name: What went wrong while building
-        if: failure()
-        run: |
-          grep -E 'error:' /tmp/build.log | sort -u | head -40 | sed -E "s#$PWD/##" | sed 's/^/::error::/'
-      - name: Try it out
-        run: |
-          FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 &
-          cd ios
-          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination 'platform=iOS Simulator,name=${{ matrix.phone }}' -derivedDataPath /tmp/dd -resultBundlePath /tmp/app.xcresult CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1 || bad=1
-          grep -E "error:|Test Case.*(passed|failed)|TinySchemes page:|TinySchemes:" /tmp/test.log | sort -u | head -60
-          grep -E "error:" /tmp/test.log | sort -u | head -20 | sed -E "s#$GITHUB_WORKSPACE/##" | sed 's/^/::error::/'
+          (xcrun simctl boot "$PHONE" || true) &
+          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || bad=1
+          python3 tests/ci.py build /tmp/build.log
           test -z "$bad"
-      - name: Pictures
+      - name: Try it out
+        timeout-minutes: 30
+        run: |
+          FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
+          cd ios
+          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/app.xcresult CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1
+      - name: What happened
         if: always()
         run: |
-          mkdir -p /tmp/pics
-          xcrun xcresulttool export attachments --path /tmp/app.xcresult --output-path /tmp/pics || true
+          python3 ios/tests/ci.py test /tmp/test.log
+          xcrun xcresulttool export attachments --path /tmp/app.xcresult --output-path /tmp/raw && python3 ios/tests/ci.py pictures /tmp/raw "/tmp/pics/$PHONE" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pictures ${{ matrix.phone }}
-          path: |
-            /tmp/pics
-            /tmp/test.log
+          path: /tmp/pics
           retention-days: 14
+  pictures:
+    needs: app
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: pics
+          merge-multiple: true
+      - name: Put them on the branch ios-pictures
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd pics && ls -R | head -60
+          git init -q -b ios-pictures && git add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Pictures of the iPhone app"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" ios-pictures

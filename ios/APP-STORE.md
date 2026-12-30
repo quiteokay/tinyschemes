@@ -59,7 +59,7 @@ These can't be tried on a simulated one, or need your accounts:
 >
 > In English, German, Spanish, Chinese and Arabic.
 
-**Screenshots:** App Store Connect wants 1206 × 2622 (iPhone 17 Pro) and 1320 × 2868 (iPhone 17 Pro Max). The check on GitHub makes both: open the pull request > Checks > iPhone app > Summary, and download the pictures. They keep for two weeks.
+**Screenshots:** App Store Connect wants 1206 × 2622 (iPhone 17 Pro) and 1320 × 2868 (iPhone 17 Pro Max). The check on GitHub makes both, you find them on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures). Good ones to use: the start screen, Golf, Harbor & Hearth and Wing by Wing.
 
 **Rights:** "Does your app contain third-party content?" Yes. The crosswords by Alex Boisvert are free to use with his name (CC BY 4.0), and the game shows it. The fonts Baloo 2 and Nunito have an open license, which is in the app.
 
