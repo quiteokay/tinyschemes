@@ -64,7 +64,7 @@ struct PrivacySheet: View {
 private struct PrivacyPage: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let c = WKWebViewConfiguration()
-        c.setURLSchemeHandler(Files(), forURLScheme: "tinyschemes")
+        c.setURLSchemeHandler(Files(), forURLScheme: "tiny")
         c.websiteDataStore = .nonPersistent()
         let v = WKWebView(frame: .zero, configuration: c)
         v.navigationDelegate = context.coordinator
@@ -72,7 +72,7 @@ private struct PrivacyPage: UIViewRepresentable {
         v.backgroundColor = .clear
         v.accessibilityIdentifier = "privacy page"
         let lang = String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2))
-        if let u = URL(string: "tinyschemes://app/app/privacy/" + (lang == "en" ? "" : "#" + lang)) { v.load(URLRequest(url: u)) }
+        if let u = URL(string: "tiny://app/app/privacy/" + (lang == "en" ? "" : "#" + lang)) { v.load(URLRequest(url: u)) }
         return v
     }
 
@@ -82,7 +82,7 @@ private struct PrivacyPage: UIViewRepresentable {
     final class Links: NSObject, WKNavigationDelegate {
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
             guard let u = action.request.url else { return .cancel }
-            if u.scheme == "tinyschemes" { return u.path.hasSuffix("/privacy") ? .allow : .cancel }
+            if u.scheme == "tiny" { return u.path.hasSuffix("/privacy") ? .allow : .cancel }
             if action.navigationType == .linkActivated, ["http", "https", "mailto"].contains(u.scheme) { _ = await UIApplication.shared.open(u) }
             return .cancel
         }

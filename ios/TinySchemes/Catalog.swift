@@ -15,7 +15,7 @@ struct Game: Identifiable, Hashable {
         Game(id: "harbor", name: tr("Harbor & Hearth"), line: tr("Settle the islands, gather goods and trade.")),
         Game(id: "xw", name: tr("Crossword"), line: tr("Solve it alone, or together in your own colors."), computer: false),
         Game(id: "cafe", name: tr("Café Spies"), line: tr("One-word clues lead your friends to the hidden spies."), alone: false),
-        Game(id: "flap", name: tr("Wing by Wing"), line: tr("Fly the same course at the same time. Who gets the farthest?"), best: .high, bestName: tr("Most gates")),
+        Game(id: "flap", name: tr("Flock Party"), line: tr("Fly the same course at the same time. Who gets the farthest?"), best: .high, bestName: tr("Most gates")),
         Game(id: "stack", name: tr("Sachertorte Stack"), line: tr("One cake, and everybody adds a layer."), best: .high, bestName: tr("Tallest cake")),
         Game(id: "says", name: tr("Ankeruhr Says"), line: tr("Repeat what Vienna’s golden clock shows you."), best: .high, bestName: tr("Longest parade")),
         Game(id: "spot", name: tr("Spot the Difference"), line: tr("Something has changed. Who sees it first?")),
@@ -63,11 +63,12 @@ struct Table: Hashable {
 
 /// What the games say about themselves whenever something changes (appState in hartfordcitygames/_src/src/app.js)
 struct Now: Equatable {
-    let me: Face, picked: Bool, email: String, canMail: Bool, offline: Bool, home: Bool, bg: String, game: Table?, cards: [Waiting]
+    let me: Face, picked: Bool, email: String, canMail: Bool, offline: Bool, home: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face]
 
     init(_ d: [String: Any]) {
         me = Face(d["me"] as? [String: Any] ?? [:]); picked = d.yes("picked"); email = d.text("email"); canMail = d.yes("canMail"); offline = d.yes("offline"); home = d.text("at") == "home"
         bg = d.text("bg").isEmpty ? "#fbf1dd" : d.text("bg"); game = (d["game"] as? [String: Any]).map(Table.init); cards = d.list("cards").map(Waiting.init)
+        hidden = d.list("hid").map(Face.init); met = d.list("met").map(Face.init)  // people from earlier tables, newest first
     }
 }
 

@@ -39,12 +39,12 @@ final class Delegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterD
 
     // the app is open: show it, unless that table is on the screen already
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
-        let code = notification.request.content.userInfo["code"] as? String ?? ""
+        let code = notification.request.content.userInfo["t"] as? String ?? ""
         DispatchQueue.main.async { done(Shelf.shared.now?.game?.code == code ? [] : [.banner, .list, .sound]) }
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
-        let code = response.notification.request.content.userInfo["code"] as? String ?? ""
+        let code = response.notification.request.content.userInfo["t"] as? String ?? ""
         DispatchQueue.main.async { Shelf.shared.join(code); done() }
     }
 }

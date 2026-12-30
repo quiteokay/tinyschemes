@@ -3,8 +3,8 @@
   "main": "src/index.js",
   "compatibility_date": "2026-10-01",
   "observability": { "enabled": true },
-  // who may use this server: the website, and the pages inside the iPhone app (ios/)
-  "vars": { "ORIGINS": "https://tinyschemes.com,tinyschemes://app", "APNS_TOPIC": "com.tinyschemes.app" },
+  // sites that may use this server, and the iPhone app (its pages are part of the app: tiny://app)
+  "vars": { "ORIGINS": "https://tinyschemes.com,tiny://app" },
   "durable_objects": { "bindings": [
     { "name": "ACCOUNT", "class_name": "Account" },
     { "name": "GROUP", "class_name": "Group" },

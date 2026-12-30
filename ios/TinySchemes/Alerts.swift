@@ -20,7 +20,7 @@ final class Alerts: ObservableObject {
             UIApplication.shared.unregisterForRemoteNotifications()
             return
         }
-        on = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+        on = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
         blocked = !on
         if on { UIApplication.shared.registerForRemoteNotifications() }
     }
@@ -30,7 +30,7 @@ final class Alerts: ObservableObject {
         guard on || blocked else { return }
         Task {
             let ok = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus != .denied
-            if on, ok { UIApplication.shared.registerForRemoteNotifications(); UNUserNotificationCenter.current().removeAllDeliveredNotifications() }
+            if on, ok { UIApplication.shared.registerForRemoteNotifications(); UNUserNotificationCenter.current().removeAllDeliveredNotifications(); try? await UNUserNotificationCenter.current().setBadgeCount(0) }
             if on, !ok { on = false; blocked = true }
             if ok { blocked = false }
         }

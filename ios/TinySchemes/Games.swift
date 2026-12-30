@@ -10,11 +10,11 @@ final class Games: NSObject {
     private(set) var ready = false
     private let copy = Copy()
     private var restoring = false
-    private static let start = URL(string: "tinyschemes://app/")!
+    private static let start = URL(string: "tiny://app/")!
 
     override init() {
         let c = WKWebViewConfiguration(), test = UserDefaults.standard
-        c.setURLSchemeHandler(Files(), forURLScheme: "tinyschemes")
+        c.setURLSchemeHandler(Files(), forURLScheme: "tiny")
         c.allowsInlineMediaPlayback = true
         c.mediaTypesRequiringUserActionForPlayback = []
         if Shelf.fresh { c.websiteDataStore = .nonPersistent() }
@@ -85,7 +85,7 @@ final class Games: NSObject {
         init(_ g: Games) { games = g }
 
         func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
-            guard m.frameInfo.securityOrigin.protocol == "tinyschemes", let o = m.body as? [String: Any] else { return }
+            guard m.frameInfo.securityOrigin.protocol == "tiny", let o = m.body as? [String: Any] else { return }
             games?.hear(o.text("t"), o)
         }
     }
@@ -94,7 +94,7 @@ final class Games: NSObject {
 extension Games: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard let u = action.request.url else { return .cancel }
-        if u.scheme == "tinyschemes" || u.scheme == "about" || u.scheme == "blob" {
+        if u.scheme == "tiny" || u.scheme == "about" || u.scheme == "blob" {
             if action.targetFrame?.isMainFrame == true, u.path.hasSuffix("/privacy") { Shelf.shared.sheet = .privacy; return .cancel }
             return .allow
         }
@@ -108,7 +108,7 @@ extension Games: WKNavigationDelegate, WKUIDelegate {
     }
 
     private func away(_ u: URL) {
-        if u.scheme == "tinyschemes" { if u.path.hasSuffix("/privacy") { Shelf.shared.sheet = .privacy } } else if ["http", "https", "mailto"].contains(u.scheme) { UIApplication.shared.open(u) }
+        if u.scheme == "tiny" { if u.path.hasSuffix("/privacy") { Shelf.shared.sheet = .privacy } } else if ["http", "https", "mailto"].contains(u.scheme) { UIApplication.shared.open(u) }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

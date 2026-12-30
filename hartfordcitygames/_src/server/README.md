@@ -10,7 +10,7 @@ The app uses it together with the public relays in `src/net.js` (see `src/net2.j
 - As before, whoever has a family link plays as that person. A saved player can't be saved again with another email, but the family link itself still works for anyone who has it.
 - The server checks who may write what. It does not deal the cards yet: phones in a game still hold the whole game, so a technical player could look at other hands.
 - Tram Dash races (`src/race.js`) run only here, not over the relays: one Durable Object per race is the referee. It keeps the clock, gives each square to whoever got there first, and decides who goes on. Rules test: `node race.test.mjs`.
-- Flappy Flock (`flap` in `src/party.js`): each phone flies its own bird and reports its flaps and its crash; the table passes the flaps on, keeps scores and decides when the computers crash. Test: `node flap.test.mjs`.
+- Flock Party (`flap` in `src/party.js`): each phone flies its own bird and reports its flaps and its crash; the table passes the flaps on, keeps scores and decides when the computers crash. Test: `node flap.test.mjs`.
 
 Local: `npm install`, `npx wrangler dev --port 8799 --var DEV:1`, then `npm test`. Simulated phones: `python3 build.py --dev`, then `python3 t/server.py`.
 Online: Cloudflare deploys this folder whenever the repository changes.
@@ -21,9 +21,10 @@ Café Spies (`src/spies.js`, phones: `party/cafe.js`) is the first beta game wit
 
 Names (`src/rude.js`, also built into the app): rude ones become "Player" for everybody else, the second Mochi at a table is Mochi 2. The word lists are encoded; `node names.test.mjs words` prints them. Tests: `node names.test.mjs`, on phones: `python3 tests/names.py`.
 
-The iPhone app (`ios/`), test: `node app.test.mjs`:
-- It connects with `?app=1` and is only told about tables its player sits at. Tables made there are private (`priv`): nobody sees them on the start screen, they need the exact code. Guessing codes stops after 60 misses an hour.
-- `/api/hide` and `/api/report`: neither of two players sees or joins the other's tables any more, and a report comes to games@tinyschemes.com with the table attached. The secret `BLOCKED` (player ids with commas between them) shuts somebody out for good.
-- Rude Café Spies clues are refused, for everybody (`src/rude.js`).
-- "It's your turn" and "somebody's at your table" (`src/push.js`) go through Apple. Needs the secrets `APNS_KEY`, `APNS_KEY_ID` and `APNS_TEAM_ID`; without them nothing is sent.
-- Harbor & Hearth has a new map. A table where somebody's page is older than that gets the old one.
+Hiding and reporting (public app): `/api/hide` works both ways, the server never shows them each other's tables. `/api/report` sends an email to games@ with a link that locks a player out (`/ban`, sealed with a hash of `RESEND_KEY`). Tables started in the iPhone app carry `f: 1`: other home pages only show them to people who know somebody there.
+
+"It's your turn" (`src/push.js`): needs the secrets `APNS_KEY` (text of the .p8 file from Apple), `APNS_KEY_ID` and `APNS_TEAM_ID` in Cloudflare; without them the app doesn't offer it. One notification per table until the player has been back. Test for all of this, with its own server and a stand-in for Apple: `node app.test.mjs`; on phones: `python3 tests/people.py`.
+
+The iPhone app (`/ios/` in this repository) says `?app=1` and only hears about tables its player sits at. Tables made there are private (`priv: 1`): nobody else hears of them, joining takes the exact code. Guessing codes stops after 60 misses an hour. When a friend sits down at a table whose host has left the app, the host gets a message too. Test: `node private.test.mjs`.
+
+Harbor & Hearth has a new map (`D.map`). A table where somebody's page is older than that gets the old one.

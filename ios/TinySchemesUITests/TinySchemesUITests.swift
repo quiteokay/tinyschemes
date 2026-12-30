@@ -86,7 +86,7 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(app.staticTexts["Rosa"].waitForExistence(timeout: 5))
         picture("1 players")
         tap(app.buttons["report"])
-        tap(app.buttons["why.name"])
+        tap(app.buttons["why.A rude name"])
         picture("2 report")
         tap(app.buttons["send"])
         XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 10), "says thank you")

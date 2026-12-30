@@ -17,8 +17,8 @@
   }
   var pair = null; class WebSocketPair { constructor() { this[0] = pair.to; this[1] = pair; } }
   class Response { constructor(b, i) { this.webSocket = i && i.webSocket; } }
-  var env = { GROUP: { idFromName: function (n) { return n; }, get: function () { return { note: async function (t, o) { var m = /^party\/(.+)$/.exec(t); if (m) note(m[1], copy(o)); }, apart: async function () { return ''; } }; } } };
-  var M = { push: { nudge: async function () { return 0; } } };
+  var env = { GROUP: { idFromName: function (n) { return n; }, get: function () { return { note: async function (t, o) { var m = /^party\/(.+)$/.exec(t); if (m) note(m[1], copy(o)); }, sits: async function () { return true; }, nudge: async function () {} }; } } };
+  var M = {};
 /*SERVER*/
   function table(kind, code) {
     var id = kind + '.' + code; if (all[id]) return all[id];

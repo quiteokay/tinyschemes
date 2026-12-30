@@ -1,11 +1,10 @@
-// Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference and Flappy Flock.
+// Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference and Flock Party.
 // The table is the referee: it keeps the clock, whose turn it is and who was first. Phones show it and send what their player does.
 import { DurableObject } from 'cloudflare:workers';
 import { Names } from './rude.js';
 import { newBot, human, aim, slip, look, rnd } from './bots.js';
 import { cafe } from './spies.js';
 import { harbor } from './harbor.js';
-import { nudge } from './push.js';
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
 const MAX = 8, EMPTY = 6e5, DAY = 864e5, BURST = 220, num = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
@@ -54,7 +53,7 @@ const saysTap = (S, p, i, api) => { // -> true when the turn is over
   p.w++; D.last = { r: 'ok', k: p.k, n: D.n }; D.again = false; D.seq.push(Math.random() * 4 | 0); if (pass(S)) saysShow(S); return true;
 };
 
-// ---- Flappy Flock: everybody flies the same course at the same moment, so all the birds are side by side. Each phone flies its own bird
+// ---- Flock Party: everybody flies the same course at the same moment, so all the birds are side by side. Each phone flies its own bird
 // and says when it flaps and when it crashes; the table passes the flaps on, keeps the scores and flies the computers' doom.
 // The course and the physics are also in party/flap.js (FL): a test compares the two
 export const FL = { BX: 100, R: 11, V: 150, X0: 420, SP: 210, PW: 62, GROUND: 540, STALE: 3000, MAXT: 9e5 };
@@ -159,29 +158,32 @@ export const GAMES = {
 export class Party extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; this.S = this.kv.get('S') || null; this.rate = new WeakMap(); }
   free() { const used = this.S.P.map(x => x.c); let c = 0; while (used.includes(c)) c++; return c; } // a color nobody has
-  peek() { return this.S ? JSON.stringify(this.S) : ''; }
   save() { this.kv.put('S', this.S); this.ctx.storage.setAlarm(this.S.due); }
   tell(o, not) { const m = JSON.stringify(o); for (const ws of this.ctx.getWebSockets()) if (ws !== not && ws.deserializeAttachment()) try { ws.send(m); } catch (e) {} }
   push() {
-    this.save(); this.call(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
+    this.save(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
     else for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) try { ws.send(JSON.stringify({ op: 's', S: V(this.S, a.k), now: Date.now() })); } catch (e) {} } // a game with secrets: everyone gets their own view
-    return this.list();
+    this.call(); return this.list();
   }
-  // slow games: whoever is up and isn't here gets a nudge on the iPhone, once per turn
-  call() { const S = this.S, G = GAMES[S.g]; if (!G.up) return; const was = this.kv.get('up') || [], up = G.up(S); if (was.join() === up.join()) return; this.kv.put('up', up); for (const k of up) { const p = S.P.find(x => x.k === k); if (p && human(p) && !p.on && !was.includes(k)) this.ctx.waitUntil(nudge(this.env, k, { kind: 'turn', g: S.g, code: S.code })); } }
+  // games that wait for days: tell the ones it's up to, if they have an iPhone and aren't here
+  call() {
+    const S = this.S, G = GAMES[S.g]; if (!G.stay || S.phase !== 'play') return; const who = G.up(S).filter(k => { const p = S.P.find(x => x.k === k); return p && human(p) && !p.on; }), key = who.join() + ' ' + S.D.n; if (!who.length || S.rung === key) return;
+    S.rung = key; this.kv.put('S', S); const g = this.env.GROUP.get(this.env.GROUP.idFromName('main')); for (const k of who) this.ctx.waitUntil(g.nudge(k, S.code, S.g));
+  }
   // home screens show tables that wait for players, and crosswords that are being solved
   async list() {
     const S = this.S, G = GAMES[S.g], on = S.P.filter(p => p.on && human(p)), seats = P => P.map(p => [p.k, p.name, p.a, p.on ? 1 : 0]);
     const v = S.phase === 'over' ? null : S.phase === 'lobby' ? on.length ? { g: S.g, phase: 'lobby', seats: seats(on) } : null : G.keep && S.phase === 'play' && !(S.D.solved && !on.length) ? { g: S.g, phase: 'play', id: S.D.id, pct: Math.floor(S.D.pct / 10) * 10, solved: S.D.solved ? 1 : 0, seats: seats(S.P.filter(p => !p.left || wrote(S, p.k))) } : G.stay && S.phase === 'play' ? { g: S.g, phase: 'play', up: G.up(S), seats: seats(S.P.filter(p => p.in)) } : null;
-    const key = v && JSON.stringify(v); if (key === this.told) return; this.told = key; await this.env.GROUP.get(this.env.GROUP.idFromName('main')).note('party/' + S.code, v && { ...v, code: S.code, ts: Date.now(), ...(S.priv ? { priv: 1 } : {}) });
+    const key = v && JSON.stringify(v); if (key === this.told) return; this.told = key; await this.env.GROUP.get(this.env.GROUP.idFromName('main')).note('party/' + S.code, v && { ...v, ...(S.f ? { f: 1 } : {}), ...(S.priv ? { priv: 1 } : {}), code: S.code, ts: Date.now() });
   }
   async fetch(req) {
     const k = req.headers.get('x-player'), u = new URL(req.url), code = u.searchParams.get('c'), g = u.searchParams.get('g'), [client, server] = Object.values(new WebSocketPair()), res = () => new Response(null, { status: 101, webSocket: client, headers: { 'sec-websocket-protocol': 'hc' } });
     const no = (c, why) => { server.accept(); server.close(c, why); return res(); };
     if (!this.S && (u.searchParams.get('new') !== '1' || !Object.hasOwn(GAMES, g))) return no(4004, 'gone');
-    // a new face at a table with somebody they've hidden, or who has hidden them
-    if (this.S && !this.S.P.some(x => x.k === k)) { const r = await this.env.GROUP.get(this.env.GROUP.idFromName('main')).apart(k, this.S.P.filter(human).map(x => x.k)); if (r) return r === 'me' ? no(4006, 'hidden') : no(4004, 'gone'); if (!this.S) return no(4004, 'gone'); }
-    if (!this.S) this.S = { code, g, phase: 'lobby', due: Date.now() + EMPTY, P: [], D: {}, win: '', ...(u.searchParams.get('priv') === '1' ? { priv: 1 } : {}) };
+    if (!(await this.env.GROUP.get(this.env.GROUP.idFromName('main')).sits(k, this.S && !this.S.P.some(p => p.k === k) ? this.S.P.filter(human).map(p => p.k) : []))) return no(4004, 'gone'); // locked out, or somebody here has hidden them. Whoever sits here already may finish the game
+    if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone'); // closed while we were asking
+    if (!this.S) this.S = { code, g, phase: 'lobby', due: Date.now() + EMPTY, P: [], D: {}, win: '', ...(u.searchParams.get('priv') === '1' ? { priv: 1 } : {}) }; // priv: only people with the code hear of it
+    if (u.searchParams.get('f') === '1' && !this.S.P.length) this.S.f = 1; // only people who know somebody here see this table on their home page
     const S = this.S; let p = S.P.find(x => x.k === k);
     if (!p) { if (S.P.length >= (S.phase === 'lobby' && GAMES[S.g].max || MAX)) { const i = S.phase !== 'lobby' ? S.P.findIndex(x => x.left) : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', c: this.free(), on: false, in: false, w: 0, hp: 0 }); }
     for (const ws of this.ctx.getWebSockets(k)) { ws.serializeAttachment(null); ws.close(4001, 'elsewhere'); }
@@ -192,7 +194,9 @@ export class Party extends DurableObject {
     const q = this.rate.get(ws) || { n: 0, t: 0 }; if (now - q.t > 10000) { q.t = now; q.n = 0; } this.rate.set(ws, q); if (++q.n > BURST) return ws.close(4008, 'too fast');
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const S = this.S; if (!m || !S) return; const p = S.P.find(x => x.k === a.k), G = GAMES[S.g]; if (!p) return;
     if (m.op === 'time') return ws.send(JSON.stringify({ op: 'time', c: m.c, now }));
-    if (m.op === 'hi') { const neu = !p.was && S.phase === 'lobby'; p.was = 1; p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; if (m.v) p.v = 1; /* knows the islands of Harbor & Hearth */ if (G.keep && S.phase === 'play') p.in = true; if (neu) for (const q of S.P) if (q !== p && human(q) && q.was && !q.on) this.ctx.waitUntil(nudge(this.env, q.k, { kind: 'join', g: S.g, code: S.code, name: p.name })); return this.push(); }
+    if (m.op === 'hi') { const neu = !p.was && S.phase === 'lobby'; p.was = 1; if (m.v) p.v = 1; /* knows the islands of Harbor & Hearth */ p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; if (G.keep && S.phase === 'play') p.in = true;
+      if (neu) for (const q of S.P) if (q !== p && human(q) && q.was && !q.on) this.ctx.waitUntil(this.env.GROUP.get(this.env.GROUP.idFromName('main')).nudge(q.k, S.code, S.g, p.name)); // they left the app open for friends
+      return this.push(); }
     if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby' || !G.bots) return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < (G.max || MAX) && newBot(S.P, m.lv); if (b) S.P.push({ ...b, c: this.free(), hp: 0 }); } return this.push(); }
     if (m.op === 'color') { if (Number.isInteger(m.c) && m.c >= 0 && m.c < 10 && !S.P.some(x => x !== p && x.c === m.c)) p.c = m.c; return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
@@ -202,7 +206,7 @@ export class Party extends DurableObject {
     if (G.turns && m.op === 'skip') { if (!only(S)) return; S.D.skip = [...new Set([...(S.D.skip || []), p.k])]; enough(S); return this.push(); }
     if (G.msg(S, p, m, this.api(ws)) === true) return this.push();
   }
-  api(ws) { return { say: o => ws && ws.send(JSON.stringify(o)), save: () => this.save(), tell: (o, others) => this.tell(o, others && ws), list: () => this.list(), rude: Names.rude }; }
+  api(ws) { return { say: o => ws && ws.send(JSON.stringify(o)), save: () => this.save(), tell: (o, others) => this.tell(o, others && ws), list: () => this.list() }; }
   async gone(k, left) {
     const S = this.S; if (!S) return; const p = S.P.find(x => x.k === k), G = GAMES[S.g]; if (!p) return; p.on = false;
     if (left && G.stay && S.phase === 'play' && p.in) return this.push(); // may come back

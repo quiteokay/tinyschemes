@@ -57,15 +57,10 @@ for d in ('party','tram'):
 os.makedirs(A+'/privacy'); s=pub(open('src/pages/privacy.html',encoding='utf-8').read()); P2=re.split(r'(?=<h2>)',s); FL=[x for x in P2 if re.search('Family links|Familien-Links|Enlaces de la familia|家庭链接|روابط العيلة',x)]; assert len(FL)==5,len(FL)
 s=''.join(x for x in P2 if x not in FL)
 SEE=['Everyone who uses TinySchemes can see open tables, with the names and animals of the players, and join them.','Alle, die TinySchemes benutzen, sehen offene Tische mit den Namen und Tieren der Spieler und können mitspielen.','Todos los que usan TinySchemes pueden ver las mesas abiertas, con los nombres y animales de los jugadores, y unirse.','所有使用 TinySchemes 的人都能看到开放的牌桌（包括玩家的名字和动物），并可以加入。','كل مين بيستعمل TinySchemes بيشوف الطاولات المفتوحة مع أسماء اللاعبين وحيواناتهم، وفيه ينضم.']
-# these games only talk to our own server (window.TINY in src/net2.js), never to the public relays
-for a,b in ((' and on the public message services that connect the phones',''),(' und bei den öffentlichen Diensten, die die Handys verbinden',''),(' y en los servicios públicos de mensajes que conectan los teléfonos',''),('，也会经过连接各部手机的公共消息服务',''),(' وعلى خدمات الرسائل العامة اللي بتوصل الموبايلات ببعض',''),
-    (' While a game is running, the phones also connect through the public services EMQX, HiveMQ and Mosquitto.',''),(' Während eines Spiels verbinden sich die Handys auch über die öffentlichen Dienste EMQX, HiveMQ und Mosquitto.',''),(' Durante una partida, los teléfonos también se conectan por los servicios públicos EMQX, HiveMQ y Mosquitto.',''),('游戏进行时，手机还会通过公共服务 EMQX、HiveMQ 和 Mosquitto 连接。',''),(' وقت اللعب، الموبايلات بتتصل كمان عن طريق الخدمات العامة EMQX وHiveMQ وMosquitto.','')): assert s.count(a)==1,a; s=s.replace(a,b)
-# the iPhone app (ios/) has private tables, messages through Apple, and Report and Hide player
-APP=json.load(open('public/privacy-app.json',encoding='utf-8')); parts=re.split(r'(?=<h2>(?:Who helps us|Wer uns hilft|Quién nos ayuda|谁在帮助我们|مين بيساعدنا)</h2>)',s); assert len(parts)==6 and len(APP)==5,(len(parts),len(APP))
-s=parts[0]+''.join('<h2>'+x[0]+'</h2>'+''.join('<p>'+y+'</p>' for y in x[1:])+'\n'+y2 for x,y2 in zip(APP,parts[1:])).replace('December 26, 2026','December 30, 2026')
 parts=s.split('</ul>'); assert len(parts)==11,len(parts)
 for n,x in enumerate(SEE): parts[n*2]+='<li>'+x+'</li>'
-open(A+'/privacy/index.html','w',encoding='utf-8').write('</ul>'.join(parts))
+exec(open('public/pages.py',encoding='utf-8').read()); s=privacy('</ul>'.join(parts)); open(A+'/privacy/index.html','w',encoding='utf-8').write(s)
+os.makedirs(A+'/support'); open(A+'/support/index.html','w',encoding='utf-8').write(support(re.search(r'<style>.*?</style>',s,re.S).group(0)))
 # only the app's own page and files. Everything else on tinyschemes.com is left alone
 open('dist/sw.js','w').write("""self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
@@ -78,7 +73,7 @@ if(e.request.mode==='navigate'&&u.search.indexOf('v=')<0){var f=fresh();e.waitUn
 e.respondWith(fresh().catch(function(){return caches.open('tiny').then(function(k){return k.match(u.pathname)}).then(function(m){return m||Response.error()})}))});
 """)
 # nothing of the family may be left in what strangers download
-for f in ('dist/index.html','dist/app/party/index.html','dist/app/tram/index.html','dist/app/privacy/index.html'):
+for f in ('dist/index.html','dist/app/party/index.html','dist/app/tram/index.html','dist/app/privacy/index.html','dist/app/support/index.html'):
     s=open(f,encoding='utf-8').read(); bad=re.findall(r'Hartford City|HC Games|av-mom|back-family|For Mom|Merry Christmas, Mom',s)
     if bad: print('public app: family left in',f,sorted(set(bad)))
 assert not [t for t in TXT if t['old'] and t['old'] not in used],[t['old'] for t in TXT if t['old'] not in used]

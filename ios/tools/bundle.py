@@ -9,7 +9,7 @@ It changes nothing on the website. Needs only Python 3, which every Mac with Xco
 """
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SRC = os.path.join(ROOT, 'hartfordcitygames', '_src'); OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join(ROOT, 'ios', '_web')
-# Another name inside the app only. The website keeps its own until Anthony decides.
+# Another name for a game, inside the app only. None at the moment
 NAMES = json.load(open(os.path.join(HERE, 'names.json'), encoding='utf-8'))
 read = lambda *p: open(os.path.join(*p), encoding='utf-8').read()
 
@@ -19,7 +19,7 @@ def server():
     wanted = {'race': {'Race'}, 'party': {'Party', 'GAMES'}}; out = []
     for s in mods.values():
         for names, m in imp.findall(s): wanted.setdefault(m, set()).update(x.strip() for x in names.split(','))
-    extra = set(wanted) - set(mods) - {'push'}; assert not extra, 'bundle.py: add the new game to the list of modules: %s' % extra
+    extra = set(wanted) - set(mods); assert not extra, 'bundle.py: add the new game to the list of modules: %s' % extra
     for n, s in mods.items():
         s = re.sub(r"^import \{ DurableObject \} from 'cloudflare:workers';\n", '', s, flags=re.M); s = imp.sub(lambda m: 'const {%s} = M.%s;' % (m[1], m[2]), s); assert not re.search(r'^import ', s, flags=re.M), n
         out.append('  M.%s = (function () {\n%s\n  return { %s };\n  })();' % (n, re.sub(r'^export ', '', s, flags=re.M).rstrip(), ', '.join(sorted(wanted.get(n, ())))))

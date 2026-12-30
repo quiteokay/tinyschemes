@@ -21,9 +21,9 @@ What to do for the App Store is in [APP-STORE.md](APP-STORE.md).
 
 Then commit `ios/_web`, and upload a new version: the app doesn't get updates from the website. The check on GitHub fails if this was forgotten.
 
-A new game needs four more things: its server module in the list in `tools/bundle.py`, a line in `TinySchemes/Catalog.swift`, its name in `KNOWN` in `hartfordcitygames/_src/server/src/push.js`, and the texts for both in `Localizable.xcstrings` (`python3 ios/tests/texts.py` says which are missing).
+A new game needs three more things: its server module in the list in `tools/bundle.py`, a line in `TinySchemes/Catalog.swift`, and the texts for it in `Localizable.xcstrings` (`python3 ios/tests/texts.py` says which are missing).
 
-`tools/names.json` gives a game another name in the app only. Right now that's Wing by Wing, which is Flappy Flock on the website.
+`tools/names.json` can give a game another name in the app only, for example `{"Flock Party": {"en": "Wing by Wing", "de": "…", "es": "…", "zh": "…", "ar": "…", "was": {"de": "Vogelparty", …}}}`. It's empty right now.
 
 ## Tests
 
@@ -32,7 +32,7 @@ A new game needs four more things: its server module in the list in `tools/bundl
 | The app on a simulated iPhone | `FRIEND=1 node ios/tools/devserver.mjs 8799`, then Test in Xcode (⌘U) |
 | The games as the app shows them | `python3 ios/tests/web.py` |
 | Every text in every language | `python3 ios/tests/texts.py` |
-| What the server does for the app | `node hartfordcitygames/_src/server/app.test.mjs`, see the top of that file |
+| What the server does for the app | `app.test.mjs` and `private.test.mjs` in `hartfordcitygames/_src/server`, see the top of each file |
 
 `devserver.mjs` runs the real server code on your computer, without Cloudflare. GitHub runs the first and third for every pull request that touches the app (`.github/workflows/ios.yml`), and puts pictures of every screen on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures).
 
@@ -46,4 +46,4 @@ The game server sends them through Apple (`server/src/push.js`), only to people 
 
 ## Reports
 
-Every report arrives by email at games@tinyschemes.com, with the player's random id and the table attached. To shut somebody out for good, add their id to the secret `BLOCKED` in Cloudflare (several with commas between them).
+Every report arrives by email at games@tinyschemes.com. The link in it locks that player out for everybody, and lets them back in.

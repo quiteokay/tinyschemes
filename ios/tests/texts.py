@@ -17,9 +17,6 @@ want = {}
 for f in sorted(os.listdir(SRC)):
     if f.endswith('.swift'):
         for t in used(open(SRC + '/' + f, encoding='utf-8').read()): want.setdefault(t, f)
-for k in ('turn', 'join'):  # these come from the game server, see hartfordcitygames/_src/server/src/push.js
-    want['push.%s.title' % k] = 'push'
-    for g in json.loads(re.search(r"KNOWN = (\[[^\]]+\])", open(IOS + '/../hartfordcitygames/_src/server/src/push.js', encoding='utf-8').read())[1].replace("'", '"')) + ['any']: want['push.%s.%s' % (k, g)] = 'push'
 if '--list' in sys.argv: print(json.dumps(list(want), ensure_ascii=False, indent=0)); sys.exit()
 have = json.load(open(SRC + '/Localizable.xcstrings', encoding='utf-8'))['strings']; bad = 0; spec = lambda s: sorted(re.findall(r'%(?:\d\$)?(@|lld)', s))
 def fail(*a):
@@ -27,16 +24,16 @@ def fail(*a):
 for t, f in want.items():
     if t not in have: fail(f, 'not translated:', t); continue
     L = have[t].get('localizations', {})
-    for l in LANGS + (('en',) if t.startswith('push.') else ()):
+    for l in LANGS:
         v = L.get(l, {}).get('stringUnit', {}).get('value', '')
         if not v: fail(l, 'missing:', t)
-        elif not t.startswith('push.') and spec(v) != spec(t): fail(l, 'other values than in English:', t, '|', v)
+        elif spec(v) != spec(t): fail(l, 'other values than in English:', t, '|', v)
         elif re.search('[—–]', v): fail(l, 'has a dash:', v)
 for t in have:
     if t not in want: fail('no longer used:', t)
-names = json.load(open(IOS + '/tools/names.json', encoding='utf-8'))
-for n in names.values():  # the same name as in the game itself
-    for l in ('de', 'es', 'zh', 'ar'):
-        v = have[n['en']]['localizations']['zh-Hans' if l == 'zh' else l]['stringUnit']['value']
-        if v != n[l]: fail(l, 'another name than in the game:', v, n[l])
+for l in ('de', 'es', 'zh', 'ar'):  # the games have the same names as in the games themselves
+    lang = json.load(open(IOS + '/../hartfordcitygames/_src/src/lang/%s.json' % l, encoding='utf-8'))
+    for n in re.findall(r'Game\(id: "\w+", name: tr\("([^"]+)"\)', open(SRC + '/Catalog.swift', encoding='utf-8').read()):
+        v = have[n]['localizations']['zh-Hans' if l == 'zh' else l]['stringUnit']['value']
+        if v != lang.get(n, n): fail(l, 'another name than in the game:', v, lang.get(n))
 print(len(want), 'texts,', 'ALL OK' if not bad else '%d wrong' % bad); sys.exit(bool(bad))

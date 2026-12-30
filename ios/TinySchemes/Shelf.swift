@@ -16,22 +16,12 @@ final class Shelf: ObservableObject {
     @Published var sheet: Sheet?
     @Published private(set) var note: String?
     @Published private(set) var busy = false
-    @Published private(set) var hidden: [Person] { didSet { Self.keep(hidden, "hidden") } }
-    @Published private(set) var met: [Person] { didSet { Self.keep(met, "met") } }
 
     let games = Games(), scores = Scores(), alerts = Alerts()
     private var noteTask: Task<Void, Never>?
     private var hadFriends = false
 
-    /// Somebody from a table, so that you can still report or hide them after the game
-    struct Person: Codable, Hashable, Identifiable {
-        let id: String, name: String, a: String, g: String, code: String
-        init(_ f: Face, _ t: Table?) { id = f.id; name = f.name; a = f.a; g = t?.g ?? ""; code = t?.code ?? "" }
-    }
-
     private init() {
-        hidden = Self.kept("hidden")
-        met = Self.kept("met")
         games.heard = { [weak self] t, o in self?.hear(t, o) }
     }
 
@@ -41,7 +31,7 @@ final class Shelf: ObservableObject {
 
     /// The games that wait, without those with somebody you hid
     var cards: [Waiting] {
-        let gone = Set(hidden.map(\.id))
+        let gone = Set((now?.hidden ?? []).map(\.id))
         return (now?.cards ?? []).filter { c in !c.with.contains { gone.contains($0.id) } }
     }
 
@@ -54,10 +44,7 @@ final class Shelf: ObservableObject {
             if n == was { return }
             withAnimation(.easeInOut(duration: 0.22)) { now = n }
             if n.home != was?.home { busy = false }
-            if let g = n.game {
-                for p in g.people where !hidden.contains(where: { $0.id == p.id }) { met = Array(([Person(p, g)] + met.filter { $0.id != p.id }).prefix(30)) }
-                if g.play, !g.people.isEmpty { hadFriends = true }
-            }
+            if let g = n.game, g.play, !g.people.isEmpty { hadFriends = true }
             if n.picked { scores.start() }  // Game Center comes after your name, not on top of it
             if was == nil {
                 if !n.picked { sheet = .player(first: true) }
@@ -126,24 +113,28 @@ final class Shelf: ObservableObject {
     // MARK: other people
 
     /// Neither of you sees the other's tables any more. If you're at one together, you leave it
-    func hide(_ p: Person) async -> Bool {
+    func hide(_ p: Face) async -> Bool {
         let r = await games.go("hide", ["k": p.id, "on": true])
         guard r == "ok" else { say(r, 3); return false }
-        if !hidden.contains(where: { $0.id == p.id }) { hidden.insert(p, at: 0) }
-        met.removeAll { $0.id == p.id }
-        if now?.game?.people.contains(where: { $0.id == p.id }) == true { sheet = nil; await games.go("home") }
-        for c in now?.cards ?? [] where c.with.contains(where: { $0.id == p.id }) { await games.go("drop", c.key) }
+        await leave(p)
         return true
     }
 
-    func show(_ p: Person) async {
-        let r = await games.go("hide", ["k": p.id, "on": false])
-        if r == "ok" { hidden.removeAll { $0.id == p.id } } else { say(r, 3) }
+    private func leave(_ p: Face) async {
+        if now?.game?.people.contains(where: { $0.id == p.id }) == true { sheet = nil; await games.go("home") }
+        for c in now?.cards ?? [] where c.with.contains(where: { $0.id == p.id }) { await games.go("drop", c.key) }
     }
 
-    /// Answers "ok" or what went wrong
-    func report(_ p: Person, why: String, text: String) async -> String {
-        await games.go("report", ["k": p.id, "name": p.name, "why": why, "text": String(text.prefix(1000)), "code": p.code, "g": p.g])
+    func show(_ p: Face) async {
+        let r = await games.go("hide", ["k": p.id, "on": false])
+        if r != "ok" { say(r, 3) }
+    }
+
+    /// Sends us an email, and hides them too. Answers "ok" or what went wrong
+    func report(_ p: Face, why: String, text: String) async -> String {
+        let r = await games.go("report", ["k": p.id, "name": p.name, "why": why, "text": String(text.prefix(400)), "code": now?.game?.code ?? "", "g": now?.game?.g ?? ""])
+        if r == "ok" { await leave(p) }
+        return r
     }
 
     // MARK: the rest
@@ -164,7 +155,7 @@ final class Shelf: ObservableObject {
 
     private func forgetAll() {
         games.forget(); scores.forget(); alerts.forget()
-        hidden = []; met = []; hadFriends = false; now = nil
+        hadFriends = false; now = nil
     }
 
     private func share(_ text: String) {
@@ -173,14 +164,5 @@ final class Shelf: ObservableObject {
         s.popoverPresentationController?.sourceView = top.view
         s.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.maxY - 60, width: 0, height: 0)
         top.present(s, animated: true)
-    }
-
-    nonisolated static func keep<T: Encodable>(_ v: T, _ name: String) {
-        if !fresh, let d = try? JSONEncoder().encode(v) { UserDefaults.standard.set(d, forKey: name) }
-    }
-
-    nonisolated static func kept<T: Decodable>(_ name: String) -> [T] {
-        guard !fresh, let d = UserDefaults.standard.data(forKey: name) else { return [] }
-        return (try? JSONDecoder().decode([T].self, from: d)) ?? []
     }
 }

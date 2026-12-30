@@ -6,7 +6,7 @@ What's in here: [your steps](#your-steps), [the listing](#the-listing), [notes f
 
 Only you can do these, they need your Apple and Cloudflare accounts.
 
-1. **Merge the pull request, then publish the website** (`publish.sh`). Merging puts the new game server online, which the app needs for playing with friends. Publishing brings the new privacy page, and lets friends without the app join your tables from the website.
+1. **Merge the pull request, then publish the website** (`publish.sh`). Merging updates the game server: only then are tables from the app really hidden from everybody else. Publishing brings the new privacy page, and lets friends without the app join your tables from the website.
 2. **Run it on your iPhone** from Xcode, see [README.md](README.md). Xcode registers `com.tinyschemes.app` with your team when you pick it.
 3. **Key for "It's your turn" messages.** On developer.apple.com, under Certificates, Identifiers & Profiles > Keys, make a key with Apple Push Notifications service. You can download it only once. In Cloudflare, open the worker `hc-games` > Settings > Variables and Secrets, and add three secrets:
    - `APNS_KEY`: the whole text of the .p8 file
@@ -25,11 +25,11 @@ Only you can do these, they need your Apple and Cloudflare accounts.
 These can't be tried on a simulated one, or need your accounts:
 
 - [ ] Make a Harbor & Hearth table with a friend, close the app when it's their turn, and wait for "It's your turn!"
-- [ ] Finish a round of Wing by Wing, and look for the score under Scores > Compare with friends
+- [ ] Finish a round of Flock Party, and look for the score under Scores > Compare with friends
 - [ ] Sound is off when the iPhone is on silent, and your music keeps playing
 - [ ] Settings > Sound, table and cards > Card design > Your photo, once with the camera
 - [ ] Tap an invite in Messages (after step 6)
-- [ ] Report a player, and look for the email at games@tinyschemes.com
+- [ ] Report a player, and look for the email at games@tinyschemes.com. The link in it locks a player out
 
 ## The listing
 
@@ -39,7 +39,7 @@ These can't be tried on a simulated one, or need your accounts:
 | Subtitle | Little games to play together |
 | Category | Games: Family, Card |
 | Privacy policy | https://tinyschemes.com/app/privacy/ |
-| Support address | https://tinyschemes.com/app/privacy/ (it has the email address) |
+| Support address | https://tinyschemes.com/app/support/ |
 | Keywords | family,friends,cards,golf,crossword,board,party,puzzle,offline,multiplayer,rummy,spies,trivia |
 
 **Description**
@@ -53,13 +53,13 @@ These can't be tried on a simulated one, or need your accounts:
 > • Golf and Shanghai: two card games you learn in two minutes
 > • Harbor & Hearth: settle the islands, gather goods and trade
 > • Café Spies: one-word clues lead your friends to the hidden spies
-> • Crosswords, Spot the Difference, Tram Dash, Wing by Wing and more
+> • Crosswords, Spot the Difference, Tram Dash, Flock Party and more
 >
 > No ads, no purchases, no account. Tables are private: only people with your invite or the code can join.
 >
 > In English, German, Spanish, Chinese and Arabic.
 
-**Screenshots:** App Store Connect wants 1206 × 2622 (iPhone 17 Pro) and 1320 × 2868 (iPhone 17 Pro Max). The check on GitHub makes both, you find them on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures). Good ones to use: the start screen, Golf, Harbor & Hearth and Wing by Wing.
+**Screenshots:** App Store Connect wants 1206 × 2622 (iPhone 17 Pro) and 1320 × 2868 (iPhone 17 Pro Max). The check on GitHub makes both, you find them on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures). Good ones to use: the start screen, Golf, Harbor & Hearth and Flock Party.
 
 **Rights:** "Does your app contain third-party content?" Yes. The crosswords by Alex Boisvert are free to use with his name (CC BY 4.0), and the game shows it. The fonts Baloo 2 and Nunito have an open license, which is in the app.
 
@@ -108,7 +108,7 @@ Add these under Services > Game Center. The IDs have to be exactly like this.
 | --- | --- | --- | --- |
 | `golf.best` | Golf | low to high | integer |
 | `shanghai.best` | Shanghai | low to high | integer |
-| `flap.best` | Wing by Wing | high to low | integer |
+| `flap.best` | Flock Party | high to low | integer |
 | `stack.best` | Sachertorte Stack | high to low | integer |
 | `says.best` | Ankeruhr Says | high to low | integer |
 | `tram.best` | Tram Dash | high to low | integer |
@@ -128,13 +128,11 @@ None hidden, none more than once.
 
 ## Names
 
-**Flappy Flock** is close to Flappy Bird, and Apple rejects apps that ride on another game's name. Ideas:
+**Flappy Flock** pointed to Flappy Bird. The website calls it **Flock Party** since version 0.52, and so does the app. There's already a game called Flock Party for Meta Quest headsets. That's another kind of game on another device, but if you'd rather have a name of your own, these are free as far as a web search shows (that isn't a trademark check):
 
-1. **Wing by Wing** (my pick): says what's special about it, everybody flies side by side. It's what the app uses now.
+1. **Wing by Wing** (my pick): says what's special about it, everybody flies side by side.
 2. **Tiny Flyby:** fits the ant, and is short.
 3. **Sunset Flock:** keeps "Flock", and fits the evening sky in the game.
-
-I searched for games with the first name and found none. That's a web search and not a trademark check. The website still says Flappy Flock. To change the app's name for it, edit `tools/names.json` and `Localizable.xcstrings`, then run `tools/bundle.py`.
 
 **Harbor & Hearth** looked like Catan: hexagons in a honeycomb, numbers on round discs, and ore. Now it's 19 round islands around a lagoon, with ferry routes, die faces instead of numbers, and copper instead of ore. The rules are as before. Tables that were already open keep the old map.
 

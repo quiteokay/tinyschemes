@@ -29,7 +29,7 @@ function space(Cls, env) {
     const obj = all.get(name); return new Proxy({}, { get: (_, f) => f === 'then' ? undefined : async (...a) => f === 'fetch' ? obj.fetch(...a) : copy(await obj[f](...a.map(copy))) });
   } };
 }
-const mod = await import(pathToFileURL(src)), env = { DEV: 1, ORIGINS: 'https://tinyschemes.com,tinyschemes://app', ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(APNS_|RESEND_|BLOCKED$)/.test(k))) };
+const mod = await import(pathToFileURL(src)), env = { DEV: 1, ORIGINS: 'https://tinyschemes.com,tiny://app', ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(APNS_|RESEND_|BLOCKED$)/.test(k))) };
 for (const [k, c] of Object.entries({ ACCOUNT: 'Account', GROUP: 'Group', CODE: 'Code', RACE: 'Race', PARTY: 'Party' })) env[k] = space(mod[c], env);
 
 const make = (req, body) => { const h = new Headers(); for (const [k, v] of Object.entries(req.headers)) h.set(k, Array.isArray(v) ? v.join(', ') : v); return new Request('http://127.0.0.1:' + port + req.url, { method: req.method, headers: h, ...(body && body.length ? { body } : {}) }); };
