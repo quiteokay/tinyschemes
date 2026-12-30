@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.50'; import hashlib,glob
+V='0.51'; import hashlib,glob
 # pictures and fonts: a local working copy if there is one, otherwise the published ones next door, so a fresh clone builds
 IMG='img' if os.path.isdir('img') else '../img'; FNT=(('out/b.woff2','out/n.woff2') if os.path.isdir('out') else ('../fonts/baloo-800.woff2','../fonts/nunito.woff2'))
 ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('avatars/snd/*'))+sorted(glob.glob(IMG+'/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
@@ -7,7 +7,7 @@ R=lambda f:open('src/'+f).read()
 app=R('app.js').replace('__PUZ__',json.dumps({p['id']:p['t'] for p in json.load(open('party/puzzles.json',encoding='utf-8'))},ensure_ascii=False))
 if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
 strip=lambda s,n:s.replace("if (typeof module !== 'undefined') module.exports = %s;\n"%n,'')
-js=strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+R('net2.js')+'var PACKS=window.PACKS='+json.dumps({l:json.load(open('src/lang/%s.json'%l,encoding='utf-8')) for l in ('de','es','zh','ar')},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';\n'+R('i18n.js')+app.replace('__VER__',V).replace('__ART__',ART)
+js=open('server/src/rude.js',encoding='utf-8').read().replace('export const Names','var Names')+strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+R('net2.js')+'var PACKS=window.PACKS='+json.dumps({l:json.load(open('src/lang/%s.json'%l,encoding='utf-8')) for l in ('de','es','zh','ar')},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';\n'+R('i18n.js')+app.replace('__VER__',V).replace('__ART__',ART)
 g=re.search(r"gear: '(.*?)'",app).group(1); p=re.search(r"pause: '(.*?)'",app).group(1)
 O='dist/hartfordcitygames'; shutil.rmtree('dist',ignore_errors=True); os.makedirs(O+'/fonts')
 shutil.copytree(IMG,O+'/img'); shutil.copytree('avatars/snd',O+'/snd'); shutil.copy(FNT[0],O+'/fonts/baloo-800.woff2'); shutil.copy(FNT[1],O+'/fonts/nunito.woff2')

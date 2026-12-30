@@ -3,6 +3,7 @@
 // Adding an email turns a guest into a saved account: the same email signs in on any phone or computer with a 6-digit code. No passwords.
 // Everybody plays in one shared space ("main"), like before: people with a family link see each other's tables, others join with a code.
 import { DurableObject } from 'cloudflare:workers';
+import { Names } from './rude.js';
 export { Race } from './race.js'; // Tram Dash
 export { Party } from './party.js'; // the other beta games
 
@@ -70,7 +71,7 @@ export class Group extends DurableObject {
   // an invitation on everybody's homepage: only what belongs there, in the right shape. null if it isn't one
   invite(o, c) {
     if (!o || typeof o !== 'object' || typeof o.code !== 'string' || !/^[A-Z]{4}\.[a-z0-9]{1,12}$/.test(o.code) || o.code.slice(0, 4) !== c || !Array.isArray(o.seats) || !o.seats.length || o.seats.length > 6) return null;
-    const seats = o.seats.map(s => Array.isArray(s) && typeof s[0] === 'string' && /^[\w-]{1,24}$/.test(s[0]) ? [s[0], clean(s[1], 20) || 'Player', /^[a-z]{1,12}$/.test(s[2]) ? s[2] : ''] : null), now = Date.now(); if (seats.includes(null)) return null;
+    const seats = o.seats.map(s => Array.isArray(s) && typeof s[0] === 'string' && /^[\w-]{1,24}$/.test(s[0]) ? [s[0], Names.nice(clean(s[1], 20) || 'Player'), /^[a-z]{1,12}$/.test(s[2]) ? s[2] : ''] : null), now = Date.now(); if (seats.includes(null)) return null;
     return { code: o.code, game: o.game === 'shanghai' ? 'shanghai' : 'golf', phase: ['lobby', 'tee', 'play', 'holeend'].includes(o.phase) ? o.phase : 'lobby', hole: Number.isInteger(o.hole) && o.hole >= 0 && o.hole < 20 ? o.hole : 0, seats, ts: Number.isFinite(o.ts) ? Math.min(o.ts, now) : now };
   }
   forgetWins(k) { this.sql.exec('DELETE FROM kept WHERE t=?', 'wins/' + k); }
@@ -86,6 +87,7 @@ export class Group extends DurableObject {
       const all = m.t.endsWith('/+') ? this.rows('SELECT t,v FROM kept WHERE substr(t,1,?)=?', m.t.length - 1, m.t.slice(0, -1)) : this.rows('SELECT t,v FROM kept WHERE t=?', m.t); for (const x of all) if (this.mayRead(a, x.t)) ws.send('{"op":"msg","t":' + JSON.stringify(x.t) + ',"o":' + x.v + '}'); return; }
     if (m.op === 'off') { a.subs = a.subs.filter(t => t !== m.t); return ws.serializeAttachment(a); }
     if (m.op !== 'pub') return; let o = m.o === undefined ? null : m.o; const inv = o !== null && /^open\/(.*)$/.exec(m.t); if (inv) o = this.invite(o, inv[1]); if (inv && !o || !this.may(a, m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
+    if (o && m.t.startsWith('t/')) for (const s of o.seats) s.name = Names.nice(s.name);
     if (m.r && o !== null && !this.rows('SELECT 1 FROM kept WHERE t=?', m.t).length) { // nobody needs that many new tables
       if (m.t.startsWith('t/')) { this.sql.exec('INSERT INTO made VALUES (?,1) ON CONFLICT(k) DO UPDATE SET n=n+1', a.k); if (this.rows('SELECT n FROM made WHERE k=?', a.k)[0].n > LIMITS.made) return ws.send(JSON.stringify({ op: 'no', t: m.t })); }
       if (this.rows('SELECT count(*) n FROM kept')[0].n >= LIMITS.kept) return ws.send(JSON.stringify({ op: 'no', t: m.t })); }
@@ -104,7 +106,7 @@ export class Group extends DurableObject {
 // ---------------------------------------------------------------- the front door
 const at = (ns, name) => ns.get(ns.idFromName(name));
 async function who(env, token) { const m = /^([a-z0-9]{16})\.([a-z0-9]{40})$/.exec(token || ''); if (!m) throw new Bad(401, 'sign in'); const p = await at(env.ACCOUNT, m[1]).check(m[2]); if (!p) throw new Bad(401, 'sign in'); return p; }
-const face = p => ({ id: p.id, k: p.k, name: p.name || '', pet: p.pet || '', email: p.email || '' }), mailRec = async (env, e) => at(env.CODE, 'mail:' + await sha(e)), looks = b => ({ name: clean(b.name) || 'Player', pet: /^[a-z]{2,10}$/.test(b.pet || '') ? b.pet : '' });
+const face = p => ({ id: p.id, k: p.k, name: Names.nice(p.name || ''), pet: p.pet || '', email: p.email || '' }), mailRec = async (env, e) => at(env.CODE, 'mail:' + await sha(e)), looks = b => ({ name: Names.nice(clean(b.name) || 'Player'), pet: /^[a-z]{2,10}$/.test(b.pet || '') ? b.pet : '' });
 const address = b => { const e = String(b.email || '').trim().toLowerCase(); if (!mailOk(e)) throw new Bad(400, 'That email address doesn’t look right'); return e; };
 const MAIL = {
   en: ['Your HC Games code: ', 'Type this code into Hartford City Games. It works for 10 minutes.', 'Didn’t ask for a code? Just ignore this email.'],

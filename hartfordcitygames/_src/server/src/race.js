@@ -1,6 +1,7 @@
 // Tram Dash races: one of these per race, and it is the referee. Phones steer their own character and tell the others where it hopped;
 // the clock, who got a square first, who is out and who has won are all decided here.
 import { DurableObject } from 'cloudflare:workers';
+import { Names } from './rude.js';
 import { newBot, human, racer, drive, mulOf, STARTS } from './bots.js';
 
 export const RULES = { players: 8, squares: 5, ready: 4000, level: 60000, gap: 5000, empty: 600000, burst: 130 };
@@ -39,7 +40,7 @@ export class Race extends DurableObject {
     const q = this.rate.get(ws) || { n: 0, t: 0 }; if (now - q.t > 10000) { q.t = now; q.n = 0; } this.rate.set(ws, q); if (++q.n > RULES.burst) return ws.close(4008, 'too fast');
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const S = this.S; if (!m || !S) return; const p = S.P.find(x => x.k === a.k); if (!p) return;
     if (m.op === 'time') return ws.send(JSON.stringify({ op: 'time', c: m.c, now }));
-    if (m.op === 'hi') { p.on = true; p.left = false; p.name = clean(m.n, 12) || p.name; p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; return this.push(); }
+    if (m.op === 'hi') { p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
     if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby') return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < RULES.players && newBot(S.P, m.lv); if (b) S.P.push({ ...b, out: 0 }); } return this.push(); }
     if (m.op === 'start') return S.phase === 'lobby' || S.phase === 'done' ? this.start() : undefined;

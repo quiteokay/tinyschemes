@@ -1,0 +1,28 @@
+// The rules for names: node names.test.mjs. With a local server (npx wrangler dev --port 8799 --var DEV:1) also what other people get to see
+// node names.test.mjs words            prints both lists
+// node names.test.mjs words "a b|c d"  prints the encoded text for new lists (anywhere|only on its own), to paste into src/rude.js
+import A from 'node:assert'; import { Names as N } from './src/rude.js';
+if (process.argv[2] === 'words') { console.log(process.argv[3] ? Buffer.from(process.argv[3]).toString('base64') : N.words().map(w => w.join(' ')).join('\n\n')); process.exit(0); }
+const ok = s => console.log('ok  ', s), [ANY, WHOLE] = N.words(), LAT = w => /^[a-z]+$/.test(w);
+for (const w of ANY) { for (const n of [w, w.toUpperCase(), 'x ' + w, w + ' 7', w.split('').join('.'), w.split('').join(' ')]) A(N.rude(n), n); if (LAT(w)) for (const n of [w.replace(/i/g, '1').replace(/e/g, '3').replace(/a/g, '@').replace(/o/g, '0').replace(/s/g, '$'), w.replace(/([aeiou])/, '$1$1$1$1'), w.replace(/u/, 'ü')]) A(N.rude(n), n); }
+for (const w of WHOLE) for (const n of [w.replace('ŋ', 'ñ'), w.replace('ŋ', 'ñ').toUpperCase(), 'My ' + w.replace('ŋ', 'ñ'), w.replace('ŋ', 'ñ') + '99']) A(N.rude(n), n); ok(ANY.length + ' and ' + WHOLE.length + ' words are caught, also spelled differently');
+const GOOD = `Cassie Cassandra Hancock Peacock Cockatoo Dick Fanny Gay Randy Isis Nazia Nazir Grape Draper Therapist Nigel Nigeria Niger Honegger Takeshita Yoshitaka Shital Siriporn Pornchai Vergara Janus Slutsky Kike Monique Muschi Barsch Cumin Titania Essex Sussex Analia Canal Assam Bass Massimo Adolf Computador Matilda Zorra Concha Fuk Phuc Bich Dong Wang Cono Dickens Mickey Raúl Jürgen Björn Zoë Peña Muñoz Iñaki Søren Łukasz Ольга Сергей Κώστας 尼玛 王小明 小猫 你妈妈 زبيدة خراسان نيك عمر قاسم كسرى أحمد يوسف 田中 김민준 J R2D2 K9 007 A1 B4 Tiny Schemer Grandma Grandpa Mom Anthony Heidi Satia Ayman Lena Kim Fox Bear Owl Penguin Moose Panda Raccoon Koala Frog Cat Dog Rabbit Bunny Player
+Waffles Pickles Biscuit Noodle Muffin Peanut Pudding Button Mochi Pancake Dumpling Sprout Nugget Bubbles Twinkle Pumpkin Cupcake Pretzel Jellybean Snickers Tater Pebbles Olive Cocoa Doodle Marbles Truffle Popcorn Clover Sunny`.split(/\s+/);
+A.deepEqual(GOOD.filter(N.rude), []); for (const x of ['', ' ', '🐜', '...', null, undefined, 7, {}]) A.equal(N.rude(x), false); ok(GOOD.length + ' real names are fine');
+A.equal(N.free('Mochi', ['Ann']), 'Mochi'); A.equal(N.free('Mochi', ['mochi']), 'Mochi 2'); A.equal(N.free('Mochi', ['Mochi', 'Mochi 2']), 'Mochi 3'); A.equal(N.free('Ann', ['Anna']), 'Ann'); A.equal(N.keep('Mochi', 'Mochi 2', ['Ann']), 'Mochi 2'); A.equal(N.keep('Mochi', 'Mochi', ['Ann']), 'Mochi'); A.equal(N.keep('Ann', 'Mochi 2', ['Mochi']), 'Ann'); ok('same names get numbers, and keep them');
+
+const U = process.env.URL || 'http://127.0.0.1:8799'; if (!(await fetch(U).catch(() => 0)).ok) { console.log('no local server: the rest is skipped'); process.exit(0); }
+const { default: WebSocket } = await import('ws'), wait = ms => new Promise(r => setTimeout(r, ms)), C = () => Array.from({ length: 4 }, () => 'NPQRSTVWXZ'[Math.random() * 10 | 0]).join(''), R = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0'), BAD = N.words()[0][0];
+const api = async (p, b, t) => (await fetch(U + '/api/' + p, { method: 'POST', headers: t ? { authorization: 'Bearer ' + t } : {}, body: JSON.stringify(b || {}) })).json();
+const open = (path, t) => new Promise((yes, no) => { const w = new WebSocket(U.replace('http', 'ws') + path, ['hc', t]); w.got = []; w.say = o => w.send(JSON.stringify(o)); w.on('message', m => { m = String(m); if (m !== 'pong') w.got.push(JSON.parse(m)); }); w.on('open', () => yes(w)); w.on('error', no); });
+const guest = async a => { const k = 'g-' + a + '-' + R(); return { k, t: (await api('guest', { k })).token }; }, a = await guest('owl'), b = await guest('cat'), c = await guest('fox');
+const wa = await open('/ws', a.t), wb = await open('/ws', b.t), X = C(), last = (w, t) => w.got.filter(m => m.t === t && m.op === 'msg').at(-1)?.o;
+wb.say({ op: 'sub', t: 'open/+' }); wb.say({ op: 'sub', t: 't/' + X }); await wait(100);
+wa.say({ op: 'pub', r: 1, t: 't/' + X, o: { code: X + '.1', phase: 'lobby', n: 1, seats: [{ k: a.k, name: BAD }, { k: b.k, name: 'Bea' }] } }); wa.say({ op: 'pub', r: 1, t: 'open/' + X, o: { code: X + '.1', game: 'golf', phase: 'lobby', hole: 0, seats: [[a.k, BAD, 'owl'], [b.k, 'Bea', 'cat']], ts: Date.now() } }); await wait(200);
+A.deepEqual(last(wb, 't/' + X).seats.map(s => s.name), ['Player', 'Bea']); A.deepEqual(last(wb, 'open/' + X).seats.map(s => s[1]), ['Player', 'Bea']); ok('a rude name doesn’t reach a card table or the homepage');
+for (const [path, q] of [['/party', '&g=stack'], ['/race', '']]) {
+  const Y = C(), S = w => w.got.filter(m => m.S).at(-1).S, names = w => S(w).P.map(p => p.name), x = await open(path + '?new=1&c=' + Y + q, a.t); x.say({ op: 'hi', n: 'Mochi', a: 'owl' }); await wait(120);
+  const y = await open(path + '?c=' + Y, b.t); y.say({ op: 'hi', n: 'Mochi', a: 'owl' }); await wait(120); const z = await open(path + '?c=' + Y, c.t); z.say({ op: 'hi', n: BAD, a: 'fox' }); await wait(200); A.deepEqual(names(x), ['Mochi', 'Mochi 2', 'Player']);
+  y.close(); await wait(200); const y2 = await open(path + '?c=' + Y, b.t); y2.say({ op: 'hi', n: 'Mochi', a: 'owl' }); await wait(200); A(names(x).includes('Mochi 2') && names(x).filter(n => n === 'Mochi').length === 1, String(names(x))); x.say({ op: 'hi', n: 'Ann', a: 'owl' }); y2.say({ op: 'hi', n: 'Mochi', a: 'owl' }); await wait(200); A(names(x).includes('Mochi 2')); ok(path + ': numbers for the same name, also after coming back, and nothing rude'); for (const w of [x, y2, z]) w.close();
+}
+process.exit(0);

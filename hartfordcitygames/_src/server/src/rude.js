@@ -1,0 +1,22 @@
+// Names other people get to see: no rude ones, and no two the same at a table. Used by the server and (build.py puts it in) by the phones.
+// The words are encoded so they don't stand around in public. To read or change them: node server/names.test.mjs words
+// Two lists: words that are rude wherever they appear, and words that only count on their own ("ass" yes, "Cassie" no). When in doubt a word is left out: many are somebody's real name
+export const Names = (function () {
+  const WORDS = 'ZnVjayBwaHVjayBmdmNrIG1vdGhlcmYgYnVsbHNoaXQgc2hpdGhlYWQgc2hpdHR5IHNoaXRmYWNlIGFzc2hvbGUgYXJzZWhvbGUgYXNzaGF0IGR1bWJhc3MgamFja2FzcyBiaXRjaCBiaWF0Y2ggY3VudCB3aG9yZSBuaWdnZXIgbmlnZ2EgZmFnZ290IGNvY2tzdWNrIGRpY2toZWFkIGRpY2tmYWNlIGRpY2tzdWNrIHN1Y2tteWRpY2sgc3Vja215Y29jayBiaWdkaWNrIGJsb3dqb2IgaGFuZGpvYiByaW1qb2IgY3Vtc2hvdCBjdW1zbHV0IGRlZXB0aHJvYXQgbWFzdHVyYmF0IGplcmtvZmYgaml6eiBkaWxkbyB2YWdpbmEgcGVuaXMgY2xpdG9yIG9yZ2FzbSBwb3JuaHViIHBvcm5zdGFyIGdhbmdiYW5nIGJ1a2tha2UgaGVudGFpIGhpdGxlciBzaWVnaGVpbCB3aGl0ZXBvd2VyIGtpbGx5b3Vyc2VsZiBwZWRvcGhpbCBwYWVkb3BoaWwgd2V0YmFjayB0b3dlbGhlYWQgcmFnaGVhZCByZXRhcmRlZCBzY2hlaXNzIGFyc2NobG9jaCBmb3R6ZSBodXJlbnNvaG4gd2ljaHNlciB3aXhlciBzY2hsYW1wZSBzY2h3dWNodGVsIGthbmFrZSBqdWRlbnNhdSBoYWtlbmtyZXV6IGdlZmlja3QgZmlja2RpY2ggbWllcmRhIHBlbmRlaiBjb2pvbmVzIGhpam9wdXRhIGhpanVlcHV0YSBoaWpvZGVwdXRhIG1hbHBhcmlkbyBtYXJpY29uIGNoaW5nYWRhIGdpbGlwb2xsYXMgcHV0YWluIGNvbm5hcmQgY29ubmFzc2Ugc2Fsb3BlIGVuY3VsZSBjYXp6byB2YWZmYW5jdWxvIHN0cm9uem8gc3Ryb256YSBwdXR0YW5hIG1pbmNoaWEg2LTYsdmF2YjYtyDZgtit2KjZhyDZhdmG2YrZiNmDINmF2KrZhtin2YMg2YPYs9mF2YMg2YPYs9in2YXZgyDZg9iz2KfYrtiq2YMg5pON5L2gIOiNieS9oOWmiCDojYnms6Xpqawg6IKPIOWCu+mAvCDlgrvlsYQg5YK7YiDnhZ7nrJQg5aaI6YC8IOS7luWmiOeahCDpuKHlt7Qg5bGMIOWpiuWtkCDlppPlpbMg5by65aW4IOeOi+WFq+ibiyDljrvmrbsg6LSx5Lq6IOmYtOiMjiDpmLTpgZMg5bGEIOaAp+S6pCDlgZrniLEg5pel5L2gfHNoaXQgc2hpdHMgc2hpdGUgZnVxIGZjayBmY3VrIHN0ZnUgYXNzIGFzc2VzIGFyc2UgY29jayBjb2NrcyBkaWNrcyB0aXQgdGl0cyB0aXR0aWVzIGJvb2JzIHB1c3N5IHB1c3NpZXMgY3VtIGN1bXMgY3VtbWluZyBzbHV0IHNsdXRzIHNsdXR0eSB3YW5rIHdhbmtlciB3YW5rZXJzIHR3YXQgdHdhdHMgcHJpY2sgcHJpY2tzIGJhc3RhcmQgYmFzdGFyZHMgYW5hbCBhbnVzIHNleCBwb3JuIHBvcm5vIHJhcGUgcmFwZWQgcmFwaXN0IG5hemkgbmF6aXMga2trIGt5cyBwZWRvIHBlZG9zIHBhZWRvIGZhZyBmYWdzIGZhZ290IHNwaWMgc3BpY3MgY2hpbmsgY2hpbmtzIGdvb2sgZ29va3MgdHJhbm55IHJldGFyZCByZXRhcmRzIHBpc3MgbWlsZiBob3JueSBpbmNlc3QgbW9sZXN0ZXIgZmljayBmaWNrZW4gZmlja2VyIGFyc2NoIGh1cmUgaHVyZW4gbnV0dGUgbnV0dGVuIHRpdHRlbiBzcGFzdCBzcGFzdGkgbmVnZXIgcHV0YSBwdXRhcyBwdXRvIHB1dG9zIHB1dGl0YSBjdWxvIGN1bGVybyBwb2xsYSBwb2xsYXMgY2/Fi28gdmVyZ2EgbWFyaWNhIG1hbWFkYSBjaGluZ2EgY2hpbmdhciBjYWJyb24gZm9sbGFyIGhkcCBtZXJkZSDZg9izINiy2Kgg2LLYqNmKINiy2KjYsSDYt9mK2LIg2LfZitiy2YMg2K7YsdinINi52LHYtSBjbm0gbm1zbA==';
+  const [ANY, WHOLE] = new TextDecoder().decode(Uint8Array.from(atob(WORDS), c => c.charCodeAt(0))).split('|').map(s => s.split(' ')), known = new Map();
+  const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', '$': 's', '!': 'i', '|': 'i', 'а': 'a', 'е': 'e', 'о': 'o', 'с': 'c', 'р': 'p', 'х': 'x', 'у': 'y', 'і': 'i', 'к': 'k', 'ة': 'ه', 'ى': 'ي' };
+  function check(n) {
+    // ñ stays a letter of its own, all other accents go
+    const s = n.normalize('NFC').toLowerCase().replace(/ñ/g, 'ŋ').replace(/ß/g, 'ss').normalize('NFKD').replace(/[\u0300-\u036f\u0640\u064b-\u0655]/g, '').replace(/[аеосрхуікةى]/g, c => LEET[c]);
+    return [s.replace(/[013457@$!|8]/g, c => LEET[c]), s.replace(/[0-9]/g, '')].some(v => {
+      const all = v.replace(/[^\p{L}]/gu, ''), few = w => [w, w.replace(/(.)\1{2,}/gu, '$1$1'), w.replace(/(.)\1{2,}/gu, '$1')];
+      return [...few(all), all.replace(/(.)\1+/gu, '$1')].some(w => ANY.some(x => w.includes(x))) || [all, ...v.split(/[^\p{L}]+/u)].some(w => few(w).some(x => WHOLE.includes(x)));
+    });
+  }
+  function rude(n) { if (typeof n !== 'string') return false; if (!known.has(n)) { if (known.size > 500) known.clear(); known.set(n, check(n)); } return known.get(n); }
+  // the second Mochi at a table is Mochi 2
+  function free(n, taken) { const has = taken.map(x => String(x).toLowerCase()); let q = n, i = 2; while (has.includes(q.toLowerCase())) q = n + ' ' + i++; return q; }
+  // for somebody who comes back: whoever was Mochi 2 stays Mochi 2
+  function keep(n, now, taken) { return now && now.startsWith(n + ' ') && /^ \d+$/.test(now.slice(n.length)) && !taken.includes(now) ? now : free(n, taken); }
+  return { rude, nice: n => rude(n) ? 'Player' : n, free, keep, words: () => [ANY, WHOLE] };
+})();
