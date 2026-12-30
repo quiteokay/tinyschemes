@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.51'; import hashlib,glob
+V='0.52'; import hashlib,glob
 # pictures and fonts: a local working copy if there is one, otherwise the published ones next door, so a fresh clone builds
 IMG='img' if os.path.isdir('img') else '../img'; FNT=(('out/b.woff2','out/n.woff2') if os.path.isdir('out') else ('../fonts/baloo-800.woff2','../fonts/nunito.woff2'))
 ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('avatars/snd/*'))+sorted(glob.glob(IMG+'/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
@@ -24,7 +24,7 @@ for me,title,desc in P:
     for old in ('golf','family'):
         o='dist/%s/'%old+s; os.makedirs(o,exist_ok=True); open(o+'index.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>%s</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><script>var q=new URLSearchParams(location.search);q.delete("v");q=q.toString();location.replace("%s"+(q?"?"+q:""))</script><meta http-equiv="refresh" content="1;url=%s"></head><body style="background:#2b7d50;color:#fff;font:18px sans-serif;padding:40px"><a style="color:#fff" href="%s">Hartford City Games has moved here</a></body></html>'%(title,title,desc,base,base,base))
 shutil.copytree('tram',O+'/tram'); h=open(O+'/tram/index.html',encoding='utf-8').read(); open(O+'/tram/index.html','w',encoding='utf-8').write(h.replace('__I18N__',R('i18n.js').replace('</','<\\/'))) # beta: Tram Dash, opened by the app
-# beta: the crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference, Café Spies, Flappy Flock, Harbor & Hearth and Splash Brigade share one page
+# beta: the crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference, Café Spies, Flock Party, Harbor & Hearth and Splash Brigade share one page
 Q=lambda f:open('party/'+f,encoding='utf-8').read(); pj='var PUZZLES = '+Q('puzzles.json')+';\n'+R('i18n.js')+''.join(Q(f) for f in ('core.js','xw.js','stack.js','says.js','scene.js','spot.js','cafe.js','flap.js','harbor.js','splash.js','boot.js'))
 if not DEV: pj=re.sub(r'/\*T\*/.*?/\*ET\*/\n','',pj,flags=re.S)
 os.makedirs(O+'/party'); shutil.copytree('party/img',O+'/party/img'); shutil.copytree('party/tiles',O+'/party/tiles'); open(O+'/party/index.html','w',encoding='utf-8').write(Q('index.html').replace('__CSS__',Q('style.css')).replace('__JS__',pj.replace('</script','<\\/script')))

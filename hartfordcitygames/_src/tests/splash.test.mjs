@@ -9,7 +9,7 @@ A.equal(GAMES.splash, R.splash);
 // ---- the table: one Durable Object, its sockets and its alarm
 function table() {
   const kv = {}, W = [], t = { alarm: 0, listed: null, gone: false }; const ctx = { storage: { kv: { get: k => kv[k], put: (k, v) => { kv[k] = structuredClone(v); } }, setAlarm: a => { t.alarm = a; }, deleteAll: () => { t.gone = true; t.alarm = 0; } }, getWebSockets: k => W.filter(w => w.open && (!k || w.k === k)), acceptWebSocket: (w, [k]) => { w.k = k; W.push(w); } };
-  t.p = new Party(ctx, { GROUP: { idFromName: x => x, get: () => ({ note: async (k, v) => { t.listed = v; } }) } }); t.kv = kv;
+  t.p = new Party(ctx, { GROUP: { idFromName: x => x, get: () => ({ note: async (k, v) => { t.listed = v; }, sits: async () => true }) } }); t.kv = kv;
   t.join = async (k, onmessage, onclose) => { // -> what the phone holds
     const pair = {}, s = { open: true, att: null, accept() {}, send: m => pair.open && Q.push(() => onmessage(m)), close: (c) => { if (!s.open) return; s.open = false; pair.open = false; Q.push(() => onclose(c)); }, serializeAttachment: a => { s.att = a; }, deserializeAttachment: () => s.att }; pair.open = true; pair.send = m => Q.push(() => t.p.webSocketMessage(s, m)); pair.drop = () => { pair.open = false; if (s.open) { s.open = false; Q.push(() => t.p.webSocketClose(s, 1006)); Q.push(() => onclose(1006)); } };
     const was = globalThis.WebSocketPair; globalThis.WebSocketPair = class { constructor() { this.a = {}; this.b = s; } }; await t.p.fetch({ url: `https://x/party?c=KDFW&g=splash&new=1`, headers: { get: h => h === 'x-player' ? k : '' } }); globalThis.WebSocketPair = was; return pair;
