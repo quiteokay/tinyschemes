@@ -4,7 +4,7 @@ The live website: whatever is on `main` is online about a minute later. Several 
 
 ## Rules for every chat
 1. Start with `git pull`. Your copy, and anything you remember from earlier, may be out of date.
-2. Never replace whole folders with your own copy, never `git reset` or force-push over newer commits. If GitHub has something newer, merge it, keep both sides, and test again.
+2. Never replace whole folders with your own copy, never `git reset` or force-push over newer commits. If GitHub has something newer, merge it, keep both sides, and test again. Pull again right before publishing: other chats often publish while you work. If one of them took your version number, use the next one.
 3. Don't remove files you didn't add, unless Anthony asked for it.
 4. Only change the files your task needs. Big or risky work goes on a branch.
 5. If something was overwritten by mistake: put it back first, then tell Anthony.
@@ -24,4 +24,4 @@ The family really plays this. Everything outside `hartfordcitygames/_src/` is bu
 - A test fails? Find out why. Don't skip it or change it just to get through. If the game was changed on purpose and the test is out of date, update the test.
 - Pushing also redeploys the game server (`_src/server/`) on Cloudflare.
 - `src/app.js` is one shared scope: before adding a top-level name, search whether it exists.
-- Every new text needs German in `src/i18n.js`.
+- Every new text needs a line in all four files in `src/lang/` (de, es, zh, ar), beta games included. `src/i18n.js` explains the format. Publishing stops if a text is missing in only some of them, but not if it is missing in all four, so check that yourself.
