@@ -53,7 +53,7 @@ final class Shelf: ObservableObject {
             let n = Now(o), was = now
             if n == was { return }
             withAnimation(.easeInOut(duration: 0.22)) { now = n }
-            if !n.home { busy = false }
+            if n.home != was?.home { busy = false }
             if let g = n.game {
                 for p in g.people where !hidden.contains(where: { $0.id == p.id }) { met = Array(([Person(p, g)] + met.filter { $0.id != p.id }).prefix(30)) }
                 if g.play, !g.people.isEmpty { hadFriends = true }
@@ -99,7 +99,8 @@ final class Shelf: ObservableObject {
 
     func goHome() { Task { await games.go("home") } }
 
-    func page(_ which: String) { ask(which, [:]) }
+    /// The games' own pages ("set", "account") and the button in the bar ("gear")
+    func page(_ which: String) { Task { await games.go(which) } }
 
     private func ask(_ what: String, _ o: [String: Any]) {
         busy = true

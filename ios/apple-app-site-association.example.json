@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["YOURTEAMID.com.tinyschemes.app"],
+        "components": [{ "/": "/", "?": { "t": "????" }, "comment": "invites" }]
+      }
+    ]
+  }
+}

@@ -20,3 +20,10 @@ Feedback from Settings goes by email from feedback@ to games@tinyschemes.com, wi
 Café Spies (`src/spies.js`, phones: `party/cafe.js`) is the first beta game with secrets: `view()` decides what each phone is told, so never send its whole state with `tell`. Games under way wait 3 days (`stay`). Rules: `node server/spies.test.mjs`, between phones: `python3 tests/cafe.py`.
 
 Names (`src/rude.js`, also built into the app): rude ones become "Player" for everybody else, the second Mochi at a table is Mochi 2. The word lists are encoded; `node names.test.mjs words` prints them. Tests: `node names.test.mjs`, on phones: `python3 tests/names.py`.
+
+The iPhone app (`ios/`), test: `node app.test.mjs`:
+- It connects with `?app=1` and is only told about tables its player sits at. Tables made there are private (`priv`): nobody sees them on the start screen, they need the exact code. Guessing codes stops after 60 misses an hour.
+- `/api/hide` and `/api/report`: neither of two players sees or joins the other's tables any more, and a report comes to games@tinyschemes.com with the table attached. The secret `BLOCKED` (player ids with commas between them) shuts somebody out for good.
+- Rude Café Spies clues are refused, for everybody (`src/rude.js`).
+- "It's your turn" and "somebody's at your table" (`src/push.js`) go through Apple. Needs the secrets `APNS_KEY`, `APNS_KEY_ID` and `APNS_TEAM_ID`; without them nothing is sent.
+- Harbor & Hearth has a new map. A table where somebody's page is older than that gets the old one.

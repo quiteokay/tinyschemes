@@ -15,7 +15,8 @@ struct Root: View {
             .accessibilityHidden(shelf.home)
             .allowsHitTesting(!shelf.home)
 
-            if shelf.home { Tabs().transition(.move(edge: .leading)) }
+            // and the start screen stays too, so that it's where you left it
+            Tabs().offset(x: shelf.home ? 0 : -1200).opacity(shelf.home ? 1 : 0).allowsHitTesting(shelf.home).accessibilityHidden(!shelf.home)
             if shelf.busy, shelf.home { ProgressView().controlSize(.large).tint(.pink).padding(26).background(.white, in: RoundedRectangle(cornerRadius: 20)).shadow(radius: 12) }
         }
         .ignoresSafeArea(.keyboard)

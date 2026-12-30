@@ -2,7 +2,7 @@
 // The table rolls, pays out and checks every build and trade. A phone only sees its own cargo; for the others it gets the number of cards.
 const DAY = 864e5, rnd = n => Math.random() * n | 0, mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const RES = ['wood', 'stone', 'grain', 'wool', 'ore'], GOAL = 8, COST = { near: [1, 1, 1, 1, 0], far: [2, 1, 1, 2, 0], town: [0, 2, 2, 0, 1] };
-// the map: an archipelago around a lagoon, row by row. Games from before it was drawn (without D.map) go on with their old one, rows of 3, 4, 5, 4, 3. Both are also in party/harbor.js
+// the map: an archipelago around a lagoon, row by row. Games from before it was drawn (without D.map), and those with somebody whose page is older than that (no p.v), have the old one, rows of 3, 4, 5, 4, 3. Both are also in party/harbor.js
 export const ISLES = [[-2, 0, 4], [-3, -1, 3], [-4, -2, 2, 4], [-3, 1, 3], [-4, -2, 0, 2], [-1, 1]].flatMap((r, y) => r.map(x => [x, y]));
 const OLD = [3, 4, 5, 4, 3].flatMap((n, y) => Array.from({ length: n }, (_, x) => [x * 2 - n + 1, y])), beside = XY => XY.map(([x, y]) => XY.flatMap(([a, b], j) => b === y && Math.abs(a - x) === 2 || Math.abs(b - y) === 1 && Math.abs(a - x) === 1 ? [j] : []));
 export const NEXT = beside(ISLES), BEFORE = beside(OLD), next = D => D.map ? NEXT : BEFORE;
@@ -51,9 +51,9 @@ function botAct(S) {
 export const harbor = {
   stay: true, bots: true, max: 4, pending,
   start(S) {
-    const P = S.P; if (P.length < 2 || P.length > 4) return false; const r = mix([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4]), order = mix(P.map(p => p.k)); let N, t = 0;
-    do N = mix([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, rnd(6) + 1]); while (++t < 200 && N.some((n, i) => NEXT[i].some(j => N[j] === n))); // the same number never twice side by side, if it works out
-    for (const p of P) { p.in = true; p.w = 0; } S.D = { map: 1, H: r.map((x, i) => ({ r: x, n: N[i] })), O: {}, R: Object.fromEntries(order.map(k => [k, [0, 0, 0, 0, 0]])), order, line: [...order, ...order.slice().reverse()], stage: 'found', turn: order[0], n: 1, offer: null, ev: null }; S.phase = 'play'; touch(S, 1800);
+    const P = S.P; if (P.length < 2 || P.length > 4) return false; const r = mix([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4]), order = mix(P.map(p => p.k)), map = P.every(p => p.bot || p.v) ? { map: 1 } : {}; let N, t = 0;
+    do N = mix([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, rnd(6) + 1]); while (++t < 200 && N.some((n, i) => next(map)[i].some(j => N[j] === n))); // the same number never twice side by side, if it works out
+    for (const p of P) { p.in = true; p.w = 0; } S.D = { ...map, H: r.map((x, i) => ({ r: x, n: N[i] })), O: {}, R: Object.fromEntries(order.map(k => [k, [0, 0, 0, 0, 0]])), order, line: [...order, ...order.slice().reverse()], stage: 'found', turn: order[0], n: 1, offer: null, ev: null }; S.phase = 'play'; touch(S, 1800);
   },
   view(S, k) { if (S.phase !== 'play') return S; const D = S.D, e = D.ev; return { ...S, D: { ...D, R: Object.fromEntries(D.order.map(q => [q, q === k ? D.R[q] : sum(D.R[q])])) } }; },
   up: S => S.phase !== 'play' ? [] : S.D.offer ? inn(S).filter(p => p.k !== S.D.turn && !S.D.offer.no.includes(p.k)).map(p => p.k) : [S.D.turn],

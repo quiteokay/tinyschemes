@@ -2,7 +2,8 @@
 import A from 'node:assert'; import { harbor as G, COST, GOAL, NEXT, BEFORE, ISLES, own, pts, kind } from './src/harbor.js'; const ok = s => console.log('ok  ', s);
 for (const M of [NEXT, BEFORE]) { A.equal(M.length, 19); A(M.every((N, i) => N.length > 0 && N.every(j => M[j].includes(i)))); const all = new Set([0]); for (const i of all) M[i].forEach(j => all.add(j)); A.equal(all.size, 19); } A.equal(BEFORE.reduce((a, n) => a + n.length, 0), 84); ok('the map: 19 islands, everybody a neighbor of their neighbors, and all of them connected. The old one too');
 { const src = (await import('node:fs')).readFileSync(new URL('../party/harbor.js', import.meta.url), 'utf8'), m = /\[\[-2, 0, 4\].*?\]\]/.exec(src)[0]; A.deepEqual(JSON.parse(m).flatMap((r, y) => r.map(x => [x, y])), ISLES); ok('the phones draw the same map'); }
-const table = L => ({ phase: 'lobby', D: {}, P: L.map((b, i) => ({ k: 'p' + i, bot: b, on: true, in: false, w: 0 })) }), total = S => Object.values(S.D.R).flat().reduce((a, b) => a + b, 0);
+const table = L => ({ phase: 'lobby', D: {}, P: L.map((b, i) => ({ k: 'p' + i, bot: b, on: true, in: false, w: 0, v: 1 })) }), total = S => Object.values(S.D.R).flat().reduce((a, b) => a + b, 0);
+{ const S = table([0, 2]); G.start(S); A.equal(S.D.map, 1); const T = table([0, 2]); delete T.P[0].v; G.start(T); A.equal(T.D.map, undefined); ok('somebody with an older page still gets the map it can draw'); }
 for (const L of [[1, 1], [2, 2], [3, 3], [1, 2, 3], [2, 2, 2, 2], [1, 3, 1, 3]]) {
   let turns = [], wins = {}; for (let g = 0; g < 600; g++) {
     const S = table(L); G.start(S); let n = 0, rolls = 0; while (S.phase === 'play') { A(++n < 20000, 'never ends'); const e = S.D.ev && S.D.ev.id; G.due(S); if (S.D.ev && S.D.ev.id !== e && S.D.ev.t === 'roll') rolls++; for (const k in S.D.R) A(S.D.R[k].every(x => x >= 0)); }

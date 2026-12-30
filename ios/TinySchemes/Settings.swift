@@ -26,7 +26,7 @@ struct SettingsView: View {
                 }
                 Section {
                     if shelf.now?.canMail == true || shelf.now?.email.isEmpty == false {
-                        Button { shelf.page("account") } label: { row(tr(shelf.now?.email.isEmpty == false ? "Your account" : "Keep your wins on another phone"), "envelope.fill") }
+                        Button { shelf.page("account") } label: { row(tr(shelf.now?.email.isEmpty == false ? "Your account" : "Keep your wins on another phone"), "envelope.fill") }.accessibilityIdentifier("account")
                     }
                     Button(role: .destructive) { sure = true } label: { Label(tr("Delete everything about me"), systemImage: "trash.fill").foregroundStyle(Color.pink) }.accessibilityIdentifier("delete")
                 } footer: { Text(tr("You never need an account to play.")) }

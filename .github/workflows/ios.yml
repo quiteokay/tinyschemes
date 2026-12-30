@@ -13,6 +13,11 @@ jobs:
   app:
     runs-on: macos-26
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        # the two sizes the App Store wants pictures of
+        phone: [iPhone 17 Pro, iPhone 17 Pro Max]
     steps:
       - uses: actions/checkout@v4
       - name: Are the games and the texts in the app up to date?
@@ -27,7 +32,7 @@ jobs:
           set -o pipefail
           cd ios
           xcodebuild -version
-          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log | grep -E 'error:|warning:|BUILD|TEST BUILD' || true
+          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination 'platform=iOS Simulator,name=${{ matrix.phone }}' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log | grep -E 'error:|warning:|BUILD|TEST BUILD' || true
           test "${PIPESTATUS[0]}" = 0
       - name: What went wrong while building
         if: failure()
@@ -37,7 +42,7 @@ jobs:
         run: |
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 &
           cd ios
-          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/dd -resultBundlePath /tmp/app.xcresult CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1 || bad=1
+          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination 'platform=iOS Simulator,name=${{ matrix.phone }}' -derivedDataPath /tmp/dd -resultBundlePath /tmp/app.xcresult CODE_SIGNING_ALLOWED=NO > /tmp/test.log 2>&1 || bad=1
           grep -E "error:|Test Case.*(passed|failed)|TinySchemes page:|TinySchemes:" /tmp/test.log | sort -u | head -60
           grep -E "error:" /tmp/test.log | sort -u | head -20 | sed -E "s#$GITHUB_WORKSPACE/##" | sed 's/^/::error::/'
           test -z "$bad"
@@ -49,7 +54,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pictures
+          name: pictures ${{ matrix.phone }}
           path: |
             /tmp/pics
             /tmp/test.log
