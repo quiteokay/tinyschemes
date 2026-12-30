@@ -56,8 +56,8 @@ const saysTap = (S, p, i, api) => { // -> true when the turn is over
 // and says when it flaps and when it crashes; the table passes the flaps on, keeps the scores and flies the computers' doom.
 // The course and the physics are also in party/flap.js (FL): a test compares the two
 export const FL = { BX: 100, R: 11, V: 150, X0: 420, SP: 210, PW: 62, GROUND: 540, STALE: 3000, MAXT: 9e5 };
-export const flapPassed = (D, t) => Math.max(0, Math.floor((FL.V * Math.max(0, t - D.t0) / 1000 + FL.BX - FL.R - FL.X0 - FL.PW) / FL.SP) + 1); // pipes behind the bird at moment t
-const flapDoom = lv => Math.round(rnd(...[[2, 8], [6, 18], [15, 45]][lv])); // the pipe a computer will hit
+export const flapPassed = (D, t) => Math.max(0, Math.floor((FL.V * Math.max(0, t - D.t0) / 1000 + FL.BX - FL.R - FL.X0 - FL.PW) / FL.SP) + 1); // gates behind the bird at moment t
+const flapDoom = lv => Math.round(rnd(...[[2, 8], [6, 18], [15, 45]][lv])); // the gate a computer will hit
 const flapEnd = (S, now) => { // when nobody is flying any more. If only computers are, they fly on until everybody who watches has seen enough
   if (S.P.some(p => p.in && human(p))) return false; const on = S.P.filter(p => p.on && human(p));
   if (S.P.some(p => p.in) && on.length && !on.every(p => (S.D.skip || []).includes(p.k))) return false;
@@ -120,7 +120,7 @@ export const GAMES = {
         if (!num(m.t, Math.max(D.t0 - 50, now - 3000), now + 1500) || !num(m.y, -300, 800)) return; const was = D.F[p.k]; if (was && m.t < was[0]) return;
         D.F[p.k] = [Math.round(m.t), Math.round(m.y * 10) / 10]; api.tell({ op: 'f', k: p.k, t: D.F[p.k][0], y: D.F[p.k][1] }, true); return;
       }
-      if (m.op === 'dead') { // crashed at moment t with s pipes behind it. Not more than the clock allows
+      if (m.op === 'dead') { // crashed at moment t with s gates behind it. Not more than the clock allows
         const t = num(m.t, D.t0, now + 1500) ? Math.min(m.t, now) : now, s = Number.isInteger(m.s) ? Math.max(0, Math.min(m.s, flapPassed(D, t + 400))) : flapPassed(D, t);
         flapOut(S, p, t, s); if (!flapEnd(S, now)) flapNext(S, now); return true;
       }
