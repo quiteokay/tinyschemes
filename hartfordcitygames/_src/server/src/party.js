@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { newBot, human, aim, slip, look, rnd } from './bots.js';
 import { cafe } from './spies.js';
+import { harbor } from './harbor.js';
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
 const MAX = 8, EMPTY = 6e5, DAY = 864e5, BURST = 220, num = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
@@ -71,7 +72,7 @@ const flapNext = (S, now) => { // the next moment the table has to look: a compu
 
 const wrote = (S, k) => Object.values(S.D.C || {}).some(c => c[1] === k); // has letters in the crossword: still theirs after they close it
 export const GAMES = {
-  cafe, // stay: a game that is under way waits for its players for 3 days
+  cafe, harbor, // stay: a game that is under way waits for its players for 3 days. max: seats, if fewer than 8. pending: a computer has to do something
   xw: { // anyone can come and go; the puzzle stays for a month
     keep: true,
     start(S, o) { if (!/^[a-z0-9]{2,40}$/.test(o)) return false; S.D = { id: o, C: {}, pct: 0, solved: 0 }; for (const p of S.P) p.in = true; S.phase = 'play'; S.due = Date.now() + 30 * DAY; },
@@ -175,7 +176,7 @@ export class Party extends DurableObject {
     if (!this.S && (u.searchParams.get('new') !== '1' || !Object.hasOwn(GAMES, g))) return no(4004, 'gone');
     if (!this.S) this.S = { code, g, phase: 'lobby', due: Date.now() + EMPTY, P: [], D: {}, win: '' };
     const S = this.S; let p = S.P.find(x => x.k === k);
-    if (!p) { if (S.P.length >= MAX) { const i = S.phase !== 'lobby' ? S.P.findIndex(x => x.left) : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', c: this.free(), on: false, in: false, w: 0, hp: 0 }); }
+    if (!p) { if (S.P.length >= (S.phase === 'lobby' && GAMES[S.g].max || MAX)) { const i = S.phase !== 'lobby' ? S.P.findIndex(x => x.left) : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', c: this.free(), on: false, in: false, w: 0, hp: 0 }); }
     for (const ws of this.ctx.getWebSockets(k)) { ws.serializeAttachment(null); ws.close(4001, 'elsewhere'); }
     this.ctx.acceptWebSocket(server, [k]); server.serializeAttachment({ k }); this.save(); return res();
   }
@@ -185,7 +186,7 @@ export class Party extends DurableObject {
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const S = this.S; if (!m || !S) return; const p = S.P.find(x => x.k === a.k), G = GAMES[S.g]; if (!p) return;
     if (m.op === 'time') return ws.send(JSON.stringify({ op: 'time', c: m.c, now }));
     if (m.op === 'hi') { p.on = true; p.left = false; p.name = clean(m.n, 12) || p.name; p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; if (G.keep && S.phase === 'play') p.in = true; return this.push(); }
-    if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby' || !G.bots) return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < MAX && newBot(S.P, m.lv); if (b) S.P.push({ ...b, c: this.free(), hp: 0 }); } return this.push(); }
+    if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby' || !G.bots) return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < (G.max || MAX) && newBot(S.P, m.lv); if (b) S.P.push({ ...b, c: this.free(), hp: 0 }); } return this.push(); }
     if (m.op === 'color') { if (Number.isInteger(m.c) && m.c >= 0 && m.c < 10 && !S.P.some(x => x !== p && x.c === m.c)) p.c = m.c; return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
     if (m.op === 'start') { if (S.phase !== 'lobby') return; S.P = S.P.filter(x => x.on); S.D = {}; S.win = ''; if (G.start(S, String(m.o || '')) === false) return; return this.push(); }
@@ -207,7 +208,7 @@ export class Party extends DurableObject {
   async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
   async alarm() {
     const S = this.S; if (!S) return; if (Date.now() < S.due - 20) return this.ctx.storage.setAlarm(S.due); const G = GAMES[S.g];
-    if (S.phase === 'play' && !G.keep && !G.stay) { if (S.D.ask) best(S); else if (G.due(S, this.api()) === false) return; return this.push(); }
+    if (S.phase === 'play' && !G.keep && (!G.stay || G.pending && G.pending(S))) { if (S.D.ask) best(S); else if (G.due(S, this.api()) === false) return; return this.push(); }
     if (S.P.some(p => p.on && human(p))) { S.due = Date.now() + (S.phase === 'play' ? (G.keep ? 30 : 3) * DAY : EMPTY); return this.save(); }
     S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll();
   }

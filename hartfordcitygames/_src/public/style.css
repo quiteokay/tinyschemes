@@ -35,3 +35,5 @@
 }
 @media(hover:hover){.tiny .tile:hover{transform:translateY(-3px);box-shadow:0 7px 0 #eadcbf}.tiny .tile:active{transform:translateY(3px)}}
 .tiny button:focus-visible{outline:3px solid #1c63c7;outline-offset:2px}
+.tiny .tile.beta.wd{padding:8px}
+@media(min-width:1010px){.tiny .tile.beta.wd{padding:9px}.tiny .tile.beta.wd img{width:86px}.tiny .tile.beta.wd b{font-size:calc(23px*var(--f))}.tiny #home .scroll{--gw:clamp(520px,calc((100vh - 250px)*.79),720px)}}

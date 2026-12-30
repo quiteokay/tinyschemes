@@ -40,6 +40,7 @@ h=sub('<button class="btn sec" id="instb" data-a="inst">Add to my Home Screen</b
 h=sub('__GEAR__</button><h1 style="font-size:44px" id="lname"></h1>','__GEAR__</button><img id="lant" alt=""><h1 id="lname"></h1>')
 # all games in one grid
 m=re.search(r'<div class="tiles">(.*?)</div><div id="betat" class="hid"><h2>Beta games</h2><div>',h); h=h.replace(m.group(0),'<div id="betat"><h2>Pick a game</h2><p class="sub">Play on your own, or with people anywhere.</p><div>'+m.group(1).replace('class="tile"','class="tile beta"'))
+w=re.search(r'<button class="tile beta wd".*?</button>',h).group(0); h=h.replace(w,'').replace('people anywhere.</p><div>','people anywhere.</p><div>'+w)
 h=sub('https://tinyschemes.com/hartfordcitygames/img/preview.jpg','https://tinyschemes.com/app/preview.jpg?v='+PV)
 h=sub('<meta property="og:type" content="website">','<meta property="og:type" content="website"><meta property="og:url" content="https://tinyschemes.com/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">')
 h=sub('class="av" alt="" src="/hartfordcitygames/img/av-gma.webp','class="av" alt="" src="/hartfordcitygames/img/av-tiny.webp'); h=sub('/hartfordcitygames/img/av-gpa.webp','/hartfordcitygames/img/av-schemer.webp'); h=sub('+ Grandma<','+ Tiny<'); h=sub('+ Grandpa<','+ Schemer<')
