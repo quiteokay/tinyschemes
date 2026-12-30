@@ -56,8 +56,38 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 #lives svg { width: 20px; height: 22px; margin-right: 3px; vertical-align: -4px; }
 #lives svg.gone { opacity: .25; }
 </style>
+<style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
+html:root{--bg:#17707a}
+.btn,.over .btn{display:block;width:100%;min-width:0;min-height:56px;padding:6px 14px;border:0;border-radius:18px;background:#d62e67;color:#fff;font:800 19px/1.2 Nun,system-ui,sans-serif;box-shadow:0 4px 0 #a3204c;margin-top:12px;cursor:pointer}
+.btn:active,.over .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3204c}
+.btn.sec,.over .btn.ghost{background:#fff;color:#27343b;border:2px solid #eadcbf;box-shadow:0 4px 0 #eadcbf}
+.btn.pl,.over .btn.ghost[data-r=quit],#closeg.btn.ghost{background:none;border:0;box-shadow:none;color:#5b6a71;min-height:46px;margin-top:6px;font-size:17px}
+.btn:disabled,#rc .btn[disabled]{background:#e6dcc6;color:#756b57;box-shadow:none}
+.over>div>br{display:none}.over .btn.hidden{display:none!important}
+.card,.over>div{background:#fff;color:#27343b;border-radius:24px;box-shadow:0 4px 0 #eadcbf;padding:18px;width:100%;max-width:440px}
+#panel,.over{background:rgba(11,52,58,.72)}
+.over p{color:#5b6a71;opacity:1}
+/* the waiting room */
+#panel.room,.over.room,.intro #over{position:fixed;inset:0;max-width:none;border-radius:0;background:#fbf1dd;z-index:20;padding:14px 16px 24px;overflow-y:auto;place-items:safe center}
+.room>div,.intro #over>div{background:none;box-shadow:none;padding:0;width:100%;max-width:440px!important;color:#27343b;text-align:center}
+.room h2,.intro #over h2,.intro #over .hd{font:800 36px/1.1 Baloo,Nun,sans-serif;margin:0 0 6px}.room>div>p{color:#5b6a71;font-weight:700;margin:0 8px 14px;opacity:1}
+.ant{display:block;width:112px;height:112px;margin:-8px auto 0}.duo{position:relative;width:max-content;margin:0 auto 6px}.duo .win{display:block;margin:0}.chant{position:absolute;width:70px;height:70px;inset-inline-end:-46px;bottom:-9px}
+.room .pick button{border-color:#eadcbf;box-shadow:none}.room .pick .on{border-color:#d62e67}.room .tabs{background:#fbf1dd}
+.room .cpu button,.over .cpu button{background:#fbf1dd;color:#27343b;box-shadow:0 2px 0 #eadcbf}
+.ppl small,.over .ppl small{opacity:1;color:#5b6a71}.ppl i{background:#27343b!important;color:#fff!important}.ppl .ed{font-size:13px;font-style:normal}.ppl .add{border-color:#d9c9a4}
+.code{color:#c0245a}.over .rk div{border-color:#eadcbf}
+#skip{color:#27343b}#rh .me{background:rgba(255,201,60,.45)}
+.timebar i{background:#ffc93c}
+button:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}.room button:focus-visible{outline-color:#1c63c7}
+@media(min-width:700px){.ant{width:136px;height:136px}}
+.ppl div,.ppl button{overflow:visible}.ppl .ed{line-height:21px}
+#rc.room{position:fixed;inset:0;max-width:none;background:#fbf1dd;padding:14px 16px 24px}#rc.room>div{max-width:440px}
+#rc.over:not(.room){background:none}#rc:not(.room)>div{max-width:380px}
+.over .card>br{display:none}.room p,.over p{text-wrap:balance}
+#race.hidden~#play.btn.ghost{background:#d62e67;color:#fff;border:0;box-shadow:0 4px 0 #a3204c}
+</style>
 </head>
-<body>
+<body class="tiny">
 <div class="wrap">
   <div class="topline"><a href="/" id="back" class="ib" aria-label="Close">✕</a><h1>Tram Dash<svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="15" rx="5" fill="#c8102e"/><rect x="1" y="3" width="32" height="7" rx="5" fill="#f3e7c9"/><rect x="5" y="5" width="6" height="4" fill="#28343c"/><rect x="14" y="5" width="6" height="4" fill="#28343c"/><rect x="23" y="5" width="6" height="4" fill="#28343c"/><circle cx="8" cy="19.5" r="2" fill="#222"/><circle cx="26" cy="19.5" r="2" fill="#222"/></svg></h1><span class="rt"><button class="ib" id="pause" type="button" aria-label="Pause"></button><button class="ib" id="snd" type="button" aria-label="Sound"></button></span></div>
   <div class="hud" id="hud"><span id="lives"></span><span>Level <span id="lvl">1</span> · <span id="stalls">0</span>/5 stalls</span><span>Score <span id="score">0</span></span></div>
@@ -255,7 +285,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function laneAt(row) { for (var i = 0; i < LANES.length; i++) if (LANES[i].row === row) return LANES[i]; return null; }
 
   function resetPlayer() { var x0 = RC ? column(RC.k) : 4; p = { x: x0, row: START, hop: 0, fromX: x0, fromRow: START, face: "up" }; maxRow = START; timeLeft = TIME; }
-  function newGame() { sfx("start"); bonus = null; bonusWait = 6; pauseIcon(); level = 1; speedMul = 1; score = 0; lives = 3; filled = {}; t = 0; resetPlayer(); state = "play"; $("over").classList.add("hidden"); hud(); }
+  function newGame() { document.body.classList.remove("intro"); sfx("start"); bonus = null; bonusWait = 6; pauseIcon(); level = 1; speedMul = 1; score = 0; lives = 3; filled = {}; t = 0; resetPlayer(); state = "play"; $("over").classList.add("hidden"); hud(); }
   var CUP = '<svg viewBox="0 0 20 22"><path d="M3 5h11v11a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#f6efe2"/><rect x="3" y="9" width="11" height="3" fill="#c8102e"/><path d="M14 8h2.5a2.5 2.5 0 0 1 0 5H14" fill="none" stroke="#f6efe2" stroke-width="2"/><ellipse cx="8.5" cy="5" rx="5.5" ry="1.6" fill="#7a1a24"/><path d="M6 3c0-1.5 1.5-1.5 1.5-3M10 3c0-1.5 1.5-1.5 1.5-3" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/></svg>';
   function hud() { var h = ""; for (var k = 0; k < 3; k++) h += CUP.replace("<svg", k < lives ? "<svg" : '<svg class="gone"'); $("lives").innerHTML = h; $("lvl").textContent = level; $("stalls").textContent = filled ? Object.keys(filled).length : 0; $("score").textContent = score; }
 
@@ -670,7 +700,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
 
   function enter(room) {
     RC = { k: TRAM.k, room: room || code4(), fresh: !room, S: null, off: Date.now() - performance.now(), rtt: 1e9, O: {}, ws: null, wait: 500, tries: 0 };
-    state = "lobby"; filled = {}; bonus = null; level = 1; speedMul = 1; $("over").classList.add("hidden"); $("hud").classList.add("hidden"); $("rh").classList.remove("hidden"); $("pause").classList.add("hidden"); $("hint").style.visibility = "hidden"; panel(); resize(); connect();
+    document.body.classList.remove("intro"); state = "lobby"; filled = {}; bonus = null; level = 1; speedMul = 1; $("over").classList.add("hidden"); $("hud").classList.add("hidden"); $("rh").classList.remove("hidden"); $("pause").classList.add("hidden"); $("hint").style.visibility = "hidden"; panel(); resize(); connect();
   }
   function quit(quiet) { // back to the menu
     if (!RC) return; var r = RC; clearTimeout(r.timer); if (r.ws) { r.ws.onclose = r.ws.onmessage = null; try { if (r.ws.readyState === 1) r.ws.send('{"op":"leave"}'); else r.ws.close(); } catch (e) {} }
@@ -735,6 +765,8 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   }
 
   // the panel over the board: waiting for players, the end of a level, the winner
+  var ROOM = window.TINY, ANT = "<img class='ant' alt='' src='/app/ants/tram.svg'>"; // the public app: a cream waiting room with Tiny as the conductor
+  if (ROOM) { document.body.classList.add("intro"); $("over").firstElementChild.insertAdjacentHTML("afterbegin", ANT); $("closeg").classList.remove("hidden"); addEventListener("message", function (e) { if (e.origin === location.origin && e.data === "me" && RC) say({ op: "hi", n: TRAM.name, a: TRAM.a }); }); }
   function panel() {
     var r = RC, S = r.S, h = "", e = $("rc"), P = S ? S.P : [], hr = $("rh"), racing = S && S.phase !== "lobby", left = P.filter(function (x) { return x.in; }), few = racing && S.phase === "run" && left.length > 1 && !left.some(function (x) { return !x.bot; }), skipped = S && (S.skip || []).indexOf(r.k) >= 0; $("skip").classList.toggle("hidden", !few); $("skip").disabled = skipped; $("skip").textContent = skipped ? "Waiting for the others" : "Skip to the end";
     var chips = racing ? P.filter(function (x) { return x.in || x.out; }) : []; hr.className = chips.length > 5 ? "many" : ""; hr.innerHTML = chips.map(function (x) { return '<span class="' + (x.k === r.k ? "me " : "") + (x.in ? "" : "out") + '" style="--c:' + colorOf(x.k) + '" title="' + esc(x.name) + '">' + img(x) + count(x.k) + "</span>"; }).join("");
@@ -743,22 +775,22 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     else if (!S || r.down) { if (S && S.phase === "run") { msg("Reconnecting…"); return e.classList.add("hidden"); } h = "<h2>Connecting…</h2>" + (r.tries > 3 ? "<p>Can’t reach the race right now. Trying again.</p>" : "") + "<button class='btn ghost' data-r='quit'>Back</button>"; }
     else if (S.phase === "lobby") {
       var on = P.filter(function (x) { return x.on; }), slots = ""; for (var i = P.length; i < (P.length > 4 ? 8 : 4); i++) slots += '<div><div class="add"></div></div>';
-      h = '<h2>Race to the market</h2><p style="font-size:14px">There are 5 squares between the stalls, and each can be taken once. After every level, whoever has the fewest is out. With two players, it’s best of three.</p><div class="ppl">' + P.map(function (x) { return x.bot ? '<button data-r="unbot" data-k="' + x.k + '" aria-label="Remove ' + esc(x.name) + '" style="--c:' + colorOf(x.k) + '"><i>✕</i>' + img(x) + esc(x.name) + "<small>" + LV[x.bot - 1] + "</small></button>" : '<div class="' + (x.on ? "" : "off") + '" style="--c:' + colorOf(x.k) + '">' + img(x) + esc(x.k === r.k ? "You" : x.name) + "</div>"; }).join("") + slots + "</div>" +
+      h = '<h2>Race to the market</h2><p style="font-size:14px">There are 5 squares between the stalls, and each can be taken once. After every level, whoever has the fewest is out. With two players, it’s best of three.</p><div class="ppl">' + P.map(function (x) { return x.bot ? '<button data-r="unbot" data-k="' + x.k + '" aria-label="Remove ' + esc(x.name) + '" style="--c:' + colorOf(x.k) + '"><i>✕</i>' + img(x) + esc(x.name) + "<small>" + LV[x.bot - 1] + "</small></button>" : '<div class="' + (x.on ? "" : "off") + '" style="--c:' + colorOf(x.k) + '">' + (ROOM && x.k === r.k ? '<button data-r="me" aria-label="Your player" style="--c:' + colorOf(x.k) + '"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + img(x) + esc(x.name) + "<small>You</small></button>" : img(x) + esc(x.k === r.k ? "You" : x.name)) + "</div>"; }).join("") + slots + "</div>" +
         (P.length < 8 ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + "</button>"; }).join("") + "</div>" : "") +
         '<p style="font-size:14px">Race code <span class="code">' + r.room + "</span></p><button class='btn' data-r='start'" + (on.length < 2 ? " disabled>Add someone to race" : ">Start the race") + "</button><br><button class='btn ghost' data-r='invite'>Send an invite</button><br><button class='btn ghost' data-r='quit' style='border:0;margin-top:4px'>Back</button>";
     } else if (S.phase === "gap" || S.phase === "done") {
       var out = S.res ? S.res.out : [], done = S.phase === "done", who = P.filter(function (x) { return x.in || x.out; }).sort(function (a, b) { return (b.k === S.win) - (a.k === S.win) || (b.in ? 99 : b.out) - (a.in ? 99 : a.out) || count(b.k) - count(a.k) || b.w - a.w; }), w = done && S.win ? of(S.win) : null;
-      h = done ? (w ? img(w, "win") + "<h2>" + (S.win === r.k ? "You win!" : esc(w.name) + " wins!") + "</h2>" : "<h2>Nobody won this time</h2>") : "<h2>" + (out.indexOf(r.k) >= 0 ? "You’re out!" : S.res && S.res.won ? (S.res.won === r.k ? "You win this one!" : esc(nameOf(S.res.won)) + " wins this one!") : !out.length ? "It’s a tie!" : esc(list(out.map(nameOf))) + (out.length > 1 ? " are out" : " is out")) + "</h2>" + (out.length ? "" : S.duo ? "<p>" + who.map(function (x) { return "<span>" + esc(x.k === r.k ? "You" : x.name) + "</span> " + (x.lw || 0); }).join(" · ") + "<br>First to 2 wins.</p>" : "<p>Everyone goes on.</p>");
+      h = done ? (w ? (ROOM ? '<div class="duo">' + img(w, "win") + ANT.replace("'ant'", "'chant'") + "</div>" : img(w, "win")) + "<h2>" + (S.win === r.k ? "You win!" : esc(w.name) + " wins!") + "</h2>" : "<h2>Nobody won this time</h2>") : "<h2>" + (out.indexOf(r.k) >= 0 ? "You’re out!" : S.res && S.res.won ? (S.res.won === r.k ? "You win this one!" : esc(nameOf(S.res.won)) + " wins this one!") : !out.length ? "It’s a tie!" : esc(list(out.map(nameOf))) + (out.length > 1 ? " are out" : " is out")) + "</h2>" + (out.length ? "" : S.duo ? "<p>" + who.map(function (x) { return "<span>" + esc(x.k === r.k ? "You" : x.name) + "</span> " + (x.lw || 0); }).join(" · ") + "<br>First to 2 wins.</p>" : "<p>Everyone goes on.</p>");
       h += '<div class="rk">' + who.map(function (x, i) { return '<div class="' + (x.in || x.k === S.win ? "" : "out") + '">' + (done ? "<span>" + (i + 1) + ".</span>" : "") + img(x) + "<span>" + esc(x.k === r.k ? "You" : x.name) + "</span><b>" + (done ? x.w + (x.w === 1 ? " square" : " squares") : count(x.k)) + "</b></div>"; }).join("") + "</div>";
       h += done ? "<button class='btn' data-r='again'>Race again</button><br><button class='btn ghost' data-r='quit'>Back</button>" : (S.ask ? "<p>Only computers are left. Keep watching to see who wins, or skip to the end. Then whoever is doing best wins.</p><button class='btn' data-r='watch'>Keep watching</button><br><button class='btn ghost' data-r='skip'" + (skipped ? " disabled>Waiting for the others" : ">Skip to the end") + "</button>" : "<p>Next: " + THEMES[S.lv % THEMES.length].city + ", a little faster" + (mine() ? "" : ". You can watch") + "</p>");
     }
-    if (!h) { e.classList.add("hidden"); if (!mine() && S.phase === "run") msg("You’re watching"); return; } e.innerHTML = "<div>" + h + "</div>"; e.classList.remove("hidden");
+    if (!h) { e.classList.add("hidden"); if (!mine() && S.phase === "run") msg("You’re watching"); return; } e.innerHTML = ROOM && (!S || r.end || S.phase === "lobby") ? (e.classList.add("room"), "<div>" + ANT + h.replace(/^(<h2>[^]*?<\/h2>(?:<p[^>]*>[^]*?<\/p>)?)/, "$1<div class='card'>") + "</div></div>") : (e.classList.remove("room"), "<div>" + h + "</div>"); e.classList.remove("hidden");
   }
   $("skip").onclick = function () { say({ op: "skip" }); };
   $("rc").onclick = function (e) {
     var b = e.target.closest("[data-r]"); if (!b || b.disabled) return; var a = b.dataset.r;
-    if (a === "quit") quit(); else if (a === "start" || a === "again") say({ op: a }); else if (a === "watch" || a === "skip") say({ op: a }); else if (a === "bot") say({ op: "bot", lv: +b.dataset.i }); else if (a === "unbot") say({ op: "unbot", k: b.dataset.k });
-    else if (a === "invite") { var x = TX("Come play Tram Dash with me! Already have Tiny Schemes on your Home Screen? Open it, tap “Join with a code” and enter " + RC.room + ".") + "\n\n" + TX("Don’t have the web app yet? Play here:") + "\n\nhttps://tinyschemes.com/?t=" + RC.room; if (navigator.share) navigator.share({ text: x }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(x).then(function () { b.textContent = "Copied! ✓"; }); }
+    if (a === "me") parent.postMessage("player", location.origin); else if (a === "quit") quit(); else if (a === "start" || a === "again") say({ op: a }); else if (a === "watch" || a === "skip") say({ op: a }); else if (a === "bot") say({ op: "bot", lv: +b.dataset.i }); else if (a === "unbot") say({ op: "unbot", k: b.dataset.k });
+    else if (a === "invite") { var x = TX("Come play Tram Dash with me! Already have TinySchemes on your Home Screen? Open it, tap “Join with a code” and enter " + RC.room + ".") + "\n\n" + TX("Don’t have the web app yet? Play here:") + "\n\nhttps://tinyschemes.com/?t=" + RC.room; if (navigator.share) navigator.share({ text: x }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(x).then(function () { b.textContent = "Copied! ✓"; }); }
   };
   if (canRace) { $("race").classList.remove("hidden"); $("play").textContent = "Play solo"; $("play").classList.add("ghost"); $("race").onclick = function () { enter(); }; }
 
