@@ -531,7 +531,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     }
   }
   var face = TRAM ? pics(TRAM.a) : new Image();
-  function url(a) { return "/hartfordcitygames/img/av-" + (/^[a-z]{1,12}$/.test(a) ? a : "dog") + ".webp" + (TRAM ? "?v=" + TRAM.v : ""); }
+  function url(a) { if (window.TINY) a = { mom: "rabbit", anthony: "bear", heidi: "fox", satia: "cat", ayman: "owl", lena: "raccoon", kim: "moose", gma: "tiny", gpa: "schemer" }[a] || a; return "/hartfordcitygames/img/av-" + (/^[a-z]{1,12}$/.test(a) ? a : "dog") + ".webp" + (TRAM ? "?v=" + TRAM.v : ""); }
   function pics(a) { pics.c = pics.c || {}; if (!pics.c[a]) { pics.c[a] = new Image(); pics.c[a].src = url(a); } return pics.c[a]; }
   function round(im, x, y, r, ring) { ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (!im.complete || !im.naturalWidth) return; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 2.5, 0, 7); ctx.clip(); ctx.drawImage(im, x - r, y - r, r * 2, r * 2); ctx.restore(); }
   function drawPlayer() {
@@ -693,7 +693,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     var r = RC, S = r.S;
     if (m.op === "time") { var now = performance.now(), d = now - m.c; if (d < r.rtt + 5) { r.rtt = d; r.off = m.now + d / 2 - now; } return; }
     if (m.op === "s") {
-      r.down = false; r.tries = 0; r.wait = 500; r.fresh = false; if (r.rtt > 1e8) r.off = m.now - performance.now(); r.S = m.S; level = Math.max(1, m.S.lv); speedMul = 1 + (Math.min(level, 8) - 1) * .18; filled = {}; for (var s in m.S.sq) filled[SLOTS[s]] = m.S.sq[s];
+      r.down = false; r.tries = 0; r.wait = 500; r.fresh = false; if (r.rtt > 1e8) r.off = m.now - performance.now(); r.S = m.S; if (window.TINY) r.S.P.forEach(function (p) { if (p.bot && p.a === "gma") p.name = "Tiny"; if (p.bot && p.a === "gpa") p.name = "Schemer"; }); level = Math.max(1, m.S.lv); speedMul = 1 + (Math.min(level, 8) - 1) * .18; filled = {}; for (var s in m.S.sq) filled[SLOTS[s]] = m.S.sq[s];
       if (m.S.phase === "run") { if (!S || S.phase !== "run" || S.lv !== m.S.lv) begin(); }
       else { if (S && S.phase === "run") sfx(m.S.phase === "done" && m.S.win === r.k ? "level" : m.S.res && m.S.res.out.indexOf(r.k) >= 0 ? "over" : "goal"); state = m.S.phase; $("big").innerHTML = ""; }
       return panel();
