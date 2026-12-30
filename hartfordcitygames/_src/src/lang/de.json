@@ -1144,5 +1144,22 @@
 "Give up on this one? You’ll see the word, with no points.": "Bei diesem aufgeben? Du siehst das Wort, bekommst aber keine Punkte.",
 "Everybody gets <b>three secret words</b> and picks one to draw. You all draw at the same time, then guess each other’s drawings.": "Alle bekommen <b>drei geheime Wörter</b> und suchen sich eins zum Malen aus. Ihr malt alle gleichzeitig und ratet dann die Bilder der anderen.",
 "Type what you think it is. You get <b>three guesses</b> for each drawing: right the first time is 3 points, then 2, then 1. The artist gets 1 point for everyone who gets it.": "Tipp ein, was du glaubst, dass es ist. Du hast <b>drei Versuche</b> pro Bild: gleich beim ersten Mal richtig gibt 3 Punkte, dann 2, dann 1. Wer gemalt hat, bekommt 1 Punkt für alle, die es erraten.",
-"No hurry: play together right now, or draw today and guess tomorrow. The next round starts when everyone is done.": "Keine Eile: Spielt jetzt zusammen, oder malt heute und ratet morgen. Die nächste Runde beginnt, wenn alle fertig sind."
+"No hurry: play together right now, or draw today and guess tomorrow. The next round starts when everyone is done.": "Keine Eile: Spielt jetzt zusammen, oder malt heute und ratet morgen. Die nächste Runde beginnt, wenn alle fertig sind.",
+"Double Solitaire": "Doppel-Solitär",
+"Race on shared piles": "Wettlauf auf gemeinsamen Stapeln",
+"Classic solitaire with everyone at once. You each have your own cards and seven piles. The piles in the middle are shared: build them up from Ace to King in one suit. Most cards in the middle wins.": "Klassisches Solitär, mit allen gleichzeitig. Jeder hat eigene Karten und sieben Stapel. Die Stapel in der Mitte gehören allen: Baut sie vom Ass bis zum König in einer Farbe auf. Wer die meisten Karten in der Mitte hat, gewinnt.",
+"Tap a card to play it, or drag it.": "Tippe auf eine Karte, um sie zu spielen, oder zieh sie.",
+"You’re done. The others are still playing.": "Du bist fertig. Die anderen spielen noch.",
+"No moves left for you right now.": "Gerade kannst du nichts mehr legen.",
+"Your piles go down in alternating colors. Kings go in empty spaces.": "Auf deinen Stapeln geht es abwärts, abwechselnd rot und schwarz. Könige kommen in leere Plätze.",
+"Most cards in the middle wins.": "Die meisten Karten in der Mitte gewinnen.",
+"Stop playing? Your cards stay where they are.": "Aufhören? Deine Karten bleiben, wo sie sind.",
+"Shared piles": "Gemeinsame Stapel",
+"Your stock": "Dein Talon",
+"I’m done": "Ich bin fertig",
+"Someone got there first!": "Da war jemand schneller!",
+"That doesn’t fit there.": "Das passt da nicht hin.",
+"{n} got all 52 cards up!": "{n} hat alle 52 Karten in die Mitte gebracht!",
+"Time’s up.": "Die Zeit ist um.",
+"Nobody could move any more.": "Niemand konnte mehr etwas legen."
 }

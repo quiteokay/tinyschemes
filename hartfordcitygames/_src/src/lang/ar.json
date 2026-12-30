@@ -1144,5 +1144,22 @@
 "Give up on this one? You’ll see the word, with no points.": "بتستسلم بهي؟ رح تشوف الكلمة بس بلا نقاط.",
 "Everybody gets <b>three secret words</b> and picks one to draw. You all draw at the same time, then guess each other’s drawings.": "كل واحد بياخد <b>تلت كلمات سرية</b> وبيختار وحدة يرسمها. كلكن بترسموا بنفس الوقت، وبعدين بتحزروا رسمات بعض.",
 "Type what you think it is. You get <b>three guesses</b> for each drawing: right the first time is 3 points, then 2, then 1. The artist gets 1 point for everyone who gets it.": "اكتب شو مفكر إنها. عندك <b>تلت محاولات</b> لكل رسمة: إذا حزرت من أول مرة بتاخد 3 نقاط، بعدين 2، بعدين 1. واللي رسم بياخد نقطة عن كل واحد بيحزرها.",
-"No hurry: play together right now, or draw today and guess tomorrow. The next round starts when everyone is done.": "ما في عجلة: العبوا سوا هلّق، أو ارسموا اليوم وحزروا بكرا. الجولة الجاية بتبلش لما الكل يخلّص."
+"No hurry: play together right now, or draw today and guess tomorrow. The next round starts when everyone is done.": "ما في عجلة: العبوا سوا هلّق، أو ارسموا اليوم وحزروا بكرا. الجولة الجاية بتبلش لما الكل يخلّص.",
+"Double Solitaire": "سوليتير مزدوج",
+"Race on shared piles": "سباق عالكومات المشتركة",
+"Classic solitaire with everyone at once. You each have your own cards and seven piles. The piles in the middle are shared: build them up from Ace to King in one suit. Most cards in the middle wins.": "سوليتير عادي، بس الكل بيلعب سوا. كل واحد إلو ورقه وسبع كومات. الكومات اللي بالنص مشتركة: رتّبوها من الآس للشايب بنفس النوع. اللي بيحط أكتر ورق بالنص بيربح.",
+"Tap a card to play it, or drag it.": "اضغط على ورقة لتلعبها، أو اسحبها.",
+"You’re done. The others are still playing.": "خلصت. الباقيين لسا عم يلعبوا.",
+"No moves left for you right now.": "هلق ما ضل عندك ولا حركة.",
+"Your piles go down in alternating colors. Kings go in empty spaces.": "كوماتك بتنزل وبتبدّل الألوان. الشايب بيروح عالمحل الفاضي.",
+"Most cards in the middle wins.": "اللي إلو أكتر ورق بالنص بيربح.",
+"Stop playing? Your cards stay where they are.": "بدك توقف لعب؟ ورقك بيضل مطرحه.",
+"Shared piles": "الكومات المشتركة",
+"Your stock": "ورقك المقلوب",
+"I’m done": "خلصت",
+"Someone got there first!": "حدا سبقك!",
+"That doesn’t fit there.": "هيدي ما بتركب هون.",
+"{n} got all 52 cards up!": "{n} حط كل الـ 52 ورقة!",
+"Time’s up.": "خلص الوقت.",
+"Nobody could move any more.": "ما حدا عاد فيه يتحرك."
 }

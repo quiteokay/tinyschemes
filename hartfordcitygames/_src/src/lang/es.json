@@ -1144,5 +1144,22 @@
 "Give up on this one? You’ll see the word, with no points.": "¿Te rindes con este? Verás la palabra, sin puntos.",
 "Everybody gets <b>three secret words</b> and picks one to draw. You all draw at the same time, then guess each other’s drawings.": "Cada uno recibe <b>tres palabras secretas</b> y elige una para dibujar. Todos dibujan a la vez y luego adivinan los dibujos de los demás.",
 "Type what you think it is. You get <b>three guesses</b> for each drawing: right the first time is 3 points, then 2, then 1. The artist gets 1 point for everyone who gets it.": "Escribe lo que crees que es. Tienes <b>tres intentos</b> por dibujo: acertar a la primera da 3 puntos, luego 2, luego 1. Quien dibujó gana 1 punto por cada persona que acierta.",
-"No hurry: play together right now, or draw today and guess tomorrow. The next round starts when everyone is done.": "Sin prisa: jueguen juntos ahora, o dibujen hoy y adivinen mañana. La siguiente ronda empieza cuando todos terminan."
+"No hurry: play together right now, or draw today and guess tomorrow. The next round starts when everyone is done.": "Sin prisa: jueguen juntos ahora, o dibujen hoy y adivinen mañana. La siguiente ronda empieza cuando todos terminan.",
+"Double Solitaire": "Solitario doble",
+"Race on shared piles": "Carrera en pilas compartidas",
+"Classic solitaire with everyone at once. You each have your own cards and seven piles. The piles in the middle are shared: build them up from Ace to King in one suit. Most cards in the middle wins.": "Solitario clásico, con todos a la vez. Cada uno tiene sus propias cartas y siete pilas. Las pilas del centro son de todos: súbanlas del As al Rey en un mismo palo. Gana quien ponga más cartas en el centro.",
+"Tap a card to play it, or drag it.": "Toca una carta para jugarla, o arrástrala.",
+"You’re done. The others are still playing.": "Ya terminaste. Los demás siguen jugando.",
+"No moves left for you right now.": "Ahora mismo no te quedan jugadas.",
+"Your piles go down in alternating colors. Kings go in empty spaces.": "Tus pilas bajan alternando colores. Los reyes van en los espacios vacíos.",
+"Most cards in the middle wins.": "Gana quien tenga más cartas en el centro.",
+"Stop playing? Your cards stay where they are.": "¿Dejar de jugar? Tus cartas se quedan donde están.",
+"Shared piles": "Pilas compartidas",
+"Your stock": "Tu mazo",
+"I’m done": "Ya terminé",
+"Someone got there first!": "¡Alguien llegó primero!",
+"That doesn’t fit there.": "Eso no va ahí.",
+"{n} got all 52 cards up!": "¡{n} subió las 52 cartas!",
+"Time’s up.": "Se acabó el tiempo.",
+"Nobody could move any more.": "Nadie podía mover más."
 }
