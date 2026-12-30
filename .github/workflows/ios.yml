@@ -35,7 +35,7 @@ jobs:
         run: |
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
           cd ios
-          try() { xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$1" -derivedDataPath /tmp/dd -resultBundlePath "/tmp/$1.xcresult" CODE_SIGNING_ALLOWED=NO "${@:2}" >> /tmp/test.log 2>&1; }
+          try() { xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$1" -derivedDataPath /tmp/dd -resultBundlePath "/tmp/$1.xcresult" -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 420 CODE_SIGNING_ALLOWED=NO "${@:2}" >> /tmp/test.log 2>&1; }
           try "iPhone 17 Pro" || bad=1
           xcrun simctl shutdown all
           try "iPhone 17 Pro Max" -only-testing:TinySchemesUITests/TinySchemesUITests/test1AloneWithoutInternet || bad=1
