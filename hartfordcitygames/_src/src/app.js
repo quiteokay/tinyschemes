@@ -1,7 +1,10 @@
 (function () {
   'use strict';
   var VERSION = '__VER__', ART = '__ART__', E = function (S) { return S && S.game === 'shanghai' ? Shanghai : Golf; }, G = Object.assign({}, Golf, { act: function (S, i, m) { return E(S).act(S, i, m); }, merge: function (A, B) { return E(A).merge(A, B); }, settle: function (S) { return E(S).settle(S); }, start: function (S) { return E(S).start(S); }, valid: function (S) { return !!S && (!S.game || S.game === 'shanghai') && E(S).valid(S); }, think: function (S, i) { return E(S).think(S, i); } }), $ = function (id) { return document.getElementById(id); };
-  var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena', kim: 'Kim' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'] };
+  var FAM = { mom: 'Mom', anthony: 'Anthony', heidi: 'Heidi', satia: 'Satia', ayman: 'Ayman', lena: 'Lena', kim: 'Kim' }, AI = { gma: ['Grandma', 'easy', 'Grandma'], gpa: ['Grandpa', 'hard', 'Grandpa'], tiny: ['Tiny', 'easy', 'Tiny'], schemer: ['Schemer', 'hard', 'Schemer'] };
+  // the public app at tinyschemes.com: the same games without the family. build.py makes it from this file, with public/texts.json and public/style.css
+  var PUB = !!window.TINY, FPET = { mom: 'rabbit', anthony: 'bear', heidi: 'fox', satia: 'cat', ayman: 'owl', lena: 'raccoon', kim: 'moose', gma: 'tiny', gpa: 'schemer' };
+  function betaOn() { return PUB || get('beta', false); }
   var CFG = { golf: { name: 'Golf', unit: 'Hole', n: 9, go: 'Tee off!', tut: 'tutDone' }, shanghai: { name: 'Shanghai', unit: 'Round', n: 7, go: 'Deal the cards', tut: 'tutDone.sh' } };
   function gid(S) { return S && S.game === 'shanghai' ? 'shanghai' : 'golf'; }
   function cfg(S) { return CFG[gid(S || T)]; }
@@ -30,8 +33,8 @@
   function surfSheet() {
     var c = curSurf(), demo = [[5, 18, 31 + 0], [39 + 8, 39 + 9, 39 + 10, 39 + 11]]; sheet('surf', head('Table design') + '<div class="sfs">' + Object.keys(SURF).map(function (k) { return '<button data-a="surf" data-k="' + k + '" class="' + (k === c ? 'on' : '') + '" aria-pressed="' + (k === c) + '"><span class="sfd' + (k === 'classic' ? '' : ' t') + '"' + (k === 'classic' ? '' : ' style="background-image:url(' + surfUrl(k) + ')"') + '>' + demo.map(function (g) { return '<span class="mld"><span class="fan">' + g.map(function (x) { return pc(x, 'm'); }).join('') + '</span></span>'; }).join('') + '</span><b>' + SURF[k] + (k === c ? ' ✓' : '') + '</b></button>'; }).join('') + '</div>');
   }
-  function curCol() { var k = get('col', 'green'); return COLS[k] ? k : 'green'; }
-  function colors() { var k = curCol(), c = COLS[k], s = document.documentElement.style, m = document.querySelector('meta[name=theme-color]'); s.setProperty('--bg', c[1]); s.setProperty('--deep', c[2]); s.setProperty('--sh', k === 'black' ? '255,255,255' : '0,0,0'); s.setProperty('--sk', k === 'black' ? '.62' : '1'); if (m) m.content = c[1]; }
+  function curCol() { var k = get('col', PUB ? 'teal' : 'green'); return COLS[k] ? k : 'green'; }
+  function colors() { var k = curCol(), c = PUB && view !== 'table' ? ['', '#fbf1dd', 'transparent'] : COLS[k], s = document.documentElement.style, m = document.querySelector('meta[name=theme-color]'); s.setProperty('--bg', c[1]); s.setProperty('--deep', c[2]); var dk = c[1] === '#1d2024'; s.setProperty('--sh', dk ? '255,255,255' : '0,0,0'); s.setProperty('--sk', dk ? '.62' : '1'); if (m) m.content = c[1]; }
   colors();
   var UA = navigator.userAgent, IPHONE = /iPhone|iPod/.test(UA), IPAD = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   // Android: the browser offers its own install window; keep the offer for our button
@@ -53,7 +56,7 @@
   // ---------------------------------------------------------------- pictures
   // a guest's animal: the one they picked, or else the one in their id
   function petOf(k) { var p = /^g-([a-z]+)-/.exec(k), a = p && (OLD[p[1]] || p[1]); return PETS.indexOf(a) >= 0 ? a : 'dog'; }
-  function pic(k) { return '/hartfordcitygames/img/av-' + (FAM[k] || AI[k] || PETS.indexOf(k) >= 0 ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k)) + '.webp?v=' + ART; }
+  function pic(k) { if (PUB && FPET[k]) k = FPET[k]; return '/hartfordcitygames/img/av-' + (FAM[k] || AI[k] || PETS.indexOf(k) >= 0 || OLD[k] ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k)) + '.webp?v=' + ART; }
   function learn(k, a) { if (/^g-/.test(k) && k !== me.k && PETS.indexOf(a) >= 0 && avm[k] !== a) { avm[k] = a; put('avm', avm); } }
   function fullName(k, n) { return AI[k] ? n.replace(AI[k][0], AI[k][2]) : n; }
   function av(k, w) { return '<img class="av" alt="" src="' + pic(k) + '"' + (w ? ' style="width:' + w + 'px;height:' + w + 'px"' : '') + '>'; }
@@ -184,9 +187,9 @@
   }
   addEventListener('resize', layout); addEventListener('orientationchange', function () { setTimeout(layout, 300); });
   function backUrl(k) { return k === 'photo' ? get('photo', '') : '/hartfordcitygames/img/back-' + k + '.webp?v=' + ART; }
-  function curBack() { var b = get('back', 'family'); return b === 'photo' && !get('photo', '') ? 'family' : b; }
+  function curBack() { var b = get('back', 'family'); return !BACKS[b] || (b === 'photo' && !get('photo', '')) ? PUB ? 'tiny' : 'family' : b; }
   function setBack() { if (curBack() !== 'photo') new Image().src = backUrl(curBack()); document.documentElement.style.setProperty('--back', 'url(' + backUrl(curBack()) + ')'); }
-  function show(v) { view = v; ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); if (v !== 'table') $('coach').classList.add('hid'); }
+  function show(v) { view = v; if (PUB) colors(); ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); if (v !== 'table') $('coach').classList.add('hid'); }
   // change only what is different, so pictures and pop-ups never blink
   function paint(el, html) { if (el._h === html && el.firstChild) return; el._h = html; var t = document.createElement('template'); t.innerHTML = html; blend(el, t.content); }
   function blend(a, b) {
@@ -213,7 +216,7 @@
     var I = '/hartfordcitygames/img/', nm = [], q = [], add = function (u) { if (u && q.indexOf(u) < 0) q.push(u); };
     if (curSurf() !== 'classic') add(surfUrl(curSurf())); if (curBack() !== 'photo') add(backUrl(curBack()));
     Object.keys(SURF).forEach(function (k) { if (k !== 'classic') add(surfUrl(k)); }); Object.keys(BACKS).forEach(function (k) { if (k !== 'photo') add(backUrl(k)); });
-    Object.keys(FAM).concat(Object.keys(AI)).forEach(function (k) { nm.push('av-' + k); }); nm.push('joker', 'f-5'); for (var v = 0; v <= 12; v++) nm.push('f' + v);
+    (PUB ? ['tiny', 'schemer', 'panda', 'koala', 'penguin'] : Object.keys(FAM).concat(Object.keys(AI))).forEach(function (k) { nm.push('av-' + k); }); nm.push('joker', 'f-5'); for (var v = 0; v <= 12; v++) nm.push('f' + v);
     nm.forEach(function (n) { add(I + n + '.webp?v=' + ART); });
     var next = function () { var u = q.shift(); if (!u) return; var m = new Image(); kept.push(m); m.onload = function () { if (m.decode) m.decode().catch(function () {}); next(); }; m.onerror = next; m.src = u; };
     next(); next(); next(); next();
@@ -268,7 +271,7 @@
     mate.forEach(function (k) { k = k.split(':'); addBot(S, k[0], k[1]); }); show('lobby'); sit(S);
   }
   function edit(fn) { var S = G.clone(T); if (fn(S) === false) return; S.n++; set(S, true); }
-  function addBot(S, k, lv) { if (!AI[k] || S.seats.length >= 6 || S.seats.some(function (s) { return s.k === k; })) return false; S.seats.push({ k: k, name: nm(S, AI[k][0]), ai: AI[k][1] || (lv === 'hard' ? 'hard' : 'easy') }); }
+  function addBot(S, k, lv) { if (PUB && /^g[mp]a$/.test(k)) k = FPET[k]; if (!AI[k] || S.seats.length >= 6 || S.seats.some(function (s) { return s.k === k; })) return false; S.seats.push({ k: k, name: nm(S, AI[k][0]), ai: AI[k][1] || (lv === 'hard' ? 'hard' : 'easy') }); }
   function animals() {
     var lv = get('petlv', 'easy'), used = T.seats.map(function (s) { return pic(s.k); });
     sheet('animals', head('Add an animal', 1) + '<div class="tabs">' + ['easy', 'hard'].map(function (l) { return '<button data-a="petlv" data-k="' + l + '" class="' + (l === lv ? 'on' : '') + '">' + (l === 'easy' ? 'Easy' : 'Hard') + '</button>'; }).join('') + '</div><div class="pets">' + PETS.map(function (p) { return '<button data-a="addp" data-k="' + p + '"' + (used.indexOf(pic(p)) >= 0 ? ' disabled' : '') + '>' + av(p) + '<b>' + AI[p][0] + '</b></button>'; }).join('') + '</div>');
@@ -349,18 +352,20 @@
       h += '<div class="panel note">' + av(ot.length ? ot[0].k : me.k, 52) + '<div><b>' + c.name + '</b><small>' + c.unit + ' ' + S.hole + ' of ' + c.n + ' with ' + esc(list(ot)) + '</small></div><button class="btn sm" data-a="resume"' + d + '>Continue</button><button class="x" data-a="drop"' + d + ' aria-label="Remove this game">✕</button></div>';
     });
     if (sv.length > 3 && !moreSaves) h += '<button class="btn pl" style="color:#fff;margin:-6px 0 8px" data-a="more">Show ' + (sv.length - 3) + ' more saved game' + (sv.length > 4 ? 's' : '') + '</button>';
-    if (FAM[me.k]) Object.keys(tables).forEach(function (r) {
+    // invitations: one per player, the newest three, so a busy evening doesn't bury the games. The family sees each other first
+    var hosts = {}, fam1 = function (r) { var q = tables[r].seats[0]; return !PUB && q && FAM[q[0]] ? 1 : 0; }, inv = Object.keys(tables).filter(function (r) { var t = tables[r]; return t.phase === 'lobby' && !mine[t.code] && hid.indexOf(t.code) < 0 && now - t.ts < 18e5; }).sort(function (a, b) { return fam1(b) - fam1(a) || tables[b].ts - tables[a].ts; }).filter(function (r) { var q = (tables[r].seats[0] || [])[0]; if (!q || hosts[q] || q === me.k) return false; return hosts[q] = 1; }).slice(0, 3);
+    if (PUB || FAM[me.k]) Object.keys(tables).forEach(function (r) {
       var t = tables[r], c = CFG[t.game] || CFG.golf, mineSeat = t.seats.some(function (s) { return s[0] === me.k; }); if (mine[t.code] || hid.indexOf(t.code) >= 0) return;
-      if (t.phase === 'lobby' ? now - t.ts > 36e5 : !mineSeat || now - t.ts > 30 * 864e5) return;
+      if (t.phase === 'lobby' ? inv.indexOf(r) < 0 : !mineSeat || now - t.ts > 30 * 864e5) return;
       var ppl = t.seats.filter(function (s) { return !AI[s[0]] && s[0] !== me.k; }); if (!ppl.length) return;
       h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc((t.phase === 'lobby' ? String : I18N.names)(ppl.map(function (s) { return s[1]; }).join(' and '))) + (t.phase === 'lobby' ? (ppl.length > 1 ? ' want' : ' wants') + ' to play ' + c.name + '!' : '') + '</b><small>' + (t.phase === 'lobby' ? 'Tap to join the table' : 'Your ' + c.name + ' game, ' + c.unit.toLowerCase() + ' ' + (+t.hole || 1)) + '</small></div><button class="btn sm" data-a="join" data-c="' + esc(r) + '">' + (t.phase === 'lobby' ? 'Join' : 'Rejoin') + '</button><button class="x" data-a="hide" data-c="' + esc(t.code) + '" aria-label="Hide">✕</button></div>';
     });
-    if (get('beta', false)) Object.keys(races).forEach(function (r) {
+    if (betaOn()) Object.keys(races).forEach(function (r) {
       var t = races[r], ppl = t.seats.filter(function (s) { return s[0] !== me.k; }); if (!ppl.length || now - t.ts > 36e5) return;
       h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc(ppl.map(function (s) { return s[1]; }).join(' and ')) + (ppl.length > 1 ? ' want' : ' wants') + ' to play Tram Dash!</b><small>Tap to join the race</small></div><button class="btn sm" data-a="race" data-c="' + esc(r) + '">Join</button></div>';
     });
     Object.keys(parties).forEach(function (r) { // tables of the other beta games. A crossword I'm in stays here until it's solved, like a saved game
-      var t = parties[r], play = t.phase === 'play', mineSeat = t.seats.some(function (s) { return s[0] === me.k; }), oth = t.seats.filter(function (s) { return s[0] !== me.k; }), on = oth.filter(function (s) { return s[3]; }), btn; if (!PN[t.g] || hid.indexOf(t.code) >= 0 || (!get('beta', false) && !(mineSeat && play)) || (play && t.up && !mineSeat)) return; var turn = !!t.up && t.up.indexOf(me.k) >= 0;
+      var t = parties[r], play = t.phase === 'play', mineSeat = t.seats.some(function (s) { return s[0] === me.k; }), oth = t.seats.filter(function (s) { return s[0] !== me.k; }), on = oth.filter(function (s) { return s[3]; }), btn; if (!PN[t.g] || hid.indexOf(t.code) >= 0 || (!betaOn() && !(mineSeat && play)) || (play && t.up && !mineSeat)) return; var turn = !!t.up && t.up.indexOf(me.k) >= 0;
       if (play ? !mineSeat && !on.length : !on.length || now - t.ts > 36e5) return; var who = on.length ? on : oth, f = who[0] || t.seats[0], nms = function (a) { return list(a.map(function (s) { return { name: s[1] }; })); }; btn = '<button class="btn sm" data-a="race" data-g="' + esc(t.g) + '" data-c="' + esc(r) + '">';
       h += '<div class="panel note"' + ((t.up && play ? turn : on.length) ? ' style="background:#fff0c2"' : '') + '>' + av(f[0], 56) + '<div>' + (play ? '<b><bdi translate="no">' + esc(PZ[t.id] || I18N.t(PN[t.g])) + '</bdi></b><small>' + (t.up ? turn ? 'It’s your turn' : 'The game goes on' : t.solved ? 'Solved!' : t.pct ? 'Crossword, ' + t.pct + '% done' : 'Crossword, just started') + '</small>' + (on.length && !t.up ? '<small>' + esc(nms(on)) + (on.length > 1 ? ' are' : ' is') + ' solving now</small>' : oth.length ? '<small>with ' + esc(nms(oth)) + '</small>' : '') : '<b>' + esc(nms(on)) + (on.length > 1 ? ' want' : ' wants') + ' to play ' + PN[t.g] + '!</b><small>Tap to join the table</small>') + '</div>' + btn + (play && mineSeat ? 'Continue' : 'Join') + '</button>' + (play ? '<button class="x" data-a="hide" data-c="' + esc(t.code) + '" aria-label="Hide">✕</button>' : '') + '</div>';
     });
@@ -368,7 +373,7 @@
     var kn = mates(), pal = Object.keys(st).filter(function (k) { return kn[k]; }).sort(function (a, b) { return st[b].w - st[a].w || st[b].n - st[a].n; }).slice(0, 6);
     $('winp').classList.toggle('hid', !Object.keys(led).some(function (i) { return led[i].p.some(function (x) { return x[0] === me.k; }); }));
     paint($('stand'), pal.length > 1 ? pal.map(function (k) { return '<div>' + av(k) + '<b>' + st[k].w + '</b><span>' + esc(st[k].name) + '</span></div>'; }).join('') : '<p style="grid-column:1/4;margin:0;text-align:left;color:var(--mut)">Play a game with someone and your wins show up here.</p>');
-    $('betat').classList.toggle('hid', !get('beta', false));
+    $('betat').classList.toggle('hid', !betaOn());
     $('instb').classList.toggle('hid', SA || !(IPHONE || IPAD || /Android/.test(UA)));
   }
   function list(a) { var n = a.map(function (s) { return s.name; }); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
@@ -380,7 +385,7 @@
     var has = function (k) { return S.seats.some(function (s) { return s.k === k; }); }; $('adde').classList.toggle('hid', has('gma')); $('addh').classList.toggle('hid', has('gpa')); $('adde').disabled = $('addh').disabled = $('adda').disabled = full; $('code').textContent = room();
     var b = $('go'); b.disabled = S.seats.length < 2; b.textContent = S.seats.length < 2 ? 'Add someone to play with' : cfg().go;
     $('lname').textContent = cfg().name; paint($('learn'), get(cfg().tut, false) ? '' : '<div class="panel note">' + av('gma', 52) + '<div><b>New to ' + cfg().name + '?</b><small>Grandma teaches you in 2 minutes</small></div><button class="btn sm" data-a="tut" data-g="' + gid(S) + '">Learn</button><button class="x" data-a="tutno" aria-label="No thanks">✕</button></div>');
-    $('wait').textContent = offline ? 'No connection right now, so nobody can see this table. Trying again…' : hum.length > 1 ? 'Everyone here? Any of you can start.' : FAM[me.k] ? 'Family sees your table when they open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
+    $('wait').textContent = offline ? 'No connection right now, so nobody can see this table. Trying again…' : hum.length > 1 ? 'Everyone here? Any of you can start.' : PUB || FAM[me.k] ? 'Family sees your table when they open the app. Or send them an invite.' : 'Send an invite, or tell them this code.';
   }
 
   // ---------------------------------------------------------------- the table
@@ -460,7 +465,7 @@
 
   // ================================================================ Shanghai table
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SU = ['spades', 'hearts', 'diamonds', 'clubs'], SUG = ['♠\uFE0E', '♥\uFE0E', '♦\uFE0E', '♣\uFE0E'];
-  var COURT = { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'gpa'] };
+  var COURT = { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'gpa'] }; if (PUB) { COURT[11] = ['dog', 'rabbit', 'bear', 'moose']; COURT[12] = ['schemer', 'panda', 'koala', 'penguin']; }
   var jk = null, jk2 = null, pickd = [], staged = {}, stKey = '', fresh = {}, X = Shanghai;
   function isSh(S) { return !!S && S.game === 'shanghai'; }
   function cname(c) { return X.joker(c) ? 'joker' : RK[X.rank(c)] + SUG[X.suit(c)]; }
@@ -779,7 +784,7 @@
         '<button class="row" data-a="surfs"><span>Table design</span><em>' + SURF[curSurf()] + ' ›</em></button>' +
         '<button class="row" data-a="backs"><span>Card design</span><em>' + BACKS[curBack()] + ' ›</em></button>', folds.look) +
       ['golf', 'shanghai'].filter(function (g) { return !at || g === at; }).map(function (g) { return fold(g + (at ? '!' : ''), CFG[g].name, gameRows(g), at ? !folds[g + '!'] : folds[g]); }).join('') +
-      (at ? '' : toggle('beta', 'Beta games', 'Try games we’re still working on', get('beta', false))) +
+      (at || PUB ? '' : toggle('beta', 'Beta games', 'Try games we’re still working on', get('beta', false))) +
       (SA ? '' : '<button class="row" data-a="inst"><span>Add to Home Screen</span><em>›</em></button>') +
       (T && view === 'table' && !T.tut ? '<button class="row" data-a="home"><span>Leave the table</span><em>Game is saved ›</em></button>' : '') +
       (canMail ? '<button class="row" data-a="fb"><span>Send feedback<small>A problem, an idea, a question</small></span><em>›</em></button>' : '') +
@@ -794,7 +799,7 @@
     var f = o.firstChild; f.onload = function () { try { f.contentWindow.focus(); } catch (e) {} };
   }
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'closeGame') { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') drawHome(); } });
-  var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
+  var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' }; if (PUB) BACKS = { tiny: 'Ants', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
     var b = curBack(), ph = get('photo', ''); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return k === 'photo' && !ph ? '<button data-a="pick"><span class="plus">+</span>Your photo</button>' : '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="' + backUrl(k) + '">' + BACKS[k] + '</button>'; }).join('') + '</div>' +
       (ph ? '<button class="btn sec" data-a="pick">Choose a different photo</button><button class="btn pl" data-a="unphoto">Remove my photo</button>' : '') + '<p style="font-size:calc(15px*var(--f));color:var(--mut);margin:14px 0 0">Your photo stays on this phone. Only you see it.</p>');
@@ -1015,7 +1020,7 @@
   // came here with a friend's invite link (?t=CODE): pick a player, then straight to that table
   var want = LINK ? '' : ((/^[A-Za-z]{4}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0]).toUpperCase();
   function wantDone() { if (!want) return; want = ''; try { history.replaceState(null, '', '/hartfordcitygames/'); } catch (e) {} }
-  function first() { if (want && get('picked', 0)) return join(want); if (!LINK && !get('picked', 0)) return nameSheet(true); if ((IPHONE || IPAD) && !SA && !get('instSeen', 0)) install(true); }
+  function first() { if (want && get('picked', 0)) return join(want); if (!LINK && !get('picked', 0)) return nameSheet(true); if ((IPHONE || IPAD) && !SA && !PUB && !get('instSeen', 0)) install(true); }
   var wired = false;
   function boot2() {
     show('home'); drawHome(); Net.start(me.k); if (wired) return; wired = true;
@@ -1031,7 +1036,7 @@
   function shareLedIfNew() { if (Object.keys(led).length && !ledT) shareLed(); }
   setInterval(function () { if (view === 'home' && me && !sheetId && document.visibilityState === 'visible') drawHome(); }, 15000);
   setBack(); layout();
-  boot2(); acctStart(); if (LINK === 'mom' && !SA && !get('gift', 0)) gift(); else first();
+  boot2(); acctStart(); if (LINK === 'mom' && !PUB && !SA && !get('gift', 0)) gift(); else first();
   setTimeout(check, 1500);
   // the ?v= of an update has done its job. Without it, coming back later can start from the copy saved on this phone
   try { var qv = new URLSearchParams(location.search); if (qv.has('v')) { qv.delete('v'); history.replaceState(null, '', location.pathname + (qv.toString() ? '?' + qv : '')); } } catch (e) {}

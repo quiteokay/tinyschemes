@@ -1,0 +1,11 @@
+/* the public app: cream pages with the ant, and a colored table once the cards are out */
+.tiny #home .hero,.tiny #lobby .hero{color:var(--ink)}.tiny .hero h1{text-shadow:none}
+.tiny #home .ic,.tiny #lobby .ic{background:#fff;color:var(--ink);box-shadow:0 3px 0 #eadcbf}
+.tiny .hero .brand{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:2px;line-height:0}.brand .bant{width:86px;height:auto}.brand .blog{width:min(250px,66vw);height:auto}
+.tiny .hero .hi{margin-top:10px}
+.tiny #home .panel,.tiny #lobby .panel,.tiny .tile{background:#fff;box-shadow:0 4px 0 #eadcbf}
+.tiny #home .btn.pl,.tiny #lobby .btn.pl{color:var(--mut)!important}
+.tiny #home .btn.sec{box-shadow:0 4px 0 #eadcbf}
+.tiny #home #net{background:var(--ink);color:#fff}
+.tiny .tile.beta{padding:7px 6px 10px}
+@media(min-width:700px){.tiny #home .scroll{max-width:640px;width:100%;margin:0 auto}}

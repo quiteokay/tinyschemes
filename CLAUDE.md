@@ -9,6 +9,13 @@ The live website: whatever is on `main` is online about a minute later. Several 
 4. Only change the files your task needs. Big or risky work goes on a branch.
 5. If something was overwritten by mistake: put it back first, then tell Anthony.
 
+## Tiny Schemes, the public app (tinyschemes.com itself: `index.html`, `sw.js`, `app.webmanifest`, `app/`)
+The same games for friends, without the family. Also built from `hartfordcitygames/_src/`, together with the family's app: never edit those files directly.
+- `_src/public/build.py` makes it from the family's code: other name, texts (`public/texts.json`), styles (`public/style.css`), and `window.TINY` (`PUB` in `app.js`) for what works differently.
+- Nothing of the family may show up there: no names, faces or card designs. The build prints a warning, and `tests/public.py` checks it (needs the local server).
+- Changed a text that mentions Grandma, Grandpa or the family? Give it a version in `public/texts.json` too, in all languages.
+- Both apps share one server and one space, so they see each other's open tables. The family's win history only goes to the family.
+
 ## Hartford City Games (`hartfordcitygames/`, with `golf/` and `family/` as old addresses)
 The family really plays this. Everything outside `hartfordcitygames/_src/` is built; edit only `_src/`.
 - Build for tests: `cd hartfordcitygames/_src && python3 build.py --dev`, then e.g. `python3 tests/smoke.py`.

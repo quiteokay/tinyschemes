@@ -7,7 +7,8 @@ var T = I18N.t; if (TR.lang) I18N.set(TR.lang);
 function of(k) { return (S ? S.P : []).filter(function (p) { return p.k === k; })[0] || { k: k, name: 'Someone', a: 'dog', c: 7 }; }
 function nm(k) { return k === ME ? 'You' : of(k).name; }
 function col(k) { return G && G.hue && G.hue(k) || COLORS[of(k).c % 10]; }
-function pic(a) { return '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
+var PUBA = { mom: 'rabbit', anthony: 'bear', heidi: 'fox', satia: 'cat', ayman: 'owl', lena: 'raccoon', kim: 'moose', gma: 'tiny', gpa: 'schemer' }; // the public app shows animals instead of the family
+function pic(a) { if (window.TINY && PUBA[a]) a = PUBA[a]; return '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
 function face(p, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : '') + 'src="' + pic(p.a) + '" style="--c:' + col(p.k) + '">'; }
 var ims = {}; function im(a) { if (!ims[a]) { ims[a] = new Image(); ims[a].src = pic(a); } return ims[a]; }
 function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
@@ -47,7 +48,7 @@ addEventListener('online', function () { if (!N.ws && !N.end) { N.wait = 500; co
 function heard(m) {
   if (m.op === 'time') { var now = performance.now(), d = now - m.c; if (d < N.rtt + 5) { N.rtt = d; N.off = m.now + d / 2 - now; } return; }
   if (m.op !== 's') { if (S && G) G.msg(m); return; }
-  var prev = S; if (N.rtt > 1e8) N.off = m.now - performance.now(); var back = N.down; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; S = m.S; if (!G) { G = Games[S.g]; $('ttl').textContent = G.name; gear(); }
+  var prev = S; if (N.rtt > 1e8) N.off = m.now - performance.now(); var back = N.down; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; S = m.S; if (window.TINY) S.P.forEach(function (p) { if (p.bot && p.a === 'gma') p.name = 'Tiny'; if (p.bot && p.a === 'gpa') p.name = 'Schemer'; }); if (!G) { G = Games[S.g]; $('ttl').textContent = G.name; gear(); }
   st = S.phase; if (st !== 'lobby' && (!prev || prev.phase === 'lobby' || (prev.phase === 'done' && st === 'play'))) G.begin(); if (st !== 'lobby') G.state(prev, back);
   if (prev && prev.phase === 'play' && st === 'done') { if (G.won ? G.won() : S.win === ME || (!S.win && S.P.length === 1)) { sfx('win'); confetti(); } else sfx('got'); N.showAt = Date.now() + (G.linger || 0); setTimeout(panel, G.linger || 0); }
   chips(); panel();

@@ -64,8 +64,8 @@ export class Group extends DurableObject {
     return cur && cur.code === o.code ? seated(cur) || seated(o) && cur.phase === 'lobby' : seated(o);
   }
   forgetWins(k) { this.sql.exec('DELETE FROM kept WHERE t=?', 'wins/' + k); }
-  // a guest's own wins go only to that guest's devices
-  mayRead(a, t) { const m = /^wins\/(.+)$/.exec(t); return !m || FAM.includes(m[1]) || m[1] === a.k; }
+  // a guest's own wins go only to that guest's devices, the family's only to the family
+  mayRead(a, t) { const m = /^wins\/(.+)$/.exec(t); return !m || FAM.includes(m[1]) && FAM.includes(a.k) || m[1] === a.k; }
   // an older copy of a game must not replace a newer one
   older(a, b) { if (!a || a.code !== b.code) return false; for (const f of ['g', 'hole']) if ((a[f] || 0) !== (b[f] || 0)) return (b[f] || 0) < (a[f] || 0); return a.phase === b.phase && (b.n || 0) < (a.n || 0); }
   webSocketMessage(ws, msg) {
@@ -105,16 +105,18 @@ async function send(env, o) {
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' }, body: JSON.stringify(o) });
   if (!r.ok) { console.error('mail', r.status, (await r.text()).slice(0, 300)); throw new Bad(503, 'The email couldn’t be sent. Try again later.'); }
 }
-async function post(env, to, code, lang) {
-  const L = Object.hasOwn(MAIL, lang) ? lang : 'en', t = MAIL[L];
-  await send(env, { from: 'Hartford City Games <games@tinyschemes.com>', to: [to], subject: t[0] + code, text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0" dir="ltr">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' });
+// the public app at tinyschemes.com has its own name
+const titled = (b, s) => b.app === 'tiny' ? s.replace(/HC Games|Hartford City Games/g, 'Tiny Schemes') : s;
+async function post(env, to, code, b) {
+  const lang = String(b.lang), L = Object.hasOwn(MAIL, lang) ? lang : 'en', t = MAIL[L].map(s => titled(b, s));
+  await send(env, { from: titled(b, 'Hartford City Games') + ' <games@tinyschemes.com>', to: [to], subject: t[0] + code, text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0" dir="ltr">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' });
 }
 const MINE = {
   me: async (env, b, p) => face(p),
   // step 1: send a code. The answer is the same whether or not the address is known
   async mail(env, b, p, req) {
     const e = address(b), ip = req.headers.get('cf-connecting-ip') || 'local'; if (!env.DEV && !(await at(env.CODE, 'ip:' + await sha(ip)).allow(15, 36e5)) || !(await at(env.CODE, 'by:' + p.id).allow(8, 36e5))) throw new Bad(429, 'Too many codes. Try again in an hour.');
-    const c = await (await mailRec(env, e)).make(); if (!c) throw new Bad(429, 'A code was just sent. Wait a moment, then try again.'); await post(env, e, c, String(b.lang)); return env.DEV && !env.RESEND_KEY ? { ok: true, code: c } : { ok: true };
+    const c = await (await mailRec(env, e)).make(); if (!c) throw new Bad(429, 'A code was just sent. Wait a moment, then try again.'); await post(env, e, c, b); return env.DEV && !env.RESEND_KEY ? { ok: true, code: c } : { ok: true };
   },
   // step 2: the code. A new address saves this guest; a known one signs this phone in to the saved account
   async verify(env, b, p) {
@@ -129,7 +131,7 @@ const MINE = {
     const long = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n), text = long(b.text, 3000); if (!text) throw new Bad(400, 'Write something first'); const back = b.email ? address(b) : '';
     const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!(await at(env.CODE, 'fb:' + p.id).allow(5, 36e5)) || !env.DEV && (!(await at(env.CODE, 'fbip:' + await sha(ip)).allow(10, 36e5)) || !(await at(env.CODE, 'fball').allow(40, DAY)))) throw new Bad(429, 'Too many messages. Try again later.');
     const name = clean(b.name) || 'Player', info = [['Player', name + ' (' + p.k + ')'], ['Reply to', back || 'not given'], ['Version', clean(b.v, 10)], ['Where', clean(b.where, 60)], ['Phone', clean(b.ua, 300)], ['Language', clean(b.lang, 5)], ['Errors', long(b.errs, 1500) || 'none']], game = typeof b.game === 'string' && b.game.length < 80000 ? b.game : '';
-    const o = { from: 'HC Games feedback <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: 'HC Games, ' + name + ': ' + clean(text.replace(/\s+/g, ' '), 60), text: text + '\n\n--\n' + info.map(x => x[0] + ': ' + x[1]).join('\n') + (game ? '\nThe game is attached.' : '') };
+    const o = { from: titled(b, 'HC Games') + ' feedback <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: titled(b, 'HC Games') + ', ' + name + ': ' + clean(text.replace(/\s+/g, ' '), 60), text: text + '\n\n--\n' + info.map(x => x[0] + ': ' + x[1]).join('\n') + (game ? '\nThe game is attached.' : '') };
     if (back) o.reply_to = back; if (game) { const by = new TextEncoder().encode(game); let s = ''; for (let i = 0; i < by.length; i += 8192) s += String.fromCharCode(...by.subarray(i, i + 8192)); o.attachments = [{ filename: 'game.json', content: btoa(s) }]; }
     await send(env, o); return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
   },
