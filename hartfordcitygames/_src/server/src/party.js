@@ -5,6 +5,7 @@ import { moth } from './moth.js';
 import { Names } from './rude.js';
 import { newBot, human, aim, slip, look, rnd } from './bots.js';
 import { splash } from './splash.js';
+import { cake } from './cake.js';
 import { cafe } from './spies.js';
 import { harbor } from './harbor.js';
 import { lane } from './lane.js';
@@ -112,6 +113,7 @@ export const GAMES = {
     due(S, api) { const D = S.D, b = botTurn(S); if (!b) return void saysMiss(S); const i = D.seq[D.pos]; return saysTap(S, S.P.find(p => p.k === D.turn), D.pos === D.slip ? (i + 1 + (Math.random() * 3 | 0)) % 4 : i, api); },
     left(S, k) { if (S.D.turn === k || alive(S).length < 2) { S.D.again = true; if (pass(S)) saysShow(S); } }
   },
+  cake, // one team, and nobody can do it alone. busy, tick: things move by themselves, enough: a phone is gone, back: somebody is here (again)
   flap: {
     bots: true, enough(S) { if (S.phase === 'play') flapEnd(S, Date.now()); },
     start(S) {
@@ -163,12 +165,16 @@ export const GAMES = {
 };
 
 export class Party extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; this.S = this.kv.get('S') || null; this.rate = new WeakMap(); }
+  constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; this.S = this.kv.get('S') || null; this.rate = new WeakMap(); this.run(); }
+  run() { // a game in which things move by themselves: ten times a second, as long as it says so
+    const S = this.S, G = S && GAMES[S.g]; if (this.timer || !G || !G.tick || S.phase !== 'play' || !G.busy(S)) return;
+    this.timer = setTimeout(() => { this.timer = null; if (this.S === S && S.phase === 'play' && G.tick(S, this.api()) === true) this.push(); else this.run(); }, 100);
+  }
   free() { const used = this.S.P.map(x => x.c); let c = 0; while (used.includes(c)) c++; return c; } // a color nobody has
   save() { this.kv.put('S', this.S); this.ctx.storage.setAlarm(this.S.due); }
   tell(o, not) { const m = JSON.stringify(o); for (const ws of this.ctx.getWebSockets()) if (ws !== not && ws.deserializeAttachment()) try { ws.send(m); } catch (e) {} }
   push() {
-    this.save(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
+    this.save(); this.run(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
     else for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) try { ws.send(JSON.stringify({ op: 's', S: V(this.S, a.k), now: Date.now() })); } catch (e) {} } // a game with secrets: everyone gets their own view
     return this.list();
   }
@@ -201,7 +207,7 @@ export class Party extends DurableObject {
     if (m.op === 'again') { if (S.phase !== 'done' && !(G.keep && S.D.solved)) return; S.P = S.P.filter(x => x.on); for (const x of S.P) { x.in = false; x.w = 0; } S.phase = 'lobby'; S.D = {}; S.win = ''; S.due = now + EMPTY; return this.push(); }
     if (G.turns && m.op === 'watch') { if (!S.D.ask) return; S.D.ask = false; S.D.watch = true; S.D.skip = []; S.D.last = null; G.next(S); return this.push(); }
     if (G.turns && m.op === 'skip') { if (!only(S)) return; S.D.skip = [...new Set([...(S.D.skip || []), p.k])]; enough(S); return this.push(); }
-    if (G.msg(S, p, m, this.api(ws)) === true) return this.push();
+    if (G.msg(S, p, m, this.api(ws)) === true) return this.push(); this.run();
   }
   api(ws) { return { say: o => ws && ws.send(JSON.stringify(o)), save: () => this.save(), tell: (o, others) => this.tell(o, others && ws), list: () => this.list() }; }
   async gone(k, left) {
