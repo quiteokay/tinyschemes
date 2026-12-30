@@ -50,7 +50,7 @@ export const cafe = {
     if (S.phase === 'lobby') { sides(S); if (m.op === 'team') { const q = who(S, m.k); if (q) { q.t = 1 - q.t; q.gv = false; } return true; } if (m.op === 'gv') { const on = !p.gv; for (const q of S.P) if (q.t === p.t) q.gv = false; p.gv = on; return true; } return; }
     if (S.phase !== 'play' || !p.in) return; const g = giver(S), mine = guessers(S).some(q => q.k === p.k);
     if (m.op === 'clue') {
-      if (D.stage !== 'clue' || p.k !== g || m.n !== D.n || !Number.isInteger(m.c) || m.c < 1 || m.c > 9) return; const w = String(m.w || '').trim(), bad = wrong(D, w); if (bad) return api.say({ op: 'bad', t: bad });
+      if (D.stage !== 'clue' || p.k !== g || m.n !== D.n || !Number.isInteger(m.c) || m.c < 1 || m.c > 9) return; const w = String(m.w || '').trim(), bad = wrong(D, w) || (api.rude && api.rude(w) ? 'Please pick a friendlier clue' : ''); if (bad) return api.say({ op: 'bad', t: bad });
       D.clue = { w: w.toUpperCase(), c: m.c, k: p.k }; D.stage = 'guess'; D.hits = 0; D.n++; D.log.push({ ...D.clue, t: D.team, H: [] }); touch(S); return true;
     }
     if (m.op === 'pick') { if (D.stage !== 'guess' || !mine || !Number.isInteger(m.i) || m.i < 0 || m.i > 24 || D.R[m.i]) return; if (D.pick[p.k] === m.i) delete D.pick[p.k]; else D.pick[p.k] = m.i; return true; }
