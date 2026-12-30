@@ -21,3 +21,5 @@ Feedback from Settings goes by email from feedback@ to games@tinyschemes.com, wi
 Café Spies (`src/spies.js`, phones: `party/cafe.js`) is the first beta game with secrets: `view()` decides what each phone is told, so never send its whole state with `tell`. Games under way wait 3 days (`stay`). Rules: `node server/spies.test.mjs`, between phones: `python3 tests/cafe.py`.
 
 Names (`src/rude.js`, also built into the app): rude ones become "Player" for everybody else, the second Mochi at a table is Mochi 2. The word lists are encoded; `node names.test.mjs words` prints them. Tests: `node names.test.mjs`, on phones: `python3 tests/names.py`.
+
+Lemonade Lane (`src/lane.js`, phones: `party/lane.js`) is a slow game like Harbor & Hearth: buy shops, collect rent, trade, for a fixed number of rounds. Nothing is secret, so it needs no `view()`. Rules and whole games between computers: `node server/lane.test.mjs`, between phones: `python3 tests/lane.py`.
