@@ -797,7 +797,7 @@
       '<div class="row"><span>Version</span><em>v' + VERSION + '</em></div>' + '<button class="btn sec" data-a="upd" id="upd">Check for updates</button>');
   }
   // Tram Dash (beta): its own page, shown over the app. It races over our own server only, which is the referee
-  var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Flappy Flock', harbor: 'Harbor & Hearth' }, PZ = __PUZ__;
+  var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Flappy Flock', harbor: 'Harbor & Hearth', doodle: 'Doodle Post' }, PZ = __PUZ__;
   function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
   function tramOpen(code, g) {
     window.TRAM = { g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, srv: Srv.url, room: code || '', v: ART, lang: I18N.lang };
