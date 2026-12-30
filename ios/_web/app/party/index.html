@@ -110,6 +110,8 @@ body>#app>header{display:none}
 #chips{padding-top:7px}
 .topline{height:0;margin:0;position:relative;z-index:4;align-items:flex-start}.topline #back,.topline h1,.topline #snd{display:none}.topline .rt{margin-inline-start:auto;min-width:0}
 .hud{padding-inline-end:56px;min-height:40px}
+/* the app's own color shows behind the page, down to the edge of the screen */
+html:has(#tram:not(.hid)),body:has(#tram:not(.hid)),.tiny #tram{background:transparent!important}
 .room [data-r=quit],.over [data-r=quit],#closeg{display:none!important}
 </style>
 </head>

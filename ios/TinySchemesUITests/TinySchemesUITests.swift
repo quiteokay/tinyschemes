@@ -110,7 +110,7 @@ final class TinySchemesUITests: XCTestCase {
         sleep(1)
         picture("2 settings")
         tap(app.buttons["privacy"])
-        XCTAssert(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'privacy'")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssert(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'What we store'")).firstMatch.waitForExistence(timeout: 10))
         sleep(1)
         picture("3 privacy")
         tap(app.buttons["Done"].firstMatch)
