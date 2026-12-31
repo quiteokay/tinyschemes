@@ -45,7 +45,8 @@ try:
     if 'says' in ONLY:
         W=['anthony','mom','heidi']; f,code=table('says',W); f.click('[data-r=start]')
         for n,e in zip(W,(0,.05,.12)): F(n).evaluate("(e)=>{window.__b=setInterval(()=>{const q=__q.dbg().ready();if(q<0)return;const w=__q.S.D.seq[q];__q.dbg().tap(Math.random()<e?(w+1)%4:w)},330)}",e)
-        until(lambda:f.evaluate('__q.S.D.seq.length')>=4 and f.locator('.fig.lit').count(),60); a.screenshot(path='t/pc1.png'); ok('taps are seen on the other phones',until(lambda:F('mom').evaluate("__q.S.D.turn!=='mom'&&document.querySelectorAll('.fig.lit').length&&/turn/.test(document.querySelector('#who').textContent)"),40)); m.screenshot(path='t/pc2.png')
+        ok('the parade starts',until(lambda:f.evaluate('__q.S.phase')=='play',10)) # the table answers a moment after the tap, until then there is no parade to look at
+        until(lambda:f.evaluate('(__q.S.D.seq||[]).length')>=4 and f.locator('.fig.lit').count(),60); a.screenshot(path='t/pc1.png'); ok('taps are seen on the other phones',until(lambda:F('mom').evaluate("__q.S.D.turn!=='mom'&&document.querySelectorAll('.fig.lit').length&&/turn/.test(document.querySelector('#who').textContent)"),40)); m.screenshot(path='t/pc2.png')
         ok('someone wins',until(lambda:f.evaluate('__q.S.phase')=='done',400)); a.wait_for_timeout(2200); a.screenshot(path='t/pc3.png'); print('  ',f.evaluate("[__q.S.win,__q.S.D.seq.length,...__q.S.P.map(p=>[p.k,p.w,p.hp])]")); close(W)
     if 'spot' in ONLY:
         W=['anthony','mom']; f,code=table('spot',W); a.wait_for_timeout(200); a.screenshot(path='t/pd1.png'); f.click('[data-r=start]'); a.wait_for_timeout(4300); a.screenshot(path='t/pd2.png'); g=F('mom'); ok('same changes on both phones',f.evaluate('JSON.stringify(__q.dbg().D)')==g.evaluate('JSON.stringify(__q.dbg().D)'))

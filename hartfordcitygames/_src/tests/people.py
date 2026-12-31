@@ -1,7 +1,8 @@
-# Public app: hiding and reporting people, and the pages as the iPhone app shows them (ios/Web). First: python3 ios/bundle.py --dev
+# Public app: hiding and reporting people, and the pages as the iPhone app shows them (ios/Web, made here from the build). First: python3 build.py --dev
 # Needs the server: cd server; npx wrangler dev --port 8799 --var DEV:1
 import sys,json,functools,http.server,threading; sys.path.insert(0,'tests')
 from lib import *
+subprocess.run([sys.executable,'ios/bundle.py','--built','--web'],check=True)
 port=serve(); O=f'http://127.0.0.1:{port}/?srv=http://127.0.0.1:8799'; bad=0
 s2=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=SRC+'/ios/Web')); threading.Thread(target=s2.serve_forever,daemon=True).start(); I=f'http://127.0.0.1:{s2.server_port}/?srv=http://127.0.0.1:8799'
 def ok(n,c):

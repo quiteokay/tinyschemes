@@ -28,7 +28,7 @@ Names (`src/rude.js`, also built into the app): rude ones become "Player" for ev
 
 Hiding and reporting (public app): `/api/hide` works both ways, the server never shows them each other's tables. `/api/report` sends an email to games@ with a link that locks a player out (`/ban`, sealed with a hash of `RESEND_KEY`). Tables started in the iPhone app carry `f: 1`: other home pages only show them to people who know somebody there.
 
-"It's your turn" (`src/push.js`): needs the secrets `APNS_KEY` (text of the .p8 file from Apple), `APNS_KEY_ID` and `APNS_TEAM_ID` in Cloudflare; without them the app doesn't offer it. One notification per table until the player has been back. Test for all of this, with its own server and a stand-in for Apple: `node app.test.mjs`; on phones: `python3 tests/people.py`.
+"It's your turn" (`src/push.js`): needs the secrets `APNS_KEY` (text of the .p8 file from Apple), `APNS_KEY_ID` and `APNS_TEAM_ID` in Cloudflare; without them the app doesn't offer it. One notification per table until the player has been back. Test for all of this, with its own server and a stand-in for Apple: `node app.test.mjs`; on phones: `python3 tests/people.py` (makes the iPhone app's pages itself).
 
 Lemonade Lane (`src/lane.js`, phones: `party/lane.js`) is a slow game like Harbor & Hearth: buy shops, collect rent, trade, for a fixed number of rounds. Nothing is secret, so it needs no `view()`. Rules and whole games between computers: `node server/lane.test.mjs`, between phones: `python3 tests/lane.py`.
 
