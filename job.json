@@ -1,12 +1,31 @@
 {
-  "ref": "lemonade-stands",
-  "mode": "publish",
-  "tests": [
-    [],
-    ["lane", "names", "server/know.test.mjs"],
-    ["learn", "public", "rate", "server/ratings.test.mjs"],
-    ["back", "ants", "tabs"]
+ "ref": "lemonade-stands",
+ "mode": "publish",
+ "tests": [
+  [],
+  [
+   "lane",
+   "names",
+   "server/know.test.mjs"
   ],
-  "pics": ["l-*.png"],
-  "message": "v0.73: Lemonade Lane is a new game: a stand, a spot and a price, all at once"
+  [
+   "learn"
+  ],
+  [
+   "public",
+   "rate",
+   "server/ratings.test.mjs"
+  ],
+  [
+   "back"
+  ],
+  [
+   "ants",
+   "tabs"
+  ]
+ ],
+ "pics": [
+  "l-*.png"
+ ],
+ "message": "v0.73: Lemonade Lane is a new game: a stand, a spot and a price, all at once"
 }
