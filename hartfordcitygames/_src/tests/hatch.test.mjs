@@ -1,7 +1,7 @@
 // Hatch Night from phone to phone, without a browser or a server (tests/hatch.kit.mjs): two pretend people who do what the hand on their screen shows. Run from _src: node tests/hatch.test.mjs (about a minute), or one part: story, fast, away, words
 import A from 'node:assert'; import fs from 'node:fs'; import { spawn } from 'node:child_process';
 const W = process.argv[2], ok = s => console.log('ok   ' + s);
-if (!W) { let bad = 0; await Promise.all(['story', 'fast', 'away', 'words'].map(p => new Promise(r => spawn(process.execPath, ['tests/hatch.test.mjs', p], { stdio: 'inherit' }).on('exit', x => { bad += x ? 1 : 0; r(); })))); process.exit(bad ? 1 : 0); }
+if (!W) { let bad = 0; await Promise.all(['story', 'fast', 'away', 'words'].map(p => new Promise(r => spawn(process.execPath, [process.argv[1], p], { stdio: 'inherit' }).on('exit', x => { bad += x ? 1 : 0; r(); })))); process.exit(bad ? 1 : 0); }
 const { table, phone, go, follow, now, H, PACKS } = await import('./hatch.kit.mjs');
 const open = async (o = {}, p = {}) => { const tb = table(), F = [phone('mom', 'Ann', tb, { lat: 40, ...o })]; await go(1200, tb, F); A(/Waiting for one more/.test(F[0].panel()) || o.lang); F.push(phone('kim', 'Ben', tb, { lat: 90, ...p })); await go(3500, tb, F); return [tb, F]; };
 const begin = async (tb, F, sc) => { F[0].g.__q.send({ op: 'start', o: String(sc) }); await go(700, tb, F); for (const f of F) A(f.press('ok')); await go(500, tb, F); A.equal(tb.p.S.D.stage, 'play'); };
