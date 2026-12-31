@@ -18,6 +18,7 @@ struct ProfileSheet: View {
                             VStack(alignment: .leading) { Text(shelf.now?.me.name ?? "").font(.round(.title3, .heavy)).foregroundStyle(Color.ink); Text(tr("Name and picture")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft) }
                         }
                     }
+                    .accessibilityIdentifier("player")
                 }
                 Section {
                     Toggle(isOn: Binding(get: { alerts.on }, set: { v in Task { await alerts.turn(v) } })) { Label(tr("“It’s your turn” messages"), systemImage: "bell.fill") }.accessibilityIdentifier("alerts")

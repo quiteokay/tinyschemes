@@ -59,6 +59,8 @@ These can't be tried on a simulated one, or need your accounts:
 >
 > Nobody around? Play against Tiny, the ant. That works without internet, too. And Tiny teaches you six of the games in two minutes each.
 >
+> Build your own ant to play as: pick the hat, the colors and the background, or start from a ready-made one.
+>
 > The people you've played with are under Friends, with the days you've spent together. Make groups, and invite everybody at once.
 >
 > No ads, no purchases, no account. Only people you've played with see your open tables. Everyone else needs your invite or the code.
