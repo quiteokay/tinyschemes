@@ -110,5 +110,15 @@ var Ants = (function () {
     do q = [r(BODY.length), r(BACK.length), r(8) ? 1 + r(HAT.length - 1) : 0, r(FACE.length), r(5) < 3 ? 1 + r(HOLD.length - 1) : 0]; while (BODY[q[0]][0] === BACK[q[1]][0] || BODY[q[0]][0] === 'Blue' && q[1] === 7 || BODY[q[0]][0] === 'Green' && q[1] === 9);
     return key(q);
   }
-  return { is: is, parts: parts, key: key, svg: svg, url: url, image: image, some: some, PARTS: PARTS, READY: READY };
+  // the computer players of the public app. Their keys at a table are still the animals they were until v0.64, so older games go on. Each has its own body color, so no two look alike. New names also go into NAMES in i18n.js and lang/
+  var BOTS = { dog: ['Pepper', 'dhbgl'], cat: ['Diva', 'eeoka'], bear: ['Grumps', 'fbrok'], rabbit: ['Zippy', 'igeba'], raccoon: ['Bandit', 'jlfba'], owl: ['Prof', 'kaunp'], fox: ['Rusty', 'cilch'], moose: ['Lucky', 'bkkdg'], penguin: ['Frosty', 'ahwfd'], panda: ['Domino', 'ljqac'], koala: ['Drizzle', 'glnem'], frog: ['Hopper', 'hdjgo'] };
+  // its picture. L: the pictures of the people at the table. Should one have made the very same ant, the computer takes another background
+  function bot(k, L) { if (!BOTS.hasOwnProperty(k)) return ''; var a = 'ants' + BOTS[k][1], q; while (L && L.indexOf(a) >= 0) { q = parts(a); q[1] = (q[1] + 1) % BACK.length; a = key(q); } return a; }
+  var SERVER = { gma: 'Tiny', gpa: 'Schemer' }; // no quotes around these keys: public/build.py would change them
+  // the players of a party game as the server sends them: the computers get their ants and names
+  function cast(P) {
+    var H = P.filter(function (p) { return !p.bot; }), L = H.map(function (p) { return p.a; });
+    P.forEach(function (p) { if (!p.bot) return; var n = SERVER.hasOwnProperty(p.a) ? SERVER[p.a] : BOTS.hasOwnProperty(p.a) ? BOTS[p.a][0] : ''; if (!n) return; p.name = H.some(function (h) { return h.name === n; }) ? n + ' 2' : n; p.a = bot(p.a, L) || p.a; });
+  }
+  return { BOTS: BOTS, bot: bot, cast: cast, is: is, parts: parts, key: key, svg: svg, url: url, image: image, some: some, PARTS: PARTS, READY: READY };
 })();

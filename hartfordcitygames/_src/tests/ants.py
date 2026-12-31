@@ -1,6 +1,6 @@
 # Your own ant in a real browser: the builder on small, normal and wide screens, and the ant at the tables and on the games' canvases. Pictures in t/ant-*.png. Rules, saving and languages: tests/ants.test.mjs, without a browser.
 # Needs the server: cd server; npx wrangler dev --port 8799 --var DEV:1
-import sys; sys.path.insert(0,'tests')
+import re,sys; sys.path.insert(0,'tests')
 from lib import *
 port=serve(); U=f'http://127.0.0.1:{port}/?srv=http://127.0.0.1:8799'; bad=0
 def ok(n,c):
@@ -17,7 +17,7 @@ with sync_playwright() as p:
         for t,l in enumerate(a,1): m.click(f'#antt [data-k="{t}"]'); m.click(f'#antg [data-k="{ord(l)-97}"]')
         m.click('[data-a=namego]'); m.wait_for_timeout(500); m.is_visible('#ov') and m.keyboard.press('Escape')
     def fits(n,m): q=[k for k,v in m.evaluate(FITS).items() if not v]; ok(n+(' '+str(q) if q else ''),not q)
-    ME="localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-abc'+(Math.random()*900+100|0),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));"
+    ME="localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-'+Math.random().toString(36).slice(2,8).padEnd(6,'0'),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));"
     def iphone(n,first=False,lang='',q=''):
         w,sh,h,top,bot,home=PHONES[n]; c=b.new_context(viewport={'width':w,'height':h},screen={'width':w,'height':sh},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e)))
         c.new_cdp_session(m).send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':top,'topMax':top,'bottom':bot,'bottomMax':bot}})
@@ -40,7 +40,7 @@ with sync_playwright() as p:
         m=iphone('safari-se',lang=lang); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500); fits(f'safari-se {lang}',m); m.screenshot(path=f't/ant-se-{lang}.png'); m.context.close()
     # other sizes
     for n,w,h,lang,mob in (('small',360,640,'',True),('phone',390,844,'',True),('de',360,740,'de',True),('es',390,664,'es',True),('zh',390,664,'zh',True),('ar',390,664,'ar',True),('wide',1280,800,'',False)):
-        m=ph(n,w,h,init=(f"localStorage.setItem('golf.lang','\"{lang}\"');" if lang else '')+"localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-abc'+(Math.random()*900+100|0),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));",mob=mob); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500)
+        m=ph(n,w,h,init=(f"localStorage.setItem('golf.lang','\"{lang}\"');" if lang else '')+"localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-'+Math.random().toString(36).slice(2,8).padEnd(6,'0'),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));",mob=mob); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500)
         for t in range(6):
             m.click(f'#antt [data-k="{t}"]'); m.wait_for_timeout(350); fits(f'{n} {w}x{h}, part {t} fits',m); m.screenshot(path=f't/ant-{n}-{t}.png')
         m.click('[data-a=antrnd]'); m.wait_for_timeout(400); m.screenshot(path=f't/ant-{n}-dice.png'); ok('  the dice',m.get_attribute('#antp','src').startswith('data:')); m.context.close()
@@ -59,5 +59,16 @@ with sync_playwright() as p:
         if g in ('flap','moth','cake','splash','stack'): ok('  a finished picture for the canvas',fr(x).evaluate(f"(()=>{{const i=im('ants{B if g=="splash" else A}');return i.complete&&i.naturalWidth>0&&i.src.startsWith('data:image/png')}})()"))
         shut(y); shut(x)
     x.click('#tabs [data-k=play]'); x.click('#tramt'); x.wait_for_timeout(1500); x.screenshot(path='t/ant-tram-lobby.png'); shut(x)
+    # computer players are ants too, also beside somebody who is still the fox
+    z=ph('z',init=ME); z.click('.tile[data-g=golf]'); z.wait_for_timeout(700); z.screenshot(path='t/bot-golf-0.png'); z.click('#adda'); z.wait_for_timeout(500); z.screenshot(path='t/bot-pick.png'); ok('8 ants to add, no animals',z.locator('.pets [data-a=addp]').count()==8 and not z.locator('.pets img[src*="av-"]').count()); z.click('.pets [data-k=fox]'); z.wait_for_timeout(300)
+    for k in ('owl','moose','cat'):
+        if z.is_enabled('#adda'): z.click('#adda'); z.wait_for_timeout(300); z.click(f'.pets [data-k={k}]'); z.wait_for_timeout(300)
+    z.screenshot(path='t/bot-golf-1.png'); ANI="()=>[...document.querySelectorAll('%s img')].map(i=>(i.src.match(/av-[a-z]+/)||['ant'])[0]+(i.naturalWidth?'':' broken'))"; q=z.evaluate(ANI%'#seats'); ok('one fox at the table, the person '+str(q),[i for i in q if i not in ('ant','av-tiny','av-schemer')]==['av-fox']); z.click('#go'); z.wait_for_timeout(2500); z.screenshot(path='t/bot-golf-2.png'); ok('Rusty plays',"Rusty" in z.inner_text('#table')); z.click('#bar [data-a=set]'); z.wait_for_timeout(300); z.click('[data-a=home]'); z.wait_for_timeout(500)
+    for g in ('tram','flap','heist','sol','lane','spot','stack','says','crumb'):
+        z.click('#tabs [data-k=play]'); z.wait_for_timeout(300); z.click('#tramt' if g=='tram' else f'.tile[data-g={g}]'); z.wait_for_timeout(1500); f=fr(z); g=='tram' and (f.click('#race'),z.wait_for_timeout(900)); f.locator('[data-r=bot]').first.wait_for(timeout=9000)
+        for i in range(6):
+            q=f.locator('[data-r=bot]'); q.count() and q.nth(1).click(); z.wait_for_timeout(350)
+        z.screenshot(path=f't/bot-{g}-1.png'); q=f.evaluate(ANI%('body' if g=='tram' else '#panel')); t=f.inner_text('body'); ok(g+': computers are ants '+str(q),q.count('ant')>=2 and not [i for i in q if i not in ('ant','av-fox','av-tiny','av-schemer')] and 'Grumps' in t and not re.search(r'\b(Fox|Bear|Owl|Penguin|Moose|Panda|Raccoon|Koala|Frog|Cat)\b',t))
+        s=f.locator('[data-r=start]').first; s.click(); z.wait_for_timeout(1800); q=f.locator('[data-r=ok],[data-r=ready]'); q.count() and q.first.is_visible() and q.first.click(); z.wait_for_timeout(3500); z.screenshot(path=f't/bot-{g}-2.png'); shut(z)
     ok('no errors',not E); print(E); b.close()
 sys.exit(bad)

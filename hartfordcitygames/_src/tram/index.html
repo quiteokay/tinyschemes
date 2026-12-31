@@ -594,7 +594,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   // Everyone sees the same trams because the traffic only depends on the server's clock. This phone moves its own character and says where it
   // hopped; the server decides who got a square, who goes on and who wins (server/src/race.js)
   var LV = ["Easy", "Medium", "Hard"], canRace = !!(TRAM && TRAM.srv), RC = null, COLORS = ["#f0447a", "#3d9bdc", "#4fc47a", "#ff9f1c", "#b48be0", "#19c3c3", "#e8e8e8", "#c98a3d"], STARTS = [4, 3, 5, 2, 6, 1, 7, 0];
-  function of(k) { return (RC.S ? RC.S.P : []).filter(function (x) { return x.k === k; })[0] || { k: k, name: "Someone", a: "dog" }; }
+  function of(k) { return (RC.S ? RC.S.P : []).filter(function (x) { return x.k === k; })[0] || { k: k, name: "Someone", a: window.TINY ? "antsahaaa" : "dog" }; }
   function idx(k) { for (var i = 0, P = RC.S ? RC.S.P : []; i < P.length; i++) if (P[i].k === k) return i; return 0; }
   function nameOf(k) { return k === RC.k ? "You" : of(k).name; }
   function colorOf(k) { return k === RC.k ? "#ffc93c" : COLORS[idx(k) % 8]; }
@@ -635,7 +635,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     var r = RC, S = r.S;
     if (m.op === "time") { var now = performance.now(), d = now - m.c; if (d < r.rtt + 5) { r.rtt = d; r.off = m.now + d / 2 - now; } return; }
     if (m.op === "s") {
-      r.down = false; r.tries = 0; r.wait = 500; r.fresh = false; if (r.rtt > 1e8) r.off = m.now - performance.now(); r.S = m.S; if (window.TINY) r.S.P.forEach(function (p) { if (p.bot && p.a === "gma") p.name = "Tiny"; if (p.bot && p.a === "gpa") p.name = "Schemer"; }); level = Math.max(1, m.S.lv); speedMul = 1 + (Math.min(level, 8) - 1) * .18; filled = {}; for (var s in m.S.sq) filled[SLOTS[s]] = m.S.sq[s];
+      r.down = false; r.tries = 0; r.wait = 500; r.fresh = false; if (r.rtt > 1e8) r.off = m.now - performance.now(); r.S = m.S; if (window.TINY) Ants.cast(r.S.P); level = Math.max(1, m.S.lv); speedMul = 1 + (Math.min(level, 8) - 1) * .18; filled = {}; for (var s in m.S.sq) filled[SLOTS[s]] = m.S.sq[s];
       if (ROOM) { var L = r.S.P.filter(function (p) { return !p.bot; }).map(function (p) { return [p.k, p.name, p.a]; }), j = JSON.stringify(L); if (j !== r.met) { r.met = j; parent.postMessage({ met: L }, location.origin); } if (S && S.phase !== "done" && r.S.phase === "done") parent.postMessage({ done: { g: "tram", win: r.S.win === r.k, n: of(r.k).w || 0, ppl: L.length } }, location.origin); }
       if (m.S.phase === "run") { if (!S || S.phase !== "run" || S.lv !== m.S.lv) begin(); }
       else { if (S && S.phase === "run") sfx(m.S.phase === "done" && m.S.win === r.k ? "level" : m.S.res && m.S.res.out.indexOf(r.k) >= 0 ? "over" : "goal"); state = m.S.phase; $("big").innerHTML = ""; }

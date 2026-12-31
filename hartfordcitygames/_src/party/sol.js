@@ -9,7 +9,7 @@
   var onT = function (P, c) { return P.c.length ? P.u < P.c.length && top(P.c) >= 0 && red(top(P.c)) !== red(c) && rank(top(P.c)) === rank(c) + 1 : rank(c) === 12; };
   /*ER*/
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['spades', 'hearts', 'diamonds', 'clubs'];
-  var COURT = window.TINY ? { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['dog', 'rabbit', 'bear', 'moose'], 12: ['schemer', 'panda', 'koala', 'penguin'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'gpa'] };
+  var COURT = window.TINY ? { 10: ['jacka', 'jackb', 'jackc', 'jackd'], 11: ['queena', 'queenb', 'queenc', 'queend'], 12: ['kinga', 'kingb', 'kingc', 'kingd'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'gpa'] };
   var cw = 48, ch = 67, drag = null, wait = 0, seen = 0, shk = -1, said = null;
   function D() { return S.D; }
   function mine() { return D().T[ME]; }
