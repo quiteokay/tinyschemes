@@ -8,5 +8,5 @@
     ["tabs", "names", "people", "tests/ants.test.mjs"]
   ],
   "pics": ["l-*.png"],
-  "message": ""
+  "message": "v0.72"
 }
