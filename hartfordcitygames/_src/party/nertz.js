@@ -95,7 +95,7 @@
     var up = function (v) {
       if (!drag || v.pointerId !== drag.id) return; var q = drag, R = null, to = null; drag = null; if (q.g) { R = [].map.call(q.g.children, function (n) { return n.getBoundingClientRect(); }); q.g.remove(); }
       if (v.type !== 'pointerup' || !playing() || !where(q.c)) return draw(); if (!q.on) { to = dest(q.c); return to ? go(q.c, to[0], to[1]) : shake(q.c); }
-      var r = R[0], x = r ? r.left + r.width / 2 : v.clientX, a = [], C = $('nt').children; if (v.clientY < $('nf').getBoundingClientRect().bottom + 8 || r && r.top + r.height * .3 < $('nf').getBoundingClientRect().bottom) { var s = document.elementFromPoint(v.clientX, v.clientY), sl = s && s.closest('[data-f]'); if (ok(q.c, 'f')) return go(q.c, 'f', sl ? +sl.dataset.f : -1, R); }
+      var r = R[0], x = r ? r.left + r.width / 2 : v.clientX, a = [], C = $('nt').children; var M = $('nf').getBoundingClientRect(), up2 = $('nz').classList.contains('flat') ? v.clientX < M.right + 4 : v.clientY < M.bottom + 8 || r && r.top + r.height * .3 < M.bottom; if (up2) { var s = document.elementFromPoint(v.clientX, v.clientY), sl = s && s.closest('[data-f]'); if (ok(q.c, 'f')) return go(q.c, 'f', sl ? +sl.dataset.f : -1, R); }
       for (var i = 0; i < 4; i++) { var b = C[i + 1].getBoundingClientRect(); a.push([Math.min(Math.abs(b.left + b.width / 2 - x), Math.abs(b.left + b.width / 2 - v.clientX)), i]); } a.sort(function (m, n) { return m[0] - n[0]; }); // the nearest pile, or the one beside it if only that fits
       if (v.clientY < $('nb').getBoundingClientRect().top + 10) for (i = 0; i < 2; i++) if (a[i][0] < cw * (i ? .75 : .9) && ok(q.c, 't', a[i][1])) return go(q.c, 't', a[i][1], R);
       draw(); fly(q.cs, R, 200);

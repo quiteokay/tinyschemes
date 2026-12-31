@@ -61,8 +61,8 @@ with sync_playwright() as p:
         k=f.evaluate('S.D.my.T.findIndex(P=>P.length>0)'); s0=f.evaluate('JSON.stringify(S.D.my.T)'); y=f.evaluate("([k])=>{const P=S.D.my.T[k];return P[P.length-1]}",[k]); z=at(f,f'#nz .cd[data-c="{y}"]'); drag(a,z,[z[0]+4,z[1]+90]); a.wait_for_timeout(400); ok('let go where nothing fits: back it goes',f.evaluate('JSON.stringify(S.D.my.T)')==s0)
         # whole rounds, both at once
         shot=0; heard=0; rounds=0; taps=0
-        for i in range(2600):
-            if f.evaluate("st!=='play'"): break
+        for i in range(3500):
+            if f.evaluate("st!=='play'") or rounds==2: break
             if f.evaluate('!!S.D.hold'):
                 if not heard: a.wait_for_timeout(350); a.screenshot(path='t/nertz-5call.png'); heard=1
                 f.wait_for_selector('[data-r=nznext]',timeout=6000); g.wait_for_selector('[data-r=nznext]',timeout=6000); a.wait_for_timeout(250); rounds+=1
@@ -71,7 +71,13 @@ with sync_playwright() as p:
             step(a,f); step(c,g); taps+=2; a.wait_for_timeout(55)
             if taps==60: a.wait_for_timeout(300); a.screenshot(path='t/nertz-4play.png'); c.screenshot(path='t/nertz-4small.png'); fits(a,f,'in the middle of it'); fits(c,g,'  on the small phone')
             if taps%300==0: a.wait_for_timeout(600); f.evaluate('!S.D.hold') and ok('both see the same middle',f.evaluate('JSON.stringify(S.D.F)')==g.evaluate('JSON.stringify(S.D.F)') and f.evaluate('Games.nertz.dbg().Q.length')==0)
-        f.wait_for_selector('[data-r=again]',timeout=9000); a.wait_for_timeout(700); a.screenshot(path='t/nertz-7end.png'); ok(f'somebody won after {rounds+1} rounds and {taps} taps: '+f.inner_text('#panel h2'),rounds>0); ok('everything is said in the lists',not miss(f) and not miss(g)); f.click('[data-r=again]'); a.wait_for_timeout(500); ok('again',f.is_visible('[data-r=start]')); a.context.close(); c.context.close()
+        ok(f'{rounds} rounds, {taps} taps',rounds>0); ok('everything is said in the lists',not miss(f) and not miss(g)); a.context.close(); c.context.close()
+        # one round alone against a computer, to the end
+        a=ph('Ann'); a.click('.tile[data-g=nertz]'); f=F(a); f.wait_for_selector('.code'); f.click('[data-i="2"][data-r=bot]'); a.wait_for_timeout(400); f.click('[data-o="1"]'); f.click('[data-r=start]'); a.wait_for_timeout(4300)
+        for i in range(3500):
+            if f.evaluate("st!=='play'"): break
+            step(a,f); a.wait_for_timeout(55)
+        f.wait_for_selector('[data-r=again]',timeout=9000); a.wait_for_timeout(700); a.screenshot(path='t/nertz-7end.png'); ok('over after one round: '+f.inner_text('#panel h2'),f.evaluate('S.D.round')==1); f.click('[data-r=again]'); a.wait_for_timeout(500); ok('again',f.is_visible('[data-r=start]')); a.context.close()
     # the hardest cases, set up by hand on the phone: six players, and a pile from King to Ace
     LONG="n=>{const D=S.D,K=[12,24,10,22,8,20,6,18,4,16,2,14,0];D.order=S.P.map(p=>p.k).concat(Array(9).fill(ME)).slice(0,n);D.F=Array.from({length:4*n},(_,i)=>i%5?i*13%52+i%9:-1);D.my.T=[K,K.slice(0,7).map(c=>c+26>51?c-26:c+26),[],[51]];D.my.W=[3,9,48];D.my.n=13;Games.nertz.resize();return D.my.T[0].length}"
     if PART in ('','sizes'):
