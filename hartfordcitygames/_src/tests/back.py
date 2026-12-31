@@ -40,7 +40,7 @@ with sync_playwright() as p:
                 open_(m,g); r=m.evaluate(SPOT,'#lobby .bck'); ok(f'{t}: {g} {r}',r=='ok' and m.locator('#lobby [data-a=leave]').count()==1); m.screenshot(path=f't/back-{n}{lang}-{g}.png')
                 if g=='golf': m.click('#lobby [data-a=set]'); m.wait_for_timeout(400); m.locator('#ov [data-a=rules]').first.click(); m.wait_for_timeout(450); r=m.evaluate(SPOT,'#ov .bkb'); ok(f'  rules {r}',r=='ok' and m.is_visible('#sh-rules')); m.click('#ov .bkb'); m.wait_for_timeout(350); ok('  back to the settings first',m.is_visible('#sh-set')); m.click('#ov .bkb'); m.wait_for_timeout(200); ok('  then to the waiting room',not m.is_visible('#ov') and m.is_visible('#lobby'))
                 m.click('#lobby .bck'); m.wait_for_timeout(500); ok('  home',m.is_visible('#home') and not m.is_visible('#lobby'))
-            for g in (('hatch','cafe','xw','tram') if lang else ('hatch','splash','moth','cake','flap','xw','heist','sol','lane','doodle','cafe','spot','stack','says','tram')):
+            for g in (('hatch','cafe','xw','tram') if lang else ('hatch','lid','splash','moth','cake','flap','xw','heist','sol','lane','doodle','cafe','spot','stack','says','tram')):
                 open_(m,g); z=f(m); r=z.evaluate(SPOT,'.topline #back' if g=='tram' else '#panel .bck'); ok(f'{t}: {g} {r}',r=='ok')
                 if g=='tram': z.click('#race'); m.wait_for_timeout(700); r=z.evaluate(SPOT,'#rc .bck'); ok(f'  its waiting room {r}',r=='ok'); m.screenshot(path=f't/back-{n}{lang}-race.png'); z.click('#rc .bck'); m.wait_for_timeout(300); ok('  first to the menu',game(m) and z.is_visible('#race')); z.click('#back')
                 else: m.screenshot(path=f't/back-{n}{lang}-{g}.png'); z.click('#panel [data-r=quit]')
@@ -64,7 +64,7 @@ with sync_playwright() as p:
         m=ph(); FR={}
         def friend(code):
             y=ph(q='&t='+code); y.frame_locator('#tram iframe').locator('.code, #panel .ppl').first.wait_for(timeout=9000); y.wait_for_timeout(500); return y
-        for g,calm,two in [q for n,q in enumerate((('xw',1,0),('heist',1,0),('lane',1,0),('cafe',1,1),('doodle',1,1),('says',0,0),('stack',0,0),('spot',0,0),('flap',0,0),('sol',0,0),('moth',0,1),('cake',0,1),('splash',0,1),('hatch',0,1))) if PART!='games' or n%int(os.environ.get('OF','1'))==int(os.environ.get('NO','0'))]:
+        for g,calm,two in [q for n,q in enumerate((('xw',1,0),('heist',1,0),('lane',1,0),('cafe',1,1),('doodle',1,1),('says',0,0),('stack',0,0),('spot',0,0),('flap',0,0),('sol',0,0),('moth',0,1),('cake',0,1),('splash',0,1),('hatch',0,1),('lid',0,1))) if PART!='games' or n%int(os.environ.get('OF','1'))==int(os.environ.get('NO','0'))]:
             open_(m,g); z=f(m); ok(f'{g}: strip in the waiting room',strip(m)); swipe(m,.25,slow=True); ok('  too short: stays',game(m) and z.is_visible('.code')); y=None
             if two: y=friend(z.locator('.code').first.inner_text().strip()); m.wait_for_timeout(700)
             elif g in('heist','lane'): z.locator('[data-r=bot]').first.click(); m.wait_for_timeout(500)
