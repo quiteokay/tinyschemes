@@ -2002,6 +2002,35 @@
         }
       }
     },
+    "Make your own: color, hat, face and more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعمل نملتك: لون وقبعة ووش وأكتر"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Ameise: Farbe, Hut, Gesicht und mehr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz la tuya: color, sombrero, cara y más"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己打扮：颜色、帽子、表情等"
+          }
+        }
+      }
+    },
     "Medals" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -233,7 +233,11 @@ struct PlayerSheet: View {
     @State private var name = ""
     @State private var a = ""
     @State private var wrong = ""
-    private static let faces = ["tinychef", "tinyroyal", "tinyspy", "tinypilot", "tinypirate", "tinyastro", "tinycowboy", "tinyflower", "dog", "cat", "bear", "rabbit", "raccoon", "owl", "fox", "moose"]
+    /// The ready ants, and first the one you have, if it's your own
+    private var faces: [String] {
+        let ready = shelf.now?.ready ?? [], mine = shelf.now?.me.a ?? ""
+        return mine.isEmpty || ready.contains(mine) ? ready : [mine] + ready
+    }
 
     var body: some View {
         ScrollView {
@@ -241,17 +245,19 @@ struct PlayerSheet: View {
                 FacePic(a: a, size: 104).overlay(Circle().stroke(.white, lineWidth: 5)).padding(.top, 28)
                 Text(tr(first ? "Hello! Who’s playing?" : "Your player")).font(.round(.title, .heavy)).foregroundStyle(Color.ink)
                 TextField(tr("Your name"), text: $name)
-                    .font(.round(.title2, .heavy)).multilineTextAlignment(.center).foregroundStyle(Color.ink).textContentType(.nickname).autocorrectionDisabled().submitLabel(.done).onSubmit(save)
+                    .font(.round(.title2, .heavy)).multilineTextAlignment(.center).foregroundStyle(Color.ink).textContentType(.nickname).autocorrectionDisabled().submitLabel(.done).onSubmit { save() }
                     .padding(.vertical, 12).background(.white, in: RoundedRectangle(cornerRadius: 18)).onChange(of: name) { _, n in wrong = ""; if n.count > 12 { name = String(n.prefix(12)) } }
                     .accessibilityIdentifier("name")
                 if !wrong.isEmpty { Text(wrong).font(.round(.subheadline)).foregroundStyle(Color.pink) }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 62), spacing: 12)], spacing: 12) {
-                    ForEach(Array(Self.faces.enumerated()), id: \.element) { i, f in
+                    ForEach(Array(faces.enumerated()), id: \.element) { i, f in
                         Button { a = f } label: { FacePic(a: f, size: 62).overlay(Circle().stroke(a == f ? Color.pink : .clear, lineWidth: 4)) }
                             .buttonStyle(Squish()).accessibilityLabel(tr("Picture %lld", i + 1)).accessibilityAddTraits(a == f ? .isSelected : [])
                     }
                 }
-                Button(tr(first ? "Let’s play!" : "Save"), action: save).buttonStyle(Chunky()).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("save")
+                Button { save(then: "player") } label: { Label(tr("Make your own: color, hat, face and more"), systemImage: "paintbrush.pointed.fill").font(.round(.callout)).frame(minHeight: 44) }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("make")
+                Button(tr(first ? "Let’s play!" : "Save")) { save() }.buttonStyle(Chunky()).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("save")
                 Text(tr("Players at your table see your name and picture. You don’t need an account.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
                 if first { Button(tr("Privacy policy")) { shelf.sheet = .privacy }.font(.round(.footnote)) }
             }
@@ -263,10 +269,11 @@ struct PlayerSheet: View {
         .onDisappear { if first, shelf.now?.picked == false { Task { await shelf.games.go("me", ["name": name, "a": a]) } } }
     }
 
-    private func save() {
+    /// then: a page of the games to go on with
+    private func save(then page: String? = nil) {
         Task {
             let r = await shelf.games.go("me", ["name": name.trimmingCharacters(in: .whitespaces), "a": a])
-            if r == "ok" { shelf.sheet = nil } else { wrong = r == "rude" ? tr("Please pick a friendlier name.") : r }
+            if r == "ok" { if let page { shelf.page(page) } else { shelf.sheet = nil } } else { wrong = r == "rude" ? tr("Please pick a friendlier name.") : r }
         }
     }
 }

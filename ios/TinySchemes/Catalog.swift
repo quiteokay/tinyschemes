@@ -111,13 +111,13 @@ struct Table: Hashable {
 
 /// What the games say about themselves whenever something changes (appState in hartfordcitygames/_src/src/app.js)
 struct Now: Equatable {
-    let me: Face, picked: Bool, email: String, canMail: Bool, offline: Bool, home: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face], open: [Invitation], friends: [Friend], crews: [Crew], played: Set<String>
+    let me: Face, picked: Bool, email: String, canMail: Bool, offline: Bool, home: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face], open: [Invitation], friends: [Friend], crews: [Crew], played: Set<String>, ready: [String]
 
     init(_ d: [String: Any]) {
         me = Face(d["me"] as? [String: Any] ?? [:]); picked = d.yes("picked"); email = d.text("email"); canMail = d.yes("canMail"); offline = d.yes("offline"); home = d.text("at") == "home"
         bg = d.text("bg").isEmpty ? "#fbf1dd" : d.text("bg"); game = (d["game"] as? [String: Any]).map(Table.init); cards = d.list("cards").map(Waiting.init)
         hidden = d.list("hid").map(Face.init); met = d.list("met").map(Face.init)  // people from earlier tables, newest first
-        open = d.list("open").map(Invitation.init); friends = d.list("pals").map(Friend.init); crews = d.list("groups").map(Crew.init); played = Set(d["played"] as? [String] ?? [])
+        open = d.list("open").map(Invitation.init); friends = d.list("pals").map(Friend.init); crews = d.list("groups").map(Crew.init); played = Set(d["played"] as? [String] ?? []); ready = d["ready"] as? [String] ?? []
     }
 }
 

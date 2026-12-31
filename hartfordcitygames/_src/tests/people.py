@@ -15,7 +15,7 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA,service_workers='block'); u==I and c.add_init_script(MOCK); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e))); yes(m); m.goto(u+q); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); return m
     def pick(m,name,pet):
         if not m.is_visible('#gname'): m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(200)
-        m.fill('#gname',name); m.click(f'.pets [data-k={pet}]'); m.click('[data-a=namego]'); m.wait_for_timeout(300); m.keyboard.press('Escape')
+        m.fill('#gname',name); m.click(f'.pets [data-k^=ants] >> nth={sum(map(ord,pet))%16}'); m.click('[data-a=namego]'); m.wait_for_timeout(300); m.keyboard.press('Escape')
     def until(f,s=6):
         for _ in range(int(s*10)):
             try:

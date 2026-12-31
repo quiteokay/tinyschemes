@@ -88,13 +88,23 @@ struct Tile: View {
     }
 }
 
+/// The ants people made themselves. They are drawings, so the games send a picture of each one they come across (appInk in src/app.js)
+@MainActor final class Ants: ObservableObject {
+    static let shared = Ants()
+    @Published private(set) var all: [String: UIImage] = [:]
+    func add(_ a: String, _ png: String) { if let d = Data(base64Encoded: png), let i = UIImage(data: d) { all[a] = i } }
+}
+
 struct FacePic: View {
     let a: String
     var size: CGFloat = 44
+    @ObservedObject private var ants = Ants.shared
+
+    init(a: String, size: CGFloat = 44) { self.a = a; self.size = size }
 
     var body: some View {
         Group {
-            if let i = Pics.get("hartfordcitygames/img/av-\(a).webp") { Image(uiImage: i).resizable().scaledToFill() } else { Image("Ant").resizable().scaledToFit().padding(size * 0.12).background(Color.gold) }
+            if let i = ants.all[a] ?? Pics.get("hartfordcitygames/img/av-\(a).webp") { Image(uiImage: i).resizable().scaledToFill() } else { Image("Ant").resizable().scaledToFit().padding(size * 0.12).background(Color.gold) }
         }
         .frame(width: size, height: size).clipShape(Circle()).accessibilityHidden(true)
     }

@@ -8,9 +8,9 @@ function of(k) { return (S ? S.P : []).filter(function (p) { return p.k === k; }
 function nm(k) { return k === ME ? 'You' : of(k).name; }
 function col(k) { return G && G.hue && G.hue(k) || COLORS[of(k).c % 10]; }
 var PUBA = { mom: 'rabbit', anthony: 'bear', heidi: 'fox', satia: 'cat', ayman: 'owl', lena: 'raccoon', kim: 'moose', gma: 'tiny', gpa: 'schemer' }; // the public app shows animals instead of the family
-function pic(a) { if (window.TINY && PUBA[a]) a = PUBA[a]; return '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
+function pic(a) { if (window.TINY && PUBA[a]) a = PUBA[a]; return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
 function face(p, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : '') + 'src="' + pic(p.a) + '" style="--c:' + col(p.k) + '">'; }
-var ims = {}; function im(a) { if (!ims[a]) { ims[a] = new Image(); ims[a].src = pic(a); } return ims[a]; }
+var ims = {}; function im(a) { if (!ims[a]) { if (Ants.is(a)) ims[a] = Ants.image(a, function (o) { ims[a] = o; }); else { ims[a] = new Image(); ims[a].src = pic(a); } } return ims[a]; }
 function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 function keep(k, d) { try { var v = localStorage.getItem('golf.p.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function put(k, v) { try { localStorage.setItem('golf.p.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -94,7 +94,7 @@ function out() { if (N.ws) { var w = N.ws; N.ws = null; w.onclose = null; try { 
 $('x').onclick = quit; $('skip').onclick = function () { send({ op: 'skip' }); }; document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 var last = 0; (function loop(t) { var dt = Math.min(.1, (t - last) / 1000); last = t; if (S && G && G.frame && st !== 'lobby') G.frame(dt); requestAnimationFrame(loop); })(0);
 // ---- inside the iPhone app (see the end of src/app.js)
-function appRoom() { return { g: TR.g, code: TR.local ? '' : N.room, play: (st !== 'lobby' || !!LES) && !!S && !N.end, gear: true, set: !!(G && G.gear), sound: sound, people: S && !LES ? S.P.filter(function (p) { return !p.bot && p.k !== ME; }).map(function (p) { return { k: p.k, name: p.name, a: pic(p.a).replace(/^.*av-(\w+)\.webp.*$/, '$1') }; }) : [] }; }
+function appRoom() { return { g: TR.g, code: TR.local ? '' : N.room, play: (st !== 'lobby' || !!LES) && !!S && !N.end, gear: true, set: !!(G && G.gear), sound: sound, people: S && !LES ? S.P.filter(function (p) { return !p.bot && p.k !== ME; }).map(function (p) { var a = PUBA[p.a] || p.a || 'dog'; if (IOSAPP.ink) IOSAPP.ink(a); return { k: p.k, name: p.name, a: a }; }) : [] }; }
 function appGone() { var w = N.ws; if (!w) return; N.ws = null; w.onclose = null; try { w.close(); } catch (e) {} } // the app shows something else without asking
 function appQuit() { if (LES) LES.stop(true); quit(); }
 if (TR.learn) (function () { var on = 0, t = setInterval(function () { if (N.end) return clearInterval(t); if (!S || !Learn) return; if (!on) { on = 1; Learn.go(); IOSAPP.tell(); } else if (!LES) { clearInterval(t); quit(); } }, 60); })(); // opened from the app's button: only the tutorial, then home

@@ -63,6 +63,7 @@ final class Shelf: ObservableObject {
                 sheet = .alerts  // after the first game with friends, not before
             }
         case "toast": say(o.text("m"), Double(max(1500, o.int("ms"))) / 1000)
+        case "ant": Ants.shared.add(o.text("a"), o.text("png"))
         case "result": scores.add(o)
         case "share": share(o.text("text"))
         case "buzz": UIImpactFeedbackGenerator(style: .light).impactOccurred()
