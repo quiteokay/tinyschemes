@@ -3,14 +3,17 @@
  "mode": "browser",
  "tests": [
   [
-   "nertz:play"
+   "nertz:play",
+   "ants"
   ],
   [
-   "nertz:sizes"
+   "nertz:sizes",
+   "rate"
   ],
   [
    "nertz:langs",
-   "public"
+   "public",
+   "tabs"
   ]
  ],
  "pics": [
