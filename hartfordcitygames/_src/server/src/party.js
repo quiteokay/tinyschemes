@@ -6,6 +6,7 @@ import { Names } from './rude.js';
 import { newBot, human, aim, slip, look, rnd } from './bots.js';
 import { splash } from './splash.js';
 import { cake } from './cake.js';
+import { hatch } from './hatch.js';
 import { cafe } from './spies.js';
 import { harbor } from './harbor.js';
 import { lane } from './lane.js';
@@ -81,7 +82,7 @@ const flapNext = (S, now) => { // the next moment the table has to look: a compu
 
 const wrote = (S, k) => Object.values(S.D.C || {}).some(c => c[1] === k); // has letters in the crossword: still theirs after they close it
 export const GAMES = {
-  cafe, harbor, lane, doodle, sol, heist, // stay: a game that is under way waits for its players for 3 days. max: seats, if fewer than 8. pending: a computer has to do something
+  cafe, harbor, lane, doodle, sol, heist, hatch, // stay: a game that is under way waits for its players for 3 days. max: seats, if fewer than 8. pending: a computer has to do something
   xw: { // anyone can come and go; the puzzle stays for a month
     keep: true,
     start(S, o) { if (!/^[a-z0-9]{2,40}$/.test(o)) return false; S.D = { id: o, C: {}, pct: 0, solved: 0 }; for (const p of S.P) p.in = true; S.phase = 'play'; S.due = Date.now() + 30 * DAY; },
@@ -228,7 +229,7 @@ export class Party extends DurableObject {
   api(ws) { return { say: o => ws && ws.send(JSON.stringify(o)), save: () => this.save(), tell: (o, others) => this.tell(o, others && ws), list: () => this.list() }; }
   async gone(k, left) {
     const S = this.S; if (!S) return; const p = S.P.find(x => x.k === k), G = GAMES[S.g]; if (!p) return; p.on = false;
-    if (left && G.stay && S.phase === 'play' && p.in) return this.push(); // may come back
+    if (left && G.stay && S.phase === 'play' && p.in) { if (G.enough) G.enough(S); return this.push(); } // may come back
     if (left) { p.left = true; if (S.phase === 'play' && !G.keep && p.in) { p.in = false; if (G.left) G.left(S, k); } else if (S.phase !== 'play') S.P = S.P.filter(x => x !== p); }
     if (G.turns) enough(S); else if (G.enough) G.enough(S);
     if (!S.P.some(x => x.on && human(x))) { const none = S.P.every(x => x.left || x.bot); if (S.phase === 'lobby') S.due = Date.now() + (none ? 0 : INVITED); else if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
