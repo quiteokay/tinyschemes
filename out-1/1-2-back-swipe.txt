@@ -1,0 +1,37 @@
+ok   home: no strip
+ok   friends: none either
+ok     a swipe does nothing there
+ok   waiting room: follows the finger [86.5, True]
+ok     let go too early: stays
+ok     nothing left over: stay
+ok     a call comes in: stays
+ok     nothing left over: cancel
+ok     a quick flick goes back
+ok     nothing left over: flick
+ok     the tab is still Play
+ok   from the middle of the page: nothing
+ok   rules: the settings show under them
+ok     one step: the settings, where they were
+ok     nothing left over: settings
+ok   a finger up along the edge scrolls
+ok     next step: the waiting room
+ok     nothing left over: sheet
+ok   a tap on the edge reaches the button under it
+ok   the ant window closes
+ok   with changes it only gives a little 51 and asks
+ok     no strip over a question
+ok     a swipe answers nothing
+ok     nothing left over: question
+ok   golf: no strip while playing
+ok     still at the table
+ok   paused: home, and the game is saved
+ok     nothing left over: pause
+ok   shanghai: no strip while playing
+ok     but its settings go back to the table
+ok     nothing left over: table
+ok   Arabic: not from the left
+ok     from the right -288
+ok     nothing left over: ar
+ok     a game too
+ok   no errors
+[]

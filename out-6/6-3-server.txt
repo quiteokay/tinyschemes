@@ -1,0 +1,20 @@
+ok   without the server everything still starts
+ok   Mom is a guest without noticing
+ok   wins still there
+ok   same guest next time
+ok   her wins reach a new phone over the server alone
+ok   three ways up
+ok   Mom sees the table, and Heidi on the old version too
+ok   all four sit
+ok   the old version has the same cards
+ok   a quiet table stays quiet (3 messages in 8 s over 3 connections)
+ok   play moves on
+ok   relays gone: only the server left
+ok   the game goes on over the server ([1, 0, 20] to [[1, 0, 29], [1, 0, 29]])
+ok   relays back
+ok   server gone: only the relays left
+ok   the game goes on over the relays ([1, 0, 39] to [[1, 0, 55], [1, 0, 55]])
+ok   all three phones agree
+ok   a lost guest is made again
+page errors: []
+ALL GOOD

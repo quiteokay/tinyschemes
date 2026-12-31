@@ -1,0 +1,10 @@
+ok   in Safari itself: no strip, it has its own swipe
+ok   Android: no strip
+ok     Back: rules, settings
+ok     waiting room
+ok     Play
+ok     out of a waiting room
+ok     a game under way asks
+ok     Back again: stay
+ok   no errors
+[]

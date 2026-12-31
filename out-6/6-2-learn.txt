@@ -1,0 +1,18 @@
+ok   heist 390x844: to the end, 12 steps
+ok     and it fits
+ok   heist 360x640: to the end, 12 steps
+ok     and it fits
+ok   lane 390x844: to the end, 14 steps
+ok     and it fits
+ok   lane 360x640: to the end, 14 steps
+ok     and it fits
+ok   cafe 390x844: to the end, 10 steps
+ok     and it fits
+ok   cafe 360x640: to the end, 10 steps
+ok     and it fits
+ok   moth 390x844: to the end, 9 steps
+ok     and it fits
+ok   moth 360x640: to the end, 9 steps
+ok     and it fits
+ok   no errors
+[]

@@ -1,0 +1,87 @@
+ok   home17 : profile ok
+ok     closes it
+ok   home17 : golf ok
+ok     rules ok
+ok     back to the settings first
+ok     then to the waiting room
+ok     home
+ok   home17 : shanghai ok
+ok     home
+ok   home17 : hatch ok
+ok     home
+ok   home17 : lid ok
+ok     home
+ok   home17 : crumb ok
+ok     home
+ok   home17 : splash ok
+ok     home
+ok   home17 : moth ok
+ok     home
+ok   home17 : cake ok
+ok     home
+ok   home17 : flap ok
+ok     home
+ok   home17 : xw ok
+ok     home
+ok   home17 : heist ok
+ok     home
+ok   home17 : sol ok
+ok     home
+ok   home17 : lane ok
+ok     home
+ok   home17 : doodle ok
+ok     home
+ok   home17 : cafe ok
+ok     home
+ok   home17 : spot ok
+ok     home
+ok   home17 : stack ok
+ok     home
+ok   home17 : says ok
+ok     home
+ok   home17 : tram ok
+ok     its waiting room ok
+ok     first to the menu
+ok     home
+ok   home-se ar: profile ok
+ok     closes it
+ok   home-se ar: golf ok
+ok     rules ok
+ok     back to the settings first
+ok     then to the waiting room
+ok     home
+ok   home-se ar: shanghai ok
+ok     home
+ok   home-se ar: hatch ok
+ok     home
+ok   home-se ar: cafe ok
+ok     home
+ok   home-se ar: xw ok
+ok     home
+ok   home-se ar: tram ok
+ok     its waiting room ok
+ok     first to the menu
+ok     home
+ok   safari17 de: profile ok
+ok     closes it
+ok   safari17 de: golf ok
+ok     rules ok
+ok     back to the settings first
+ok     then to the waiting room
+ok     home
+ok   safari17 de: shanghai ok
+ok     home
+ok   safari17 de: hatch ok
+ok     home
+ok   safari17 de: cafe ok
+ok     home
+ok   safari17 de: xw ok
+ok     home
+ok   safari17 de: tram ok
+ok     its waiting room ok
+ok     first to the menu
+ok     home
+ok   family app: golf ok
+ok   family app: stack ok
+ok   no errors
+[]

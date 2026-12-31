@@ -1,0 +1,20 @@
+ok   it has a tile
+ok   alone: has to wait
+ok   invite link opens the table
+ok   three at the table
+ok   both see how to play
+ok   8 rounds
+ok   an offer is out
+ok   played to the end (44 s)
+ok   both agree
+ok   back to the table
+ok   de fits [True, True, True, True]
+ok   de complete []
+ok   es fits [True, True, True, True]
+ok   es complete []
+ok   zh fits [True, True, True, True]
+ok   zh complete []
+ok   ar fits [True, True, True, True]
+ok   ar complete []
+errors []
+ALL OK

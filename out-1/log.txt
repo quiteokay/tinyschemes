@@ -1,0 +1,5 @@
+cbc34d5 Lane's test looks for its card under Play: Home only shows the six newest games, mode publish
+ok   1-1-back-pages (60 s)
+ok   1-2-back-swipe (32 s)
+ok   1-3-back-other (11 s)
+RESULT: all ok

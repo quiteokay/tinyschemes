@@ -1,0 +1,5 @@
+cbc34d5 Lane's test looks for its card under Play: Home only shows the six newest games, mode publish
+ok   4-1-lane (85 s)
+ok   4-2-heist (54 s)
+ok   4-3-names (39 s)
+RESULT: all ok

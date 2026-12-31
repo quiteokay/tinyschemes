@@ -1,0 +1,113 @@
+ok   xw: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: xw
+ok   heist: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: heist
+ok   lane: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: lane
+ok   crumb: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: crumb
+ok   cafe: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: cafe
+ok   doodle: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: doodle
+ok   says: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: says
+ok   stack: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: stack
+ok   spot: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: spot
+ok   flap: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     the result: swipe
+ok     home
+ok     nothing left over: flap
+ok   sol: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: sol
+ok   moth: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     the button asks first
+ok     home
+ok     nothing left over: moth
+ok   cake: strip in the waiting room
+ok     too short: stays
+ok     started meanwhile: nobody is pulled out
+ok     playing: only the button
+ok     still in the game
+ok     the button asks first
+ok     home
+ok     nothing left over: cake
+ok   splash: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     the button asks first
+ok     home
+ok     nothing left over: splash
+ok   hatch: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: hatch
+ok   lid: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     the button asks first
+ok     home
+ok     nothing left over: lid
+ok   a lesson: back to the waiting room {'x': 51.1742}
+ok     then home
+ok   Tram Dash: from its waiting room to the menu
+ok     playing: only the button
+ok     still there
+ok     paused: only the button
+ok     the button
+ok     from the menu home
+ok     nothing left over: tram
+ok   no errors
+[]

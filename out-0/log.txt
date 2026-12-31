@@ -1,0 +1,7 @@
+cbc34d5 Lane's test looks for its card under Play: Home only shows the six newest games, mode publish
+tests ok: engine shanghai lang smoke round multi (183 s)
+published v0.66
+aeefcb1 v0.66: back at the top left, and a swipe from the edge
+cbc34d5 Lane's test looks for its card under Play: Home only shows the six newest games
+5afcf6a Merge remote-tracking branch 'origin/main' into back-top-left
+RESULT: all ok

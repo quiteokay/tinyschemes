@@ -1,0 +1,51 @@
+ok   en: alone there is no start
+ok   en: invite link opens the table
+ok   en: both see how to play
+ok   en: the night begins
+ok   en: no light, no ride
+ok   en: the moth tows the boat to the light (45)
+ok   en: the other phone sees it move
+ok   en: fits
+ok   en: fits
+ok   de: alone there is no start
+ok   de: invite link opens the table
+ok   de: both see how to play
+ok   de: the night begins
+ok   de: no light, no ride
+ok   de: the moth tows the boat to the light (45)
+ok   de: the other phone sees it move
+ok   de: fits
+ok   de: fits
+ok   de complete []
+ok   es: alone there is no start
+ok   es: invite link opens the table
+ok   es: both see how to play
+ok   es: the night begins
+ok   es: no light, no ride
+ok   es: the moth tows the boat to the light (46)
+ok   es: the other phone sees it move
+ok   es: fits
+ok   es: fits
+ok   es complete []
+ok   zh: alone there is no start
+ok   zh: invite link opens the table
+ok   zh: both see how to play
+ok   zh: the night begins
+ok   zh: no light, no ride
+ok   zh: the moth tows the boat to the light (45)
+ok   zh: the other phone sees it move
+ok   zh: fits
+ok   zh: fits
+ok   zh complete []
+ok   ar: alone there is no start
+ok   ar: invite link opens the table
+ok   ar: both see how to play
+ok   ar: the night begins
+ok   ar: no light, no ride
+ok   ar: the moth tows the boat to the light (45)
+ok   ar: the other phone sees it move
+ok   ar: fits
+ok   ar: fits
+ok   ar complete []
+errors []
+ALL OK

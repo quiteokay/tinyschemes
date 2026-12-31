@@ -1,0 +1,5 @@
+cbc34d5 Lane's test looks for its card under Play: Home only shows the six newest games, mode publish
+ok   6-1-moth (60 s)
+ok   6-2-learn (214 s)
+ok   6-3-server (74 s)
+RESULT: all ok

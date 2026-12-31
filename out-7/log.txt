@@ -1,0 +1,4 @@
+cbc34d5 Lane's test looks for its card under Play: Home only shows the six newest games, mode publish
+ok   7-1-crumb-en (69 s)
+ok   7-2-lid (110 s)
+RESULT: all ok
