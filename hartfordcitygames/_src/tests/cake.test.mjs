@@ -9,7 +9,7 @@ const SRC = fs.readFileSync('src/i18n.js', 'utf8') + ['core.js', 'cake.js', 'boo
 
 function table() { // one Durable Object, its sockets and its alarm
   const kv = {}, W = [], t = { alarm: 0, saves: 0, closed: [], said: 0 }; const ctx = { storage: { kv: { get: k => kv[k], put: (k, v) => { t.saves++; kv[k] = structuredClone(v); } }, setAlarm: a => { t.alarm = a; }, deleteAll: () => { t.alarm = 0; } }, getWebSockets: k => W.filter(w => w.open && (!k || w.k === k)), acceptWebSocket: (w, [k]) => { w.k = k; W.push(w); } };
-  t.start = () => { t.p = new Party(ctx, { GROUP: { idFromName: x => x, get: () => ({ note: async () => {} }) } }); }; t.start(); t.kv = kv;
+  t.start = () => { t.p = new Party(ctx, { GROUP: { idFromName: x => x, get: () => ({ note: async () => {}, sits: async () => true }) } }); }; t.start(); t.kv = kv;
   t.join = async (k, lat, onmessage, onclose) => { // lat: how long a message takes, one way. They arrive in order
     let inn = 0, out = 0; const pair = { open: true, sent: 0 }, slow = (was, f) => { const at = Math.max(was, T + lat * (.8 + Math.random() * .7)); Q.push({ t: at, n: seq++, f }); return at; };
     const s = { open: true, att: null, accept() {}, send: m => { t.said += m.length; if (pair.open) out = slow(out, () => pair.open && onmessage(m)); }, close: c => { if (!s.open) return; s.open = false; t.closed.push(c); slow(out, () => { pair.open = false; onclose(c); }); }, serializeAttachment: a => { s.att = a; }, deserializeAttachment: () => s.att };
