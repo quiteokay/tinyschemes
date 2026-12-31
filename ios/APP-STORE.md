@@ -30,7 +30,7 @@ These can't be tried on a simulated one, or need your accounts:
 - [ ] Friends > Invite: the table opens, and then the share sheet
 - [ ] Finish a round of Wing by Wing, and look for the score under Scores > Compare with friends
 - [ ] Sound is off when the iPhone is on silent, and your music keeps playing
-- [ ] Profile > Sound, table and cards > Card design > Your photo, once with the camera
+- [ ] Profile > Sound, table and cards > Card design > Your photo: drag it, pinch it, and look at it in a round of Golf
 - [ ] Tap an invite in Messages (after step 6)
 - [ ] Report a player, and look for the email at games@tinyschemes.com. The link in it locks a player out
 

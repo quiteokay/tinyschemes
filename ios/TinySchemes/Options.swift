@@ -28,65 +28,7 @@ struct LookView: View {
 
     var body: some View {
         List {
-            if let l = look {
-                Section {
-                    Picker(tr("Sound effects"), selection: bind(l.vol, "vol")) { ForEach(Array([tr("Off"), tr("Low"), tr("Medium"), tr("High")].enumerated()), id: \.offset) { i, t in Text(t).tag(i) } }.pickerStyle(.segmented).accessibilityIdentifier("sound")
-                } header: { Text(tr("Sound effects")) } footer: { Text(tr("Off when your phone is on silent")) }
-                Section(tr("Table color")) {
-                    HStack(spacing: 0) {
-                        ForEach(l.cols) { c in
-                            Button { set("col", c.id) } label: {
-                                Circle().fill(Color(hex: c.color)).frame(width: 38, height: 38)
-                                    .overlay { if c.id == l.col { Image(systemName: "checkmark").font(.headline.bold()).foregroundStyle(.white) } }.frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain).accessibilityLabel(c.name).accessibilityAddTraits(c.id == l.col ? .isSelected : []).accessibilityIdentifier("col.\(c.id)")
-                        }
-                    }
-                }
-                Section(tr("Table design")) {
-                    HStack(alignment: .top, spacing: 12) {
-                        ForEach(l.surfs) { s in
-                            pick(s, on: s.id == l.surf, "surf") {
-                                Color(hex: l.cols.first { $0.id == l.col }?.color ?? "#17707a").overlay { if let i = Pics.get("hartfordcitygames/img/surface-\(s.id).webp") { Image(uiImage: i).resizable().scaledToFill() } }
-                                    .frame(height: 74).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-                Section {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 84, maximum: 110), spacing: 12, alignment: .top)], spacing: 14) {
-                        ForEach(l.backs) { b in
-                            if b.id == "photo", l.photo == nil {
-                                PhotosPicker(selection: $picked, matching: .images) {
-                                    VStack(spacing: 6) {
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.sand, style: StrokeStyle(lineWidth: 2, dash: [6, 5])).aspectRatio(5 / 7, contentMode: .fit).overlay { Image(systemName: "plus").font(.title2.bold()).foregroundStyle(Color.pink) }
-                                        Text(b.name).font(.round(.footnote)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.8)
-                                    }
-                                }
-                                .buttonStyle(.plain).accessibilityIdentifier("back.photo")
-                            } else {
-                                pick(b, on: b.id == l.back, "back") {
-                                    Group { if let i = b.id == "photo" ? l.photo : Pics.get("hartfordcitygames/img/back-\(b.id).webp") { Image(uiImage: i).resizable() } else { Color.sand } }.aspectRatio(5 / 7, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                }
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
-                    if l.photo != nil {
-                        PhotosPicker(selection: $picked, matching: .images) { Text(tr("Choose a different photo")) }
-                        Button(tr("Remove my photo"), role: .destructive) { set("photo", "") }
-                    }
-                } header: { Text(tr("Card design")) } footer: { Text(tr("Your photo stays on this phone. Only you see it.")) }
-                Section {
-                    Picker(tr("Text size"), selection: bind(l.size, "size")) { ForEach(Array([tr("Normal"), tr("Large"), tr("Largest")].enumerated()), id: \.offset) { i, t in Text(t).tag(i) } }.pickerStyle(.segmented)
-                } header: { Text(tr("Text size")) } footer: { Text(tr("For Golf and Shanghai, like the table and the cards")) }
-                Section(tr("Shanghai")) {
-                    Toggle(isOn: bind(l.boxes, "boxes")) { two(tr("Boxes for sets and runs"), tr("Off leaves more room on the table")) }
-                    Toggle(isOn: bind(l.hints, "hints")) { two(tr("Hints"), tr("Tells you when you can lay down")) }
-                    Picker(selection: bind(l.mayi, "mayi")) { ForEach([5, 10, 15], id: \.self) { Text(tr("%lld seconds", $0)).tag($0) } } label: { Text(tr("Time to say “May I?”")) }
-                }
-            }
+            if let l = look { sound(l); color(l); design(l); cards(l); size(l); shanghai(l) }
         }
         .font(.round(.body, .semibold)).foregroundStyle(Color.ink).scrollContentBackground(.hidden).background(Color.cream).navigationTitle(tr("Sound, table and cards")).navigationBarTitleDisplayMode(.inline)
         .task { if look == nil { look = Look(await shelf.games.go("look")) } }
@@ -98,6 +40,81 @@ struct LookView: View {
             }
         }
         .navigationDestination(item: $photo) { p in CropView(image: p.image) { set("photo", "data:image/jpeg;base64," + $0.base64EncodedString()); photo = nil } }
+    }
+
+    private func sound(_ l: Look) -> some View {
+        Section {
+            Picker(tr("Sound effects"), selection: bind(l.vol, "vol")) { ForEach(Array([tr("Off"), tr("Low"), tr("Medium"), tr("High")].enumerated()), id: \.offset) { i, t in Text(t).tag(i) } }.pickerStyle(.segmented).accessibilityIdentifier("sound")
+        } header: { Text(tr("Sound effects")) } footer: { Text(tr("Off when your phone is on silent")) }
+    }
+
+    private func color(_ l: Look) -> some View {
+        Section(tr("Table color")) {
+            HStack(spacing: 0) {
+                ForEach(l.cols) { c in
+                    Button { set("col", c.id) } label: {
+                        Circle().fill(Color(hex: c.color)).frame(width: 38, height: 38)
+                            .overlay { if c.id == l.col { Image(systemName: "checkmark").font(.headline.bold()).foregroundStyle(.white) } }.frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).accessibilityLabel(c.name).accessibilityAddTraits(c.id == l.col ? .isSelected : []).accessibilityIdentifier("col.\(c.id)")
+                }
+            }
+        }
+    }
+
+    private func design(_ l: Look) -> some View {
+        Section(tr("Table design")) {
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(l.surfs) { s in
+                    pick(s, on: s.id == l.surf, "surf") {
+                        Color(hex: l.cols.first { $0.id == l.col }?.color ?? "#17707a").overlay { if let i = Pics.get("hartfordcitygames/img/surface-\(s.id).webp") { Image(uiImage: i).resizable().scaledToFill() } }
+                            .frame(height: 74).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
+    private func cards(_ l: Look) -> some View {
+        Section {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84, maximum: 110), spacing: 12, alignment: .top)], spacing: 14) {
+                ForEach(l.backs) { b in
+                    if b.id == "photo", l.photo == nil {
+                        PhotosPicker(selection: $picked, matching: .images) {
+                            VStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.sand, style: StrokeStyle(lineWidth: 2, dash: [6, 5])).aspectRatio(5 / 7, contentMode: .fit).overlay { Image(systemName: "plus").font(.title2.bold()).foregroundStyle(Color.pink) }
+                                Text(b.name).font(.round(.footnote)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.8)
+                            }
+                        }
+                        .buttonStyle(.plain).accessibilityIdentifier("back.photo")
+                    } else {
+                        pick(b, on: b.id == l.back, "back") {
+                            Group { if let i = b.id == "photo" ? l.photo : Pics.get("hartfordcitygames/img/back-\(b.id).webp") { Image(uiImage: i).resizable() } else { Color.sand } }.aspectRatio(5 / 7, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+            if l.photo != nil {
+                PhotosPicker(selection: $picked, matching: .images) { Text(tr("Choose a different photo")) }
+                Button(tr("Remove my photo"), role: .destructive) { set("photo", "") }
+            }
+        } header: { Text(tr("Card design")) } footer: { Text(tr("Your photo stays on this phone. Only you see it.")) }
+    }
+
+    private func size(_ l: Look) -> some View {
+        Section {
+            Picker(tr("Text size"), selection: bind(l.size, "size")) { ForEach(Array([tr("Normal"), tr("Large"), tr("Largest")].enumerated()), id: \.offset) { i, t in Text(t).tag(i) } }.pickerStyle(.segmented)
+        } header: { Text(tr("Text size")) } footer: { Text(tr("For Golf and Shanghai, like the table and the cards")) }
+    }
+
+    private func shanghai(_ l: Look) -> some View {
+        Section(tr("Shanghai")) {
+            Toggle(isOn: bind(l.boxes, "boxes")) { two(tr("Boxes for sets and runs"), tr("Off leaves more room on the table")) }
+            Toggle(isOn: bind(l.hints, "hints")) { two(tr("Hints"), tr("Tells you when you can lay down")) }
+            Picker(selection: bind(l.mayi, "mayi")) { ForEach([5, 10, 15], id: \.self) { Text(tr("%lld seconds", $0)).tag($0) } } label: { Text(tr("Time to say “May I?”")) }
+        }
     }
 
     private func set(_ k: String, _ v: Any) { Task { if let l = Look(await shelf.games.go("opt", ["k": k, "v": v])) { look = l } } }
