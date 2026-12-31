@@ -1422,35 +1422,6 @@
         }
       }
     },
-    "Flock Party" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حفلة العصافير"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vogelparty"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fiesta en bandada"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鸟群派对"
-          }
-        }
-      }
-    },
     "Fly the same course at the same time. Who gets the farthest?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4753,6 +4724,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "赢十次"
+          }
+        }
+      }
+    },
+    "Wing by Wing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جناح بجناح"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flügel an Flügel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ala con ala"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "并肩齐飞"
           }
         }
       }

@@ -1893,7 +1893,7 @@ const heist = {
   return { heist };
   })();
   M.party = (function () {
-// Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference and Flock Party (and, in their own files, Café Spies, Harbor & Hearth, Splash Brigade, Lemonade Lane, Doodle Post and Double Solitaire).
+// Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference and Wing by Wing (and, in their own files, Café Spies, Harbor & Hearth, Splash Brigade, Lemonade Lane, Doodle Post and Double Solitaire).
 // The table is the referee: it keeps the clock, whose turn it is and who was first. Phones show it and send what their player does.
 const { moth } = M.moth;
 const { Names } = M.rude;
@@ -1958,7 +1958,7 @@ const saysTap = (S, p, i, api) => { // -> true when the turn is over
   p.w++; D.last = { r: 'ok', k: p.k, n: D.n }; D.again = false; D.seq.push(Math.random() * 4 | 0); if (pass(S)) saysShow(S); return true;
 };
 
-// ---- Flock Party: everybody flies the same course at the same moment, so all the birds are side by side. Each phone flies its own bird
+// ---- Wing by Wing: everybody flies the same course at the same moment, so all the birds are side by side. Each phone flies its own bird
 // and says when it flaps and when it crashes; the table passes the flaps on, keeps the scores and flies the computers' doom.
 // The course and the physics are also in party/flap.js (FL): a test compares the two
 const FL = { BX: 100, R: 11, V: 150, X0: 420, SP: 210, PW: 62, GROUND: 540, STALE: 3000, MAXT: 9e5 };

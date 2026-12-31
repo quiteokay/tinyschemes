@@ -27,7 +27,7 @@ struct Game: Identifiable, Hashable {
             Game(id: "splash", name: tr("Splash Brigade"), line: tr("Lay the pipes together, before the water comes."), alone: false),
             Game(id: "moth", name: tr("Moth Ahoy"), line: tr("One steers the boat, the others light the way."), alone: false, lesson: true),
             Game(id: "cake", name: tr("Cake Parade"), line: tr("Carry one long cake across the picnic blanket."), alone: false),
-            Game(id: "flap", name: tr("Flock Party"), line: tr("Fly the same course at the same time. Who gets the farthest?"), seats: 1...8, best: .high, bestName: tr("Most gates")),
+            Game(id: "flap", name: tr("Wing by Wing"), line: tr("Fly the same course at the same time. Who gets the farthest?"), seats: 1...8, best: .high, bestName: tr("Most gates")),
             Game(id: "xw", name: tr("Crossword"), line: tr("Solve it alone, or together in your own colors."), seats: 1...8, computer: false, waits: true),
         ]),
         Row(name: tr("Cards and board games"), games: [

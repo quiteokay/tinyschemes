@@ -28,7 +28,7 @@ These can't be tried on a simulated one, or need your accounts:
 - [ ] Play Hatch Night, Splash Brigade, Moth Ahoy and Cake Parade on two phones: they need two people, and fingers
 - [ ] Draw something in Doodle Post
 - [ ] Friends > Invite: the table opens, and then the share sheet
-- [ ] Finish a round of Flock Party, and look for the score under Scores > Compare with friends
+- [ ] Finish a round of Wing by Wing, and look for the score under Scores > Compare with friends
 - [ ] Sound is off when the iPhone is on silent, and your music keeps playing
 - [ ] Profile > Sound, table and cards > Card design > Your photo, once with the camera
 - [ ] Tap an invite in Messages (after step 6)
@@ -118,7 +118,7 @@ Add these under Services > Game Center. The IDs have to be exactly like this.
 | --- | --- | --- | --- |
 | `golf.best` | Golf | low to high | integer |
 | `shanghai.best` | Shanghai | low to high | integer |
-| `flap.best` | Flock Party | high to low | integer |
+| `flap.best` | Wing by Wing | high to low | integer |
 | `stack.best` | Sachertorte Stack | high to low | integer |
 | `says.best` | Ankeruhr Says | high to low | integer |
 | `tram.best` | Tram Dash | high to low | integer |
@@ -138,11 +138,7 @@ None hidden, none more than once.
 
 ## Names
 
-**Flappy Flock** pointed to Flappy Bird. The website calls it **Flock Party** since version 0.52, and so does the app. There's already a game called Flock Party for Meta Quest headsets. That's another kind of game on another device, but if you'd rather have a name of your own, these are free as far as a web search shows (that isn't a trademark check):
-
-1. **Wing by Wing** (my pick): says what's special about it, everybody flies side by side.
-2. **Tiny Flyby:** fits the ant, and is short.
-3. **Sunset Flock:** keeps "Flock", and fits the evening sky in the game.
+**Wing by Wing** is the flying game's name since version 0.68, on the website and in the app. It was Flappy Flock first, which pointed to Flappy Bird, and then Flock Party, which is also a game for Meta Quest headsets. A web search showed nothing else called Wing by Wing (that isn't a trademark check).
 
 **Harbor & Hearth** isn't in the app until its makeover.
 

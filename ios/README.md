@@ -26,7 +26,7 @@ A new game needs two more things: a line in `TinySchemes/Catalog.swift` (same ro
 
 `WITHOUT` in `tools/bundle.py` keeps a game out of the app. Harbor & Hearth is in there until its makeover.
 
-`tools/names.json` can give a game another name in the app only, for example `{"Flock Party": {"en": "Wing by Wing", "de": "…", "es": "…", "zh": "…", "ar": "…", "was": {"de": "Vogelparty", …}}}`. It's empty right now.
+`tools/names.json` can give a game another name in the app only, for example `{"Golf": {"en": "…", "de": "…", "es": "…", "zh": "…", "ar": "…", "was": {"de": "Golf", …}}}`. It's empty right now.
 
 ## Tests
 
