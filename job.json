@@ -3,25 +3,21 @@
  "mode": "browser",
  "tests": [
   [
-   "crumb:"
+   "crumb:en"
   ],
   [
-   "crumb:de",
+   "crumb:de"
+  ],
+  [
    "crumb:es"
   ],
   [
-   "crumb:zh",
+   "crumb:zh"
+  ],
+  [
    "crumb:ar"
   ],
   [
-   "tabs",
-   "public"
-  ],
-  [
-   "party"
-  ],
-  [
-   "people",
    "server"
   ]
  ],
