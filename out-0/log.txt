@@ -1,0 +1,6 @@
+885955a v0.65, mode publish
+tests ok: engine shanghai lang smoke round multi (186 s)
+published v0.65
+f950579 v0.65: computer players are ants too
+885955a v0.65
+35409d5 Merge remote-tracking branch 'origin/main' into computer-ants
