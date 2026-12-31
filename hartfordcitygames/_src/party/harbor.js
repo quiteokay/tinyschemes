@@ -1,17 +1,15 @@
 // Harbor & Hearth: the map, the cargo and the trades. The rules are on the server (server/src/harbor.js), COST and the map are the same here
 (function () {
-  var sel = -1, menu = '', tr = { g: 0, w: 4, gn: 1, wn: 1 }, was = {}, lit = 0, RN = ['wood', 'stone', 'grain', 'wool', 'copper'], CO = { near: [1, 1, 1, 1, 0], far: [2, 1, 1, 2, 0], town: [0, 2, 2, 0, 1] }, R = 50, W = R * Math.sqrt(3) / 2;
-  // an archipelago around a lagoon. Games that began before it was drawn (no D.map) keep their old map
-  var ISLES = [], OLD = []; [[-2, 0, 4], [-3, -1, 3], [-4, -2, 2, 4], [-3, 1, 3], [-4, -2, 0, 2], [-1, 1]].forEach(function (r, y) { r.forEach(function (x) { ISLES.push([x, y]); }); }); [3, 4, 5, 4, 3].forEach(function (n, y) { for (var x = 0; x < n; x++) OLD.push([x * 2 - n + 1, y]); });
-  function at(i) { return (S.D.map ? ISLES : OLD)[i]; }
+  var sel = -1, menu = '', tr = { g: 0, w: 4, gn: 1, wn: 1 }, was = {}, lit = 0, RN = ['wood', 'stone', 'grain', 'wool', 'ore'], CO = { near: [1, 1, 1, 1, 0], far: [2, 1, 1, 2, 0], town: [0, 2, 2, 0, 1] }, R = 50, W = R * Math.sqrt(3) / 2;
+  var XY = []; [3, 4, 5, 4, 3].forEach(function (n, y) { for (var x = 0; x < n; x++) XY.push([x * 2 - n + 1, y]); });
   var LAND = ['#4f9a5f', '#93a3ad', '#ecc152', '#a4d27c', '#cf8055'], EDGE = ['#3a7a49', '#74858f', '#cfa233', '#82b35b', '#ae633b'];
   // pictures, 40 x 40 around the middle
   var IC = [
     '<path d="M-3 12h6v7h-6z" fill="#7a4e2a"/><path d="M0-19L12-3H6L15 9H-15L-6-3H-12z" fill="#1f6b3a" stroke="#14502a" stroke-width="2" stroke-linejoin="round"/><path d="M0-14L6-6M-3 1l8 5" stroke="#4f9a5f" stroke-width="2.500" stroke-linecap="round"/>',
     '<path d="M-17 13L-14-3-4-13 8-11 16 1 17 13z" fill="#c9d2d8" stroke="#56646d" stroke-width="2.500" stroke-linejoin="round"/><path d="M-4-13L-1-2-14-3M-1-2L8-11M-1-2L5 13" fill="none" stroke="#8e9ca5" stroke-width="2" stroke-linejoin="round"/>',
     '<path d="M0 18V-4" stroke="#9a6a10" stroke-width="3" stroke-linecap="round"/><g fill="#ffdf7a" stroke="#9a6a10" stroke-width="1.800"><ellipse cx="0" cy="-14" rx="4" ry="6"/><ellipse cx="-7" cy="-7" rx="4" ry="6.500" transform="rotate(-32 -7 -7)"/><ellipse cx="7" cy="-7" rx="4" ry="6.500" transform="rotate(32 7 -7)"/><ellipse cx="-7" cy="3" rx="4" ry="6.500" transform="rotate(-32 -7 3)"/><ellipse cx="7" cy="3" rx="4" ry="6.500" transform="rotate(32 7 3)"/></g>',
-    '<path d="M-17 15L6-9M18 13L-4-10" stroke="#8a6b43" stroke-width="2.800" stroke-linecap="round"/><circle cx="7" cy="-10" r="2.600" fill="#8a6b43"/><circle cx="-5" cy="-11" r="2.600" fill="#8a6b43"/><circle cy="3" r="12.500" fill="#f4a6c0" stroke="#a83a63" stroke-width="2.200"/><path d="M-10-3Q2-1 8 12M-12 5Q-3 5 2 15M-4-9Q9-5 12 5M9 10q9 1 8 7" fill="none" stroke="#a83a63" stroke-width="2" stroke-linecap="round"/>',
-    '<g stroke="#7c3f1d" stroke-width="2.200" stroke-linejoin="round"><path d="M-18 15l3-11H-3l3 11z" fill="#e58a45"/><path d="M0 15L3 4h12l3 11z" fill="#d97835"/><path d="M-9 3L-6-8H6L9 3z" fill="#f7a869"/></g><path d="M-5-4H4M-14 8H-5M4 8h9" stroke="#ffe0c2" stroke-width="2.200" stroke-linecap="round"/><path d="M13-17l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500z" fill="#fff3c4"/>'
+    '<path d="M-8 9v8M7 9v8" stroke="#3b4247" stroke-width="3.500" stroke-linecap="round"/><path d="M-13 8a6 6 0 0 1-3-10 6 6 0 0 1 6-8 7 7 0 0 1 11-2 7 7 0 0 1 10 4 6 6 0 0 1 3 9 6 6 0 0 1-5 7 7 7 0 0 1-9 2 7 7 0 0 1-13-2z" fill="#fff" stroke="#8b979e" stroke-width="2"/><ellipse cx="13" cy="-2" rx="6" ry="7" fill="#3b4247"/><circle cx="12" cy="-3" r="1.500" fill="#fff"/><circle cx="16" cy="-3" r="1.500" fill="#fff"/>',
+    '<path d="M-16 14l2-10 7-4 5 14z" fill="#f2a45f" stroke="#7c3f1d" stroke-width="2.200" stroke-linejoin="round"/><path d="M-4 14L-8-6 1-17 9-5 7 14z" fill="#ffc48a" stroke="#7c3f1d" stroke-width="2.200" stroke-linejoin="round"/><path d="M7 14L9 0l7 4 1 10z" fill="#e58a45" stroke="#7c3f1d" stroke-width="2.200" stroke-linejoin="round"/><path d="M1-17L-1 14" stroke="#fff" stroke-width="2" opacity=".7"/>'
   ];
   var PIP = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
   function ic(r, n) { return '<svg class="ri" viewBox="-20 -20 40 40" role="img" aria-label="' + RN[r] + '">' + IC[r] + '</svg>' + (n || ''); }
@@ -22,23 +20,20 @@
   function pts(k) { return own(k).reduce(function (a, i) { return a + D().O[i].t; }, 0); }
   function my() { return st === 'play' && D().turn === ME; }
   function cargo() { var c = D().R[ME]; return Array.isArray(c) ? c : [0, 0, 0, 0, 0]; }
-  function near(i, j) { var a = at(i), b = at(j), x = Math.abs(a[0] - b[0]), y = Math.abs(a[1] - b[1]); return y === 0 && x === 2 || y === 1 && x === 1; }
+  function near(i, j) { var a = XY[i], b = XY[j], x = Math.abs(a[0] - b[0]), y = Math.abs(a[1] - b[1]); return y === 0 && x === 2 || y === 1 && x === 1; }
   function kind(i) { var o = D().O[i]; return o ? o.k === ME && o.t === 1 ? 'town' : '' : own(ME).some(function (j) { return near(i, j); }) ? 'near' : 'far'; }
   function can(C) { var c = cargo(); return C.every(function (n, r) { return c[r] >= n; }); }
   function asked() { var o = D().offer; return st === 'play' && o && !my() && of(ME).in && o.no.indexOf(ME) < 0; }
   function house(t, c) { return t === 2 ? '<g fill="' + c + '" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><path d="M-22 11V-6l9-9 9 9v17z"/><path d="M0 11v-21l11-12 11 12v21z"/></g><g fill="#fff"><path d="M-16 11v-8h6v8zM7 11V2h8v9z"/><circle cx="11" cy="-7" r="2.800"/></g>' : '<path d="M-14 11V-5L0-18 14-5v16z" fill="' + c + '" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><path d="M-4 11V1h8v10z" fill="#fff"/>'; }
-  // every region is an island of its own: a round-ish coast, a little different each time
-  function coast(r, i) { var p = [], n = 10; for (var a = 0; a < n; a++) { var q = r * (1 + .055 * Math.sin(i * 2.3 + a * 2.6) + .03 * Math.cos(i * 5.1 + a * 1.7)); p.push([Math.sin(a * 2 * Math.PI / n) * q, -Math.cos(a * 2 * Math.PI / n) * q]); }
-    return p.map(function (c, k) { var d = p[(k + 1) % n]; return (k ? '' : 'M' + ((p[n - 1][0] + c[0]) / 2).toFixed(1) + ' ' + ((p[n - 1][1] + c[1]) / 2).toFixed(1)) + 'Q' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ' ' + ((c[0] + d[0]) / 2).toFixed(1) + ' ' + ((c[1] + d[1]) / 2).toFixed(1); }).join('') + 'z'; }
-  var SHORE = [], LAWN = []; for (var ci = 0; ci < 19; ci++) { SHORE.push(coast(R - 4, ci)); LAWN.push(coast(R - 11, ci)); }
-  function pips(n, x, y) { return '<g transform="translate(' + x + ' ' + y + ')" role="img" aria-label="' + n + '"><rect x="-12" y="-12" width="24" height="24" rx="6" fill="#fff" stroke="#27343b" stroke-width="1.800"/>' + PIP[n].map(function (p) { return '<circle cx="' + (p % 3 - 1) * 6.4 + '" cy="' + ((p / 3 | 0) - 1) * 6.4 + '" r="2.500" fill="#27343b"/>'; }).join('') + '</g>'; }
+  function hex(r) { var p = []; for (var a = 0; a < 6; a++) p.push((Math.sin(a * Math.PI / 3) * r).toFixed(1) + ',' + (-Math.cos(a * Math.PI / 3) * r).toFixed(1)); return p.join(' '); }
+  var H1 = hex(R - 2), H2 = hex(R - 5);
   function map() {
-    var d = D(), e = d.ev, now = lit > Date.now() && e && e.t === 'roll' ? e.d : 0, P = d.H.map(function (_, i) { return [at(i)[0] * W, at(i)[1] * R * 1.5]; }), s = '<svg id="hmap" viewBox="' + (d.map ? '-218 -52 436 482' : '-222 -56 444 412') + '" role="group" aria-label="The islands">', act = my() && (d.stage === 'act' && !d.offer);
-    d.H.forEach(function (_, i) { for (var j = i + 1; j < 19; j++) if (near(i, j)) s += '<path d="M' + P[i].map(Math.round).join(' ') + 'L' + P[j].map(Math.round).join(' ') + '" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 7"/>'; }); // a ferry between neighbors
+    var d = D(), e = d.ev, now = lit > Date.now() && e && e.t === 'roll' ? e.d : 0, s = '<svg id="hmap" viewBox="-222 -56 444 412" role="group" aria-label="The islands">', act = my() && (d.stage === 'act' && !d.offer);
     d.H.forEach(function (h, i) {
       var o = d.O[i], k = act ? kind(i) : '', on = my() && d.stage === 'found' ? !o : act && k && can(CO[k]), c = 'hx' + (on ? ' ok' : '') + (sel === i ? ' sel' : '') + (now === h.n && o ? ' lit' : '') + (e && e.i === i && was.id !== e.id ? ' pop' : '');
-      s += '<g class="' + c + '" data-i="' + i + '" transform="translate(' + P[i][0].toFixed(1) + ' ' + P[i][1] + ')"><path d="' + SHORE[i] + '" transform="translate(0 5)" fill="#0c4650"/><path d="' + SHORE[i] + '" fill="#f6e3b4"/><path class="ld" d="' + LAWN[i] + '" fill="' + LAND[h.r] + '" stroke="' + EDGE[h.r] + '" stroke-width="2"/>' +
-        (o ? '<g class="bd" transform="translate(0 -9) scale(1.100)">' + house(o.t, col(o.k)) + '</g><g transform="translate(-14 21) scale(.52)">' + IC[h.r] + '</g>' : '<g transform="translate(0 -12) scale(.95)">' + IC[h.r] + '</g>') + pips(h.n, o ? 13 : 0, o ? 22 : 23) + '</g>';
+      s += '<g class="' + c + '" data-i="' + i + '" transform="translate(' + (XY[i][0] * W).toFixed(1) + ' ' + XY[i][1] * R * 1.5 + ')"><polygon points="' + H1 + '" fill="' + EDGE[h.r] + '"/><polygon class="ld" points="' + H2 + '" fill="' + LAND[h.r] + '"/>' +
+        (o ? '<g class="bd" transform="translate(0 -9) scale(1.150)">' + house(o.t, col(o.k)) + '</g><g transform="translate(-15 23) scale(.56)">' + IC[h.r] + '</g>' : '<g transform="translate(0 -14)">' + IC[h.r] + '</g>') +
+        '<circle cx="' + (o ? 13 : 0) + '" cy="' + (o ? 23 : 25) + '" r="11.500" fill="#fff8e9" stroke="' + EDGE[h.r] + '" stroke-width="1.500"/><text x="' + (o ? 13 : 0) + '" y="' + (o ? 28.5 : 30.5) + '" text-anchor="middle">' + h.n + '</text></g>';
     }); return s + '</svg>';
   }
   function you(k) { return k === ME; }

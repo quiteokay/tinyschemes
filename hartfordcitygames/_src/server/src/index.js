@@ -4,7 +4,7 @@
 // Everybody plays in one shared space ("main"), like before: people with a family link see each other's tables, others join with a code.
 import { DurableObject } from 'cloudflare:workers';
 import { Names } from './rude.js';
-import { canPush, send as ring, ups, waiting } from './push.js';
+import { canPush, send as ring, waiting } from './push.js';
 export { Race } from './race.js'; // Tram Dash
 export { Party } from './party.js'; // the other beta games
 
@@ -53,16 +53,22 @@ export class Group extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS rung (k TEXT, code TEXT, ts INTEGER, PRIMARY KEY (k, code))'); // told once, and not again until they have been here
     this.sql.exec('CREATE TABLE IF NOT EXISTS hidden (a TEXT, b TEXT, PRIMARY KEY (a, b))'); // a doesn't want to see b
     this.sql.exec('CREATE TABLE IF NOT EXISTS banned (k TEXT PRIMARY KEY, ts INTEGER)');
+    // who has played with whom, and on how many different days. a < b. Only counted when both really did something at the same table
+    this.sql.exec('CREATE TABLE IF NOT EXISTS days (a TEXT, b TEXT, n INTEGER, ts INTEGER, PRIMARY KEY (a, b))'); this.sql.exec('CREATE INDEX IF NOT EXISTS daysb ON days (b)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS says (a TEXT, b TEXT, PRIMARY KEY (a, b))'); // a's phone says it has met b, from the time before we counted. It takes both
+    this.sql.exec('CREATE TABLE IF NOT EXISTS folk (k TEXT PRIMARY KEY, name TEXT, a TEXT)'); this.sql.exec('CREATE TABLE IF NOT EXISTS acts (t TEXT, k TEXT, ts INTEGER, PRIMARY KEY (t, k))'); // who moved at a card table lately
+    this.sql.exec('CREATE TABLE IF NOT EXISTS book (k TEXT PRIMARY KEY, v TEXT)'); // a player's favorites and groups. Nobody else sees them
+    this.K = new Set(this.rows('SELECT a,b FROM days').map(r => r.a + ' ' + r.b));
     this.H = new Set(this.rows('SELECT a,b FROM hidden').map(r => r.a + ' ' + r.b)); this.out = new Set(this.rows('SELECT k FROM banned').map(r => r.k));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
   rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   // live connection. The Worker has already checked who this is
   async fetch(req) {
-    const id = req.headers.get('x-id'), k = req.headers.get('x-player'), saved = req.headers.get('x-saved') === '1', app = req.headers.get('x-app') === '1', [client, server] = Object.values(new WebSocketPair()), old = this.ctx.getWebSockets(id);
+    const id = req.headers.get('x-id'), k = req.headers.get('x-player'), saved = req.headers.get('x-saved') === '1', [client, server] = Object.values(new WebSocketPair()), old = this.ctx.getWebSockets(id);
     if (this.out.has(k)) { server.accept(); server.close(4010, 'banned'); return new Response(null, { status: 101, webSocket: client, headers: { 'sec-websocket-protocol': 'hc' } }); }
     this.sql.exec('DELETE FROM rung WHERE k=?', k); if (old.length >= LIMITS.sockets) old[0].close(4000, 'too many');
-    this.ctx.acceptWebSocket(server, [id]); server.serializeAttachment({ id, k, saved, app, subs: [] }); server.send(JSON.stringify({ op: 'hi', k }));
+    this.ctx.acceptWebSocket(server, [id]); server.serializeAttachment({ id, k, saved, subs: [], tiny: new URL(req.url).searchParams.get('app') === 'tiny' }); server.send(JSON.stringify({ op: 'hi', k }));
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + DAY);
     return new Response(null, { status: 101, webSocket: client, headers: { 'sec-websocket-protocol': 'hc' } });
   }
@@ -96,18 +102,38 @@ export class Group extends DurableObject {
     if (!o || !this.H.size || !Array.isArray(o.seats)) return o; const t0 = t[0] === 't' && t[1] === '/', who = o.seats.map(s => t0 ? s && !s.ai && s.k : Array.isArray(s) && s[0]).filter(Boolean);
     return /^(t|open|race|party)\//.test(t) && !who.includes(k) && who.some(x => this.apart(k, x)) ? null : o;
   }
-  // Who gets to know that a table exists? Whoever sits there, and whoever asks with its code. Everybody else only hears of tables that aren't private (priv), and the iPhone app (?app=1) of no strangers' tables at all
-  known(b, t, o) { return !/^(open|race|party)\//.test(t) || b.subs.includes(t) || !!o && (!b.app && !o.priv || Array.isArray(o.seats) && o.seats.some(s => s && s[0] === b.k)); }
-  kept(t) { const x = this.rows('SELECT v FROM kept WHERE t=?', t)[0]; return x ? JSON.parse(x.v) : null; }
+  // ---- people who know each other. A new day together: another date, and not just the same evening going past midnight
+  knows(a, b) { return this.K.has(a < b ? a + ' ' + b : b + ' ' + a) || FAM.includes(a) && FAM.includes(b); }
+  pair(a, b, n, now) { if (a > b) [a, b] = [b, a]; this.sql.exec('INSERT OR IGNORE INTO days VALUES (?,?,?,?)', a, b, n, now); this.K.add(a + ' ' + b); }
+  together(L, now = Date.now(), sat) { // L: [player, name, animal] of everybody who is playing here right now. sat: only in the waiting room, so they know each other, but it isn't a day yet
+    L = L.filter(p => okPlayer(p[0])); if (L.length < 2) return; for (const [k, name, a] of L) this.sql.exec('INSERT OR REPLACE INTO folk VALUES (?,?,?)', k, Names.nice(clean(name, 20) || 'Player'), /^[a-z]{1,12}$/.test(a) ? a : '');
+    const day = t => Math.floor(t / DAY); for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) {
+      const [a, b] = [L[i][0], L[j][0]].sort(); if (a === b) continue; const r = this.rows('SELECT n,ts FROM days WHERE a=? AND b=?', a, b)[0];
+      if (!r) this.pair(a, b, sat ? 0 : 1, now); else if (sat) continue; else if (!r.n || day(now) !== day(r.ts) && now - r.ts > 8 * 36e5) this.sql.exec('UPDATE days SET n=n+1, ts=? WHERE a=? AND b=?', now, a, b);
+    }
+  }
+  met(k, L) { for (const b of L.slice(0, 100)) if (okPlayer(b) && b !== k && !this.knows(k, b)) { this.sql.exec('INSERT OR IGNORE INTO says VALUES (?,?)', k, b); if (this.rows('SELECT 1 FROM says WHERE a=? AND b=?', b, k).length) this.pair(k, b, 0, Date.now()); } }
+  friends(k) { return this.rows('SELECT CASE WHEN d.a=? THEN d.b ELSE d.a END k, d.n n, d.ts ts, f.name name, f.a a FROM days d LEFT JOIN folk f ON f.k = CASE WHEN d.a=? THEN d.b ELSE d.a END WHERE d.a=? OR d.b=? ORDER BY d.ts DESC LIMIT 200', k, k, k, k).filter(r => !this.apart(k, r.k)); }
+  book(k, v) {
+    if (v === undefined) { const r = this.rows('SELECT v FROM book WHERE k=?', k)[0]; return r ? JSON.parse(r.v) : null; }
+    const ks = (a, n) => [...new Set(Array.isArray(a) ? a : [])].filter(x => okPlayer(x) && x !== k).slice(0, n), b = { fav: ks(v && v.fav, 100), groups: (Array.isArray(v && v.groups) ? v.groups : []).slice(0, 20).map(g => ({ n: clean(g && g.n, 20) || 'Group', m: ks(g && g.m, 7) })).filter(g => g.m.length) };
+    this.sql.exec('INSERT OR REPLACE INTO book VALUES (?,?)', k, JSON.stringify(b)); return b;
+  }
+  // the public app only gets to hear of tables where somebody sits whom this player knows. A code still opens any table
+  near(a, t, o) { if (!a.tiny || !/^(open|race|party)\//.test(t)) return true; const w = o && Array.isArray(o.seats) ? o.seats.map(s => s && s[0]) : []; return w.includes(a.k) || w.some(x => this.knows(a.k, x)); }
+  acted(t, o, k) { // a card table: whoever moved there in the last hours is playing together
+    if (!o.seats.some(s => s.k === k)) return; const now = Date.now(), sat = o.phase === 'lobby', key = t + ' ' + k + ' ' + sat; this.A = this.A || new Map(); if (now - (this.A.get(key) || 0) < 6e5) return; if (this.A.size > 5000) this.A.clear(); this.A.set(key, now);
+    this.sql.exec('INSERT OR REPLACE INTO acts VALUES (?,?,?)', t, k, now); const on = this.rows('SELECT k FROM acts WHERE t=? AND ts>?', t, now - 12 * 36e5).map(r => r.k); this.together(o.seats.filter(s => !s.ai && on.includes(s.k)).map(s => [s.k, s.name, s.a]), now, sat);
+  }
   ban(k, on) { if (on) { this.sql.exec('INSERT OR REPLACE INTO banned VALUES (?,?)', k, Date.now()); this.out.add(k); for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.k === k) ws.close(4010, 'banned'); } } else { this.sql.exec('DELETE FROM banned WHERE k=?', k); this.out.delete(k); } }
   isOut(k) { return this.out.has(k); }
   // ---- notifications
   device(k, tok, d) { this.sql.exec('DELETE FROM push WHERE tok=?', tok); if (!d) return; this.sql.exec('INSERT INTO push VALUES (?,?,?,?,?)', tok, k, d.env, d.lang, Date.now()); this.sql.exec('DELETE FROM push WHERE k=? AND tok NOT IN (SELECT tok FROM push WHERE k=? ORDER BY ts DESC LIMIT 5)', k, k); }
-  forget(k) { this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
+  forget(k) { this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const T of ['days', 'says']) this.sql.exec(`DELETE FROM ${T} WHERE a=? OR b=?`, k, k); for (const r of this.rows('SELECT k,v FROM book WHERE instr(v,?)>0', '"' + k + '"')) if (r.k !== k) { const o = JSON.parse(r.v), no = a => a.filter(x => x !== k); this.book(r.k, { fav: no(o.fav), groups: o.groups.map(g => ({ n: g.n, m: no(g.m) })) }); } for (const T of ['folk', 'acts', 'book']) this.sql.exec(`DELETE FROM ${T} WHERE k=?`, k); for (const x of [...this.K]) if (x.split(' ').includes(k)) this.K.delete(x); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
   here(k) { return this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a && a.k === k; }); }
-  async nudge(k, code, g, who) { // who: a name, when somebody sat down at their table
-    const what = who ? 'join ' + code : code; if (!canPush(this.env) || this.here(k) || this.rows('SELECT 1 FROM rung WHERE k=? AND code=?', k, what).length) return; const D = this.rows('SELECT * FROM push WHERE k=?', k); if (!D.length) return;
-    this.sql.exec('INSERT OR REPLACE INTO rung VALUES (?,?,?)', k, what, Date.now()); for (const d of D) if (!(await ring(this.env, d, code, g, who))) this.sql.exec('DELETE FROM push WHERE tok=?', d.tok);
+  async nudge(k, code, g) {
+    if (!canPush(this.env) || this.here(k) || this.rows('SELECT 1 FROM rung WHERE k=? AND code=?', k, code).length) return; const D = this.rows('SELECT * FROM push WHERE k=?', k); if (!D.length) return;
+    this.sql.exec('INSERT OR REPLACE INTO rung VALUES (?,?,?)', k, code, Date.now()); for (const d of D) if (!(await ring(this.env, d, code, g))) this.sql.exec('DELETE FROM push WHERE tok=?', d.tok);
   }
   mayRead(a, t) { const m = /^wins\/(.+)$/.exec(t); return !m || FAM.includes(m[1]) && FAM.includes(a.k) || m[1] === a.k; }
   // an older copy of a game must not replace a newer one
@@ -117,31 +143,31 @@ export class Group extends DurableObject {
     const r = this.rate.get(ws) || { n: 0, t: 0 }, now = Date.now(); if (now - r.t > 10000) { r.t = now; r.n = 0; } this.rate.set(ws, r); if (++r.n > LIMITS.burst) return ws.close(4008, 'too fast');
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const a = ws.deserializeAttachment(); if (!a) return; if (!m || typeof m.t !== 'string' || m.t.length > 40) return;
     if (m.op === 'sub') { if (!/^((open|wins|race|party)\/(\+|[\w-]{1,24})|(t|live)\/[\w-]{1,24})$/.test(m.t) || (a.subs.length >= 20 && !a.subs.includes(m.t))) return; if (!a.subs.includes(m.t)) { a.subs.push(m.t); ws.serializeAttachment(a); }
-      if (/^(t|open|race|party)\/[A-Z]{4}$/.test(m.t) && !this.kept(m.t)) { if (now - (r.mt || 0) > 36e5) { r.mt = now; r.miss = 0; } if (++r.miss > 60) return ws.close(4008, 'too fast'); } // nobody needs to try out dozens of codes
-      const all = m.t.endsWith('/+') ? this.rows('SELECT t,v FROM kept WHERE substr(t,1,?)=?', m.t.length - 1, m.t.slice(0, -1)) : this.rows('SELECT t,v FROM kept WHERE t=?', m.t); for (const x of all) { const o = JSON.parse(x.v); if (this.mayRead(a, x.t) && this.known(a, x.t, o) && this.shown(a.k, x.t, o))  ws.send('{"op":"msg","t":' + JSON.stringify(x.t) + ',"o":' + x.v + '}'); } return; }
+      const all = m.t.endsWith('/+') ? this.rows('SELECT t,v FROM kept WHERE substr(t,1,?)=?', m.t.length - 1, m.t.slice(0, -1)) : this.rows('SELECT t,v FROM kept WHERE t=?', m.t); all.star = m.t.endsWith('/+'); for (const x of all) if (this.mayRead(a, x.t) && (!all.star || this.near(a, x.t, JSON.parse(x.v))) && (!this.H.size || this.shown(a.k, x.t, JSON.parse(x.v)))) ws.send('{"op":"msg","t":' + JSON.stringify(x.t) + ',"o":' + x.v + '}'); return; }
     if (m.op === 'off') { a.subs = a.subs.filter(t => t !== m.t); return ws.serializeAttachment(a); }
-    if (m.op !== 'pub') return; let o = m.o === undefined ? null : m.o; const inv = o !== null && /^open\/(.*)$/.exec(m.t); if (inv) { o = this.invite(o, inv[1]); const S = o && this.kept('t/' + inv[1]); if (S && S.code === o.code) { if (S.priv) o.priv = 1; if (S.phase !== 'lobby') o.up = ups(S); } } if (inv && !o || !this.may(a, m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
+    if (m.op !== 'pub') return; let o = m.o === undefined ? null : m.o; const inv = o !== null && /^open\/(.*)$/.exec(m.t); if (inv) o = this.invite(o, inv[1]); if (inv && !o || !this.may(a, m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
     if (o && m.t.startsWith('t/')) for (const s of o.seats) s.name = Names.nice(s.name);
     if (m.r && o !== null && !this.rows('SELECT 1 FROM kept WHERE t=?', m.t).length) { // nobody needs that many new tables
       if (m.t.startsWith('t/')) { this.sql.exec('INSERT INTO made VALUES (?,1) ON CONFLICT(k) DO UPDATE SET n=n+1', a.k); if (this.rows('SELECT n FROM made WHERE k=?', a.k)[0].n > LIMITS.made) return ws.send(JSON.stringify({ op: 'no', t: m.t })); }
       if (this.rows('SELECT count(*) n FROM kept')[0].n >= LIMITS.kept) return ws.send(JSON.stringify({ op: 'no', t: m.t })); }
-    const was = /^(t|open)\//.test(m.t) ? this.kept(m.t) : null; if (o && was && was.priv && was.code === o.code) o.priv = 1; // once private, always private
-    if (m.r) { if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', m.t); else { const cur = m.t.startsWith('t/') && was; if (!cur || !this.older(cur, o)) this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', m.t, JSON.stringify(o), now); } }
-    this.spread(m.t, o, was); if (!o || !m.r || !m.t.startsWith('t/')) return; const c = m.t.slice(2), g = o.game === 'shanghai' ? 'shanghai' : 'golf'; for (const k of waiting(o)) if (k !== a.k) this.ctx.waitUntil(this.nudge(k, c, g));
-    if (was && was.code === o.code && o.phase === 'lobby') { const P = was.seats.filter(s => s && !s.ai).map(s => s.k), neu = o.seats.find(s => !s.ai && !P.includes(s.k)); if (neu) for (const k of P) this.ctx.waitUntil(this.nudge(k, c, g, neu.name)); } // a friend sits down while they're away
+    const was = this.old(m.t);
+    if (m.r) { if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', m.t); else { const cur = m.t.startsWith('t/') && this.rows('SELECT v FROM kept WHERE t=?', m.t)[0]; if (!cur || !this.older(JSON.parse(cur.v), o)) this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', m.t, JSON.stringify(o), now); } }
+    this.spread(m.t, o, was); if (o && m.t.startsWith('t/')) this.acted(m.t, o, a.k); if (o && m.r && m.t.startsWith('t/')) for (const k of waiting(o)) if (k !== a.k) this.ctx.waitUntil(this.nudge(k, m.t.slice(2), o.game === 'shanghai' ? 'shanghai' : 'golf'));
   }
-  // to everybody who wants to know. Whoever shouldn't see it gets "nothing there", and nothing at all if they never knew about it
+  // to everybody who wants to know. Whoever shouldn't see it gets "nothing there"
+  old(t) { if (!/^(open|race|party)\//.test(t)) return null; const r = this.rows('SELECT v FROM kept WHERE t=?', t)[0]; return r ? JSON.parse(r.v) : null; }
   spread(t, o, was) {
     const out = JSON.stringify({ op: 'msg', t, o }), none = JSON.stringify({ op: 'msg', t, o: null }), star = t.replace(/\/.*/, '/+');
-    for (const s of this.ctx.getWebSockets()) { const b = s.deserializeAttachment(); if (b && (b.subs.includes(t) || b.subs.includes(star)) && this.mayRead(b, t) && (this.known(b, t, o) || this.known(b, t, was))) try { s.send(this.known(b, t, o) && this.shown(b.k, t, o) === o ? out : none); } catch (e) {} }
+    for (const s of this.ctx.getWebSockets()) { const b = s.deserializeAttachment(); if (b && (b.subs.includes(t) || b.subs.includes(star)) && this.mayRead(b, t)) { const all = b.subs.includes(t) || this.near(b, t, o); if (!all && !(was && this.near(b, t, was))) continue; try { s.send(all && this.shown(b.k, t, o) === o ? out : none); } catch (e) {} } }
   }
   // races that wait for players, told by the race itself. Phones can only read these
   note(t, o) {
-    const was = this.kept(t); if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', t); else this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', t, JSON.stringify(o), Date.now());
+    const was = this.old(t);
+    if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', t); else this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', t, JSON.stringify(o), Date.now());
     this.spread(t, o, was);
   }
   webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} }
-  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); this.sql.exec('DELETE FROM rung WHERE ts<?', Date.now() - 7 * DAY); await this.ctx.storage.setAlarm(Date.now() + DAY); }
+  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); this.sql.exec('DELETE FROM acts WHERE ts<?', Date.now() - DAY); this.sql.exec('DELETE FROM rung WHERE ts<?', Date.now() - 7 * DAY); await this.ctx.storage.setAlarm(Date.now() + DAY); }
 }
 
 // ---------------------------------------------------------------- the front door
@@ -207,6 +233,9 @@ const MINE = {
   async push(env, b, p) { const tok = String(b.tok || '').toLowerCase(); if (!/^[0-9a-f]{64,200}$/.test(tok)) throw new Bad(400, 'Bad device'); await at(env.GROUP, 'main').device(p.k, tok, b.off ? null : { env: b.env === 'dev' ? 'dev' : 'live', lang: /^(en|de|es|zh|ar)$/.test(b.lang) ? b.lang : 'en' }); return { ok: true, on: canPush(env) }; },
   // players somebody doesn't want to see any more. Works both ways
   async hide(env, b, p) { const g = at(env.GROUP, 'main'); if (b.k !== undefined) { if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); if (!(await g.hide(p.k, b.k, !b.off))) throw new Bad(429, 'Try again later'); } return { hidden: await g.hides(p.k) }; },
+  // everybody this player has played with, and on how many days. met: people the phone remembers from before we counted
+  async friends(env, b, p) { const g = at(env.GROUP, 'main'); if (Array.isArray(b.met) && b.met.length) { if (!(await at(env.CODE, 'met:' + p.id).allow(5, DAY))) return { friends: await g.friends(p.k), book: await g.book(p.k) }; await g.met(p.k, b.met); } return { friends: await g.friends(p.k), book: await g.book(p.k) }; },
+  async book(env, b, p) { return { book: await at(env.GROUP, 'main').book(p.k, { fav: b.fav, groups: b.groups }) }; },
   // a report goes to games@ by email, with a link to lock that player out
   async report(env, b, p) {
     if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); if (!(await at(env.CODE, 'reports:' + p.id).allow(10, DAY))) throw new Bad(429, 'Too many reports. Try again tomorrow.'); await at(env.GROUP, 'main').hide(p.k, b.k, true);
@@ -227,8 +256,7 @@ export default {
       if (['/ws', '/race', '/party'].includes(url.pathname)) {
         if (req.headers.get('upgrade') !== 'websocket') return say({ error: 'Live connection only' }, 426); const p = await who(env, (req.headers.get('sec-websocket-protocol') || '').split(',').map(s => s.trim())[1]);
         if (!p.mine && !FAM.includes(p.k) && await at(env.CODE, 'player:' + p.k).own(p.id)) await at(env.ACCOUNT, p.id).save({ mine: 1 }); // guests from before players had an owner
-        const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id); q.set('x-saved', p.email ? '1' : '0'); q.set('x-app', url.searchParams.get('app') === '1' ? '1' : '0'); // app: the iPhone app
-       
+        const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id); q.set('x-saved', p.email ? '1' : '0');
         if (url.pathname !== '/ws') { const c = url.searchParams.get('c') || ''; if (!/^[A-Z]{4}$/.test(c)) throw new Bad(400, 'Bad code'); return at(url.pathname === '/race' ? env.RACE : env.PARTY, c).fetch(new Request(req, { headers: q })); }
         return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
       }

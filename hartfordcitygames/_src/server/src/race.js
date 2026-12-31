@@ -22,16 +22,16 @@ export class Race extends DurableObject {
   async push() { await this.save(); const now = Date.now(); this.tell({ op: 's', S: this.S, now }); await this.list(); }
   // the home screens show races that are waiting for players
   async list() {
-    const S = this.S, on = S && S.phase === 'lobby' ? S.P.filter(p => p.on && human(p)) : [], v = on.length ? { ...(S.f ? { f: 1 } : {}), ...(S.priv ? { priv: 1 } : {}), code: S.code, ts: Date.now(), seats: on.map(p => [p.k, p.name, p.a]) } : null, key = v && JSON.stringify(v.seats);
+    const S = this.S, on = S && S.phase === 'lobby' ? S.P.filter(p => p.on && human(p)) : [], v = on.length ? { ...(S.f ? { f: 1 } : {}), code: S.code, ts: Date.now(), seats: on.map(p => [p.k, p.name, p.a]) } : null, key = v && JSON.stringify(v.seats);
     if (key === this.told) return; this.told = key; await this.env.GROUP.get(this.env.GROUP.idFromName('main')).note('race/' + S.code, v);
   }
   async fetch(req) {
     const k = req.headers.get('x-player'), u = new URL(req.url), code = u.searchParams.get('c'), [client, server] = Object.values(new WebSocketPair()), res = () => new Response(null, { status: 101, webSocket: client, headers: { 'sec-websocket-protocol': 'hc' } });
     const no = (c, why) => { server.accept(); server.close(c, why); return res(); };
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone');
-    if (!(await this.env.GROUP.get(this.env.GROUP.idFromName('main')).sits(k, this.S && !this.S.P.some(p => p.k === k) ? this.S.P.filter(human).map(p => p.k) : []))) return no(4004, 'gone'); // locked out, or somebody here has hidden them. Whoever sits here already may finish the game
+    if (!(await this.env.GROUP.get(this.env.GROUP.idFromName('main')).sits(k, this.S ? this.S.P.filter(human).map(p => p.k).filter(x => x !== k) : []))) return no(4004, 'gone'); // locked out, or somebody here has hidden them
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone'); // closed while we were asking
-    if (!this.S) this.S = { code, phase: 'lobby', lv: 0, t0: 0, due: Date.now() + RULES.empty, sq: {}, dry: 0, P: [], res: null, win: '', ...(u.searchParams.get('priv') === '1' ? { priv: 1 } : {}) };
+    if (!this.S) this.S = { code, phase: 'lobby', lv: 0, t0: 0, due: Date.now() + RULES.empty, sq: {}, dry: 0, P: [], res: null, win: '' };
     if (u.searchParams.get('f') === '1' && !this.S.P.length) this.S.f = 1; // only people who know somebody here see this table on their home page
     const S = this.S; let p = S.P.find(x => x.k === k);
     if (!p) { if (S.P.length >= RULES.players) { const i = S.phase !== 'lobby' ? -1 : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', on: false, in: false, out: 0, w: 0 }); }
@@ -43,7 +43,7 @@ export class Race extends DurableObject {
     const q = this.rate.get(ws) || { n: 0, t: 0 }; if (now - q.t > 10000) { q.t = now; q.n = 0; } this.rate.set(ws, q); if (++q.n > RULES.burst) return ws.close(4008, 'too fast');
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const S = this.S; if (!m || !S) return; const p = S.P.find(x => x.k === a.k); if (!p) return;
     if (m.op === 'time') return ws.send(JSON.stringify({ op: 'time', c: m.c, now }));
-    if (m.op === 'hi') { p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; return this.push(); }
+    if (m.op === 'hi') { p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; const H = S.phase === 'lobby' ? S.P.filter(x => x.on && human(x)) : []; if (H.length > 1) this.ctx.waitUntil(this.env.GROUP.get(this.env.GROUP.idFromName('main')).together(H.map(x => [x.k, x.name, x.a]), now, true)); return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
     if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby') return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < RULES.players && newBot(S.P, m.lv); if (b) S.P.push({ ...b, out: 0 }); } return this.push(); }
     if (m.op === 'start') return S.phase === 'lobby' || S.phase === 'done' ? this.start() : undefined;
@@ -75,7 +75,7 @@ export class Race extends DurableObject {
     this.run();
   }
   lobby() { const S = this.S; S.phase = 'lobby'; S.P = S.P.filter(p => p.on); for (const p of S.P) { p.in = false; p.out = 0; p.w = 0; p.lw = 0; } S.sq = {}; S.lv = 0; S.win = ''; S.res = null; S.ask = S.watch = false; S.skip = []; S.due = Date.now() + RULES.empty; }
-  async start() { this.lobby(); const S = this.S; if (S.P.length < 2) return this.push(); for (const p of S.P) p.in = true; S.dry = 0; S.duo = S.P.length === 2; this.level(1); return this.push(); }
+  async start() { this.lobby(); const S = this.S; if (S.P.length < 2) return this.push(); for (const p of S.P) p.in = true; const H = S.P.filter(p => p.on && human(p)); if (H.length > 1) this.ctx.waitUntil(this.env.GROUP.get(this.env.GROUP.idFromName('main')).together(H.map(p => [p.k, p.name, p.a]))); S.dry = 0; S.duo = S.P.length === 2; this.level(1); return this.push(); }
   level(n) { const S = this.S, now = Date.now(); S.phase = 'run'; S.lv = n; S.sq = {}; S.res = null; S.t0 = now + RULES.ready; S.due = S.t0 + RULES.level; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) { a.r = 10; ws.serializeAttachment(a); } } this.B = {}; this.run(); }
   end() {
     const S = this.S, r = judge(S.P, S.sq); S.dry = Object.keys(S.sq).length ? 0 : S.dry + 1; let won = '';
@@ -95,7 +95,7 @@ export class Race extends DurableObject {
     const S = this.S; if (!S) return; const p = S.P.find(x => x.k === k); if (!p) return; p.on = false;
     if (left) { p.left = true; if (p.in && (S.phase === 'run' || S.phase === 'gap')) { p.in = false; p.out = S.lv; const act = S.P.filter(x => x.in); if (act.length < 2 || !act.some(human) && !S.P.some(x => x.on && human(x))) { S.res = { out: [k], tie: false, sq: S.sq }; this.finish(act.length ? act.sort((a, b) => b.w - a.w)[0].k : ''); } else this.only(); } else if (S.phase === 'lobby' || S.phase === 'done') S.P = S.P.filter(x => x !== p); }
     this.enough();
-    if (!S.P.some(x => x.on && human(x)) && S.phase !== 'run' && S.phase !== 'gap') S.due = Math.min(S.due, Date.now() + (S.P.every(x => x.left || x.bot) ? 0 : RULES.empty));
+    if (!S.P.some(x => x.on && human(x)) && S.phase !== 'run' && S.phase !== 'gap') S.due = Math.min(S.phase === 'lobby' ? Infinity : S.due, Date.now() + (S.P.every(x => x.left || x.bot) ? 0 : S.phase === 'lobby' ? 12 * 36e5 : RULES.empty)); // a waiting room stays half a day for whoever was invited
     return this.push();
   }
   async webSocketClose(ws, code) { const a = ws.deserializeAttachment(); try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }

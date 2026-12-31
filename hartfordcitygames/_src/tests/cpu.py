@@ -4,7 +4,7 @@ import sys, time as TM
 port=serve(); U=f'http://127.0.0.1:{port}/hartfordcitygames/anthony/?srv=http://127.0.0.1:8799'; ONLY=sys.argv[1:] or ['tram','stack','says','spot','xw']
 def ok(n,c): print('ok  ' if c else 'FAIL',n,flush=True)
 with sync_playwright() as p:
-    b=p.chromium.launch(); E=[]; a=phone(b,E,'anthony',390,763,sa=True); a.on('dialog',lambda d:d.accept()); a.goto(U); a.evaluate("localStorage.setItem('golf.beta','true')"); a.reload(); a.wait_for_timeout(2000)
+    b=p.chromium.launch(); E=[]; a=phone(b,E,'anthony',390,763,sa=True); yes(a); a.goto(U); a.evaluate("localStorage.setItem('golf.beta','true')"); a.reload(); a.wait_for_timeout(2000)
     F=lambda:[f for f in a.frames if '/tram/' in f.url or '/party/' in f.url][0]
     def until(fn,s=30):
         t=TM.time()

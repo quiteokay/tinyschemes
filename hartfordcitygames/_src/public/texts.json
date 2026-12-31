@@ -65,11 +65,11 @@
  },
  {
   "old": "Family sees your table when they open the app. Or send them an invite.",
-  "new": "Anyone here can see your table and join. Or send an invite.",
-  "de": "Alle hier sehen deinen Tisch und können mitspielen. Oder schick eine Einladung.",
-  "es": "Aquí todos pueden ver tu mesa y unirse. O envía una invitación.",
-  "zh": "这里的人都能看到你的牌桌并加入，你也可以发邀请。",
-  "ar": "الكل هون بيشوف طاولتك وفيه ينضم. أو ابعت دعوة."
+  "new": "Your friends see this table when they open the app. Or send an invite.",
+  "de": "Deine Freunde sehen diesen Tisch, wenn sie die App öffnen. Oder schick eine Einladung.",
+  "es": "Tus amigos ven esta mesa cuando abren la app. O envía una invitación.",
+  "zh": "你的朋友打开应用就能看到这张牌桌。也可以发送邀请。",
+  "ar": "أصحابك بيشوفوا هالطاولة لما يفتحوا التطبيق. أو ابعت دعوة."
  },
  {
   "old": "",
@@ -113,6 +113,130 @@
  },
  {
   "old": "",
+  "new": "Change",
+  "de": "Ändern",
+  "es": "Cambiar",
+  "zh": "更改",
+  "ar": "تغيير"
+ },
+ {
+  "old": "",
+  "new": "On the same team",
+  "de": "Alle in einem Team",
+  "es": "Todos en el mismo equipo",
+  "zh": "同一队，一起玩",
+  "ar": "كلنا فريق واحد"
+ },
+ {
+  "old": "",
+  "new": "Cards and board games",
+  "de": "Karten- und Brettspiele",
+  "es": "Juegos de cartas y de mesa",
+  "zh": "纸牌和棋盘游戏",
+  "ar": "ألعاب ورق وطاولة"
+ },
+ {
+  "old": "",
+  "new": "Party games",
+  "de": "Partyspiele",
+  "es": "Juegos para fiestas",
+  "zh": "派对游戏",
+  "ar": "ألعاب للسهرات"
+ },
+ {
+  "old": "",
+  "new": "New to you",
+  "de": "Neu für dich",
+  "es": "Nuevo para ti",
+  "zh": "还没玩过",
+  "ar": "جديد عليك"
+ },
+ {
+  "old": "",
+  "new": "All games",
+  "de": "Alle Spiele",
+  "es": "Todos los juegos",
+  "zh": "所有游戏",
+  "ar": "كل الألعاب"
+ },
+ {
+  "old": "",
+  "new": "How many are playing?",
+  "de": "Wie viele spielen mit?",
+  "es": "¿Cuántos juegan?",
+  "zh": "几个人玩？",
+  "ar": "كم واحد عم يلعب؟"
+ },
+ {
+  "old": "",
+  "new": "Take your time",
+  "de": "Lass dir Zeit",
+  "es": "Sin prisa",
+  "zh": "慢慢玩",
+  "ar": "على مهلك"
+ },
+ {
+  "old": "",
+  "new": "These games wait for you, even for days",
+  "de": "Diese Spiele warten auf dich, auch tagelang",
+  "es": "Estos juegos te esperan, hasta varios días",
+  "zh": "这些游戏会等你，等几天也行",
+  "ar": "هالألعاب بتستناك، حتى لو أيام"
+ },
+ {
+  "old": "",
+  "new": "Home",
+  "de": "Start",
+  "es": "Inicio",
+  "zh": "首页",
+  "ar": "الرئيسية"
+ },
+ {
+  "old": "",
+  "new": "Play",
+  "de": "Spielen",
+  "es": "Jugar",
+  "zh": "玩",
+  "ar": "العب"
+ },
+ {
+  "old": "",
+  "new": "Friends",
+  "de": "Freunde",
+  "es": "Amigos",
+  "zh": "朋友",
+  "ar": "الأصحاب"
+ },
+ {
+  "old": "",
+  "new": "{d} day together",
+  "de": "{d} Tag zusammen",
+  "es": "{d} día juntos",
+  "zh": "一起玩了 {d} 天",
+  "ar": "يوم سوا"
+ },
+ {
+  "old": "",
+  "new": "{d} days together",
+  "de": "{d} Tage zusammen",
+  "es": "{d} días juntos",
+  "zh": "一起玩了 {d} 天",
+  "ar": {
+   "two": "يومين سوا",
+   "few": "{d} أيام سوا",
+   "other": "{d} يوم سوا"
+  }
+ },
+ {
+  "old": "",
+  "new": "Play with someone, and you find them here again.",
+  "de": "Spiel mit jemandem, dann findest du die Person hier wieder.",
+  "es": "Juega con alguien y lo volverás a encontrar aquí.",
+  "zh": "和别人玩一局，之后就能在这里找到他们。",
+  "ar": "العب مع حدا، وبتلاقيه هون مرة تانية."
+ },
+ {
+  "old": "",
   "new": "Pick a game",
   "de": "Such dir ein Spiel aus",
   "es": "Elige un juego",
@@ -121,18 +245,162 @@
  },
  {
   "old": "",
-  "new": "Play on your own, or with people anywhere.",
-  "de": "Allein oder mit anderen, egal wo sie sind.",
-  "es": "Juega por tu cuenta o con gente de cualquier lugar.",
-  "zh": "自己玩，或者和任何地方的人一起玩。",
-  "ar": "العب لحالك، أو مع ناس وين ما كانوا."
+  "new": "Profile",
+  "de": "Profil",
+  "es": "Perfil",
+  "zh": "个人资料",
+  "ar": "ملفي"
  },
  {
   "old": "",
-  "new": "Change",
-  "de": "Ändern",
-  "es": "Cambiar",
-  "zh": "更改",
-  "ar": "تغيير"
+  "new": "Change name and picture",
+  "de": "Name und Bild ändern",
+  "es": "Cambiar nombre e imagen",
+  "zh": "更改名字和头像",
+  "ar": "غيّر الاسم والصورة"
+ },
+ {
+  "old": "",
+  "new": "Hidden players",
+  "de": "Ausgeblendete Leute",
+  "es": "Personas ocultas",
+  "zh": "已隐藏的玩家",
+  "ar": "لاعبين مخفيين"
+ },
+ {
+  "old": "",
+  "new": "You haven’t hidden anyone.",
+  "de": "Du hast niemanden ausgeblendet.",
+  "es": "No has ocultado a nadie.",
+  "zh": "你没有隐藏任何人。",
+  "ar": "ما أخفيت حدا."
+ },
+ {
+  "old": "",
+  "new": "Invite",
+  "de": "Einladen",
+  "es": "Invitar",
+  "zh": "邀请",
+  "ar": "ادعي"
+ },
+ {
+  "old": "",
+  "new": "Invite to a game",
+  "de": "Zu einem Spiel einladen",
+  "es": "Invitar a jugar",
+  "zh": "邀请来玩",
+  "ar": "ادعي للعبة"
+ },
+ {
+  "old": "",
+  "new": "★ Favorite",
+  "de": "★ Favorit",
+  "es": "★ Favorito",
+  "zh": "★ 收藏",
+  "ar": "★ مفضّل"
+ },
+ {
+  "old": "",
+  "new": "☆ Add to favorites",
+  "de": "☆ Zu den Favoriten",
+  "es": "☆ Añadir a favoritos",
+  "zh": "☆ 加入收藏",
+  "ar": "☆ ضيف عالمفضّلين"
+ },
+ {
+  "old": "",
+  "new": "Groups",
+  "de": "Gruppen",
+  "es": "Grupos",
+  "zh": "小组",
+  "ar": "مجموعات"
+ },
+ {
+  "old": "",
+  "new": "New group",
+  "de": "Neue Gruppe",
+  "es": "Grupo nuevo",
+  "zh": "新建小组",
+  "ar": "مجموعة جديدة"
+ },
+ {
+  "old": "",
+  "new": "Change the group",
+  "de": "Gruppe ändern",
+  "es": "Cambiar el grupo",
+  "zh": "更改小组",
+  "ar": "غيّر المجموعة"
+ },
+ {
+  "old": "",
+  "new": "Name of the group",
+  "de": "Name der Gruppe",
+  "es": "Nombre del grupo",
+  "zh": "小组名称",
+  "ar": "اسم المجموعة"
+ },
+ {
+  "old": "",
+  "new": "Game night",
+  "de": "Spieleabend",
+  "es": "Noche de juegos",
+  "zh": "游戏之夜",
+  "ar": "سهرة ألعاب"
+ },
+ {
+  "old": "",
+  "new": "My group",
+  "de": "Meine Gruppe",
+  "es": "Mi grupo",
+  "zh": "我的小组",
+  "ar": "مجموعتي"
+ },
+ {
+  "old": "",
+  "new": "Delete this group",
+  "de": "Gruppe löschen",
+  "es": "Borrar este grupo",
+  "zh": "删除这个小组",
+  "ar": "احذف المجموعة"
+ },
+ {
+  "old": "",
+  "new": "Delete this group? Your friends stay on your list.",
+  "de": "Diese Gruppe löschen? Deine Freunde bleiben auf der Liste.",
+  "es": "¿Borrar este grupo? Tus amigos siguen en tu lista.",
+  "zh": "删除这个小组？你的朋友仍在列表里。",
+  "ar": "تحذف المجموعة؟ أصحابك بيضلوا عالقائمة."
+ },
+ {
+  "old": "",
+  "new": "A table has 8 seats, so 7 friends at most",
+  "de": "Ein Tisch hat 8 Plätze, also höchstens 7 Freunde",
+  "es": "Una mesa tiene 8 lugares, así que 7 amigos como máximo",
+  "zh": "一桌 8 个座位，最多选 7 个朋友",
+  "ar": "الطاولة إلها 8 كراسي، يعني 7 أصحاب عالأكتر"
+ },
+ {
+  "old": "",
+  "new": "What do you want to play?",
+  "de": "Was wollt ihr spielen?",
+  "es": "¿A qué quieren jugar?",
+  "zh": "想玩什么？",
+  "ar": "شو بدكم تلعبوا؟"
+ },
+ {
+  "old": "",
+  "new": "Your table is open",
+  "de": "Dein Tisch ist offen",
+  "es": "Tu mesa está abierta",
+  "zh": "你的牌桌开好了",
+  "ar": "طاولتك مفتوحة"
+ },
+ {
+  "old": "",
+  "new": "Send the invite so they can find it.",
+  "de": "Schick die Einladung, damit sie ihn finden.",
+  "es": "Envía la invitación para que la encuentren.",
+  "zh": "发送邀请，他们才能找到。",
+  "ar": "ابعت الدعوة ليلاقوها."
  }
 ]

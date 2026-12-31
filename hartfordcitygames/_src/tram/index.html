@@ -606,14 +606,14 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function code4() { var a = "BCDFGHJKLMNPRSTVWXZ", s = ""; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
 
   function enter(room) {
-    RC = { k: TRAM.k, room: room || code4(), fresh: !room, S: null, off: Date.now() - performance.now(), rtt: 1e9, O: {}, ws: null, wait: 500, tries: 0 };
+    RC = { k: TRAM.k, room: room || code4(), fresh: !room || !!TRAM.make && room === TRAM.room, S: null, off: Date.now() - performance.now(), rtt: 1e9, O: {}, ws: null, wait: 500, tries: 0 };
     document.body.classList.remove("intro"); state = "lobby"; filled = {}; bonus = null; level = 1; speedMul = 1; $("over").classList.add("hidden"); $("hud").classList.add("hidden"); $("rh").classList.remove("hidden"); $("pause").classList.add("hidden"); $("hint").style.visibility = "hidden"; panel(); resize(); connect();
   }
   function quit(quiet) { // back to the menu
     if (!RC) return; var r = RC; clearTimeout(r.timer); if (r.ws) { r.ws.onclose = r.ws.onmessage = null; try { if (r.ws.readyState === 1) r.ws.send('{"op":"leave"}'); else r.ws.close(); } catch (e) {} }
     RC = null; filled = {}; level = 1; speedMul = 1; state = "menu"; resetPlayer(); $("rc").classList.add("hidden"); $("rh").classList.add("hidden"); $("hud").classList.remove("hidden"); $("pause").classList.remove("hidden"); $("hint").style.visibility = ""; $("skip").classList.add("hidden"); $("big").innerHTML = ""; hud(); resize(); if (!quiet) $("over").classList.remove("hidden");
   }
-  window.leaving = function () { if (RC && RC.S && mine() && (RC.S.phase === "run" || RC.S.phase === "gap") && !confirm(TX("Leave the race? You’ll be out."))) return false; quit(true); return true; };
+  window.leaving = function () { if (RC && RC.S && mine() && (RC.S.phase === "run" || RC.S.phase === "gap")) { ask(TX("Leave the race? You’ll be out."), "Leave", function () { quit(true); parent.postMessage("closeGame", location.origin); }); return false; } quit(true); return true; };
   function connect() {
     var r = RC, A = null, ws; if (!r) return; clearTimeout(r.timer); try { A = JSON.parse(localStorage.getItem("golf.acct." + r.k) || "null"); } catch (e) {}
     if (!A && !TRAM.local) { r.tries++; panel(); r.timer = setTimeout(connect, 700); return; } // the app is still introducing this phone to the server

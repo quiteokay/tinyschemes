@@ -13,7 +13,7 @@ var Srv = (function () {
     if (!A) return void ask('guest', { k: me, pass: read('pass') || undefined }).then(function (r) { if (r.status === 409 && api.taken) { api.taken(); throw 'taken'; } if (!r.ok) throw 0; return r.json(); }).then(function (j) { store({ id: j.id, token: j.token }); try { localStorage.removeItem('golf.pass'); if (j.email) localStorage.setItem('golf.mail.' + me, JSON.stringify(j.email)); } catch (e) {} open(); }).catch(function (e) { if (e !== 'taken') retry(); });
     // turned away again and again: does the server still know this guest?
     if (fails > 2) { fails = 0; return void ask('me').then(function (r) { if (r.status === 401) store(null); open(); }).catch(retry); }
-    var w; fails++; try { w = ws = new WebSocket(URL0.replace(/^http/, 'ws') + '/ws' + (window.IOSAPP ? '?app=1' : ''), ['hc', A.token]); } catch (e) { return retry(); }
+    var w; fails++; try { w = ws = new WebSocket(URL0.replace(/^http/, 'ws') + '/ws' + (window.TINY ? '?app=tiny' : ''), ['hc', A.token]); } catch (e) { return retry(); }
     w.onmessage = function (m) {
       rx = Date.now(); if (m.data === 'pong') return; var o; try { o = JSON.parse(m.data); } catch (e) { return; }
       if (o.op === 'hi') { up = true; wait = 1000; fails = 0; Object.keys(subs).forEach(function (t) { send({ op: 'sub', t: t }); }); onUp.forEach(function (f) { f(); }); }

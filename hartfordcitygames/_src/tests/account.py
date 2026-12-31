@@ -8,7 +8,7 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']); E=[]
     def ph(n,u,de=False):
-        m=phone(b,E,n,402,752,sa=True); m.on('dialog',lambda d:d.accept()); m.context.add_init_script("localStorage.setItem('golf.tutDone.sh','true')"+(";localStorage.setItem('golf.lang','\"de\"')" if de else '')); m.goto(u); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); return m
+        m=phone(b,E,n,402,752,sa=True); yes(m); m.context.add_init_script("localStorage.setItem('golf.tutDone.sh','true')"+(";localStorage.setItem('golf.lang','\"de\"')" if de else '')); m.goto(u); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); return m
     T=lambda m:m.inner_text('#toast')
     def mail(m,a): m.fill('#mailin',a); m.click('[data-a=mailgo]'); m.wait_for_selector('#c6'); return m.evaluate('__g.code6')
     K=lambda m:m.evaluate("(JSON.parse(localStorage['golf.fam']||'null'))||JSON.parse(localStorage['golf.me']).k")

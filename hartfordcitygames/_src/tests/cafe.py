@@ -16,7 +16,7 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']); E=[]; ph={}
     for n,w,h in (('anthony',390,760),('mom',360,640),('heidi',402,800),('satia',360,640)):
-        m=ph[n]=phone(b,E,n,w,h,sa=True); m.on('dialog',lambda d:d.accept()); m.goto(U(n+'/')); m.evaluate("localStorage.setItem('golf.beta','true');localStorage.setItem('golf.p.cafe.how','1')"); m.reload()
+        m=ph[n]=phone(b,E,n,w,h,sa=True); yes(m); m.goto(U(n+'/')); m.evaluate("localStorage.setItem('golf.beta','true');localStorage.setItem('golf.p.cafe.how','1')"); m.reload()
     ph['mom'].evaluate("localStorage.removeItem('golf.p.cafe.how')"); a,m=ph['anthony'],ph['mom']; a.wait_for_timeout(2500); a.screenshot(path='t/cf0.png',full_page=True); F=lambda n:fr(ph[n]); q=lambda n,x:F(n).evaluate(x)
     a.click('[data-g=cafe][data-a=party]'); until(lambda:F('anthony').locator('.code').count()); code=F('anthony').inner_text('.code'); ok('alone: has to wait',F('anthony').locator('[data-r=start][disabled]').inner_text()=='Waiting for one more')
     ok('Mom sees the invitation',until(lambda:m.locator(f'[data-a=race][data-c={code}]').count()==1)); m.click(f'[data-a=race][data-c={code}]'); until(lambda:q('mom','__q.S.P.length')==2 and q('anthony','__q.S.P.length')==2); a.wait_for_timeout(300); a.screenshot(path='t/cf1.png'); F('anthony').click('[data-o=easy]'); F('anthony').click('[data-r=start]'); until(lambda:q('mom','__q.S.phase')=='play'); m.wait_for_timeout(300); m.screenshot(path='t/cf2.png'); ok('first time: how to play',F('mom').locator('text=Got it').count()==1); F('mom').click('[data-r=shut]')

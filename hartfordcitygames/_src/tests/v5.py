@@ -6,7 +6,7 @@ home=lambda p:(p.click('[data-a=pause]'),p.click('#sh-pause [data-a=home]'),p.wa
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(); E=[]
-    m=phone(b,E,'mom'); a=phone(b,E,'ant'); dl=[]; m.on('dialog',lambda d:(dl.append(d.message),d.accept()))
+    m=phone(b,E,'mom'); a=phone(b,E,'ant'); dl=[]; m.on('console',lambda c:c.text=='asked' and dl.append(1)); m.add_init_script("new MutationObserver(()=>{const y=document.querySelector('#ask .y');y&&(console.log('asked'),y.click())}).observe(document,{childList:true,subtree:true})")
     # old save carried over
     m.goto(U('mom/')); m.wait_for_timeout(500); m.click('.tile[data-g=golf]'); m.click('#go'); m.wait_for_timeout(300)
     m.evaluate("()=>{let S=JSON.stringify(__g.T);for(const k of Object.keys(localStorage))if(k.startsWith('golf.g.'))localStorage.removeItem(k);__g.set(Object.assign(__g.G.clone(__g.T),{tut:1}));localStorage.setItem('golf.table',S)}"); m.reload(); m.wait_for_timeout(600)
