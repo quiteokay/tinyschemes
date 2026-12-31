@@ -250,7 +250,7 @@ const MINE = {
   async note(env, b, p, req) {
     const text = String(b.text ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, 500); if (!text || !Object.hasOwn(GAME, b.g)) throw new Bad(400, 'Write something first'); const s = [1, 2, 3].includes(b.s) ? b.s : 0;
     const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!(await at(env.CODE, 'note:' + p.id).allow(5, 36e5)) || !env.DEV && !(await at(env.CODE, 'noteip:' + await sha(ip)).allow(8, DAY)) || !(await at(env.CODE, 'noteall').allow(20, DAY))) throw new Bad(429, 'Too many messages. Try again later.');
-    const o = { from: 'TinySchemes ratings <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: '★'.repeat(s) + '☆'.repeat(3 - s) + ' ' + GAME[b.g] + ': ' + clean(text, 60), text: text + '\n\n--\nGame: ' + GAME[b.g] + '\nStars: ' + (s || 'none') + '\nVersion: ' + clean(b.v, 10) + '\nLanguage: ' + clean(b.lang, 5) };
+    const o = { from: 'TinySchemes ratings <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: '★'.repeat(s) + '☆'.repeat(3 - s) + ' ' + GAME[b.g] + ': ' + clean(text.replace(/\s+/g, ' '), 60), text: text + '\n\n--\nGame: ' + GAME[b.g] + '\nStars: ' + (s || 'none') + '\nVersion: ' + clean(b.v, 10) + '\nLanguage: ' + clean(b.lang, 5) };
     await send(env, o); return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
   },
   // a player's own stars. The list of all games is only for the saved account with the address in the secret RATINGS_EMAIL. Without that secret there is no list. A family link is not enough: only the code sent by email makes an account that address's
