@@ -2,7 +2,7 @@
 // 2 points for finding the real one, 1 for everybody who falls for yours. No clock: it works live or across time zones over days. As soon as the last one has picked, the next sentence is open;
 // each phone shows the solution of the one before in its own time (party/crumb.js), so nobody has to wait for that.
 // What is real and who wrote what stay here until then: view() decides what each phone is told. The sentences are in crumbfacts.js.
-import { FACTS, LANGS } from './crumbfacts.js';
+import { FACTS, LANGS, OFF } from './crumbfacts.js';
 import { Names } from './rude.js';
 const DAY = 864e5, IDS = Object.keys(FACTS), rnd = (a, b) => a + Math.random() * (b - a);
 export const CT = { ROUNDS: { 3: 3, 5: 5, 8: 8 }, REAL: 2, FOOL: 1, LEAST: 5, MAX: 45, TRIES: 12 }; // LEAST: so many answers to choose from, at small tables ready-made ones fill up
@@ -64,7 +64,7 @@ export const crumb = {
     if (S.P.length < 2) return false; const [n, l] = String(o || '').split('.'); for (const p of S.P) { p.in = true; p.w = 0; }
     const K = S.P.filter(human).map(p => new Set((S.know && S.know[p.k] || {}).s || [])), old = i => K.filter(s => s.has(i)).length * 2 + ((S.used || []).includes(i) ? 3 : 0); // first the ones that nobody here has seen
     const read = !l || Object.values(S.know || {}).some(x => x.l === l); // a language nobody here reads is left over from another table
-    const L = mix(IDS.map((_, i) => i)).sort((a, b) => old(a) - old(b)), of = CT.ROUNDS[n] || 5; S.F = L.slice(0, of);
+    const L = mix(IDS.map((_, i) => i).filter(i => !OFF.includes(IDS[i]))).sort((a, b) => old(a) - old(b)), of = CT.ROUNDS[n] || 5; S.F = L.slice(0, of);
     S.D = { id: Math.random().toString(36).slice(2, 8), lang: LANGS.includes(l) && read ? l : tongue(S), of, n: 0, stage: '', q: null, W: {}, O: [], V: {}, past: [], B: {}, turn: '' }; S.phase = 'play'; ask(S);
   },
   // what player k may see: the sentence, their own answer and pick, and of the others only who is done. The answers without who wrote them. Past sentences with everything
