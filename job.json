@@ -1,28 +1,31 @@
 {
  "ref": "crumb-of-truth",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
+  [],
   [
-   "crumb:en"
-  ],
-  [
-   "crumb:de"
-  ],
-  [
+   "crumb:en",
+   "crumb:de",
    "crumb:es"
   ],
   [
-   "crumb:zh"
-  ],
-  [
+   "crumb:zh",
    "crumb:ar"
   ],
   [
+   "tabs",
+   "public"
+  ],
+  [
+   "party"
+  ],
+  [
+   "people",
    "server"
   ]
  ],
  "pics": [
   "crumb-*.png"
  ],
- "message": ""
+ "message": "v0.63: Crumb of Truth, make it up and spot the real one\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
