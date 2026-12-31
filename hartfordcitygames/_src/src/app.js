@@ -67,7 +67,7 @@
   function look(k) { if (PUB && FPET[k]) k = k === me.k && me.a || avm[k] || FPET[k]; return FAM[k] || AI[k] || canBe(k) || OLD[k] ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k); }
   function img(a) { return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + a + '.webp?v=' + ART; }
   function pic(k) { return img(PUB && AI[k] && Ants.bot(k, T ? humans(T).map(function (s) { return look(s.k); }) : null) || look(k)); } // k: a player. A person who once picked the fox still is one, the computer called fox isn't
-  // a computer's name goes with this app's pictures, also in a game from before v0.64 or from the family's app
+  // a computer's name goes with this app's pictures, also in a game from before v0.65 or from the family's app
   function named(S) { S.seats.forEach(function (s) { if (!s.ai || !Ants.BOTS.hasOwnProperty(s.k) || !AI[s.k]) return; var m = /^(.*?)( \d+)?$/.exec(s.name), n = AI[s.k][0]; if (m[1] !== n && (m[1] === Ants.BOTS[s.k][0] || m[1].toLowerCase() === s.k)) { s.name = ''; s.name = nm(S, n); } }); return S; }
   function learn(k, a) { if ((/^g-/.test(k) || PUB && FAM[k]) && k !== me.k && canBe(a) && avm[k] !== a) { avm[k] = a; put('avm', avm); } }
   function fullName(k, n) { return AI[k] ? n.replace(AI[k][0], AI[k][2]) : n; }
