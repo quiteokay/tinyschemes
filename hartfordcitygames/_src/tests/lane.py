@@ -18,7 +18,7 @@ with sync_playwright() as p:
             except Exception: pass
             a.wait_for_timeout(100)
         return False
-    a=ph('Alex','fox',390,844); ok('tile on the home page',a.is_visible('.tile[data-g=lane]'))
+    a=ph('Alex','fox',390,844); ok('it has a tile',a.locator('#betat .tile[data-g=lane]').count()==1)
     a.click('.tile[data-g=lane]'); until(lambda:F(a).locator('.code').count()); f=F(a); ok('alone: has to wait','Add a computer' in f.inner_text('[data-r=start]')); f.click('[data-o=short]'); a.screenshot(path='t/l-lobby.png'); code=f.inner_text('.code')
     s=ph('Satia','cat',375,600,'&t='+code); ok('invite link opens the table',until(lambda:F(s).locator('.ppl').count())); g=F(s)
     f.click('[data-r=bot][data-i="1"]'); ok('three at the table',until(lambda:len(f.evaluate('__q.S.P'))==3))
