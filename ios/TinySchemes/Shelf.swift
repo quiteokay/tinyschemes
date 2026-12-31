@@ -8,12 +8,14 @@ final class Shelf: ObservableObject {
     nonisolated static let fresh = ProcessInfo.processInfo.arguments.contains("-fresh")
 
     enum Sheet: Hashable, Identifiable {
-        case player(first: Bool), game(String), join, people, alerts, privacy
+        case player(first: Bool), game(String), join, people, alerts, privacy, profile, friend(String), crew(Int?), invite([String])
         var id: Self { self }
     }
 
     @Published private(set) var now: Now?
     @Published var sheet: Sheet?
+    enum Tab: Hashable { case home, play, friends, scores }
+    @Published var tab = Tab.home
     @Published private(set) var note: String?
     @Published private(set) var busy = false
 
@@ -34,6 +36,13 @@ final class Shelf: ObservableObject {
         let gone = Set((now?.hidden ?? []).map(\.id))
         return (now?.cards ?? []).filter { c in !c.with.contains { gone.contains($0.id) } }
     }
+
+    /// Friends' tables that wait for players
+    var open: [Invitation] { now?.open ?? [] }
+    var friends: [Friend] { now?.friends ?? [] }
+    /// Groups with somebody in them who's still on your list
+    var crews: [Crew] { (now?.crews ?? []).filter { !$0.members.isEmpty } }
+    func friend(_ id: String) -> Friend? { friends.first { $0.id == id } }
 
     // MARK: what the games tell us
 
@@ -71,6 +80,28 @@ final class Shelf: ObservableObject {
 
     func open(_ c: Waiting) { ask("card", c.key) }
 
+    /// The tutorial on its own, without a table. Works without internet
+    func learn(_ g: Game) {
+        sheet = nil
+        ask("learn", ["g": g.id])
+    }
+
+    /// Opens a table, and then the share sheet with the invitation
+    func invite(to g: Game) {
+        sheet = nil
+        ask("invite", ["g": g.id])
+    }
+
+    func star(_ f: Friend) { Task { await games.go("fav", ["k": f.id]) } }
+
+    /// A new group (id: nil), a changed one, or one without members: that deletes it
+    func save(crew id: Int?, name: String, members: [String]) {
+        sheet = nil
+        Task { await games.go("group", ["i": id ?? -1, "n": name, "m": members]) }
+    }
+
+    func lookForFriends() { Task { await games.go("friends") } }
+
     func drop(_ c: Waiting) { Task { await games.go("drop", c.key) } }
 
     func join(_ code: String) {
@@ -88,7 +119,10 @@ final class Shelf: ObservableObject {
     func goHome() { Task { await games.go("home") } }
 
     /// The games' own pages ("set", "account") and the button in the bar ("gear")
-    func page(_ which: String) { Task { await games.go(which) } }
+    func page(_ which: String) {
+        sheet = nil
+        Task { await games.go(which) }
+    }
 
     private func ask(_ what: String, _ o: [String: Any]) {
         busy = true
@@ -156,7 +190,7 @@ final class Shelf: ObservableObject {
 
     private func forgetAll() {
         games.forget(); scores.forget(); alerts.forget()
-        hadFriends = false; now = nil
+        hadFriends = false; now = nil; tab = .home
     }
 
     private func share(_ text: String) {

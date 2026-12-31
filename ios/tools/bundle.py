@@ -13,13 +13,19 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 NAMES = json.load(open(os.path.join(HERE, 'names.json'), encoding='utf-8'))
 read = lambda *p: open(os.path.join(*p), encoding='utf-8').read()
 
+# Not in the app: Harbor & Hearth is waiting for its makeover (the website doesn't offer it either)
+WITHOUT = ('harbor',)
+
 def server():
-    """The rules from the game server as plain functions, for games played alone (see local.js)."""
-    mods = {n: read(SRC, 'server', 'src', n + '.js') for n in ('rude', 'bots', 'spies', 'harbor', 'race', 'party')}; imp = re.compile(r"^import \{([^}]+)\} from '\./(\w+)\.js';.*$", re.M)
-    wanted = {'race': {'Race'}, 'party': {'Party', 'GAMES'}}; out = []
-    for s in mods.values():
-        for names, m in imp.findall(s): wanted.setdefault(m, set()).update(x.strip() for x in names.split(','))
-    extra = set(wanted) - set(mods); assert not extra, 'bundle.py: add the new game to the list of modules: %s' % extra
+    """The rules from the game server as plain functions, for games played alone (see local.js). Finds the files by itself, starting from the two kinds of tables."""
+    imp = re.compile(r"^import \{([^}]+)\} from '\./(\w+)\.js';.*$", re.M); mods, wanted = {}, {'race': {'Race'}, 'party': {'Party', 'GAMES'}}
+    def need(n, by=()):
+        assert n not in by, ('the files import each other in a circle', n, by)
+        if n in mods: return
+        s = 'export const %s = null;' % n if n in WITHOUT else read(SRC, 'server', 'src', n + '.js')
+        for names, m in imp.findall(s): wanted.setdefault(m, set()).update(x.strip() for x in names.split(',')); need(m, by + (n,))
+        mods[n] = s  # after everything it needs
+    need('race'); need('party'); out = []
     for n, s in mods.items():
         s = re.sub(r"^import \{ DurableObject \} from 'cloudflare:workers';\n", '', s, flags=re.M); s = imp.sub(lambda m: 'const {%s} = M.%s;' % (m[1], m[2]), s); assert not re.search(r'^import ', s, flags=re.M), n
         out.append('  M.%s = (function () {\n%s\n  return { %s };\n  })();' % (n, re.sub(r'^export ', '', s, flags=re.M).rstrip(), ', '.join(sorted(wanted.get(n, ())))))
@@ -29,11 +35,14 @@ def build(web):
     with tempfile.TemporaryDirectory() as t:  # a copy, so building never touches what others are working on
         src = os.path.join(t, 'hartfordcitygames', '_src'); shutil.copytree(SRC, src, ignore=shutil.ignore_patterns('dist', 't', 'node_modules', '__pycache__', 'tests', '.wrangler'))
         for d in ('img', 'fonts'): shutil.copytree(os.path.join(ROOT, 'hartfordcitygames', d), os.path.join(t, 'hartfordcitygames', d))
+        for g in WITHOUT: open(os.path.join(src, 'party', g + '.js'), 'w').close()
         r = subprocess.run([sys.executable, 'build.py'] + (['--dev'] if '--dev' in sys.argv else []), cwd=src, capture_output=True, text=True)
         if r.returncode: sys.exit('The games could not be built:\n' + r.stdout + r.stderr)
         dist = os.path.join(src, 'dist'); shutil.rmtree(web, ignore_errors=True); os.makedirs(web)
         for f in ('app/ants', 'app/tiles', 'app/party', 'app/tram', 'app/privacy', 'hartfordcitygames/fonts', 'hartfordcitygames/snd', 'hartfordcitygames/party/img'): shutil.copytree(os.path.join(dist, f), os.path.join(web, f))
         for f in ('index.html', 'app/ant.svg', 'app/version.json', 'app/icon-180.png', 'app/icon-192.png'): shutil.copy(os.path.join(dist, f), os.path.join(web, f))
+        for g in WITHOUT:
+            for f in ('ants/%s.svg', 'tiles/%s.webp'): os.remove(os.path.join(web, 'app', f % g))
         css = read(HERE, 'app.css'); pages = {}
         for f in ('index.html', 'app/party/index.html', 'app/tram/index.html', 'app/privacy/index.html'): pages[f] = read(web, f)
         text = ''.join(pages.values())

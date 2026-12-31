@@ -39,7 +39,7 @@ function connect() {
   if (!TR.local && (!A || !TR.srv)) { N.tries++; panel(); N.timer = setTimeout(connect, 700); return; }
   try { ws = N.ws = TR.local ? TR.local('party', ME, N.room, N.fresh ? TR.g : '') : new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' : '') + (TR.f ? '&f=1' : ''), ['hc', A.token]); } catch (e) { return again(); }
   ws.onopen = function () { send({ op: 'hi', n: TR.name, a: TR.a }); N.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(ping, d); }); };
-  ws.onmessage = function (e) { var m; if (N.ws !== ws) return; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
+  ws.onmessage = function (e) { var m; if (N.ws !== ws || !parent) return; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
   ws.onclose = function (e) { if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { if (LES) LES.stop(true); N.end = e.code; S = null; panel(); } else again(); };
   function again() { N.tries++; N.down = true; N.back = true; panel(); N.timer = setTimeout(connect, N.wait + Math.random() * 300); N.wait = Math.min(8000, N.wait * 1.7); }
 }
@@ -94,9 +94,11 @@ function out() { if (N.ws) { var w = N.ws; N.ws = null; w.onclose = null; try { 
 $('x').onclick = quit; $('skip').onclick = function () { send({ op: 'skip' }); }; document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 var last = 0; (function loop(t) { var dt = Math.min(.1, (t - last) / 1000); last = t; if (S && G && G.frame && st !== 'lobby') G.frame(dt); requestAnimationFrame(loop); })(0);
 // ---- inside the iPhone app (see the end of src/app.js)
-function appRoom() { return { g: TR.g, code: TR.local ? '' : N.room, play: st !== 'lobby' && !!S && !N.end, gear: true, set: !!(G && G.gear), sound: sound, people: S ? S.P.filter(function (p) { return !p.bot && p.k !== ME; }).map(function (p) { return { k: p.k, name: p.name, a: pic(p.a).replace(/^.*av-(\w+)\.webp.*$/, '$1') }; }) : [] }; }
-function appQuit() { quit(); }
-function appGear() { $('snd').onclick(); IOSAPP.tell(); }
+function appRoom() { return { g: TR.g, code: TR.local ? '' : N.room, play: (st !== 'lobby' || !!LES) && !!S && !N.end, gear: true, set: !!(G && G.gear), sound: sound, people: S && !LES ? S.P.filter(function (p) { return !p.bot && p.k !== ME; }).map(function (p) { return { k: p.k, name: p.name, a: pic(p.a).replace(/^.*av-(\w+)\.webp.*$/, '$1') }; }) : [] }; }
+function appGone() { var w = N.ws; if (!w) return; N.ws = null; w.onclose = null; try { w.close(); } catch (e) {} } // the app shows something else without asking
+function appQuit() { if (LES) LES.stop(true); quit(); }
+if (TR.learn) (function () { var on = 0, t = setInterval(function () { if (N.end) return clearInterval(t); if (!S || !Learn) return; if (!on) { on = 1; Learn.go(); IOSAPP.tell(); } else if (!LES) { clearInterval(t); quit(); } }, 60); })(); // opened from the app's button: only the tutorial, then home
+function appGear() { if (LES) LES.side = true; $('snd').onclick(); IOSAPP.tell(); }
 function appSleep() { if (TR.local || !N.ws || N.end || !G || !(G.stay || G.keep || st === 'lobby' || st === 'done')) return; var w = N.ws; N.ws = null; w.onclose = null; N.down = true; try { w.close(); } catch (e) {} } // connects again when the app comes back
 function appResult(prev) { // a game has just ended here
   if (!window.IOSAPP || !prev || !S) return; var xw = S.g === 'xw' && prev.phase === 'play' && S.D.solved && !prev.D.solved; if (!xw && !(prev.phase === 'play' && st === 'done')) return; var p = of(ME), D = S.D; if (!xw && !p.in && !p.w && !p.t && S.win !== ME) return;

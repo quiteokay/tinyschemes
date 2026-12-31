@@ -4,23 +4,49 @@ import Foundation
 struct Game: Identifiable, Hashable {
     enum Best { case low, high }  // is a low or a high score the good one? nil: only wins count
     let id: String, name: String, line: String
+    var seats = 2...8
     var alone = true
     var computer = true  // alone means: against the computer
+    var waits = false  // for days, so nobody has to be there at the same time
+    var lesson = false  // has a tutorial
     var best: Best?
     var bestName = ""
 
-    static let all = [
-        Game(id: "golf", name: tr("Golf"), line: tr("Nine holes with cards. The lowest score wins."), best: .low, bestName: tr("Fewest points")),
-        Game(id: "shanghai", name: tr("Shanghai"), line: tr("Collect sets and runs for seven rounds."), best: .low, bestName: tr("Fewest points")),
-        Game(id: "harbor", name: tr("Harbor & Hearth"), line: tr("Settle the islands, gather goods and trade.")),
-        Game(id: "xw", name: tr("Crossword"), line: tr("Solve it alone, or together in your own colors."), computer: false),
-        Game(id: "cafe", name: tr("Café Spies"), line: tr("One-word clues lead your friends to the hidden spies."), alone: false),
-        Game(id: "flap", name: tr("Flock Party"), line: tr("Fly the same course at the same time. Who gets the farthest?"), best: .high, bestName: tr("Most gates")),
-        Game(id: "stack", name: tr("Sachertorte Stack"), line: tr("One cake, and everybody adds a layer."), best: .high, bestName: tr("Tallest cake")),
-        Game(id: "says", name: tr("Ankeruhr Says"), line: tr("Repeat what Vienna’s golden clock shows you."), best: .high, bestName: tr("Longest parade")),
-        Game(id: "spot", name: tr("Spot the Difference"), line: tr("Something has changed. Who sees it first?")),
-        Game(id: "tram", name: tr("Tram Dash"), line: tr("Dodge the trams on the way to the market."), best: .high, bestName: tr("Most points")),
+    /// Can that many people play it?
+    func fits(_ people: Int) -> Bool { people == 1 ? alone : seats.contains(people) }
+
+    /// The rows are the same as on the website (ROWS in hartfordcitygames/_src/public/build.py), the numbers too (GM in src/app.js)
+    struct Row: Identifiable {
+        let name: String, games: [Game]
+        var id: String { name }
+    }
+    static let rows: [Row] = [
+        Row(name: tr("On the same team"), games: [
+            Game(id: "splash", name: tr("Splash Brigade"), line: tr("Lay the pipes together, before the water comes."), alone: false),
+            Game(id: "moth", name: tr("Moth Ahoy"), line: tr("One steers the boat, the others light the way."), alone: false, lesson: true),
+            Game(id: "cake", name: tr("Cake Parade"), line: tr("Carry one long cake across the picnic blanket."), alone: false),
+            Game(id: "flap", name: tr("Flock Party"), line: tr("Fly the same course at the same time. Who gets the farthest?"), seats: 1...8, best: .high, bestName: tr("Most gates")),
+            Game(id: "xw", name: tr("Crossword"), line: tr("Solve it alone, or together in your own colors."), seats: 1...8, computer: false, waits: true),
+        ]),
+        Row(name: tr("Cards and board games"), games: [
+            Game(id: "heist", name: tr("Picnic Heist"), line: tr("Send your ants to the picnic, and get home before the bear wakes up."), seats: 2...6, waits: true, lesson: true),
+            Game(id: "golf", name: tr("Golf"), line: tr("Nine holes with cards. The lowest score wins."), seats: 2...6, waits: true, lesson: true, best: .low, bestName: tr("Fewest points")),
+            Game(id: "shanghai", name: tr("Shanghai"), line: tr("Collect sets and runs for seven rounds."), seats: 2...6, waits: true, lesson: true, best: .low, bestName: tr("Fewest points")),
+            Game(id: "sol", name: tr("Double Solitaire"), line: tr("Everybody at once, with the piles in the middle shared."), seats: 2...4),
+            Game(id: "lane", name: tr("Lemonade Lane"), line: tr("Buy little shops, collect rent and trade."), seats: 2...4, waits: true, lesson: true),
+        ]),
+        Row(name: tr("Party games"), games: [
+            Game(id: "doodle", name: tr("Doodle Post"), line: tr("Draw a secret word, and guess what the others drew."), alone: false, waits: true),
+            Game(id: "tram", name: tr("Tram Dash"), line: tr("Dodge the trams on the way to the market."), seats: 1...8, best: .high, bestName: tr("Most points")),
+            Game(id: "cafe", name: tr("Café Spies"), line: tr("One-word clues lead your friends to the hidden spies."), alone: false, waits: true, lesson: true),
+            Game(id: "spot", name: tr("Spot the Difference"), line: tr("Something has changed. Who sees it first?"), seats: 1...8),
+            Game(id: "stack", name: tr("Sachertorte Stack"), line: tr("One cake, and everybody adds a layer."), seats: 1...8, best: .high, bestName: tr("Tallest cake")),
+            Game(id: "says", name: tr("Ankeruhr Says"), line: tr("Repeat what Vienna’s golden clock shows you."), seats: 1...8, best: .high, bestName: tr("Longest parade")),
+        ]),
     ]
+    static let all = rows.flatMap { $0.games }
+    /// In this order the start screen offers those you haven't tried
+    static let first = ["heist", "splash", "golf", "doodle", "lane", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says"].map { Game.named($0) }
 
     static func named(_ id: String) -> Game { all.first { $0.id == id } ?? Game(id: id, name: id, line: "") }
 }
@@ -52,6 +78,28 @@ struct Waiting: Hashable, Identifiable {
     }
 }
 
+/// A friend's table that still waits for players
+struct Invitation: Hashable, Identifiable {
+    let id: String, g: String, code: String, with: [Face]
+
+    init(_ d: [String: Any]) { id = d.text("id"); g = d.text("g"); code = d.text("code"); with = d.list("with").map(Face.init) }
+}
+
+/// Somebody you've played with
+struct Friend: Hashable, Identifiable {
+    let face: Face, days: Int, fav: Bool
+    var id: String { face.id }
+
+    init(_ d: [String: Any]) { face = Face(d); days = d.int("days"); fav = d.yes("fav") }
+}
+
+/// People you often play with, under one name
+struct Crew: Hashable, Identifiable {
+    let id: Int, name: String, members: [String]
+
+    init(_ d: [String: Any]) { id = d.int("i"); name = d.text("n"); members = d["m"] as? [String] ?? [] }
+}
+
 /// The table on the screen
 struct Table: Hashable {
     let g: String, code: String, people: [Face], play: Bool, gear: Bool, set: Bool, sound: Bool
@@ -63,12 +111,13 @@ struct Table: Hashable {
 
 /// What the games say about themselves whenever something changes (appState in hartfordcitygames/_src/src/app.js)
 struct Now: Equatable {
-    let me: Face, picked: Bool, email: String, canMail: Bool, offline: Bool, home: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face]
+    let me: Face, picked: Bool, email: String, canMail: Bool, offline: Bool, home: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face], open: [Invitation], friends: [Friend], crews: [Crew], played: Set<String>
 
     init(_ d: [String: Any]) {
         me = Face(d["me"] as? [String: Any] ?? [:]); picked = d.yes("picked"); email = d.text("email"); canMail = d.yes("canMail"); offline = d.yes("offline"); home = d.text("at") == "home"
         bg = d.text("bg").isEmpty ? "#fbf1dd" : d.text("bg"); game = (d["game"] as? [String: Any]).map(Table.init); cards = d.list("cards").map(Waiting.init)
         hidden = d.list("hid").map(Face.init); met = d.list("met").map(Face.init)  // people from earlier tables, newest first
+        open = d.list("open").map(Invitation.init); friends = d.list("pals").map(Friend.init); crews = d.list("groups").map(Crew.init); played = Set(d["played"] as? [String] ?? [])
     }
 }
 

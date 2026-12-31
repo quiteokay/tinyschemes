@@ -8,7 +8,7 @@ func tr(_ text: String, _ values: CVarArg...) -> String {
 
 extension Color {
     static let cream = Color(hex: "#fbf1dd"), sand = Color(hex: "#d9ceb6"), ink = Color(hex: "#27343b"), soft = Color(hex: "#5b6a71")
-    static let pink = Color(hex: "#d62e67"), berry = Color(hex: "#9c1c48"), gold = Color(hex: "#ffc93c"), sea = Color(hex: "#17707a")
+    static let pink = Color(hex: "#d62e67"), berry = Color(hex: "#9c1c48"), gold = Color(hex: "#ffc93c"), sea = Color(hex: "#17707a"), butter = Color(hex: "#fff0c2")
 
     init(hex: String) {
         let n = UInt32(hex.dropFirst(), radix: 16) ?? 0
@@ -44,6 +44,14 @@ struct Chunky: ButtonStyle {
     }
 }
 
+/// A small button in a row
+struct Pill: ButtonStyle {
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.font(.round(.subheadline, .heavy)).foregroundStyle(.white).lineLimit(1).padding(.horizontal, 15).frame(minHeight: 38).background(Color.pink, in: Capsule())
+            .contentShape(Rectangle()).scaleEffect(c.isPressed ? 0.95 : 1).animation(.easeOut(duration: 0.1), value: c.isPressed)
+    }
+}
+
 struct Squish: ButtonStyle {
     func makeBody(configuration c: Configuration) -> some View {
         c.label.scaleEffect(c.isPressed ? 0.96 : 1).animation(.easeOut(duration: 0.1), value: c.isPressed)
@@ -51,8 +59,8 @@ struct Squish: ButtonStyle {
 }
 
 extension View {
-    func paper() -> some View {
-        background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white))
+    func paper(_ c: Color = .white) -> some View {
+        background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(c))
             .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.sand).offset(y: 4))
     }
 }

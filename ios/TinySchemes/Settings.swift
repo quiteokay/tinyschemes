@@ -1,7 +1,8 @@
 import SwiftUI
 import WebKit
 
-struct SettingsView: View {
+/// Behind your picture: who you are, and the settings for the whole app
+struct ProfileSheet: View {
     @EnvironmentObject private var shelf: Shelf
     @EnvironmentObject private var alerts: Alerts
     @State private var sure = false
@@ -37,8 +38,10 @@ struct SettingsView: View {
                     Text(verbatim: "TinySchemes " + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") + " (" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") + ")").frame(maxWidth: .infinity).padding(.top, 8)
                 }
             }
-            .font(.round(.body, .semibold)).scrollContentBackground(.hidden).background(Color.cream).navigationTitle(tr("Settings"))
+            .font(.round(.body, .semibold)).scrollContentBackground(.hidden).background(Color.cream).navigationTitle(tr("Profile")).navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button(tr("Done")) { shelf.sheet = nil }.accessibilityIdentifier("done") }
         }
+        .presentationDragIndicator(.visible)
         .confirmationDialog(tr("Delete everything about you?"), isPresented: $sure, titleVisibility: .visible) {
             Button(tr("Delete"), role: .destructive) { Task { let r = await shelf.games.go("erase"); if r != "ok" { shelf.say(r, 3.5) } } }
         } message: { Text(tr("Your player, your saved games, your scores and your account are gone for good, here and on our server.")) }
@@ -56,7 +59,7 @@ struct PrivacySheet: View {
     var body: some View {
         NavigationStack {
             PrivacyPage().background(Color.cream).ignoresSafeArea(edges: .bottom).navigationTitle(tr("Privacy policy")).navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button(tr("Done")) { shelf.sheet = shelf.now?.picked == false ? .player(first: true) : nil }.accessibilityIdentifier("close") }
+                .toolbar { Button(tr("Done")) { shelf.sheet = shelf.now?.picked == false ? .player(first: true) : shelf.home ? .profile : nil }.accessibilityIdentifier("close") }
         }
     }
 }

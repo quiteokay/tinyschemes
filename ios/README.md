@@ -2,10 +2,11 @@
 
 A SwiftUI app with the games of tinyschemes.com inside. iPhone only (it also runs on iPads, in the size of a phone), iOS 17 or newer, in English, German, Spanish, Chinese and Arabic.
 
-- Start screen, scores, settings, Report, Hide player, Game Center and messages are native (`TinySchemes/`).
+- Home, Play, Friends, scores, settings, Report, Hide player, Game Center and messages are native (`TinySchemes/`). Home, Play and Friends show the same as the website's three tabs, in the same order.
 - The games are the same pages as on the website, built into `_web/` and shown in a web view. Nothing is loaded from a website. Online tables go through the same game server as before.
 - Alone against the computer, the game server's own rules run on the phone (`tools/local.js`), so that works without internet.
-- Tables made in the app are private: with an invite or the code only. The app never lists strangers' tables.
+- Open tables work as on the website: people you've played with see them, everybody else needs an invite or the code. The app never lists strangers' tables.
+- The app needs nothing from the game server that the website doesn't use too. So it works with the live server, without merging this branch.
 
 ## Build it
 
@@ -21,7 +22,9 @@ What to do for the App Store is in [APP-STORE.md](APP-STORE.md).
 
 Then commit `ios/_web`, and upload a new version: the app doesn't get updates from the website. The check on GitHub fails if this was forgotten.
 
-A new game needs three more things: its server module in the list in `tools/bundle.py`, a line in `TinySchemes/Catalog.swift`, and the texts for it in `Localizable.xcstrings` (`python3 ios/tests/texts.py` says which are missing).
+A new game needs two more things: a line in `TinySchemes/Catalog.swift` (same row and numbers as `ROWS` and `GM` on the website), and the texts for it in `Localizable.xcstrings` (`python3 ios/tests/texts.py` says which are missing).
+
+`WITHOUT` in `tools/bundle.py` keeps a game out of the app. Harbor & Hearth is in there until its makeover.
 
 `tools/names.json` can give a game another name in the app only, for example `{"Flock Party": {"en": "Wing by Wing", "de": "…", "es": "…", "zh": "…", "ar": "…", "was": {"de": "Vogelparty", …}}}`. It's empty right now.
 
@@ -32,7 +35,7 @@ A new game needs three more things: its server module in the list in `tools/bund
 | The app on a simulated iPhone | `FRIEND=1 node ios/tools/devserver.mjs 8799`, then Test in Xcode (⌘U) |
 | The games as the app shows them | `python3 ios/tests/web.py` |
 | Every text in every language | `python3 ios/tests/texts.py` |
-| What the server does for the app | `app.test.mjs` and `private.test.mjs` in `hartfordcitygames/_src/server`, see the top of each file |
+| What the server does for the app | `app.test.mjs` and `know.test.mjs` in `hartfordcitygames/_src/server`, see the top of each file |
 
 `devserver.mjs` runs the real server code on your computer, without Cloudflare. GitHub runs the first and third for every pull request that touches the app (`.github/workflows/ios.yml`), and puts pictures of every screen on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures).
 

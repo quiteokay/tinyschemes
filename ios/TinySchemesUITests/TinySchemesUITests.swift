@@ -57,14 +57,33 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(app.buttons["home"].waitForExistence(timeout: 10), "a table opens")
     }
 
-    /// Finds a game on the start screen, further down if need be
+    /// Finds a game under Play, further down if need be
     private func open(_ g: String) {
+        tab("Play")
         let e = app.buttons["game." + g]
-        XCTAssert(e.waitForExistence(timeout: 10))
-        settle(app.buttons["me"])
-        for _ in 0..<5 where !e.isHittable { app.swipeUp() }
+        XCTAssert(app.buttons["many.1"].waitForExistence(timeout: 10))
+        for _ in 0..<8 where !(e.exists && e.isHittable) { app.swipeUp() }
+        XCTAssert(e.exists, "\(g) is under Play")
+        settle(e)
         e.tap()
     }
+
+    private func tab(_ name: String) { tap(app.tabBars.buttons[name]) }
+
+    /// Back to the start screen. In the middle of a game it asks first
+    private func home(from g: String) {
+        tap(app.buttons["home"])
+        let leave = app.webViews.buttons["Leave"].firstMatch
+        if leave.waitForExistence(timeout: 1.5) { tap(leave) }
+        XCTAssert(me.waitForExistence(timeout: 10), "back from \(g)")
+        settle(me)
+        for _ in 0..<2 { app.swipeDown(velocity: .fast) }
+    }
+
+    private var me: XCUIElement { app.buttons["me"].firstMatch }
+
+    /// A button in a game's page that begins like this
+    private func web(_ text: String) -> XCUIElement { app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", text)).firstMatch }
 
     private func gone(_ e: XCUIElement, _ seconds: TimeInterval = 10) -> Bool {
         XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: e)], timeout: seconds) == .completed
@@ -74,33 +93,42 @@ final class TinySchemesUITests: XCTestCase {
         start(offline: true)
         picture("1 first start")
         save()
-        XCTAssert(app.buttons["game.golf"].waitForExistence(timeout: 10))
+        XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 10))
         sleep(1)
         picture("2 start screen")
+        tab("Play")
+        sleep(1)
+        picture("3 play")
+        tap(app.buttons["many.1"])
+        XCTAssert(gone(app.buttons["game.splash"]), "nobody can play that alone")
+        tap(app.buttons["many.1"])
         open("golf")
         XCTAssert(app.buttons["alone"].waitForExistence(timeout: 5))
         sleep(1)
-        picture("3 one game")
+        picture("4 one game")
         play("alone")
         tap(app.webViews.buttons["Tee off!"])
         XCTAssert(gone(app.webViews.buttons["Tee off!"]), "the cards are dealt")
         sleep(2)
-        picture("4 golf")
+        picture("5 golf")
         XCTAssertFalse(app.buttons["players"].exists)
-        tap(app.buttons["home"])
+        home(from: "golf")
+        tab("Home")
         tap(app.buttons["card.golf"])
         XCTAssert(app.buttons["home"].waitForExistence(timeout: 10), "the game is still there")
-        tap(app.buttons["home"])
+        home(from: "golf")
         XCTAssert(app.buttons["card.golf"].waitForExistence(timeout: 10))
-        games(["harbor", "flap", "tram", "xw"])
-        picture("6 games that wait")
+        games(["heist", "flap", "tram", "xw"])
+        tab("Home")
+        XCTAssert(app.buttons["card.heist"].waitForExistence(timeout: 10))
+        sleep(1)
+        picture("7 games that wait")
     }
 
     func test5MoreGamesWithoutInternet() {
         start(offline: true)
         save()
-        XCTAssert(app.buttons["game.golf"].waitForExistence(timeout: 10))
-        games(["stack", "says", "spot", "shanghai"])
+        games(["lane", "sol", "shanghai", "stack", "says", "spot"])
     }
 
     /// Opens each of them, looks at it and goes home
@@ -109,23 +137,94 @@ final class TinySchemesUITests: XCTestCase {
             open(g)
             play("alone")
             sleep(1)
-            if ["harbor", "flap"].contains(g) {
+            if ["heist", "lane", "flap", "sol"].contains(g) {
                 tap(app.webViews.buttons["Easy"].firstMatch)
                 sleep(1)
-                tap(app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Start'")).firstMatch)
-                sleep(3)
+                tap(web("Start"))
+                sleep(2)
+                for ok in ["Close", "Got it"] where app.webViews.buttons[ok].firstMatch.exists { app.webViews.buttons[ok].firstMatch.tap() }
+                sleep(2)
             }
-            picture("5 \(g)")
-            tap(app.buttons["home"])
-            XCTAssert(app.buttons["me"].waitForExistence(timeout: 10), "back from \(g)")
-            app.swipeDown(velocity: .fast)
+            picture("6 \(g)")
+            home(from: g)
         }
+    }
+
+    /// The tutorials, from the app's own button
+    func test6Tutorials() {
+        start(offline: true)
+        save()
+        for g in ["moth", "heist", "golf", "cafe"] {
+            open(g)
+            tap(app.buttons["learn"])
+            tap(app.webViews.buttons["Next"].firstMatch)
+            sleep(1)
+            picture("learn \(g)")
+            tap(app.buttons["home"])
+            XCTAssert(me.waitForExistence(timeout: 10), "back from the tutorial")
+            settle(me)
+            for _ in 0..<2 { app.swipeDown(velocity: .fast) }
+        }
+    }
+
+    /// Rosa sits down at every table, so the games for two can begin
+    func test7TogetherWithAFriend() {
+        start()
+        save()
+        for g in ["splash", "moth", "cake", "doodle"] {
+            open(g)
+            play("friends")
+            XCTAssert(app.buttons["players"].waitForExistence(timeout: 20), "Rosa has sat down")
+            sleep(1)
+            if g == "splash" { picture("1 waiting room") }
+            tap(web("Start"))
+            sleep(3)
+            if g == "doodle" {
+                let words = app.webViews.buttons.allElementsBoundByIndex.filter { $0.isHittable && $0.label.range(of: "^[A-Z][a-z]+$", options: .regularExpression) != nil }
+                words.last?.tap()
+                sleep(1)
+                let w = app.webViews.firstMatch
+                w.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.45)).press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.6)))
+                sleep(1)
+            } else {
+                picture("2 \(g), how to play")
+                tap(web("I’m ready"))
+                sleep(2)
+            }
+            picture("3 \(g)")
+            home(from: g)
+        }
+        tab("Friends")
+        XCTAssert(app.staticTexts["Rosa"].firstMatch.waitForExistence(timeout: 15), "Rosa is a friend now")
+        sleep(1)
+        picture("4 friends")
+        tap(app.buttons["friend"].firstMatch)
+        tap(app.buttons["star"])
+        sleep(1)
+        picture("5 one friend")
+        app.swipeDown(velocity: .fast)
+        tap(app.buttons["newgroup"])
+        tap(app.buttons["member"].firstMatch)
+        app.textFields["groupname"].tap()
+        app.textFields["groupname"].typeText("Family")
+        picture("6 new group")
+        tap(app.buttons["savegroup"])
+        XCTAssert(app.staticTexts["Family"].waitForExistence(timeout: 10), "the group is there")
+        sleep(1)
+        picture("7 friends and groups")
+        tap(app.buttons["friend.invite"].firstMatch)
+        sleep(1)
+        picture("8 invite")
+        tap(app.buttons["with.cake"])
+        XCTAssert(app.buttons["home"].waitForExistence(timeout: 10), "a table opens")
+        sleep(5)
+        picture("9 the invitation")
     }
 
     func test2ReportAndHide() {
         start()
         save()
-        open("harbor")
+        open("heist")
         play("friends")
         tap(app.buttons["players"], 20)  // Rosa has sat down
         XCTAssert(app.staticTexts["Rosa"].waitForExistence(timeout: 5))
@@ -135,8 +234,8 @@ final class TinySchemesUITests: XCTestCase {
         picture("2 report")
         tap(app.buttons["send"])
         XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 10), "says thank you")
-        XCTAssert(app.buttons["me"].waitForExistence(timeout: 10), "and leaves the table, because she’s hidden now")
-        app.tabBars.buttons["Settings"].tap()
+        XCTAssert(me.waitForExistence(timeout: 10), "and leaves the table, because she’s hidden now")
+        tap(me)
         tap(app.buttons["people"])
         XCTAssert(app.staticTexts["Rosa"].waitForExistence(timeout: 5))
         picture("3 hidden players")
@@ -148,40 +247,46 @@ final class TinySchemesUITests: XCTestCase {
         start()
         save()
         sleep(1)
-        app.tabBars.buttons["Scores"].tap()
+        tab("Scores")
         sleep(1)
         picture("1 scores")
-        app.tabBars.buttons["Settings"].tap()
+        tab("Friends")
+        XCTAssert(app.buttons["pick"].waitForExistence(timeout: 5))
+        picture("2 no friends yet")
+        tap(me)
         sleep(1)
-        picture("2 settings")
+        picture("3 profile")
         tap(app.buttons["privacy"])
         XCTAssert(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'What we store'")).firstMatch.waitForExistence(timeout: 10))
         sleep(1)
-        picture("3 privacy")
+        picture("4 privacy")
         tap(app.buttons["close"])
-        XCTAssert(gone(app.buttons["close"]), "the privacy page closes")
         tap(app.buttons["look"])
+        XCTAssert(gone(app.buttons["look"]), "the profile closes")
         sleep(1)
-        picture("4 table and cards")
+        picture("5 table and cards")
         tap(app.buttons["home"])
+        tap(me)
         tap(app.buttons["account"])
+        XCTAssert(gone(app.buttons["account"]), "the profile closes")
         let mail = app.webViews.textFields.firstMatch
         tap(mail)
         mail.typeText("ann@example.com")
         sleep(1)
         XCTAssert(mail.isHittable, "the keyboard isn’t in the way")
-        picture("5 account")
+        picture("6 account")
         tap(app.buttons["home"])
-        tap(app.tabBars.buttons["Play"])
+        tab("Home")
         tap(app.buttons["join"])
+        XCTAssert(app.textFields["code"].waitForExistence(timeout: 5))
         app.textFields["code"].typeText("zz")
         XCTAssertFalse(app.buttons["go"].isEnabled)
         app.textFields["code"].typeText("zz")
-        picture("6 code")
+        picture("7 code")
         tap(app.buttons["go"])
-        XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 12), "no such table")
-        picture("7 no such table")
-        app.tabBars.buttons["Settings"].tap()
+        XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 14), "no such table")
+        picture("8 no such table")
+        tap(me)
         tap(app.buttons["delete"])
         tap(app.buttons["Delete"].firstMatch)
         XCTAssert(app.textFields["name"].waitForExistence(timeout: 20), "starts from the beginning")
@@ -191,10 +296,15 @@ final class TinySchemesUITests: XCTestCase {
         for l in ["de", "es", "zh-Hans", "ar"] {
             start(offline: false, ["-AppleLanguages", "(\(l))"])
             save()
-            XCTAssert(app.buttons["game.golf"].waitForExistence(timeout: 10))
+            XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 10))
             sleep(1)
             picture(l)
-            open("golf")
+            app.tabBars.buttons.element(boundBy: 1).tap()
+            sleep(1)
+            picture(l + " play")
+            tap(app.buttons["game.moth"])
+            sleep(1)
+            picture(l + " one game")
             play("friends")
             sleep(2)
             picture(l + " table")

@@ -617,10 +617,10 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function connect() {
     var r = RC, A = null, ws; if (!r) return; clearTimeout(r.timer); try { A = JSON.parse(localStorage.getItem("golf.acct." + r.k) || "null"); } catch (e) {}
     if (!A && !TRAM.local) { r.tries++; panel(); r.timer = setTimeout(connect, 700); return; } // the app is still introducing this phone to the server
-    try { ws = r.ws = TRAM.local ? TRAM.local("race", r.k, r.room, r.fresh ? "tram" : "") : new WebSocket(TRAM.srv.replace(/^http/, "ws") + "/race?c=" + r.room + (r.fresh ? "&new=1" + (TRAM.priv ? "&priv=1" : "") : "") + (TRAM.f ? "&f=1" : ""), ["hc", A.token]); } catch (e) { return again(); }
+    try { ws = r.ws = TRAM.local ? TRAM.local("race", r.k, r.room, r.fresh ? "tram" : "") : new WebSocket(TRAM.srv.replace(/^http/, "ws") + "/race?c=" + r.room + (r.fresh ? "&new=1" : "") + (TRAM.f ? "&f=1" : ""), ["hc", A.token]); } catch (e) { return again(); }
     ws.onopen = function () { if (RC !== r) return; say({ op: "hi", n: TRAM.name, a: TRAM.a }); r.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(function () { if (RC === r) say({ op: "time", c: performance.now() }); }, d); }); };
     ws.onmessage = function (e) { if (RC !== r) return; var m; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
-    ws.onclose = function (e) { if (RC !== r) return; r.ws = null; if (e.code === 4001 || (e.code === 4004 || e.code === 4005)) { r.end = e.code; r.S = null; state = "lobby"; panel(); } else again(); };
+    ws.onclose = function (e) { if (RC !== r) return; r.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { r.end = e.code; r.S = null; state = "lobby"; panel(); } else again(); };
     function again() { r.tries++; r.down = true; panel(); r.timer = setTimeout(connect, r.wait + Math.random() * 300); r.wait = Math.min(8000, r.wait * 1.7); }
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && RC && !RC.end) { if (!RC.ws) { RC.wait = 500; connect(); } else say({ op: "time", c: performance.now() }); } });
@@ -706,6 +706,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   // inside the iPhone app (see the end of src/app.js)
   function appResult(o) { if (!window.IOSAPP) return; o.t = "result"; o.g = "tram"; o.id = "tram." + Date.now(); IOSAPP.post(o); }
   window.appRoom = function () { var P = RC && RC.S ? RC.S.P : []; return { g: "tram", code: RC && !TRAM.local ? RC.room : "", play: !document.body.classList.contains("intro") && !(RC && $("rc").classList.contains("room") && !$("rc").classList.contains("hidden")), gear: true, sound: !muted, people: P.filter(function (q) { return !q.bot && q.k !== RC.k; }).map(function (q) { return { k: q.k, name: q.name, a: q.a }; }) }; };
+  window.appGone = function () { var w = RC && RC.ws; if (!w) return; RC.ws = null; w.onclose = null; try { w.close(); } catch (e) {} };
   window.appQuit = function () { $("back").onclick({ preventDefault: function () {} }); }; window.appGear = function () { $("snd").onclick(); IOSAPP.tell(); };
   if (window.IOSAPP) new MutationObserver(function () { IOSAPP.tell(); }).observe($("rc"), { attributes: true, attributeFilter: ["class"] });
 

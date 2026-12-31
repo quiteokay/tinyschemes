@@ -6,7 +6,7 @@ What's in here: [your steps](#your-steps), [the listing](#the-listing), [notes f
 
 Only you can do these, they need your Apple and Cloudflare accounts.
 
-1. **Merge the pull request, then publish the website** (`publish.sh`). Merging updates the game server: only then are tables from the app really hidden from everybody else. Publishing brings the new privacy page, and lets friends without the app join your tables from the website.
+1. **Nothing to merge first.** The app works with the live game server as it is. (Before you submit to the App Store, publish the website once with this branch's privacy page: its sentence about who sees open tables is out of date.)
 2. **Run it on your iPhone** from Xcode, see [README.md](README.md). Xcode registers `com.tinyschemes.app` with your team when you pick it.
 3. **Key for "It's your turn" messages.** On developer.apple.com, under Certificates, Identifiers & Profiles > Keys, make a key with Apple Push Notifications service. You can download it only once. In Cloudflare, open the worker `hc-games` > Settings > Variables and Secrets, and add three secrets:
    - `APNS_KEY`: the whole text of the .p8 file
@@ -24,10 +24,13 @@ Only you can do these, they need your Apple and Cloudflare accounts.
 
 These can't be tried on a simulated one, or need your accounts:
 
-- [ ] Make a Harbor & Hearth table with a friend, close the app when it's their turn, and wait for "It's your turn!"
+- [ ] Start Picnic Heist or Lemonade Lane with a friend, close the app when it's their turn, and wait for "It's your turn" (after step 3)
+- [ ] Play Splash Brigade, Moth Ahoy and Cake Parade on two phones: they need two people, and fingers
+- [ ] Draw something in Doodle Post
+- [ ] Friends > Invite: the table opens, and then the share sheet
 - [ ] Finish a round of Flock Party, and look for the score under Scores > Compare with friends
 - [ ] Sound is off when the iPhone is on silent, and your music keeps playing
-- [ ] Settings > Sound, table and cards > Card design > Your photo, once with the camera
+- [ ] Profile > Sound, table and cards > Card design > Your photo, once with the camera
 - [ ] Tap an invite in Messages (after step 6)
 - [ ] Report a player, and look for the email at games@tinyschemes.com. The link in it locks a player out
 
@@ -44,22 +47,25 @@ These can't be tried on a simulated one, or need your accounts:
 
 **Description**
 
-> Ten little games for people who'd like to be in the same room.
+> Making giant distances a little tinier.
 >
-> Play a hand of Golf with your sister, sail around the islands of Harbor & Hearth with friends who live far away, or fill in a crossword together, everyone in their own color. Some games are over in a minute. Others wait for you for days, and tell you when it's your turn.
+> Sixteen little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
 >
-> Nobody around? Play against Tiny, the ant. That works without internet, too.
+> Some games are over in a minute. Others wait for you for days, and tell you when it's your turn.
 >
-> • Golf and Shanghai: two card games you learn in two minutes
-> • Harbor & Hearth: settle the islands, gather goods and trade
-> • Café Spies: one-word clues lead your friends to the hidden spies
-> • Crosswords, Spot the Difference, Tram Dash, Flock Party and more
+> • On the same team: Splash Brigade, Moth Ahoy, Cake Parade, Crossword
+> • Cards and board games: Golf, Shanghai, Double Solitaire, Picnic Heist, Lemonade Lane
+> • Party games: Doodle Post, Café Spies, Tram Dash, Spot the Difference and more
 >
-> No ads, no purchases, no account. Tables are private: only people with your invite or the code can join.
+> Nobody around? Play against Tiny, the ant. That works without internet, too. And Tiny teaches you six of the games in two minutes each.
+>
+> The people you've played with are under Friends, with the days you've spent together. Make groups, and invite everybody at once.
+>
+> No ads, no purchases, no account. Only people you've played with see your open tables. Everyone else needs your invite or the code.
 >
 > In English, German, Spanish, Chinese and Arabic.
 
-**Screenshots:** App Store Connect wants 1206 × 2622 (iPhone 17 Pro) and 1320 × 2868 (iPhone 17 Pro Max). The check on GitHub makes both, you find them on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures). Good ones to use: the start screen, Golf, Harbor & Hearth and Flock Party.
+**Screenshots:** App Store Connect wants 1206 × 2622 (iPhone 17 Pro) and 1320 × 2868 (iPhone 17 Pro Max). The check on GitHub makes both, you find them on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures). Good ones to use: Home, Play, Golf, Picnic Heist, Moth Ahoy and Friends.
 
 **Rights:** "Does your app contain third-party content?" Yes. The crosswords by Alex Boisvert are free to use with his name (CC BY 4.0), and the game shows it. The fonts Baloo 2 and Nunito have an open license, which is in the app.
 
@@ -69,17 +75,17 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 
 > No account or sign-in is needed.
 >
-> TO PLAY ALONE (also works in airplane mode): type any name, tap Golf, tap "Play against Tiny", then "Tee off!". Every game except Café Spies can be played alone. Café Spies needs a second person.
+> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Eleven of the sixteen games can be played alone. Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
 >
-> TO PLAY WITH SOMEBODY: tap a game, then "Play with friends". The table shows a 4-letter code. On a second iPhone tap "Join with a code", or open the invite link in a browser.
+> TO PLAY WITH SOMEBODY: tap a game, then "Play with friends". The table shows a 4-letter code. On a second iPhone tap "Join with a code" on Home, or open the invite link in a browser.
 >
 > ALL GAMES ARE IN THE APP. No game code is loaded from the internet. Our server only passes moves between players and sends the "It's your turn" notification. It is online during your review.
 >
-> SAFETY: There is no public lobby and no chat. Tables can only be joined with an invite or a code. During a game, the button with two people at the top opens Report and Hide player. Both are also in Settings > Report or hide a player, with everybody you played with. Player names and the one-word clues in Café Spies go through a word filter on our server. Contact: Settings > Write to us.
+> SAFETY: There is no public lobby, no matchmaking and no chat. Strangers' tables are never shown. Joining takes an invite or the code; only people who have already played together see each other's open tables. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Player names, the one-word clues in Café Spies and the guesses in Doodle Post go through a word filter on our server. Drawings in Doodle Post are only seen by the people at that table, and can be reported there ("A rude drawing"). Contact: Profile > Write to us.
 >
-> DELETING DATA: Settings > Delete everything about me. This works with and without a saved account.
+> DELETING DATA: Profile > Delete everything about me. This works with and without a saved account.
 >
-> IPHONE FEATURES: start screen, scores and settings are native. Game Center leaderboards and achievements, push notifications for turns, and solo games without internet.
+> IPHONE FEATURES: Home, Play, Friends, scores and settings are native. Game Center leaderboards and achievements, push notifications for turns, and solo games without internet.
 
 ## Privacy and age answers
 
@@ -93,10 +99,11 @@ These are my suggestions. You're the one who confirms them to Apple.
 | Email Address | only if they save an account |
 | User ID | the random number that stands for a player |
 | Device ID | the address for "It's your turn" messages, if they're on |
-| Gameplay Content | open tables, wins |
+| Gameplay Content | open tables, wins, whom you've played with, favorites and groups |
+| Other User Content | drawings in Doodle Post, while the game goes on |
 | Customer Support | feedback and reports |
 
-**Age rating.** Violence, sex, drugs, horror, medical: none. Gambling and simulated gambling: no (the card games have no bets). Contests: Game Center leaderboards let people compare scores, so say infrequent. User-generated content and messaging: there's no chat and nothing is shown to the public, but players see each other's names and one-word clues. If you'd rather be on the safe side, say yes to user-generated content: the app has the filter, Report and Hide player that go with it. Ads: no. Don't choose "Made for Kids".
+**Age rating.** Violence, sex, drugs, horror, medical: none. Gambling and simulated gambling: no (the card games have no bets). Contests: Game Center leaderboards let people compare scores, so say infrequent. User-generated content and messaging: there's no chat and nothing is shown to the public, but players see each other's names, one-word clues and, in Doodle Post, drawings. I'd say yes to user-generated content because of the drawings: the app has the filter, Report and Hide player that go with it. Ads: no. Don't choose "Made for Kids".
 
 **Encryption.** The app only uses the encryption that's part of iOS (https).
 
@@ -134,6 +141,8 @@ None hidden, none more than once.
 2. **Tiny Flyby:** fits the ant, and is short.
 3. **Sunset Flock:** keeps "Flock", and fits the evening sky in the game.
 
-**Harbor & Hearth** looked like Catan: hexagons in a honeycomb, numbers on round discs, and ore. Now it's 19 round islands around a lagoon, with ferry routes, die faces instead of numbers, and copper instead of ore. The rules are as before. Tables that were already open keep the old map.
+**Harbor & Hearth** isn't in the app until its makeover.
+
+**Lemonade Lane** is about buying shops and collecting rent, like Monopoly, with its own board, words and rules. Don't use that name anywhere in the listing.
 
 **Café Spies** has the same idea as Codenames, with its own words, look and rules for 2 and 3 people. Ideas for rules can't be protected the way names and pictures can, but it's the next one a reviewer might ask about.

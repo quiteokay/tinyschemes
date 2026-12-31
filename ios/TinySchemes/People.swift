@@ -19,10 +19,7 @@ struct PeopleSheet: View {
 }
 
 struct PersonRow: View {
-    @EnvironmentObject private var shelf: Shelf
     let person: Face
-    @State private var sure = false
-    @State private var reporting = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -30,13 +27,25 @@ struct PersonRow: View {
                 FacePic(a: person.a)
                 Text(person.name).font(.round(.headline))
             }
-            HStack(spacing: 10) {
-                Button { reporting = true } label: { Label(tr("Report"), systemImage: "flag.fill") }.accessibilityIdentifier("report")
-                Button { sure = true } label: { Label(tr("Hide player"), systemImage: "eye.slash.fill") }.accessibilityIdentifier("hide")
-            }
-            .font(.round(.subheadline)).buttonStyle(.bordered).tint(.pink)
+            PersonButtons(person: person)
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// "Report" and "Hide player"
+struct PersonButtons: View {
+    @EnvironmentObject private var shelf: Shelf
+    let person: Face
+    @State private var sure = false
+    @State private var reporting = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button { reporting = true } label: { Label(tr("Report"), systemImage: "flag.fill") }.accessibilityIdentifier("report")
+            Button { sure = true } label: { Label(tr("Hide player"), systemImage: "eye.slash.fill") }.accessibilityIdentifier("hide")
+        }
+        .font(.round(.subheadline)).buttonStyle(.bordered).tint(.pink)
         .confirmationDialog(tr("Hide %@?", person.name), isPresented: $sure, titleVisibility: .visible) {
             Button(tr("Hide player"), role: .destructive) { Task { if await shelf.hide(person) { shelf.say(tr("%@ is hidden.", person.name)) } } }
         } message: { Text(tr("You won’t see each other’s tables any more. If you’re at a table together, you leave it.")) }
@@ -54,7 +63,7 @@ struct ReportSheet: View {
     @State private var wrong = ""
 
     /// What we read in the email, and what's on the screen
-    private let reasons = [("A rude name", tr("A rude name")), ("Rude words", tr("Rude words")), ("Spoils the game on purpose", tr("Spoils the game on purpose")), ("Something else", tr("Something else"))]
+    private let reasons = [("A rude name", tr("A rude name")), ("Rude words", tr("Rude words")), ("A rude drawing", tr("A rude drawing")), ("Spoils the game on purpose", tr("Spoils the game on purpose")), ("Something else", tr("Something else"))]
 
     var body: some View {
         NavigationStack {

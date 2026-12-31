@@ -63,7 +63,7 @@ struct AlertsSheet: View {
         VStack(spacing: 14) {
             Image(systemName: "bell.badge.fill").font(.system(size: 52)).foregroundStyle(Color.gold, Color.pink).padding(.top, 34).accessibilityHidden(true)
             Text(tr("Shall we tell you when it’s your turn?")).font(.round(.title2, .heavy)).foregroundStyle(Color.ink)
-            Text(tr("Some games wait for you for days. You get one message when a friend joins your table or it’s your turn. No ads.")).font(.round(.body, .medium)).foregroundStyle(Color.soft)
+            Text(tr("Some games wait for you for days. You get one message when it’s your turn. No ads.")).font(.round(.body, .medium)).foregroundStyle(Color.soft)
             Spacer(minLength: 0)
             Button(tr("Yes, tell me")) { Task { await alerts.turn(true); shelf.sheet = nil } }.buttonStyle(Chunky())
             Button(tr("No, thanks")) { shelf.sheet = nil }.font(.round(.body)).padding(.vertical, 12)

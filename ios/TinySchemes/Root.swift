@@ -20,7 +20,7 @@ struct Root: View {
             if shelf.busy, shelf.home { ProgressView().controlSize(.large).tint(.pink).padding(26).background(.white, in: RoundedRectangle(cornerRadius: 20)).shadow(radius: 12) }
         }
         .ignoresSafeArea(.keyboard)
-        .overlay(alignment: .top) { note }
+        .overlay(alignment: .top) { NoteView() }
         .preferredColorScheme(!shelf.home && isDark(bg) ? .dark : .light)
         .tint(.pink)
         .sheet(item: $shelf.sheet) { s in
@@ -32,13 +32,23 @@ struct Root: View {
                 case .people: PeopleSheet()
                 case .alerts: AlertsSheet()
                 case .privacy: PrivacySheet()
+                case .profile: ProfileSheet()
+                case .friend(let id): FriendSheet(id: id)
+                case .crew(let id): CrewSheet(id: id)
+                case .invite(let who): InviteSheet(who: who)
                 }
             }
+            .overlay(alignment: .top) { NoteView() }
             .environmentObject(shelf).environmentObject(shelf.alerts).tint(.pink).preferredColorScheme(.light)
         }
     }
+}
 
-    @ViewBuilder private var note: some View {
+/// A line at the top that goes away by itself
+struct NoteView: View {
+    @EnvironmentObject private var shelf: Shelf
+
+    var body: some View {
         if let t = shelf.note {
             Text(t).font(.round(.callout)).foregroundStyle(.white).multilineTextAlignment(.center)
                 .padding(.horizontal, 18).padding(.vertical, 12).background(Color.ink, in: RoundedRectangle(cornerRadius: 18))
@@ -49,15 +59,39 @@ struct Root: View {
 }
 
 struct Tabs: View {
-    @State private var tab = 0
+    @EnvironmentObject private var shelf: Shelf
 
     var body: some View {
-        TabView(selection: $tab) {
-            HomeView().tabItem { Label(tr("Play"), systemImage: "suit.spade.fill") }.tag(0)
-            ScoresView().tabItem { Label(tr("Scores"), systemImage: "trophy.fill") }.tag(1)
-            SettingsView().tabItem { Label(tr("Settings"), systemImage: "gearshape.fill") }.tag(2)
+        TabView(selection: $shelf.tab) {
+            HomeView().tabItem { Label(tr("Home"), systemImage: "house.fill") }.tag(Shelf.Tab.home).badge(shelf.open.count)
+            PlayView().tabItem { Label(tr("Play"), systemImage: "dice.fill") }.tag(Shelf.Tab.play)
+            FriendsView().tabItem { Label(tr("Friends"), systemImage: "person.2.fill") }.tag(Shelf.Tab.friends)
+            ScoresView().tabItem { Label(tr("Scores"), systemImage: "trophy.fill") }.tag(Shelf.Tab.scores)
         }
         .background(Color.cream.ignoresSafeArea())
+    }
+}
+
+/// Your picture in the corner, on every tab. Behind it: name, picture, account and settings
+struct Corner: View {
+    @EnvironmentObject private var shelf: Shelf
+
+    var body: some View {
+        Button { shelf.sheet = .profile } label: { FacePic(a: shelf.now?.me.a ?? "", size: 46).overlay(Circle().stroke(.white, lineWidth: 3)) }
+            .buttonStyle(Squish()).accessibilityLabel(tr("Profile")).accessibilityValue(shelf.now?.me.name ?? "").accessibilityIdentifier("me")
+    }
+}
+
+/// The heading of a tab, with your picture next to it
+struct Heading: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .center) {
+            Text(text).font(.round(.title, .heavy)).foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            Corner()
+        }
     }
 }
 

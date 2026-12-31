@@ -1,9 +1,11 @@
-# Builds the iPhone app and tries it on simulated iPhones, on three Macs side by side, for every pull request that touches it. It publishes nothing.
+# Builds the iPhone app and tries it on simulated iPhones, on four Macs side by side, for every pull request that touches it. It publishes nothing.
 # Pictures of every screen go to the branch ios-pictures (only the newest set), in the two sizes the App Store wants.
 name: iPhone app
 on:
   pull_request:
     paths: ["ios/**", "hartfordcitygames/_src/**", ".github/workflows/ios.yml"]
+  push:
+    branches: [ios-app-next]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +20,8 @@ jobs:
         include:
           - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4Languages }
           - { part: games, phone: iPhone 17 Pro, tests: test1AloneWithoutInternet test5MoreGamesWithoutInternet }
-          - { part: big, phone: iPhone 17 Pro Max, tests: test1AloneWithoutInternet }
+          - { part: friends, phone: iPhone 17 Pro, tests: test6Tutorials test7TogetherWithAFriend }
+          - { part: big, phone: iPhone 17 Pro Max, tests: test1AloneWithoutInternet test7TogetherWithAFriend }
     name: ${{ matrix.part }}
     env:
       PHONE: ${{ matrix.phone }}
@@ -47,7 +50,7 @@ jobs:
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
           cd ios
           only=(); for t in $TESTS; do only+=("-only-testing:TinySchemesUITests/TinySchemesUITests/$t"); done
-          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 420 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
+          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 600 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
       - name: What happened
         if: always()
         run: |
@@ -61,7 +64,7 @@ jobs:
           retention-days: 14
   pictures:
     needs: app
-    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

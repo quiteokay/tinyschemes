@@ -17,7 +17,7 @@
   }
   var pair = null; class WebSocketPair { constructor() { this[0] = pair.to; this[1] = pair; } }
   class Response { constructor(b, i) { this.webSocket = i && i.webSocket; } }
-  var env = { GROUP: { idFromName: function (n) { return n; }, get: function () { return { note: async function (t, o) { var m = /^party\/(.+)$/.exec(t); if (m) note(m[1], copy(o)); }, sits: async function () { return true; }, nudge: async function () {} }; } } };
+  var env = { GROUP: { idFromName: function (n) { return n; }, get: function () { return { note: async function (t, o) { var m = /^party\/(.+)$/.exec(t); if (m) note(m[1], copy(o)); }, sits: async function () { return true; }, nudge: async function () {}, together: async function () {} }; } } };
   var M = {};
 /*SERVER*/
   function table(kind, code) {
@@ -29,7 +29,7 @@
     };
     obj = new (kind === 'race' ? M.race.Race : M.party.Party)(ctx, env); return all[id] = obj;
   }
-  // games that wait for you: the crossword and Harbor & Hearth
+  // games that wait for you: the crossword, Picnic Heist, Lemonade Lane
   function waits(S) { var G = S && M.party.GAMES[S.g]; return !!G && S.phase === 'play' && !!(G.stay || G.keep); }
   A.local = {
     // like new WebSocket(...), but to the referee in this phone. g: the game, for a new table
