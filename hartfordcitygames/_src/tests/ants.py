@@ -17,7 +17,7 @@ with sync_playwright() as p:
         for t,l in enumerate(a,1): m.click(f'#antt [data-k="{t}"]'); m.click(f'#antg [data-k="{ord(l)-97}"]')
         m.click('[data-a=namego]'); m.wait_for_timeout(500); m.is_visible('#ov') and m.keyboard.press('Escape')
     def fits(n,m): q=[k for k,v in m.evaluate(FITS).items() if not v]; ok(n+(' '+str(q) if q else ''),not q)
-    ME="localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-abc'+(Math.random()*900+100|0),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));"
+    ME="localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-'+Math.random().toString(36).slice(2,8).padEnd(6,'0'),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));"
     def iphone(n,first=False,lang='',q=''):
         w,sh,h,top,bot,home=PHONES[n]; c=b.new_context(viewport={'width':w,'height':h},screen={'width':w,'height':sh},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e)))
         c.new_cdp_session(m).send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':top,'topMax':top,'bottom':bot,'bottomMax':bot}})
@@ -40,7 +40,7 @@ with sync_playwright() as p:
         m=iphone('safari-se',lang=lang); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500); fits(f'safari-se {lang}',m); m.screenshot(path=f't/ant-se-{lang}.png'); m.context.close()
     # other sizes
     for n,w,h,lang,mob in (('small',360,640,'',True),('phone',390,844,'',True),('de',360,740,'de',True),('es',390,664,'es',True),('zh',390,664,'zh',True),('ar',390,664,'ar',True),('wide',1280,800,'',False)):
-        m=ph(n,w,h,init=(f"localStorage.setItem('golf.lang','\"{lang}\"');" if lang else '')+"localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-abc'+(Math.random()*900+100|0),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));",mob=mob); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500)
+        m=ph(n,w,h,init=(f"localStorage.setItem('golf.lang','\"{lang}\"');" if lang else '')+"localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-'+Math.random().toString(36).slice(2,8).padEnd(6,'0'),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));",mob=mob); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500)
         for t in range(6):
             m.click(f'#antt [data-k="{t}"]'); m.wait_for_timeout(350); fits(f'{n} {w}x{h}, part {t} fits',m); m.screenshot(path=f't/ant-{n}-{t}.png')
         m.click('[data-a=antrnd]'); m.wait_for_timeout(400); m.screenshot(path=f't/ant-{n}-dice.png'); ok('  the dice',m.get_attribute('#antp','src').startswith('data:')); m.context.close()
