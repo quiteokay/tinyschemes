@@ -3,5 +3,5 @@
  "mode": "browser",
  "tests": [["lid"], ["lid:de,es"], ["lid:zh,ar"], ["tabs"], ["public"], ["ants"]],
  "pics": ["lid-*.png", "p-lid.png"],
- "message": ""
+ "message": " "
 }
