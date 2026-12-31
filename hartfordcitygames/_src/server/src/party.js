@@ -14,7 +14,8 @@ import { sol } from './sol.js';
 import { heist } from './heist.js';
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
-const MAX = 8, EMPTY = 6e5, DAY = 864e5, BURST = 220, num = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
+const MAX = 8, EMPTY = 6e5, INVITED = 12 * 36e5, // a waiting room somebody left the app from, maybe to send an invite: it stays half a day
+   DAY = 864e5, BURST = 220, num = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
 
 // ---- taking turns, with two chances each (Stack and Says). A player whose phone is gone runs out of time, twice, and is out
 const alive = S => S.P.filter(p => p.in);
@@ -230,7 +231,7 @@ export class Party extends DurableObject {
     if (left && G.stay && S.phase === 'play' && p.in) return this.push(); // may come back
     if (left) { p.left = true; if (S.phase === 'play' && !G.keep && p.in) { p.in = false; if (G.left) G.left(S, k); } else if (S.phase !== 'play') S.P = S.P.filter(x => x !== p); }
     if (G.turns) enough(S); else if (G.enough) G.enough(S);
-    if (!S.P.some(x => x.on && human(x))) { const none = S.P.every(x => x.left || x.bot); if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
+    if (!S.P.some(x => x.on && human(x))) { const none = S.P.every(x => x.left || x.bot); if (S.phase === 'lobby') S.due = Date.now() + (none ? 0 : INVITED); else if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
     return this.push();
   }
   async webSocketClose(ws, code) { const a = ws.deserializeAttachment(); try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }

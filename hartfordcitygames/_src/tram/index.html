@@ -606,7 +606,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function code4() { var a = "BCDFGHJKLMNPRSTVWXZ", s = ""; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
 
   function enter(room) {
-    RC = { k: TRAM.k, room: room || code4(), fresh: !room, S: null, off: Date.now() - performance.now(), rtt: 1e9, O: {}, ws: null, wait: 500, tries: 0 };
+    RC = { k: TRAM.k, room: room || code4(), fresh: !room || !!TRAM.make && room === TRAM.room, S: null, off: Date.now() - performance.now(), rtt: 1e9, O: {}, ws: null, wait: 500, tries: 0 };
     document.body.classList.remove("intro"); state = "lobby"; filled = {}; bonus = null; level = 1; speedMul = 1; $("over").classList.add("hidden"); $("hud").classList.add("hidden"); $("rh").classList.remove("hidden"); $("pause").classList.add("hidden"); $("hint").style.visibility = "hidden"; panel(); resize(); connect();
   }
   function quit(quiet) { // back to the menu

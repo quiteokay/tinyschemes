@@ -57,6 +57,7 @@ export class Group extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS days (a TEXT, b TEXT, n INTEGER, ts INTEGER, PRIMARY KEY (a, b))'); this.sql.exec('CREATE INDEX IF NOT EXISTS daysb ON days (b)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS says (a TEXT, b TEXT, PRIMARY KEY (a, b))'); // a's phone says it has met b, from the time before we counted. It takes both
     this.sql.exec('CREATE TABLE IF NOT EXISTS folk (k TEXT PRIMARY KEY, name TEXT, a TEXT)'); this.sql.exec('CREATE TABLE IF NOT EXISTS acts (t TEXT, k TEXT, ts INTEGER, PRIMARY KEY (t, k))'); // who moved at a card table lately
+    this.sql.exec('CREATE TABLE IF NOT EXISTS book (k TEXT PRIMARY KEY, v TEXT)'); // a player's favorites and groups. Nobody else sees them
     this.K = new Set(this.rows('SELECT a,b FROM days').map(r => r.a + ' ' + r.b));
     this.H = new Set(this.rows('SELECT a,b FROM hidden').map(r => r.a + ' ' + r.b)); this.out = new Set(this.rows('SELECT k FROM banned').map(r => r.k));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -113,6 +114,11 @@ export class Group extends DurableObject {
   }
   met(k, L) { for (const b of L.slice(0, 100)) if (okPlayer(b) && b !== k && !this.knows(k, b)) { this.sql.exec('INSERT OR IGNORE INTO says VALUES (?,?)', k, b); if (this.rows('SELECT 1 FROM says WHERE a=? AND b=?', b, k).length) this.pair(k, b, 0, Date.now()); } }
   friends(k) { return this.rows('SELECT CASE WHEN d.a=? THEN d.b ELSE d.a END k, d.n n, d.ts ts, f.name name, f.a a FROM days d LEFT JOIN folk f ON f.k = CASE WHEN d.a=? THEN d.b ELSE d.a END WHERE d.a=? OR d.b=? ORDER BY d.ts DESC LIMIT 200', k, k, k, k).filter(r => !this.apart(k, r.k)); }
+  book(k, v) {
+    if (v === undefined) { const r = this.rows('SELECT v FROM book WHERE k=?', k)[0]; return r ? JSON.parse(r.v) : null; }
+    const ks = (a, n) => [...new Set(Array.isArray(a) ? a : [])].filter(x => okPlayer(x) && x !== k).slice(0, n), b = { fav: ks(v && v.fav, 100), groups: (Array.isArray(v && v.groups) ? v.groups : []).slice(0, 20).map(g => ({ n: clean(g && g.n, 20) || 'Group', m: ks(g && g.m, 7) })).filter(g => g.m.length) };
+    this.sql.exec('INSERT OR REPLACE INTO book VALUES (?,?)', k, JSON.stringify(b)); return b;
+  }
   // the public app only gets to hear of tables where somebody sits whom this player knows. A code still opens any table
   near(a, t, o) { if (!a.tiny || !/^(open|race|party)\//.test(t)) return true; const w = o && Array.isArray(o.seats) ? o.seats.map(s => s && s[0]) : []; return w.includes(a.k) || w.some(x => this.knows(a.k, x)); }
   acted(t, o, k) { // a card table: whoever moved there in the last hours is playing together
@@ -123,7 +129,7 @@ export class Group extends DurableObject {
   isOut(k) { return this.out.has(k); }
   // ---- notifications
   device(k, tok, d) { this.sql.exec('DELETE FROM push WHERE tok=?', tok); if (!d) return; this.sql.exec('INSERT INTO push VALUES (?,?,?,?,?)', tok, k, d.env, d.lang, Date.now()); this.sql.exec('DELETE FROM push WHERE k=? AND tok NOT IN (SELECT tok FROM push WHERE k=? ORDER BY ts DESC LIMIT 5)', k, k); }
-  forget(k) { this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const T of ['days', 'says']) this.sql.exec(`DELETE FROM ${T} WHERE a=? OR b=?`, k, k); for (const T of ['folk', 'acts']) this.sql.exec(`DELETE FROM ${T} WHERE k=?`, k); for (const x of [...this.K]) if (x.split(' ').includes(k)) this.K.delete(x); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
+  forget(k) { this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const T of ['days', 'says']) this.sql.exec(`DELETE FROM ${T} WHERE a=? OR b=?`, k, k); for (const r of this.rows('SELECT k,v FROM book WHERE instr(v,?)>0', '"' + k + '"')) if (r.k !== k) { const o = JSON.parse(r.v), no = a => a.filter(x => x !== k); this.book(r.k, { fav: no(o.fav), groups: o.groups.map(g => ({ n: g.n, m: no(g.m) })) }); } for (const T of ['folk', 'acts', 'book']) this.sql.exec(`DELETE FROM ${T} WHERE k=?`, k); for (const x of [...this.K]) if (x.split(' ').includes(k)) this.K.delete(x); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
   here(k) { return this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a && a.k === k; }); }
   async nudge(k, code, g) {
     if (!canPush(this.env) || this.here(k) || this.rows('SELECT 1 FROM rung WHERE k=? AND code=?', k, code).length) return; const D = this.rows('SELECT * FROM push WHERE k=?', k); if (!D.length) return;
@@ -228,7 +234,8 @@ const MINE = {
   // players somebody doesn't want to see any more. Works both ways
   async hide(env, b, p) { const g = at(env.GROUP, 'main'); if (b.k !== undefined) { if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); if (!(await g.hide(p.k, b.k, !b.off))) throw new Bad(429, 'Try again later'); } return { hidden: await g.hides(p.k) }; },
   // everybody this player has played with, and on how many days. met: people the phone remembers from before we counted
-  async friends(env, b, p) { const g = at(env.GROUP, 'main'); if (Array.isArray(b.met) && b.met.length) { if (!(await at(env.CODE, 'met:' + p.id).allow(5, DAY))) return { friends: await g.friends(p.k) }; await g.met(p.k, b.met); } return { friends: await g.friends(p.k) }; },
+  async friends(env, b, p) { const g = at(env.GROUP, 'main'); if (Array.isArray(b.met) && b.met.length) { if (!(await at(env.CODE, 'met:' + p.id).allow(5, DAY))) return { friends: await g.friends(p.k), book: await g.book(p.k) }; await g.met(p.k, b.met); } return { friends: await g.friends(p.k), book: await g.book(p.k) }; },
+  async book(env, b, p) { return { book: await at(env.GROUP, 'main').book(p.k, { fav: b.fav, groups: b.groups }) }; },
   // a report goes to games@ by email, with a link to lock that player out
   async report(env, b, p) {
     if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); if (!(await at(env.CODE, 'reports:' + p.id).allow(10, DAY))) throw new Bad(429, 'Too many reports. Try again tomorrow.'); await at(env.GROUP, 'main').hide(p.k, b.k, true);

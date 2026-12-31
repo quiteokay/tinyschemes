@@ -247,7 +247,7 @@ function confetti() {
 }
 
 // ---- the table
-var N = { room: TR.room || code4(), fresh: !TR.room, off: Date.now() - performance.now(), rtt: 1e9, ws: null, wait: 500, tries: 0, end: 0, down: true, timer: 0 };
+var N = { room: TR.room || code4(), fresh: !TR.room || !!TR.make, off: Date.now() - performance.now(), rtt: 1e9, ws: null, wait: 500, tries: 0, end: 0, down: true, timer: 0 };
 function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
 function clock() { return performance.now() + N.off; }
 function send(o) { if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify(o)); return true; } return false; }
