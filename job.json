@@ -1,1 +1,1 @@
-{"ref":"main","mode":"browser","report":true,"clean":true,"tests":["cafe","account"],"pics":["s1.png","s2.png","s3.png","s_ac.png"]}
+{"ref":"spies-count","mode":"browser","report":true,"clean":true,"tests":["cafe"],"pics":["s2.png"]}
