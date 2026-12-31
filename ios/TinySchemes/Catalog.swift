@@ -22,6 +22,7 @@ struct Game: Identifiable, Hashable {
     }
     static let rows: [Row] = [
         Row(name: tr("On the same team"), games: [
+            Game(id: "hatch", name: tr("Hatch Night"), line: tr("An egg hatches tonight. Fetch its blanket and breakfast, together."), seats: 2...2, alone: false),
             Game(id: "splash", name: tr("Splash Brigade"), line: tr("Lay the pipes together, before the water comes."), alone: false),
             Game(id: "moth", name: tr("Moth Ahoy"), line: tr("One steers the boat, the others light the way."), alone: false, lesson: true),
             Game(id: "cake", name: tr("Cake Parade"), line: tr("Carry one long cake across the picnic blanket."), alone: false),
@@ -46,7 +47,7 @@ struct Game: Identifiable, Hashable {
     ]
     static let all = rows.flatMap { $0.games }
     /// In this order the start screen offers those you haven't tried
-    static let first = ["heist", "splash", "golf", "doodle", "lane", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says"].map { Game.named($0) }
+    static let first = ["hatch", "heist", "splash", "golf", "doodle", "lane", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says"].map { Game.named($0) }
 
     static func named(_ id: String) -> Game { all.first { $0.id == id } ?? Game(id: id, name: id, line: "") }
 }

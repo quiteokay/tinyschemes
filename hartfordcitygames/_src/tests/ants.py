@@ -5,7 +5,9 @@ from lib import *
 port=serve(); U=f'http://127.0.0.1:{port}/?srv=http://127.0.0.1:8799'; bad=0
 def ok(n,c):
     global bad; bad+=not c; print('ok  ' if c else 'FAIL',n,flush=True)
-FITS="()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),s=r('.sheet'),b=r('#sh-name [data-a=namego]'),g=r('#antg');return [document.documentElement.scrollWidth<=innerWidth,b.bottom<=Math.min(innerHeight,s.bottom)+1&&b.top>=g.bottom-1,g.height>=150,[...document.querySelectorAll('#antt button')].every(e=>e.scrollWidth<=e.clientWidth+1),[...document.querySelectorAll('#antg .pets>button')].every(e=>{const q=e.getBoundingClientRect();return Math.abs(q.width-q.height)<1.5&&q.width>50}),[...document.querySelectorAll('#sh-name img')].every(i=>i.complete&&i.naturalWidth>0)]}"
+FITS="()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),s=r('.sheet'),B=document.querySelector('#sh-name [data-a=namego]'),b=B.getBoundingClientRect(),g=r('#antg'),x=r('#sh-name .cl'),h=r('#sh-name .top h2'),H=Math.min(innerHeight,s.bottom)+1,cs=getComputedStyle(document.querySelector('#ov')),hit=document.elementFromPoint(b.left+b.width/2,b.bottom-4);return {page:document.documentElement.scrollWidth<=innerWidth,save:b.top>=s.top&&b.bottom<=H&&B.contains(hit),place:B.closest('.top')?x.left-b.right>=6||b.left-x.right>=6:b.top>=g.bottom-1,title:h.height<46&&[...document.querySelectorAll('#sh-name .top>*')].every(e=>e.scrollWidth<=e.clientWidth+1),list:g.height>=150&&g.bottom<=H,sheet:s.bottom<=innerHeight-parseFloat(cs.paddingBottom)+1&&s.top>=parseFloat(cs.paddingTop)-1,still:document.querySelector('.sheet').scrollHeight<=document.querySelector('.sheet').clientHeight+1,tabs:[...document.querySelectorAll('#antt button')].every(e=>e.scrollWidth<=e.clientWidth+1),round:[...document.querySelectorAll('#antg .pets>button')].every(e=>{const q=e.getBoundingClientRect();return Math.abs(q.width-q.height)<1.5&&q.width>50}),pics:[...document.querySelectorAll('#sh-name img')].every(i=>i.complete&&i.naturalWidth>0)}}"
+# iPhones: width, height of the screen, height the page gets, and what the phone keeps at the top and bottom. As a Home Screen app the page is 62 shorter than the screen, a strip at the bottom that no page can draw in (iOS 26 and later)
+PHONES={'home17':(402,874,812,62,34,True),'home-max':(440,956,894,62,34,True),'home-se':(375,667,667,20,0,True),'safari17':(402,874,695,0,0,False),'safari-se':(375,667,547,0,0,False)}
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']); E=[]
     def ph(n,w=390,h=844,q='',init='',mob=True):
@@ -14,11 +16,33 @@ with sync_playwright() as p:
         m.is_visible('#gname') or (m.click('#home [data-a=set]'),m.click('#ov [data-a=name]'),m.wait_for_timeout(400)); m.fill('#gname',name)
         for t,l in enumerate(a,1): m.click(f'#antt [data-k="{t}"]'); m.click(f'#antg [data-k="{ord(l)-97}"]')
         m.click('[data-a=namego]'); m.wait_for_timeout(500); m.is_visible('#ov') and m.keyboard.press('Escape')
-    # the builder
+    def fits(n,m): q=[k for k,v in m.evaluate(FITS).items() if not v]; ok(n+(' '+str(q) if q else ''),not q)
+    ME="localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-abc'+(Math.random()*900+100|0),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));"
+    def iphone(n,first=False,lang='',q=''):
+        w,sh,h,top,bot,home=PHONES[n]; c=b.new_context(viewport={'width':w,'height':h},screen={'width':w,'height':sh},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e)))
+        c.new_cdp_session(m).send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':top,'topMax':top,'bottom':bot,'bottomMax':bot}})
+        m.add_init_script("localStorage.setItem('golf.srvkeep','1');"+("Object.defineProperty(navigator,'standalone',{get:()=>true});" if home else '')+(f"localStorage.setItem('golf.lang','\"{lang}\"');" if lang else '')+('' if first else ME)); m.goto(U+q); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); return m
+    # the builder on iPhones, with what the phone keeps for itself
+    SEEN="()=>{const s=document.querySelector('.sheet'),r=s.getBoundingClientRect(),o=getComputedStyle(document.querySelector('#ov')),B=[...s.querySelectorAll('.btn:not(.pl):not(.sec),.dnb')].filter(e=>e.offsetParent),cut=[];for(const e of B){const q=e.getBoundingClientRect();if(q.bottom>r.bottom+1||q.bottom>innerHeight)cut.push(e.textContent)}s.scrollTop=1e6;const l=[...s.querySelectorAll('button')].filter(e=>e.offsetParent).pop(),z=l.getBoundingClientRect();const end=z.bottom<=r.bottom+1&&r.bottom<=innerHeight-parseFloat(o.paddingBottom)+1;s.scrollTop=0;return {id:s.id,cut,end}}"
+    for n in PHONES:
+        top=PHONES[n][3]; m=iphone(n); m.click('#home [data-a=set]'); m.wait_for_timeout(400); z=m.evaluate(SEEN); ok(f'{n}: {z}',z['end'] and not z['cut']); ok('  under the clock',m.evaluate("parseFloat(getComputedStyle(document.querySelector('#ov')).paddingTop)")>=top)
+        m.click('#ov [data-a=name]'); m.wait_for_timeout(400); fits(f'{n}: ants fit',m); m.screenshot(path=f't/ant-{n}-0.png'); m.click('#antt [data-k="4"]'); m.wait_for_timeout(300); fits(f'{n}: faces fit',m); m.click('#antg [data-k="9"]'); m.wait_for_timeout(300); m.screenshot(path=f't/ant-{n}-4.png')
+        m.click('#sh-name .cl'); m.wait_for_timeout(300); ok('  asks before it is lost',m.is_visible('#ask .y')); m.screenshot(path=f't/ant-{n}-ask.png'); m.click('#ask .y'); m.wait_for_timeout(400); ok('  saved',m.evaluate("JSON.parse(localStorage['golf.me']).a").startswith('ants'))
+        for a in ('fb','login'):
+            m.is_visible('#ov') or m.click('#home [data-a=set]'); m.wait_for_timeout(300); e=m.locator(f'#ov [data-a={a}]')
+            if e.count(): e.first.click(); m.wait_for_timeout(400); z=m.evaluate(SEEN); ok(f'{n}, {a}: {z}',z['end'] and not z['cut']); m.locator('#ov [data-a=close]').first.click(); m.wait_for_timeout(300)
+        m.is_visible('#ov') and m.locator('#ov [data-a=close]').first.click(); m.click('.tile[data-g=golf]'); m.wait_for_timeout(1200); gc=m.inner_text('#code').strip(); m.click('#adda'); m.wait_for_timeout(300); z=m.evaluate(SEEN); ok(f'{n}, animals: {z}',z['end'] and not z['cut'])
+        f=iphone(n,True,q='&t='+gc); fits(f'{n}: joining fits',f); f.screenshot(path=f't/ant-{n}-join.png'); f.context.close()
+        m.evaluate("(()=>{const d=document.createElement('div');d.innerHTML='<div class=\"sheet\" id=\"sh-group\"><div class=\"pickp\">'+'<button class=\"seat\"><span class=\"nm\">Pal</span></button>'.repeat(20)+'</div><button class=\"btn\" data-a=\"gsave\">Save</button></div>';document.querySelector('#ov').replaceChildren(d.firstChild)})()"); z=m.evaluate(SEEN); ok(f'{n}, a group of many: {z}',z['end'] and not z['cut']); m.context.close()
+    # the check itself: the fixed height that cut Save off on a real iPhone (v0.59) has to be noticed
+    m=iphone('home17',True); m.evaluate('localStorage.removeItem("golf.picked")'); m.fill('#hcode','QQQQ'); m.click('#joinp .btn'); m.wait_for_timeout(500); fits('home17: a code fits',m); m.evaluate("document.head.appendChild(document.createElement('style')).textContent='#sh-name #antg{flex:none;height:344px}'"); ok('  and the old height would not',not all(m.evaluate(FITS).values())); m.context.close()
+    for lang in ('de','es','zh','ar'):
+        m=iphone('safari-se',lang=lang); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500); fits(f'safari-se {lang}',m); m.screenshot(path=f't/ant-se-{lang}.png'); m.context.close()
+    # other sizes
     for n,w,h,lang,mob in (('small',360,640,'',True),('phone',390,844,'',True),('de',360,740,'de',True),('es',390,664,'es',True),('zh',390,664,'zh',True),('ar',390,664,'ar',True),('wide',1280,800,'',False)):
         m=ph(n,w,h,init=(f"localStorage.setItem('golf.lang','\"{lang}\"');" if lang else '')+"localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-abc'+(Math.random()*900+100|0),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));",mob=mob); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500)
         for t in range(6):
-            m.click(f'#antt [data-k="{t}"]'); m.wait_for_timeout(350); r=m.evaluate(FITS); ok(f'{n} {w}x{h}, part {t} fits',all(r)) if all(r) else ok(f'{n} {w}x{h}, part {t} fits {r}',False); m.screenshot(path=f't/ant-{n}-{t}.png')
+            m.click(f'#antt [data-k="{t}"]'); m.wait_for_timeout(350); fits(f'{n} {w}x{h}, part {t} fits',m); m.screenshot(path=f't/ant-{n}-{t}.png')
         m.click('[data-a=antrnd]'); m.wait_for_timeout(400); m.screenshot(path=f't/ant-{n}-dice.png'); ok('  the dice',m.get_attribute('#antp','src').startswith('data:')); m.context.close()
     # two people at the tables
     A,B='fithi','cgfla'; x=ph('x'); build(x,'Wilma',A); x.wait_for_timeout(300); x.screenshot(path='t/ant-home.png'); x.click('.tile[data-g=golf]'); x.wait_for_timeout(1200); code=x.inner_text('#code').strip()

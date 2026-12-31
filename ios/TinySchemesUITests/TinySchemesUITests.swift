@@ -171,7 +171,7 @@ final class TinySchemesUITests: XCTestCase {
     func test7TogetherWithAFriend() {
         start()
         save()
-        for g in ["splash", "moth", "cake", "doodle"] {
+        for g in ["hatch", "splash", "moth", "cake", "doodle"] {
             open(g)
             play("friends")
             XCTAssert(app.buttons["players"].waitForExistence(timeout: 20), "Rosa has sat down")

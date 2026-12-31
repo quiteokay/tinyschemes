@@ -233,6 +233,35 @@
         }
       }
     },
+    "An egg hatches tonight. Fetch its blanket and breakfast, together." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الليلة بتفقس بيضة. جيبوا سوا بطانيتها وفطورها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute Nacht schlüpft ein Ei. Holt zu zweit die Decke und das Frühstück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche nace un huevito. Traigan entre dos su mantita y su desayuno."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚有颗蛋要孵化。两人一起带回毯子和早餐。"
+          }
+        }
+      }
+    },
     "Ankeruhr Says" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1447,6 +1476,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "小组"
+          }
+        }
+      }
+    },
+    "Hatch Night" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليلة الفقس"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüpfnacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche de cascarón"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破壳之夜"
           }
         }
       }
@@ -4115,6 +4173,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请重试"
+          }
+        }
+      }
+    },
+    "Two players" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لاعبان"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Spieler"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos jugadores"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两位玩家"
           }
         }
       }

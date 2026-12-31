@@ -107,12 +107,12 @@ struct HowMany: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "person.fill").imageScale(.small)
-            Text(verbatim: "\(game.seats.lowerBound)–\(game.seats.upperBound)").environment(\.layoutDirection, .leftToRight)
+            Text(verbatim: game.seats.count == 1 ? "\(game.seats.lowerBound)" : "\(game.seats.lowerBound)–\(game.seats.upperBound)").environment(\.layoutDirection, .leftToRight)
             if game.waits { Image(systemName: "clock.fill").imageScale(.small).padding(.leading, 5) }
         }
         .font(.round(.footnote, .heavy)).foregroundStyle(Color.sea)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("%lld to %lld players", game.seats.lowerBound, game.seats.upperBound) + (game.waits ? ", " + tr("waits for you") : ""))
+        .accessibilityLabel((game.seats.count == 1 ? tr("Two players") : tr("%lld to %lld players", game.seats.lowerBound, game.seats.upperBound)) + (game.waits ? ", " + tr("waits for you") : ""))
     }
 }
 

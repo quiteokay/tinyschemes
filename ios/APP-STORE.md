@@ -49,11 +49,11 @@ These can't be tried on a simulated one, or need your accounts:
 
 > Making giant distances a little tinier.
 >
-> Sixteen little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
+> Seventeen little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
 >
 > Some games are over in a minute. Others wait for you for days, and tell you when it's your turn.
 >
-> • On the same team: Splash Brigade, Moth Ahoy, Cake Parade, Crossword
+> • On the same team: Hatch Night (a story for two), Splash Brigade, Moth Ahoy, Cake Parade, Crossword
 > • Cards and board games: Golf, Shanghai, Double Solitaire, Picnic Heist, Lemonade Lane
 > • Party games: Doodle Post, Café Spies, Tram Dash, Spot the Difference and more
 >
@@ -77,7 +77,7 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 
 > No account or sign-in is needed.
 >
-> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Eleven of the sixteen games can be played alone. Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
+> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Eleven of the seventeen games can be played alone. Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
 >
 > TO PLAY WITH SOMEBODY: tap a game, then "Play with friends". The table shows a 4-letter code. On a second iPhone tap "Join with a code" on Home, or open the invite link in a browser.
 >
