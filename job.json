@@ -1,1 +1,5 @@
-{"ref":"game-tutorials","mode":"browser","tests":["moth","learn","moth","moth"],"pics":[]}
+{
+  "ref": "game-tutorials",
+  "mode": "publish",
+  "message": "v0.58: tutorials for Picnic Heist, Lemonade Lane, Café Spies and Moth Ahoy"
+}
