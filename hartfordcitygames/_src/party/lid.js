@@ -108,7 +108,7 @@
     },
     state: function (prev, back) {
       var d = D(), was = prev && prev.phase === 'play' ? prev.D : null; if (st === 'done') { if (d.res && d.res.won) { best = keep('lid.best', {}); if ((best[d.room] || 0) < d.res.stars) { best[d.room] = d.res.stars; put('lid.best', best); } } menu = menu === 'say' ? '' : menu; push = {}; return; }
-      if (d.L) { if (d.L.kind === 'lift') { bar = d.L.bar; good = 1; } if (back || d.hold) push = {}; }
+      if (d.L) { if (d.L.kind === 'lift') { bar = d.L.bar; good = 1; } if (back || d.hold) push = {}; if (d.L.dial) { real = d.L.dial.slice(); clearTimeout(dialT); for (var i in mine) if (mine[i].n === d.n && Date.now() - mine[i].t < 900) { if (d.L.dial[i] !== mine[i].v) dialT = setTimeout(function () { if (S && st === 'play' && L() && L().dial) { L().dial = real; draw(); } }, 950); d.L.dial[i] = mine[i].v; } } } // what the table says may be older than my last tap
       var k = d.n + d.stage; if (k !== sung) { sung = k; sel = -1; if (was && !back) { if (d.stage === 'open') { sfx('win'); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} } else sfx('turn'); } }
       if ((d.miss || 0) !== bumped) { bumped = d.miss || 0; if (was && !back && d.last) { sfx('oops'); toast(d.last.r === 'bump' ? 'Bump! Back to the start. +5 seconds' : 'Not quite. +15 seconds'); } }
       else if (was && was.L && d.L && was.n === d.n && !back) { if (d.L.tips.length > was.L.tips.length) sfx('got'); else if (JSON.stringify([was.L.set, was.L.row, was.L.at, was.L.dial]) !== JSON.stringify([d.L.set, d.L.row, d.L.at, d.L.dial])) sfx('tick'); }
@@ -120,7 +120,7 @@
     tap: function (a, b) {
       var l = L(), n = D().n, i = +b.dataset.i, v = b.dataset.v, m = null; if (a === 'say') { letGo(); told = D().log.slice().reverse(); menu = 'say'; panel(); var e = $('qsi'); if (e) e.focus(); return; } if (!l) return;
       if (a === 'tip') { var c = l.tips.length, done = l.kind === 'keys' ? c > 2 : l.kind === 'lift' ? l.need <= 5000 : l.dial || l.row || l.kind === 'scale' ? c >= (l.dial || l.row || D().own).length : false; letGo(); if (done) return toast('There’s nothing more to show here'); return ask(T('Show everybody a tip? It adds a minute to the clock.'), 'Show a tip', function () { send({ op: 'tip', c: c, n: n }); }); }
-      if (a === 'dial') { m = { op: 'dial', i: i, v: (l.dial[i] + +b.dataset.d) % 10 }; if (send(Object.assign(m, { n: n }))) { l.dial[i] = m.v; draw(); sfx('tick'); } return; }
+      if (a === 'dial') { m = { op: 'dial', i: i, v: (l.dial[i] + +b.dataset.d) % 10 }; if (send(Object.assign(m, { n: n }))) { l.dial[i] = m.v; mine[i] = { v: m.v, t: Date.now(), n: n }; draw(); sfx('tick'); } return; }
       if (a === 'key') { var h = l.mine.filter(function (h) { return h.i === i; })[0]; m = { op: 'key', i: i, v: h && h.pick === v ? '' : v }; } else if (a === 'put') { var g = l.mine.filter(function (h) { return h.i === i; })[0]; m = { op: 'put', i: i, v: g && g.put === +v ? -1 : +v }; }
       else if (a === 'go') m = { op: 'go', i: i, d: +b.dataset.d, at: l.at }; else if (a === 'try') m = { op: 'try' }; else if (a === 'look') { m = { op: 'look', i: i, on: b.parentNode.classList.contains('slip') ? 0 : 1 }; }
       else if (a === 'take') { sel = sel === +v ? -1 : +v; draw(); return; }
@@ -143,5 +143,5 @@
     act: function (a, b) { if (a === 'ok') send({ op: 'ok', n: D().n }); else if (a === 'more') send({ op: 'more', o: b.dataset.room }); else if (a === 'send') speak(); else if (a === 'how') { menu = 'how'; panel(); } else if (a === 'snd') { flip(); panel(); } else if (a === 'shut') this.shut(); },
     dbg: function () { return { get push() { return push; }, get bar() { return bar; }, get menu() { return menu; }, holder: holder, ready: ready, draw: draw }; }
   };
-  var begun = false, told = [];
+  var begun = false, told = [], real = null, dialT = 0, mine = {}; // mine: the dials this phone has just turned
 })();
