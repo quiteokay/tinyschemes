@@ -152,7 +152,7 @@ button.glow,input.glow{animation:glow 1.1s infinite alternate;position:relative;
 .hds.glow>ellipse:nth-of-type(2),.lsp.glow .ld{stroke:var(--gold);stroke-width:9;animation:glo2 .6s infinite alternate}@keyframes glo2{to{stroke-width:15}}@media(prefers-reduced-motion:reduce){.glow,.glow *{animation:none!important}button.glow,input.glow{box-shadow:0 0 0 5px var(--gold)}}
 .lrn{display:flex;align-items:center;gap:10px;background:#fff3cf;color:var(--ink);border-radius:16px;padding:9px 6px 9px 10px;margin:4px 0 12px;text-align:start}.lrn img{width:44px;height:44px;border-radius:50%;flex:none}.lrn>div{flex:1;min-width:0;line-height:1.2}.lrn b{display:block;font-weight:800}.lrn small{color:var(--mut);font-weight:700;font-size:13.5px}.lrn button{font-weight:800;min-height:42px;flex:none}.lrn button:last-child{width:36px;color:var(--mut)}
 </style>
-<meta name="ver" content="0.61"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
+<meta name="ver" content="0.62"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
 html:root{--bg:#17707a}
 .btn,.over .btn{display:block;width:100%;min-width:0;min-height:56px;padding:6px 14px;border:0;border-radius:18px;background:#d62e67;color:#fff;font:800 19px/1.2 Nun,system-ui,sans-serif;box-shadow:0 4px 0 #a3204c;margin-top:12px;cursor:pointer}
 .btn:active,.over .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3204c}
@@ -634,11 +634,12 @@ var I18N = (function () {
   return { set: set, t: t, names: names, flush: flush, phone: own1, ALL: { en: 'English', de: 'Deutsch', es: 'Español', zh: '简体中文', ar: 'العربية' }, get lang() { return lang; }, miss: miss };
 })();
 // a question in the app's own look instead of the browser's grey window. Go on with fn only after a yes
-function ask(q, yes, fn) {
+// with a second way out, no and other: that button does other, and a tap next to the question goes back to where you were
+function ask(q, yes, fn, no, other) {
   askStyle();
   var o = document.getElementById('ask'); if (o) o.remove(); o = document.createElement('div'); o.id = 'ask'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-modal', 'true');
   var m = /^(.*?[?？]) ?(.*)$/.exec(q) || [0, q, ''], d = o.appendChild(document.createElement('div')), add = function (n, t, c, f) { var e = d.appendChild(document.createElement(n)); e.textContent = t; if (c) e.className = c; if (f) e.onclick = f; return e; }, shut = function () { o.remove(); };
-  o.setAttribute('translate', 'no'); add('b', m[1]); if (m[2]) add('p', m[2]); add('button', I18N.t(yes), 'y', function () { shut(); fn(); }); add('button', I18N.t('Cancel'), 'n', shut).focus({ preventScroll: true }); o.onclick = function (e) { if (e.target === o) shut(); }; document.body.appendChild(o);
+  o.setAttribute('translate', 'no'); add('b', m[1]); if (m[2]) add('p', m[2]); add('button', I18N.t(yes), 'y', function () { shut(); fn(); }); add('button', I18N.t(no || 'Cancel'), 'n', function () { shut(); if (other) other(); }).focus({ preventScroll: true }); o.onclick = function (e) { if (e.target === o) shut(); }; document.body.appendChild(o);
 }
 function askStyle() { if (document.getElementById('askst')) return; var s = document.createElement('style'); s.id = 'askst'; s.textContent = '#ask{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(10,24,28,.5);animation:askb .18s;touch-action:none}#ask>div{width:100%;max-width:330px;background:#fff;color:#27343b;border-radius:26px;padding:22px 18px 16px;text-align:center;animation:asks .26s cubic-bezier(.2,1.3,.4,1)}#ask b{display:block;font:800 23px/1.2 Baloo,Nun,sans-serif}#ask p{margin:6px 4px 0;font:700 16.5px/1.35 Nun,system-ui,sans-serif;color:#5b6a71}#ask button{display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:17px;font:800 18.5px/1.2 Nun,system-ui,sans-serif;cursor:pointer;background:#f3ead7;color:#27343b}#ask .y{background:#d62e67;color:#fff;margin-top:18px}#ask .n{margin-top:9px}#ask button:active{transform:scale(.97)}@keyframes askb{from{opacity:0}}@keyframes asks{from{opacity:0;transform:scale(.88)}}@media(prefers-reduced-motion:reduce){#ask,#ask>div{animation:none}}'; document.head.appendChild(s); }
 // Your own ant: a color, a background, a hat, a face and something to hold. The app, the shared games and Tram Dash all have this file.
