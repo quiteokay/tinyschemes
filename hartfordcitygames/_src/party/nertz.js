@@ -54,14 +54,15 @@
   function deal3() { if (!playing() || !can({ op: 'draw' })) return; var o = { op: 'draw' }; apply(o); tell(o); tone(1250, 0, .04, .05); draw(); move($('nw').children, 'translateX(-' + Math.round(cw * 1.1) + 'px)', 120); }
   // ---- how big the cards are: as big as the width allows, and small enough that a pile has room to grow. The middle takes as many rows as leaves the biggest cards
   function size() {
-    var e = $('nz'); if (!e || !D().F) return; var W = Math.min(e.clientWidth - 12, 560), H = (e.clientHeight || 500) - 60, n = D().F.length, b = null;
-    for (var r = 1; r < 5; r++) { var c = Math.ceil(n / r), f = Math.min(58, Math.floor((W - (c - 1) * 4) / c)), w = Math.min(88, Math.floor((W - 24) / 5), Math.floor((H - r * (f * 1.4 + 4)) / 1.4 / 3.1)), v = Math.min(w, f * 1.45); if (!b || v > b.v) b = { v: v, c: c, f: f, w: w }; }
+    var e = $('nz'); if (!e || !D().F) return; var flat = innerWidth > 640 && innerHeight < 480; $('app').classList.toggle('wide', flat); e.classList.toggle('flat', flat); // a phone on its side: the middle on the left, my cards on the right
+    var W = flat ? (e.clientWidth - 26) / 2 : Math.min(e.clientWidth - 12, 560), H = (e.clientHeight || 500) - (flat ? 15 : 66), n = D().F.length, b = null;
+    for (var r = 1; r < 5; r++) { var c = Math.ceil(n / r), f = Math.min(58, Math.floor((W - (c - 1) * 4) / c)), w = Math.min(88, Math.floor((W - 24) / 5), Math.floor((H - (flat ? 0 : r * (f * 1.4 + 4))) / 1.4 / 3.1)), v = Math.min(w, f * 1.45); if (flat && r * (f * 1.4 + 4) > H - 45) f = Math.floor(((H - 45) / r - 4) / 1.4), v = Math.min(w, f * 1.45); if (!b || v > b.v) b = { v: v, c: c, f: f, w: w }; }
     cw = Math.max(30, b.w); e.style.setProperty('--cw', cw + 'px'); e.style.setProperty('--fw', Math.max(22, Math.min(b.f, cw)) + 'px'); e.style.setProperty('--fc', b.c); draw();
   }
   function html(e, h) { if (e && e._h !== h) { e._h = h; e.innerHTML = h; } } // only what has changed, so nothing flickers and cards can finish flying
   function draw() {
-    var d = D(), t = $('nt'); if (!t || !d || !d.F) return; var m = d.my, ch = Math.round(cw * 1.4), H = t.clientHeight || ch * 2, lift = drag && drag.on ? drag.cs : [], F = $('nf');
-    if (F.children.length !== d.F.length) F.innerHTML = d.F.map(function (_, i) { return '<div class="slot" data-f="' + i + '"></div>'; }).join('');
+    var d = D(), t = $('nt'); if (!t || !d || !d.F) return; var m = d.my, ch = Math.round(cw * 1.4), H, lift = drag && drag.on ? drag.cs : [], F = $('nf');
+    if (F.children.length !== d.F.length) F.innerHTML = d.F.map(function (_, i) { return '<div class="slot" data-f="' + i + '"></div>'; }).join(''); H = t.clientHeight || ch * 2; // only now: the middle has its size
     d.F.forEach(function (c, i) { html(F.children[i], c < 0 ? '' : card(c, -2, rank(c) ? 'pl' : '')); });
     if (!m) { [].forEach.call(t.children, function (q) { html(q, ''); }); html($('nst'), ''); html($('nw'), ''); $('nst').className = 'slot'; $('nst').disabled = true; $('ncl').className = 'hid'; return; }
     html($('nn'), m.n ? '<div class="nst' + Math.min(3, m.n) + '">' + card(m.N, 0, lift.indexOf(m.N) >= 0 ? 'lift' : '') + '</div><div class="nct" translate="no">' + m.n + '</div>' : '<div class="slot nok">✓</div>');
