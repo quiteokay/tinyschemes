@@ -1,8 +1,7 @@
 {
- "ref": "crumb-of-truth",
- "mode": "publish",
+ "ref": "crumb-reveal",
+ "mode": "browser",
  "tests": [
-  [],
   [
    "crumb:en"
   ],
@@ -10,10 +9,13 @@
    "crumb:de"
   ],
   [
+   "crumb:es"
+  ],
+  [
    "crumb:zh"
   ],
   [
-   "tabs"
+   "crumb:ar"
   ],
   [
    "public"
