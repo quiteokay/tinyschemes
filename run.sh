@@ -2,7 +2,6 @@
 # what a run does; job.json says which branch and which mode: rules (no installs), browser (the site's tests in a real browser, and pictures), publish (publish.sh against a local copy, the finished commit comes back as a bundle)
 set -o pipefail; T=$PWD/tool; O=$PWD/out; S=$PWD/site/hartfordcitygames/_src; M=$(jq -r .mode "$T/job.json"); BAD=0
 t() { local n=$1; shift; local s=$SECONDS; if timeout 600 "$@" >"$O/$n.txt" 2>&1 && ! grep -qE '^FAIL|^Traceback' "$O/$n.txt"; then echo "ok   $n ($((SECONDS-s)) s)"; else echo "FAIL $n"; grep -E '^FAIL' "$O/$n.txt" | head -20; tail -12 "$O/$n.txt" | cut -c1-600; BAD=1; fi; }
-cp "$T/wing.py" "$S/tests/" 2>/dev/null
 echo "$(git -C site log --oneline -1), mode $M"; cd "$S"
 if [ "$M" = rules ]; then
   t build python3 build.py --dev
@@ -18,7 +17,6 @@ if [ "$M" = browser ] || { [ "$M" = publish ] && [ "$SHARD" != 0 ]; }; then
   mkdir -p "$O/t"; cp t/learn-*.png "$O/t/" 2>/dev/null; (cd t && cp $(jq -r '.pics[]?' "$T/job.json") "$O/t/") 2>/dev/null; pkill -f "wrangler dev"
 fi
 if [ "$M" = publish ] && [ "$SHARD" = 0 ]; then
-  rm -f "$S/tests/wing.py"; cd "$T/.."; git clone -q --bare site copy.git; git -C copy.git update-ref refs/heads/main "$(git -C site rev-parse origin/main)"; cd site; git checkout -q -B main; git remote set-url origin "$PWD/../copy.git"; git config user.name Claude; git config user.email noreply@anthropic.com
   FULL=yes bash hartfordcitygames/_src/publish.sh "$(jq -r .message "$T/job.json")" || exit 1
   git -C "$T/../copy.git" bundle create "$O/main.bundle" "$(git rev-parse HEAD~1)..main" && git log --oneline -3
 fi

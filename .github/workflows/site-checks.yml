@@ -1,17 +1,17 @@
-# Runs the site's own checks in a real browser, for a branch named in job.json. It never pushes to main: results go to the branch site-checks-wing-out, and publishing stays a separate step.
-# Lives only on the branch site-checks-wing (a copy of site-checks-rate, so two chats can test at once), so the website's own files don't change. Every push to that branch starts one run.
+# Runs the site's own checks in a real browser, for a branch named in job.json. It never pushes to main: results go to the branch site-checks-lane-out, and publishing stays a separate step.
+# Lives only on the branch site-checks-lane (a copy of site-checks-rate, so two chats can test at once), so the website's own files don't change. Every push to that branch starts one run.
 name: Site checks
 on:
   push:
-    branches: [site-checks-wing]
+    branches: [site-checks-lane]
 permissions:
   contents: read
-concurrency: site-checks-wing
+concurrency: site-checks-lane
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { n: [0, 1] } }
+    strategy: { fail-fast: false, matrix: { n: [0, 1, 2, 3] } }
     env: { SHARD: "${{ matrix.n }}" }
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +37,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: out }
       - run: |
-          cd out && git init -q -b site-checks-wing-out && git add -A
+          cd out && git init -q -b site-checks-lane-out && git add -A
           git -c user.name="Site checks" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Results of run ${{ github.run_id }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" site-checks-wing-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" site-checks-lane-out

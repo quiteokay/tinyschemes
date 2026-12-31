@@ -1,14 +1,12 @@
 {
-  "ref": "main",
+  "ref": "lemonade-stands",
   "mode": "browser",
   "tests": [
-    [
-      "wing"
-    ],
-    [
-      "langs"
-    ]
+    ["lane", "server/lane.test.mjs", "server/plays.test.mjs"],
+    ["learn", "public", "rate"],
+    ["back", "ants"],
+    ["tabs", "names", "people", "tests/ants.test.mjs"]
   ],
-  "pics": [],
+  "pics": ["l-*.png"],
   "message": ""
 }
