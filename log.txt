@@ -1,0 +1,9 @@
+f1798bd v0.69, mode publish
+ok   1-cafe (25 s)
+ok   2-account (96 s)
+tests ok: engine shanghai lang smoke round multi (177 s)
+published v0.69
+3fa357e v0.69: Café Spies counts the clues left the same way everywhere
+f1798bd v0.69
+4cdf5fc Merge v0.68 (Wing by Wing)
+RESULT: all ok

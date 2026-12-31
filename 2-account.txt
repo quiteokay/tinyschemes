@@ -1,0 +1,31 @@
+ok   new player can log in instead
+ok   bad address: That email address doesn’t look right
+ok   wrong code: That code isn’t right, or it’s too old
+ok   saved: Saved! Use the same email on your other devices.
+ok   settings show the account
+ok   new phone is Betty the owl, wins and all: Welcome back, Betty!
+ok   new name reaches the first phone
+ok   no log in at a table
+ok   unknown email: nothing is made
+ok   still logging in
+ok   no question for a game with computers: Welcome back, Bette! Your wins came along.
+ok   her wins: old and moved
+ok   computer game still there
+ok   same cards, her seat
+ok   moved win reaches her other phone
+ok   asked first
+ok   finish it first: still Zed, game still there
+ok   logged in anyway, the game is off the list
+ok   the computer sits in for Zed
+ok   strangers never get her wins
+ok   Mom saves: Saved! Use the same email on your other devices.
+ok   Mom without her link is Mom, no present again
+ok   signed out: a new guest
+ok   Mom’s email on Anthony’s link: This email belongs to another player
+ok   second email for Mom: This player is already saved with another email
+ok   Mom deletes: still Mom, not saved
+ok   deleted, plays on as a guest
+ok   other phone too
+untranslated ['Schon ein Konto? Anmelden', 'de91771714@example.com', 'de291771714@example.com', 'Gesichert! Nimm auf deinen anderen Geräten dieselbe E-Mail-Adresse.']
+page errors: []
+ALL GOOD

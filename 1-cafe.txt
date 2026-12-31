@@ -1,0 +1,28 @@
+ok   alone: has to wait
+ok   Mom sees the invitation
+ok   first time: how to play
+ok   each phone only has its own secret words
+ok   refused: “Palace” is on the table, so that clue isn’t allowed
+ok   the clue arrives
+ok   the other sees what is picked
+ok   a contact for both
+ok   the clue giver can’t tap
+ok   a guest ends the turn, now the other gives clues
+ok   10 clues left
+ok   all 497 words fit [[], []]
+ok   it waits on the home screen and says whose turn it is
+ok   nobody else sees it
+ok   and goes on
+ok   won together
+ok   says so
+ok   the top and the result count the same clues: 8
+ok   heidi joins
+ok   satia joins
+ok   teams of two
+ok   three against one can’t start
+ok   Satia gives the clues, as she wanted
+ok   only the two clue givers know the words
+ok   and nobody else has them anywhere
+ok   one team wins
+ok   everybody reads the same result
+page errors []
