@@ -140,11 +140,402 @@ header{display:flex;align-items:center;gap:8px;padding:4px 10px 2px;flex:none}he
 .hsh{display:grid;gap:8px;text-align:start}.hsh button{text-align:start;display:flex;align-items:center;gap:11px;background:#fff;border-radius:16px;border:2px solid #eadcbf;padding:7px 13px 7px 9px;min-height:60px}.hsh button:disabled{opacity:.5}.hsh button:active:not(:disabled){transform:scale(.98)}.hsh button>svg,.hrm>svg{width:44px;height:44px;flex:none}.hsh span,.hrm span{flex:1;font-weight:800;font-size:18px;line-height:1.15}.hsh small,.hrm small{display:block;font-weight:700;font-size:14px;color:var(--mut)}.hsh .cn{font-size:20px}.prc>.hrm{justify-content:flex-start}
 .hhw{display:block;width:100%;max-width:270px;margin:0 auto 6px;background:#8ccb6e;border-radius:16px}
 @media(prefers-reduced-motion:reduce){#hsv *,#hsv,.hhw *{animation:none!important}}
+
+/* tutorials: the coach stands between the players and the game, also above an open menu */
+#coach{position:relative;z-index:25;flex:none;display:flex;gap:11px;align-items:flex-start;margin:2px 10px 8px;background:var(--cream);color:var(--ink);border:3px solid var(--gold);border-radius:20px;padding:10px 12px;box-shadow:0 5px 18px rgba(0,0,0,.3)}#coach img{width:48px;height:48px;border-radius:50%;flex:none}#coach>div{flex:1;min-width:0;font-size:16.5px;line-height:1.3;font-weight:700}#coach .f{display:flex;gap:16px;align-items:center;margin-top:4px;min-height:38px;font-size:14.5px;color:var(--mut)}#coach .f span{white-space:nowrap}#coach .f button{min-height:38px;font-weight:800;font-size:15.5px}#coach .f .go,.lrn .go{background:var(--pink);color:#fff;border-radius:12px;padding:6px 18px;margin-inline-start:auto}
+.les #hsy,.les #lst,.les #cst{display:none!important}.wide.les{max-width:1180px}.wide.les #coach{width:100%;max-width:640px;align-self:center}.les~#panel{place-items:start center}.les~#toast{top:auto!important;bottom:22%!important}.les~#panel:not(.hid):has(#cw)~#toast{top:8px!important;bottom:auto!important}
+@media(max-height:700px){#coach{padding:7px 10px;margin-bottom:5px}#coach img{width:38px;height:38px}#coach>div{font-size:15px;line-height:1.25}#coach .f{margin-top:0;min-height:34px}#coach .f button{min-height:34px}.les #chips{min-height:0;padding-bottom:3px}}
+button.glow,input.glow{animation:glow 1.1s infinite alternate;position:relative;z-index:3}@keyframes glow{from{box-shadow:0 0 0 3px var(--gold),0 0 0 3px rgba(255,201,60,.5)}to{box-shadow:0 0 0 4px var(--gold),0 0 0 11px rgba(255,201,60,.35)}}
+.hds.glow>ellipse:nth-of-type(2),.lsp.glow .ld{stroke:var(--gold);stroke-width:9;animation:glo2 .6s infinite alternate}@keyframes glo2{to{stroke-width:15}}@media(prefers-reduced-motion:reduce){.glow,.glow *{animation:none!important}button.glow,input.glow{box-shadow:0 0 0 5px var(--gold)}}
+.lrn{display:flex;align-items:center;gap:10px;background:#fff3cf;color:var(--ink);border-radius:16px;padding:9px 6px 9px 10px;margin:4px 0 12px;text-align:start}.lrn img{width:44px;height:44px;border-radius:50%;flex:none}.lrn>div{flex:1;min-width:0;line-height:1.2}.lrn b{display:block;font-weight:800}.lrn small{color:var(--mut);font-weight:700;font-size:13.5px}.lrn button{font-weight:800;min-height:42px;flex:none}.lrn button:last-child{width:36px;color:var(--mut)}
 </style>
 </head>
 <body>
 <div id="app"><header><button class="ic" id="x" aria-label="Close">✕</button><h1 id="ttl"></h1><button class="ic" id="snd" aria-label="Sound"></button></header><div id="chips"></div><div id="game"></div><button id="skip" class="hid"></button></div>
 <div id="panel" class="hid"></div><div id="big"></div><div id="toast" role="status"></div><canvas id="fx"></canvas>
+<script>var RULES = (function () { var rig = { rand: .99, now: null }, Names = { rude: function () { return false; } }, Math = Object.create(window.Math), Date = { now: function () { return rig.now(); } }; Math.random = function () { return rig.rand; }; return { rig: rig, heist: (function () {
+// Picnic Heist: every player has a crew of ants at a picnic, and a bear is napping next to the blanket. Everyone chooses in secret at the same time: which dishes the ants go to, or home with what they carry.
+// Most ants on a dish take the treat, a tie only gets crumbs. If the bear wakes up, everybody who is still there drops what they carry. Between picnics the sugar at home buys rooms for the anthill.
+// The numbers are also in party/heist.js (HS): a test compares the two
+const DAY = 864e5, rnd = n => Math.random() * n | 0;
+const HS = { ANTS: 3, RISK: [0, 10, 20, 30, 45, 60, 80, 100], DAYS: { short: 2, mid: 3, long: 4 }, COST: { nest: 4, ladder: 3, pantry: 4, decoy: 3 } };
+const who = (S, k) => S.P.find(p => p.k === k), human = p => p && !p.bot, sum = a => a.reduce((x, y) => x + y, 0);
+const ants = (D, k) => HS.ANTS + (D.rooms[k].includes('nest') ? 1 : 0), risk = D => HS.RISK[Math.min(D.r, HS.RISK.length - 1)];
+const treat = r => Math.min(8, 2 + rnd(4) + (r >> 1)), left = D => D.order.filter(k => !D.safe[k]); // who is still on the blanket
+const dishes = n => n < 3 ? 3 : n < 5 ? 4 : 5;
+const need = S => S.phase !== 'play' ? [] : (S.D.stage === 'go' ? left(S.D) : S.D.order).filter(k => S.D.pick[k] === undefined); // who hasn't chosen yet
+const pending = S => need(S).some(k => (who(S, k) || {}).bot), alone = S => !need(S).some(k => human(who(S, k)));
+const touch = (S, ms) => { S.due = Date.now() + (pending(S) ? ms : 3 * DAY); };
+
+// the choices are in: everything happens at once. The phones play it back from D.ev
+function go(S) {
+  const D = S.D, L = left(D), out = L.filter(k => D.pick[k] !== 'home'), e = { t: 'go', day: D.day, r: D.r, dish: D.dish.slice(), pick: { ...D.pick }, home: {}, got: {}, won: [], woke: false, drop: {}, risk: risk(D) };
+  for (const k of L) if (D.pick[k] === 'home') { e.home[k] = D.carry[k]; D.home[k] += D.carry[k]; D.carry[k] = 0; D.safe[k] = 1; }
+  D.dish = D.dish.map((v, i) => {
+    const m = Math.max(0, ...out.map(k => D.pick[k][i])); if (!m) { e.won.push(''); return v; } // nobody came: it stays
+    const T = out.filter(k => D.pick[k][i] === m), up = T.filter(k => D.rooms[k].includes('ladder')), w = T.length === 1 ? T[0] : up.length === 1 ? up[0] : ''; const get = (k, n) => { D.carry[k] += n; (e.got[k] = e.got[k] || Array(D.dish.length).fill(0))[i] += n; };
+    if (w) { get(w, v + (D.rooms[w].includes('pantry') ? 1 : 0)); e.won.push(w); return treat(D.r + 1); } for (const k of T) get(k, 1); e.won.push('='); return v;
+  });
+  if (out.length && Math.random() * 100 < e.risk) { e.woke = true; for (const k of out) { const keep = D.rooms[k].includes('decoy') ? Math.ceil(D.carry[k] / 2) : 0; e.drop[k] = D.carry[k] - keep; D.home[k] += keep; D.carry[k] = 0; D.safe[k] = 1; } }
+  e.id = (D.ev ? D.ev.id : 0) + 1; D.ev = e; D.n++; D.r++; D.pick = {};
+  if (left(D).length) return touch(S, 4200); if (D.day >= D.days) return finish(S); D.stage = 'hill'; touch(S, 3000);
+}
+function morning(S) { // the rooms are bought: the next picnic
+  const D = S.D, e = { t: 'day', day: D.day + 1, buy: { ...D.pick }, id: D.ev.id + 1 }; for (const k of D.order) { const a = D.pick[k]; if (a !== 'save') { D.home[k] -= HS.COST[a]; D.rooms[k].push(a); } D.carry[k] = 0; }
+  D.day++; D.r = 0; D.safe = {}; D.pick = {}; D.stage = 'go'; D.n++; D.ev = e; lay(D); touch(S, 2600);
+}
+const lay = D => { D.dish = Array.from({ length: dishes(D.order.length) }, () => treat(0)); };
+function finish(S) { const D = S.D; for (const p of S.P) p.w = D.home[p.k] || 0; const P = S.P.filter(p => p.in).sort((a, b) => b.w - a.w); S.win = P[0] && (!P[1] || P[0].w > P[1].w) ? P[0].k : ''; S.phase = 'done'; S.due = Date.now() + 6e5; }
+const next = S => { if (need(S).length) return; if (S.D.stage === 'go') go(S); else morning(S); };
+const can = (D, k, a) => a === 'save' || Object.hasOwn(HS.COST, a) && !D.rooms[k].includes(a) && D.home[k] >= HS.COST[a];
+
+// ---- computer players: level 0 to 2
+function spread(n, W) { const a = W.map(() => 0); for (let i = 0; i < n; i++) { let x = Math.random() * sum(W), j = 0; while (j < W.length - 1 && (x -= W[j]) > 0) j++; a[j]++; } return a; } // n ants, more of them where W is bigger
+function choose(S, k) {
+  const D = S.D, lv = who(S, k).bot - 1, n = ants(D, k), W = D.dish.map(v => v * v), O = left(D).filter(q => q !== k), p = risk(D) / 100, C = D.carry[k], keep = D.rooms[k].includes('decoy') ? .5 : 0;
+  if (!lv) return C && Math.random() < p * 1.3 + C / 60 - .05 ? 'home' : spread(n, D.dish.map(() => 1));
+  // try some ways to send them against guesses of what the others do, and keep the best
+  const stay = O.filter(() => Math.random() > p * .7), T = lv === 1 ? 5 : 16, G = Array.from({ length: lv === 1 ? 6 : 30 }, () => stay.map(q => spread(ants(D, q), W))); let best = null, top = -1;
+  for (let t = 0; t < T; t++) { const a = spread(n, W); let s = 0; for (const g of G) for (let i = 0; i < a.length; i++) { if (!a[i]) continue; const m = Math.max(0, ...g.map(x => x[i])); s += a[i] > m ? D.dish[i] : a[i] === m ? D.rooms[k].includes('ladder') ? D.dish[i] * .8 : 1 : 0; } s /= G.length; if (s > top) { top = s; best = a; } }
+  const risky = (C + top) * (1 - p * (1 - keep)), behind = D.day === D.days && Math.max(...O.concat(D.order.filter(q => q !== k)).map(q => D.home[q] + D.carry[q])) > D.home[k] + C ? 1.25 : 1;
+  return C && risky * behind * (lv === 1 ? .8 + Math.random() * .5 : 1) < C ? 'home' : best;
+}
+function shop(S, k) { const D = S.D, lv = who(S, k).bot - 1, L = Object.keys(HS.COST).filter(a => can(D, k, a)); if (!L.length || Math.random() < [.4, .2, 0][lv]) return 'save'; if (lv < 2) return L[rnd(L.length)]; return D.day < D.days && ['nest', 'pantry', 'ladder', 'decoy'].find(a => L.includes(a) && (a === 'nest' || D.days - D.day > 1 || Math.random() < .5)) || 'save'; }
+
+const heist = {
+  stay: true, bots: true, max: 6, pending, up: S => need(S).filter(k => human(who(S, k))),
+  start(S, o) {
+    const P = S.P; if (P.length < 2 || P.length > 6) return false; for (const p of P) { p.in = true; p.w = 0; } const order = P.map(p => p.k), all = f => Object.fromEntries(order.map(k => [k, f()]));
+    S.D = { order, day: 1, days: HS.DAYS[o] || HS.DAYS.mid, r: 0, n: 1, stage: 'go', dish: [], pick: {}, safe: {}, carry: all(() => 0), home: all(() => 0), rooms: all(() => []), ev: null }; lay(S.D); S.phase = 'play'; touch(S, 1500);
+  },
+  view(S, k) { if (S.phase !== 'play') return S; const D = S.D, pick = {}; for (const q in D.pick) pick[q] = q === k ? D.pick[q] : 1; return { ...S, D: { ...D, pick } }; }, // the others only see that somebody has chosen
+  due(S) { // the computers choose
+    const D = S.D; if (!pending(S)) return touch(S); for (const k of need(S)) if (who(S, k).bot) D.pick[k] = D.stage === 'go' ? choose(S, k) : shop(S, k); if (alone(S)) next(S); else touch(S);
+  },
+  msg(S, p, m) {
+    const D = S.D, k = p.k; if (S.phase !== 'play' || m.n !== D.n || !p.in) return; const N = need(S), mine = N.includes(k);
+    if (m.op === 'pass') { const A = N.filter(q => human(who(S, q))); if (mine || !A.length || A.some(q => who(S, q).on)) return; for (const q of A) D.pick[q] = D.stage === 'go' ? 'home' : 'save'; next(S); return true; } // everybody we wait for is away: their ants go home
+    if (m.op === 'undo') { if (D.pick[k] === undefined || !N.length) return; delete D.pick[k]; return true; }
+    if (!mine) return;
+    if (m.op === 'home') { if (D.stage !== 'go' || !D.carry[k]) return; D.pick[k] = 'home'; }
+    else if (m.op === 'send') { const a = m.a; if (D.stage !== 'go' || !Array.isArray(a) || a.length !== D.dish.length || !a.every(x => Number.isInteger(x) && x >= 0) || sum(a) !== ants(D, k)) return; D.pick[k] = a.slice(); }
+    else if (m.op === 'buy') { if (D.stage !== 'hill' || !can(D, k, m.i)) return; D.pick[k] = m.i; } else return;
+    next(S); return true;
+  }
+};
+
+return heist; })(), lane: (function () {
+// Lemonade Lane, a short game of buying little shops and trading them. 16 spaces in a loop around the park, 12 shops in 4 colors, one die.
+// A fixed number of rounds, so it never drags on: then whoever is worth the most wins. The table rolls, moves, charges and checks every buy and trade.
+// The board and the prices are also in party/lane.js (LN): a test compares the two
+const DAY = 864e5, rnd = n => Math.random() * n | 0, mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// spaces: 0 Sunrise (pass it for 3 coins), 4 Lucky Lemon (a card), 8 Picnic (a rest), 12 Block Party (everyone gives you a coin); the rest are shops, 3 of each color in a row
+const LN = { SPACES: 16, START: 15, PAY: 3, PRICE: [3, 4, 5, 6], RENT: [[1, 2, 5], [1, 3, 6], [2, 4, 8], [2, 5, 10]], ROUNDS: { short: 8, mid: 12, long: 16 }, WAIT: 9e4, CARDS: 10 };
+const color = i => i % 4 ? (i / 4 | 0) : -1, street = c => [c * 4 + 1, c * 4 + 2, c * 4 + 3], price = i => LN.PRICE[color(i)];
+const who = (S, k) => S.P.find(p => p.k === k), inn = S => S.P.filter(p => p.in), human = p => p && !p.bot;
+const mine = (D, k) => Object.keys(D.own).filter(i => D.own[i] === k).map(Number), whole = (D, k, c) => street(c).every(i => D.own[i] === k);
+function rent(D, i) { const c = color(i), k = D.own[i], R = LN.RENT[c]; return !whole(D, k, c) ? R[0] : D.up[i] ? R[2] : R[1]; }
+const worth = (D, k) => D.coin[k] + mine(D, k).reduce((a, i) => a + price(i) * (D.up[i] ? 2 : 1), 0);
+const note = (D, e) => { D.ev = { ...e, a: D.a, id: (D.ev ? D.ev.id : 0) + 1 }; D.log.push(D.ev); if (D.log.length > 12) D.log.shift(); };
+function pending(S) { // a computer is about to do something
+  if (S.phase !== 'play') return false; const o = S.D.offer; if (o) return !!(who(S, o.to) || {}).bot || !!(who(S, o.k) || {}).bot; return !!(who(S, S.D.turn) || {}).bot;
+}
+const touch = (S, ms) => { S.due = Date.now() + (pending(S) ? ms || 1100 : 3 * DAY); };
+
+// ---- money. Short of coins: the bank buys back upgrades, then shops, for half. Still short: out of the game, and the shops go back on sale
+function sell(S, k, need) {
+  const D = S.D;
+  while (D.coin[k] < need) {
+    const M = mine(D, k).sort((a, b) => price(a) - price(b)), u = M.find(i => D.up[i]), i = u !== undefined ? u : M.filter(j => !whole(D, k, color(j))).concat(M)[0]; if (i === undefined) return;
+    const c = Math.ceil(price(i) / 2); if (u !== undefined) delete D.up[i]; else delete D.own[i]; D.coin[k] += c; note(D, { t: 'sell', k, i, c, up: u !== undefined ? 1 : 0 });
+  }
+}
+function charge(S, k, n, to) { // k pays n coins, to the bank or to player 'to'
+  const D = S.D; if (n <= 0) return 0; sell(S, k, n); const paid = Math.min(n, D.coin[k]); D.coin[k] -= paid; if (to) D.coin[to] += paid;
+  if (paid < n) { const p = who(S, k); p.in = false; for (const i of mine(D, k)) { delete D.own[i]; delete D.up[i]; } note(D, { t: 'out', k }); }
+  return paid;
+}
+const others = (S, k) => inn(S).filter(p => p.k !== k).map(p => p.k);
+function everyone(S, k) { let n = 0; for (const q of others(S, k)) n += charge(S, q, 1, k); return n; } // everyone gives k a coin
+function move(S, k, n) { const D = S.D, from = D.pos[k], to = (from + n) % LN.SPACES; D.pos[k] = to; if (from + n >= LN.SPACES) { D.coin[k] += LN.PAY; return LN.PAY; } return 0; }
+function land(S, k) {
+  const D = S.D, i = D.pos[k], c = color(i);
+  if (c >= 0) { const o = D.own[i]; if (o === undefined) D.buy = i; else if (o !== k) { const r = rent(D, i), paid = charge(S, k, r, o); note(D, { t: 'rent', k, to: o, i, c: paid }); } return; }
+  if (i === 4) return card(S, k); if (i === 8) return note(D, { t: 'picnic', k }); if (i === 12) { const n = everyone(S, k); return note(D, { t: 'party', k, c: n }); }
+}
+// the Lucky Lemon cards; their words are in party/lane.js
+function card(S, k) {
+  const D = S.D, c = rnd(LN.CARDS); note(D, { t: 'card', k, c });
+  if (c === 0) D.coin[k] += 3; else if (c === 1) charge(S, k, 2); else if (c === 2) D.coin[k] += 2; else if (c === 3) charge(S, k, 1); else if (c === 7) D.coin[k] += 1;
+  else if (c === 6) everyone(S, k); else if (c === 8) charge(S, k, mine(D, k).length);
+  else { const pay = c === 4 ? move(S, k, 3) : move(S, k, ((c === 5 ? 0 : 8) - D.pos[k] + LN.SPACES) % LN.SPACES || LN.SPACES); note(D, { t: 'hop', k, i: D.pos[k], pay }); land(S, k); }
+}
+function roll(S) {
+  const D = S.D, k = D.turn, d = rnd(6) + 1; D.a++; D.n++; D.tried = false; const pay = move(S, k, d); note(D, { t: 'roll', k, d, i: D.pos[k], pay }); D.stage = 'act'; land(S, k);
+  if (!over(S) && !who(S, k).in) return end(S); touch(S, 1900);
+}
+function over(S) { // one player left, or only computers: the end
+  const A = inn(S); if (A.length > 1 && (A.some(human) || !S.P.some(human))) return false; finish(S); return true;
+}
+function finish(S) {
+  const D = S.D, c = p => p.in ? D.coin[p.k] : -1; D.offer = null; for (const p of S.P) p.w = p.in ? worth(D, p.k) : 0; const P = S.P.slice().sort((a, b) => b.w - a.w || c(b) - c(a)); // the same worth: more coins wins
+  S.win = P[0] && (!P[1] || P[0].w > P[1].w || c(P[0]) > c(P[1])) ? P[0].k : ''; S.phase = 'done'; S.due = Date.now() + 6e5;
+}
+function end(S) {
+  const D = S.D, L = D.order, i = L.indexOf(D.turn); D.offer = null; D.buy = -1; D.a++; D.n++; D.stage = 'roll';
+  for (let j = 1; j <= L.length; j++) { if (i + j === L.length) D.round++; const p = who(S, L[(i + j) % L.length]); if (p && p.in) { D.turn = p.k; break; } } // back at the first player: a new round
+  if (D.round > D.rounds) return finish(S); touch(S);
+}
+function buy(S, k) { const D = S.D, i = D.buy; if (i < 0 || D.own[i] !== undefined || D.coin[k] < price(i)) return false; D.coin[k] -= price(i); D.own[i] = k; D.buy = -1; D.a++; note(D, { t: 'buy', k, i }); touch(S, 1300); return true; }
+function upgrade(S, k, i) { const D = S.D; if (color(i) < 0 || D.own[i] !== k || D.up[i] || !whole(D, k, color(i)) || D.coin[k] < price(i)) return false; D.coin[k] -= price(i); D.up[i] = 1; D.a++; note(D, { t: 'up', k, i }); touch(S, 1300); return true; }
+// a trade between whose turn it is (k) and one other player (to): shops and coins both ways
+function fair(S, o) {
+  const D = S.D, a = o.k, b = o.to, ok = (L, k) => Array.isArray(L) && L.length <= 12 && new Set(L).size === L.length && L.every(i => Number.isInteger(i) && D.own[i] === k);
+  return ok(o.gs, a) && ok(o.ws, b) && Number.isInteger(o.gc) && Number.isInteger(o.wc) && o.gc >= 0 && o.wc >= 0 && o.gc <= D.coin[a] && o.wc <= D.coin[b] && o.gs.length + o.ws.length > 0;
+}
+function swap(S) {
+  const D = S.D, o = D.offer; if (!fair(S, o)) { D.offer = null; touch(S); return true; }
+  for (const i of o.gs) D.own[i] = o.to; for (const i of o.ws) D.own[i] = o.k; D.coin[o.k] += o.wc - o.gc; D.coin[o.to] += o.gc - o.wc; D.offer = null; D.a++; note(D, { t: 'swap', k: o.k, to: o.to, gs: o.gs, ws: o.ws, gc: o.gc, wc: o.wc }); touch(S); return true;
+}
+function refuse(S, back) { const D = S.D, o = D.offer; D.offer = null; D.a++; note(D, { t: back ? 'back' : 'no', k: o.k, to: o.to }); touch(S); return true; }
+
+// ---- computer players: level 0 to 2
+const KEEP = [0, 2, 1], owns = (D, k, c) => street(c).filter(i => D.own[i] === k).length;
+function wants(D, k, lv, i) { // does computer k buy the shop at i?
+  const c = color(i), left = D.coin[k] - price(i); if (left < 0) return false; if (!lv) return Math.random() < .7;
+  return left >= KEEP[lv] || owns(D, k, c) === 2 || lv === 2 && street(c).some(j => D.own[j] !== undefined && D.own[j] !== k && owns(D, D.own[j], c) === 2) && left >= 0;
+}
+const toGrow = (D, k, lv) => { if (!lv && Math.random() < .5) return -1; const L = mine(D, k).filter(i => !D.up[i] && whole(D, k, color(i)) && D.coin[k] - price(i) >= KEEP[lv]).sort((a, b) => price(b) - price(a)); return L.length ? L[0] : -1; };
+function shopValue(D, k, i, gain) { // what shop i is worth to k, getting it (gain) or giving it away
+  const c = color(i), n = owns(D, k, c), base = price(i) * (D.up[i] ? 2 : 1); return gain ? base + (n === 2 ? 5 : n === 1 ? 1 : 0) : base + (n === 3 ? 6 : n === 2 ? 1 : 0);
+}
+function answer(D, k, lv, o) { // does computer k (o.to) take the offer?
+  if (o.wc > D.coin[k]) return false; const get = o.gc + o.gs.reduce((a, i) => a + (lv ? shopValue(D, k, i, true) : price(i)), 0), give = o.wc + o.ws.reduce((a, i) => a + (lv ? shopValue(D, k, i, false) : price(i)), 0);
+  const helps = lv ? o.ws.reduce((a, i) => a + (owns(D, o.k, color(i)) === 2 ? lv + 1 : 0), 0) : 0; // careful about handing someone their whole color
+  return get - give - helps >= [0, 0, 1][lv];
+}
+function propose(S, k, lv) { // a computer with 2 of a color offers coins for the third
+  const D = S.D;
+  for (let c = 3; c >= 0; c--) {
+    if (owns(D, k, c) !== 2) continue; const i = street(c).find(j => D.own[j] !== k && D.own[j] !== undefined); if (i === undefined) continue; const q = who(S, D.own[i]); if (!q || !q.in || (human(q) && !q.on)) continue;
+    const gc = price(i) + lv + 2; if (D.coin[k] - gc < 1) continue; D.offer = { k, to: q.k, gs: [], ws: [i], gc, wc: 0, id: Date.now() }; D.a++; touch(S, human(q) ? LN.WAIT : 1500); return true;
+  }
+  return false;
+}
+function botAct(S) {
+  const D = S.D, o = D.offer;
+  if (o) { const q = who(S, o.to); if (q && q.bot) return answer(D, q.k, q.bot - 1, o) ? swap(S) : refuse(S); if (Date.now() >= o.id + LN.WAIT - 50) return refuse(S, true); S.due = o.id + LN.WAIT; return; }
+  const p = who(S, D.turn); if (!p || !p.bot) return touch(S); const k = p.k, lv = p.bot - 1;
+  if (D.stage === 'roll') { const g = lv ? toGrow(D, k, lv) : -1; if (g >= 0) return void upgrade(S, k, g); return roll(S); }
+  if (D.buy >= 0 && wants(D, k, lv, D.buy)) return void buy(S, k); D.buy = -1;
+  if (lv && !D.tried) { D.tried = true; if (propose(S, k, lv)) return; } const g = toGrow(D, k, lv); if (g >= 0) return void upgrade(S, k, g); end(S);
+}
+
+const lane = {
+  stay: true, bots: true, max: 4, pending,
+  start(S, o) {
+    const P = S.P; if (P.length < 2 || P.length > 4) return false; const order = mix(P.map(p => p.k)); for (const p of P) { p.in = true; p.w = 0; }
+    S.D = { order, turn: order[0], pos: Object.fromEntries(order.map(k => [k, 0])), coin: Object.fromEntries(order.map(k => [k, LN.START])), own: {}, up: {}, stage: 'roll', buy: -1, round: 1, rounds: LN.ROUNDS[o] || LN.ROUNDS.mid, n: 1, a: 1, offer: null, ev: null, log: [], tried: false };
+    S.phase = 'play'; touch(S, 1800);
+  },
+  up: S => S.phase !== 'play' ? [] : S.D.offer ? [S.D.offer.to] : [S.D.turn],
+  due(S) { if (pending(S)) botAct(S); else touch(S); },
+  msg(S, p, m) {
+    const D = S.D, k = p.k, my = D.turn === k, num = (x, a, b) => Number.isInteger(x) && x >= a && x <= b; if (S.phase !== 'play') return;
+    if (m.op === 'pass') { const q = who(S, D.turn); if (!p.in || m.n !== D.n || q.on || q.bot) return; end(S); return true; } // whose turn it is isn't here
+    if (!p.in) return;
+    if (m.op === 'yes' || m.op === 'no') { if (!D.offer || D.offer.to !== k || m.id !== D.offer.id) return; return m.op === 'no' ? refuse(S) : swap(S); }
+    if (!my) return;
+    if (m.op === 'cancel') { if (!D.offer) return; return refuse(S, true); }
+    if (D.offer || m.n !== D.n) return;
+    if (m.op === 'roll') { if (D.stage !== 'roll') return; roll(S); return true; }
+    if (m.op === 'up') return num(m.i, 0, 15) && upgrade(S, k, m.i);
+    if (m.op === 'offer') { const q = who(S, m.to), o = { k, to: m.to, gs: m.gs, ws: m.ws, gc: m.gc, wc: m.wc, id: Date.now() }; if (!q || !q.in || q.k === k || !fair(S, o)) return; D.offer = o; D.a++; touch(S, 1500); return true; }
+    if (D.stage !== 'act') return;
+    if (m.op === 'buy') return buy(S, k);
+    if (m.op === 'end') { end(S); return true; }
+  }
+};
+
+return lane; })(), cafe: (function () {
+// Café Spies: one-word clues for secret words. 2 or 3 play together, 4 to 8 in two teams. No clock: a game waits for days until somebody comes back.
+// The secret words stay here. view() decides what each phone gets to see.
+const WORDS = `Acorn Album Anchor Angel Ankle Apple Apron Arrow Attic Autumn Badge Baker Balloon Bandage Banjo Bark Barn Barrel Basket Bath Battery Beach Bean Beard Bell Bench Berry Bicycle Blanket Blizzard Block Blossom Board Boot Bottle Bowl Branch Brass Bread Brick Bridge Broom Brush Bubble Bucket Bulb Button Cabin Cable Camel Camera Candle Cane Canoe Captain Carpet Carrot Cartoon Castle Ceiling Cellar Chain Chalk Cherry Chest Chicken Chimney Choir Church Circle Circus Clay Cliff Clock Cloud Clown Coach Coast Coat Coconut Comb Comet Compass Concert Cookie Copper Corn Costume Cottage Cotton Couch Cousin Cradle Crane Crayon Cream Cricket Crown Crumb Crystal Curtain Cushion Dance Dawn Desert Desk Diamond Diary Dice Dinner Dish Doctor Donkey Door Dragon Drawer Dream Drill Drum Duck Dust Eagle Earring Easel Echo Elbow Elevator Engine Envelope Eraser Factory Fairy Farmer Feather Fence Ferry Fiddle Finger Fire Flag Flame Flood Floor Flour Flute Foam Forest Fork Fossil Fountain Frame Freckle Freezer Frost Garage Garden Garlic Gate Ghost Giant Ginger Glacier Glass Glove Glue Goat Gold Grape Grass Guitar Hail Hammer Hammock Harbor Harvest Hawk Hedge Helmet Hero Hill Hive Honey Hook Horn Horse Hotel House Iceberg Icicle Igloo Island Ivory Jacket Jar Jelly Jewel Judge Juice Jungle Kettle Key Kick King Kiss Kitchen Kite Kitten Knee Knight Knot Ladder Lake Lamp Lantern Laundry Leaf Leather Lemon Letter Library Lion Lizard Locker Log Lobster Lunch Magnet Mailbox Map Marble Market Mask Mattress Meadow Medal Melon Mermaid Microbe Mirror Mitten Money Monkey Moon Moss Motor Mountain Mouse Mud Muffin Museum Nail Napkin Necklace Needle Nest Net Newspaper Night Noodle Nurse Oak Oar Ocean Olive Onion Orange Orchard Oven Paddle Page Paint Pajamas Palm Pancake Paper Parade Parrot Pastry Path Peach Peanut Pearl Pebble Pencil Pepper Perfume Photo Piano Pickle Picnic Pie Pigeon Pillow Pilot Pine Pipe Pirate Pitcher Pizza Planet Plate Plug Pocket Poem Pond Popcorn Porch Postcard Potato Pottery Powder Present Prince Pumpkin Puppet Puzzle Quilt Rabbit Radio Rain Rainbow Raisin Razor Recipe Ribbon Rice Ring River Robot Rocket Roof Root Rope Rose Rubber Ruler Saddle Sailor Salad Salt Sand Sandal Satin Saw Scarf School Scissors Scooter Seal Seed Shadow Shampoo Shark Shelf Shell Shoulder Shovel Shower Signal Silk Silver Sink Skate Skeleton Sled Sleeve Slipper Smoke Snail Sneeze Snow Soap Sock Soda Soup Spark Spider Spoon Spring Squirrel Stable Stadium Stamp Star Statue Steam Stick Sting Stone Storm Stove Straw Stream String Suitcase Sugar Sunset Swamp Swan Sweater Swing Sword Syrup Table Tail Tailor Tape Teacher Tear Teapot Tent Thread Throne Thunder Ticket Tiger Tire Toast Toe Tomato Tongue Tooth Torch Towel Tower Toy Tractor Trail Train Treasure Tree Triangle Trophy Trumpet Trunk Tulip Tunnel Turkey Turtle Twin Umbrella Uncle Uniform Valley Vase Vault Velvet Vest Village Violin Volcano Wagon Waiter Wallet Walnut Watch Water Wave Wax Wedding Whale Wheel Whistle Wig Willow Wind Window Wing Winter Wizard Wolf Wood Wool Worm Wreath Yarn Yogurt Zebra Zipper Zoo`.split(' ').filter(w => w.length < 9);
+const HOME = 'Vienna Waltz Mozart Strudel Tram Opera Danube Palace Indiana Hartford Golf Joker Grandma Sausage Emperor Coffee Schnapps Cake'.split(' '); // two of these in every game
+const LIST = [WORDS, HOME];
+const DAY = 864e5, mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const TURNS = { easy: 11, mid: 9, hard: 8 };
+const bare = s => s.normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase();
+// what's wrong with a clue, or ''
+function wrong(D, w) {
+  if (Names.rude(w)) return 'Please pick another word';
+  if (/\s/.test(w)) return 'Just one word, please'; if (!/^[\p{L}'’-]{2,20}$/u.test(w) || bare(w).length < 2) return 'Letters only, please'; const c = bare(w);
+  for (let i = 0; i < 25; i++) if (!D.R[i]) { const b = bare(D.W[i]); if (b === c || (c.length > 2 && b.includes(c)) || c.includes(b)) return '“' + D.W[i] + '” is on the table, so that clue isn’t allowed'; } return '';
+}
+function sides(S) { const P = S.P.filter(p => p.on || S.phase !== 'lobby'), n = t => P.filter(p => p.t === t).length; for (const p of P) if (p.t !== 0 && p.t !== 1) p.t = n(0) <= n(1) ? 0 : 1; }
+const inn = S => S.P.filter(p => p.in), who = (S, k) => S.P.find(p => p.k === k);
+const team = (S, t) => inn(S).filter(p => p.t === t);
+const giver = S => S.D.mode === 'co' ? S.D.giver : S.D.G[S.D.team];
+const guessers = S => S.D.mode === 'co' ? inn(S).filter(p => p.k !== S.D.giver) : team(S, S.D.team).filter(p => p.k !== S.D.G[S.D.team]);
+const up = S => S.phase !== 'play' ? [] : S.D.stage === 'clue' ? [giver(S)] : guessers(S).map(p => p.k); // who everybody is waiting for
+const touch = S => { S.due = Date.now() + 3 * DAY; S.D.turn = S.D.stage === 'clue' ? giver(S) : ''; };
+const over = (S, res) => { S.D.res = res; S.D.pick = {}; S.D.turn = ''; S.phase = 'done'; S.win = ''; S.due = Date.now() + 6e5; };
+const open = (S, k) => S.D.K[k].some((x, i) => x === 'c' && !S.D.R[i]); // still has words to give clues for
+const found = (D, t) => Object.values(D.R).filter(r => t === undefined ? r.t === 'c' : r.t === t).length;
+function next(S, free) { // the clue is over
+  const D = S.D; D.pick = {}; D.clue = null; D.stage = 'clue'; D.n++;
+  if (D.mode === 'vs') { D.team = 1 - D.team; return touch(S); }
+  if (!free && --D.left <= 0) return over(S, { ok: false, why: 'turns' }); const P = inn(S), i = P.findIndex(p => p.k === D.giver); for (let j = 1; j <= P.length; j++) { const p = P[(i + j) % P.length]; if (open(S, p.k)) { D.giver = p.k; break; } } touch(S);
+}
+const cafe = {
+  stay: true, min: 2,
+  start(S, o) {
+    const P = S.P, vs = P.length > 3; if (P.length < 2) return false; if (vs) { sides(S); if ([0, 1].some(t => P.filter(p => p.t === t).length < 2)) return false; } for (const p of P) { p.in = true; p.w = 0; }
+    const used = new Set(S.used || []), fresh = L => { const f = mix(L.filter(w => !used.has(w))); return f.length > 24 || L === HOME && f.length > 1 ? f : mix(L); }, W = mix([...fresh(HOME).slice(0, 2), ...fresh(WORDS).slice(0, 23)]); S.used = [...(S.used || []), ...W].slice(-250); const I = mix([...Array(25).keys()]);
+    const D = S.D = { mode: vs ? 'vs' : 'co', W, K: {}, R: {}, no: {}, stage: 'clue', clue: null, hits: 0, pick: {}, log: [], n: 1, res: null };
+    if (vs) {
+      S.gave = S.gave || {}; D.team = Math.random() * 2 | 0; D.G = [0, 1].map(t => { const T = P.filter(p => p.t === t), v = T.filter(p => p.gv), q = mix(v.length ? v : T).sort((a, b) => (S.gave[a.k] || 0) - (S.gave[b.k] || 0))[0]; S.gave[q.k] = Date.now(); return q.k; });
+      const k = Array(25).fill('n'); I.slice(0, 9).forEach(i => k[i] = D.team); I.slice(9, 17).forEach(i => k[i] = 1 - D.team); k[I[17]] = 'x'; D.K.all = k; D.tot = [0, 1].map(t => t === D.team ? 9 : 8);
+    } else {
+      D.lv = Object.hasOwn(TURNS, o) ? o : 'mid'; D.left = TURNS[D.lv]; const K = P.map(() => Array(25).fill('n')); // 15 words to find; some are known to two players
+      if (P.length === 2) I.slice(0, 15).forEach((i, n) => { if (n < 9) K[0][i] = 'c'; if (n > 5) K[1][i] = 'c'; }); else I.slice(0, 15).forEach((i, n) => { if (n < 6) { K[n % 3][i] = 'c'; K[(n + 1) % 3][i] = 'c'; } else K[n % 3][i] = 'c'; });
+      P.forEach((p, j) => { mix([...Array(25).keys()].filter(i => K[j][i] === 'n')).slice(0, P.length === 2 ? 3 : 2).forEach(i => K[j][i] = 'x'); D.K[p.k] = K[j]; }); D.giver = P[Math.random() * P.length | 0].k;
+    }
+    S.phase = 'play'; touch(S);
+  },
+  // what player k may see: their own list of secret words, or both teams' if they give the clues. After the game, everything
+  view(S, k) { if (S.phase === 'lobby') { sides(S); return S; } const D = S.D, { used, gave, ...T } = S; if (S.phase === 'done') return T; const K = D.mode === 'co' ? D.K[k] : D.G.includes(k) && who(S, k).in ? D.K.all : null; return { ...T, D: { ...D, K: K ? { [D.mode === 'co' ? k : 'all']: K } : {} } }; },
+  up,
+  msg(S, p, m, api) {
+    const D = S.D;
+    if (S.phase === 'lobby') { sides(S); if (m.op === 'team') { const q = who(S, m.k); if (q) { q.t = 1 - q.t; q.gv = false; } return true; } if (m.op === 'gv') { const on = !p.gv; for (const q of S.P) if (q.t === p.t) q.gv = false; p.gv = on; return true; } return; }
+    if (S.phase !== 'play' || !p.in) return; const g = giver(S), mine = guessers(S).some(q => q.k === p.k);
+    if (m.op === 'clue') {
+      if (D.stage !== 'clue' || p.k !== g || m.n !== D.n || !Number.isInteger(m.c) || m.c < 1 || m.c > 9) return; const w = String(m.w || '').trim(), bad = wrong(D, w); if (bad) return api.say({ op: 'bad', t: bad });
+      D.clue = { w: w.toUpperCase(), c: m.c, k: p.k }; D.stage = 'guess'; D.hits = 0; D.n++; D.log.push({ ...D.clue, t: D.team, H: [] }); touch(S); return true;
+    }
+    if (m.op === 'pick') { if (D.stage !== 'guess' || !mine || !Number.isInteger(m.i) || m.i < 0 || m.i > 24 || D.R[m.i]) return; if (D.pick[p.k] === m.i) delete D.pick[p.k]; else D.pick[p.k] = m.i; return true; }
+    if (m.op === 'stop') { if (D.stage !== 'guess' || !mine || m.n !== D.n || !D.log.at(-1).H.length) return; next(S); return true; }
+    // somebody everybody waits for isn't here: a teammate takes over the clues, or the turn passes
+    if (m.op === 'take') { if (D.mode !== 'vs' || D.stage !== 'clue' || p.t !== D.team || p.k === g || who(S, g).on || guessers(S).length < 2) return; D.G[D.team] = p.k; touch(S); return true; }
+    if (m.op === 'skip') { if (m.n !== D.n || up(S).some(k => who(S, k).on)) return; next(S, true); return true; }
+    if (m.op !== 'flip' || D.stage !== 'guess' || !mine || m.n !== D.n || !Number.isInteger(m.i) || m.i < 0 || m.i > 24 || D.R[m.i] || (D.no[m.i] || []).includes(g)) return;
+    const i = m.i, t = (D.mode === 'co' ? D.K[g] : D.K.all)[i], ok = D.mode === 'co' ? t === 'c' : t === D.team; D.pick = {}; D.n++; D.last = { i, k: p.k, r: t === 'x' ? 'x' : ok ? 'ok' : t === 'n' ? 'n' : 'them', n: D.n }; D.log.at(-1).H.push([i, D.last.r]);
+    if (D.mode === 'co') {
+      if (t === 'n') { (D.no[i] ||= []).push(g); next(S); return true; } D.R[i] = { t, k: p.k }; if (t === 'x') { over(S, { ok: false, why: 'x' }); return true; }
+      p.w++; D.hits++; if (found(D) === 15) over(S, { ok: true }); else if (!open(S, g)) next(S); else touch(S); return true;
+    }
+    D.R[i] = { t, k: p.k }; if (t === 'x') { over(S, { team: 1 - D.team, why: 'x' }); return true; } if (ok) { p.w++; D.hits++; }
+    for (const s of [0, 1]) if (found(D, s) === D.tot[s]) { over(S, { team: s }); return true; }
+    if (!ok || D.hits > D.clue.c) next(S); else touch(S); return true;
+  }
+};
+
+return cafe; })(), moth: (function () {
+// Moth Ahoy: one of the team steers a little boat across a dark pond, everybody else shines a lamp. The boat has no engine and no sail:
+// a moth on a string tows it, and moths fly to the light. So the lamps show the rocks and pull the boat towards them, at the same time.
+// One team, 15 ponds, three boats. Nobody can do it alone: without a lamp the boat never moves, and without somebody at the helm it only goes straight on, onto the first rock.
+// The phone of whoever steers sails the boat (SIM in party/moth.js) and tells the table where it is; the lamps go from phone to phone. The table keeps the clock,
+// deals out the helm and the lamps, and checks what it's told. Every phone knows the whole pond and draws only what is lit: there's nobody to cheat but your own team
+const human = p => !p.bot, here = S => S.P.filter(p => p.on && human(p)), who = (S, k) => S.P.find(p => p.k === k), NEXT = 45e3, MIN = 6e4;
+// the pond is 360 x 600 on every phone. BR: the boat, V: its best speed, M: how far a moth can see a light, X0 to X1 and Y0 to Y1: where the boat can be
+const PO = { W: 360, H: 600, BR: 11, V: 50, M: 120, X0: 34, X1: 326, Y0: 36, Y1: 566, GOT: 23, DOCK: 27, LOG: 24, LR: 8, DUCK: 15 }, TOP = 15, SHOW = 3200;
+const spot = n => n < 2 ? 58 : n < 3 ? 52 : n < 4 ? 48 : 44; // how big a lamp's light is, with n lamps
+// with 2 or 3 lamps each one reaches only its own stretch of the pond, so the boat goes from lamp to lamp. In the middle of a stretch the moth can't see any other lamp's light
+const reach = (i, n) => n < 2 ? [0, 600] : n < 3 ? [[250, 600], [0, 350]][i] : [[375, 600], [165, 435], [0, 225]][i % 3];
+const logX = (g, t) => g[0] + g[2] * Math.sin(2 * Math.PI * t / g[3] + g[4]); // a drifting log: [x, y, how far it drifts, seconds there and back, where it begins], t: seconds since the start
+
+// ---- the ponds. lv: 1 to 15. From 6 on logs drift about, from 11 on ducks sleep in the reeds: light wakes them, and then they swim after it
+const ANTS = [1, 1, 2, 2, 3, 2, 2, 3, 3, 4, 2, 3, 3, 4, 4], LOGS = [0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 0, 1, 1, 1, 2], DUCKS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 2];
+const plan = lv => { const tier = (lv - 1) / 5 | 0; return { tier, ants: ANTS[lv - 1], logs: LOGS[lv - 1], ducks: DUCKS[lv - 1], rocks: 6 + Math.round(lv * .55) + (tier < 1 ? 1 : 0) - LOGS[lv - 1] }; };
+const mix = (a, R) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const dist = (a, b, c, d) => Math.hypot(a - c, b - d), G = 8, GW = 45, GH = 75, cell = (x, y) => Math.min(GH - 1, y / G | 0) * GW + Math.min(GW - 1, x / G | 0), mid = c => [c % GW * G + G / 2, (c / GW | 0) * G + G / 2];
+function open(p, room = 5, ducks = 0) { // the squares of a grid where the boat has room; 0: none, 3: where logs drift, so better not stay there. ducks: how far to keep away from them
+  const F = new Uint8Array(GW * GH); for (let c = 0; c < F.length; c++) { const [x, y] = mid(c); F[c] = x >= PO.X0 && x <= PO.X1 && y >= PO.Y0 && y <= PO.Y1 && p.R.every(r => dist(x, y, r[0], r[1]) >= r[2] + PO.BR + room) && (!ducks || p.Q.every(q => dist(x, y, q[0], q[1]) >= ducks)) ? p.G.some(g => Math.abs(g[1] - y) < 23) ? 3 : 1 : 0; } return F;
+}
+function far(F, x, y) { // how far it is to every open square from here (99999: no way), and where from
+  const D = new Float64Array(F.length).fill(99999), from = new Int32Array(F.length).fill(-1), s = cell(x, y); D[s] = 0; let Q = [s], on = new Uint8Array(F.length);
+  while (Q.length) { const N = []; for (const c of Q) { on[c] = 0; const cx = c % GW, cy = c / GW | 0; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const u = cx + dx, v = cy + dy, e = v * GW + u; if (!dx && !dy || u < 0 || v < 0 || u >= GW || v >= GH || !F[e] || dx && dy && (!F[cy * GW + u] || !F[v * GW + cx])) continue; const d = D[c] + G * F[e] * (dx && dy ? 1.4142 : 1); if (d < D[e] - .01) { D[e] = d; from[e] = c; if (!on[e]) { on[e] = 1; N.push(e); } } } } Q = N; } return { D, from };
+}
+const orders = n => n < 2 ? [[0]] : orders(n - 1).flatMap(o => [...Array(n).keys()].map(i => [...o.slice(0, i), n - 1, ...o.slice(i)]));
+function route(p, F) { // the shortest way that picks everybody up: {len, way: [[x, y]…]}, or null
+  const K = [[p.s[0], PO.Y1 - 2], ...p.A, [p.d, PO.Y0 + 6]], n = p.A.length, all = K.map(k => far(F, ...k)), L = (i, j) => all[i].D[cell(...K[j])]; let best = null, len = 99999;
+  for (const o of orders(n)) { let l = L(0, o[0] + 1); for (let i = 1; i < n; i++) l += L(o[i - 1] + 1, o[i] + 1); l += L(o[n - 1] + 1, n + 1); if (l < len) { len = l; best = [0, ...o.map(i => i + 1), n + 1]; } }
+  if (!best) return null; const way = [K[0]]; for (let i = 1; i < best.length; i++) { const { from } = all[best[i]]; let c = cell(...K[best[i - 1]]); while (from[c] >= 0) { c = from[c]; way.push(mid(c)); } way.push(K[best[i]]); } return { len, way, order: best.slice(1, -1).map(i => i - 1) };
+}
+function pond(lv, R = Math.random) { // {s: [where the boat starts], d: the dock, R: rocks [x, y, r], A: lost ants, G: logs, Q: ducks, len}
+  const P = plan(lv), rnd = (a, b) => a + R() * (b - a), int = Math.round;
+  for (let go = 0; go < 400; go++) {
+    const p = { s: [int(rnd(90, 270))], d: 0, R: [], A: [], G: [], Q: [], len: 0 }; do p.d = int(rnd(70, 290)); while (Math.abs(p.d - p.s[0]) < 50); let ok = true;
+    const slots = mix([150, 235, 320, 395].slice(0, Math.max(P.logs, 3)), R); for (let i = 0; i < P.logs; i++) { const a = rnd(58, 84); p.G.push([int(rnd(150, 210)), slots[i] + int(rnd(-8, 8)), int(a), +rnd(14, 18).toFixed(1), +rnd(0, 6.2).toFixed(2)]); }
+    const offLogs = (y, m) => p.G.every(g => Math.abs(g[1] - y) >= m);
+    p.R.push([int(p.s[0] + rnd(-9, 9)), int(rnd(448, 474)), int(rnd(19, 24))]); if (!offLogs(p.R[0][1], p.R[0][2] + 30)) continue; // right in front of the bow: straight on is never the way
+    for (let i = 0; i < 700 && p.R.length < P.rocks; i++) {
+      const r = int(rnd(13, 26)), x = int(rnd(24, 336)), y = int(rnd(92, 500)), l = x - r - 23, q = 337 - x - r; if (!offLogs(y, r + 32) || dist(x, y, p.s[0], PO.Y1) < r + 62 || dist(x, y, p.d, PO.Y0) < r + 62 || l > 3 && l < 38 || q > 3 && q < 38) continue;
+      const near = p.R.map(o => dist(x, y, o[0], o[1]) - r - o[2]); if (near.every(d => d >= 40) || p.R.length > 2 && near.filter(d => d < 40).length === 1 && near.some(d => d > -7 && d < 0) && R() < .5) p.R.push([x, y, r]);
+    }
+    if (p.R.length < P.rocks - 1) continue;
+    const rows = mix([...Array(P.ants).keys()], R); for (const k of rows) { let i = 0, h = 390 / P.ants; for (; i < 90; i++) { const x = int(rnd(44, 316)), y = int(rnd(96 + k * h, 96 + (k + 1) * h)); if (p.R.every(r => dist(x, y, r[0], r[1]) >= r[2] + 26) && offLogs(y, 40) && p.A.every(a => dist(x, y, ...a) >= 80) && dist(x, y, p.s[0], PO.Y1) >= 110 && dist(x, y, p.d, PO.Y0) >= 90 && (P.ants > 1 || Math.abs(x - (p.s[0] + p.d) / 2) > 60)) { p.A.push([x, y]); break; } } if (i > 89) { ok = false; break; } } if (!ok) continue;
+    const w = route(p, open(p)); if (!w || w.len > 1500) continue; p.len = int(w.len);
+    for (let i = 0; i < 500 && p.Q.length < P.ducks; i++) { const x = int(rnd(46, 314)), y = int(rnd(110, 440)), near = Math.min(...w.way.map(c => dist(x, y, ...c))); if (near < 74 || near > 125 || !p.R.every(r => dist(x, y, r[0], r[1]) >= r[2] + 24) || !offLogs(y, 46) || !p.A.every(a => dist(x, y, ...a) >= 78) || !p.Q.every(q => dist(x, y, ...q) >= 110)) continue; p.Q.push([x, y]); }
+    if (p.Q.length < P.ducks) continue; return p;
+  }
+  return null; // hasn't happened in the test: deal() then tries again
+}
+const night = (p, lv, lamps) => Math.round((30 + Math.max(0, 4 - lv) * 3 + p.len / PO.V * (3.4 - lv * .05) + p.A.length * 3 + p.G.length * 3 + p.Q.length * 4 + Math.min(lamps, 3) * 4) / 5) * 5; // seconds until the sun comes up
+
+// ---- a game. D.stage: ready (the rules, or what happened: everybody says when), sail, end (home, sunk or sunrise, for a moment). D.turn: who steers, D.K: who has which lamp
+const after = (S, k) => { const P = here(S); if (!P.length) return ''; const i = S.P.findIndex(p => p.k === k); for (let n = 1; n <= S.P.length; n++) { const p = S.P[(i + n) % S.P.length]; if (P.includes(p)) return p.k; } return P[0].k; };
+const wait = S => { const D = S.D; D.stage = 'ready'; D.ok = {}; D.turn = after(S, D.turn || S.P.at(-1).k); S.due = Date.now() + NEXT; if (here(S).length < 2) hold(S); };
+const hold = S => { S.D.hold = true; S.due = Date.now() + 10 * MIN; }; // fewer than two people: everything waits for ten minutes
+function lamps(S) { // everybody but whoever steers gets a lamp, bottom to top, the next in line first
+  const D = S.D, P = here(S).slice(0, 8), i = P.findIndex(p => p.k === D.turn), K = [...P.slice(i + 1), ...P.slice(0, i)].map(p => p.k); for (const p of P) p.in = true; if (K.join() !== (D.K || []).join()) { D.K = K; D.L = {}; }
+}
+function deal(S) { // a new pond, or the same again with a little more time
+  const D = S.D, now = Date.now(); if (!(who(S, D.turn) || {}).on) D.turn = after(S, D.turn); D.K = null; lamps(S); if (D.why === 'home' || !D.p) { do D.p = pond(D.lv); while (!D.p); D.more = 0; } else D.more += 10;
+  D.n++; D.stage = 'sail'; D.hold = false; D.ok = {}; D.why = ''; D.hp = 3; D.got = D.p.A.map(() => 0); D.L = {}; D.B = [D.p.s[0], PO.Y1 - 8, -Math.PI / 2, 0]; D.Q = D.p.Q.map(q => [...q, 0]); D.pull = 0; D.slip = 0; D.bump = 0;
+  D.secs = night(D.p, D.lv, D.K.length) + D.more; D.t0 = now + SHOW; D.end = D.t0 + D.secs * 1000; D.at = now; S.due = D.end;
+}
+function done(S, why) { const D = S.D; D.stage = 'end'; D.how = why; D.t1 = Date.now(); D.spare = Math.max(0, Math.round((D.end - D.t1) / 1000)); D.L = {}; if (why !== 'home') D.boats--; S.due = D.t1 + 2800; }
+function over(S, won) { const D = S.D; D.res = { won, ponds: won ? TOP : D.lv - 1 }; D.stage = 'over'; D.hold = false; S.phase = 'done'; S.win = ''; S.due = Date.now() + 10 * MIN; }
+const go = S => { const P = here(S); if (S.D.stage === 'ready' && P.length > 1 && P.every(p => S.D.ok[p.k])) deal(S); }, num = (x, a, b) => Number.isFinite(x) && x >= a && x <= b, one = x => Math.round(x * 10) / 10;
+const begin = (S, lv, n) => { for (const p of S.P) p.in = p.on; S.phase = 'play'; S.D = { lv, from: lv, boats: 3, n, why: 'new', turn: '' }; wait(S); };
+const moth = {
+  start(S, o) { if (here(S).length < 2) return false; begin(S, [1, 6, 11].includes(+o) ? +o : 1, 0); },
+  msg(S, p, m, api) {
+    const D = S.D, now = Date.now(); if (S.phase === 'done' && m.op === 'more') { if (!D.res || D.res.won || here(S).length < 2) return; begin(S, D.lv, D.n); return true; } // the same level, with three new boats
+    if (S.phase !== 'play' || m.n !== D.n) return;
+    if (D.stage === 'ready') { if (m.op === 'ok' && !D.ok[p.k]) { D.ok[p.k] = 1; go(S); return true; } if (m.op === 'pass' && p.k === D.turn && here(S).length > 1) { D.turn = after(S, p.k); return true; } return; } // rather not steer: the next in line does
+    if (D.stage !== 'sail' || D.hold || now < D.t0 - 300 || now > D.end + 300) return; const P = D.p;
+    if (m.op === 'l') { // a lamp: where it shines, or off
+      const i = D.K.indexOf(p.k); if (i < 0 || !num(m.x, 0, PO.W) || !num(m.y, 0, PO.H)) return; const [a, b] = reach(i, D.K.length), L = [one(m.x), one(Math.max(a, Math.min(b, m.y))), m.on ? 1 : 0, now]; D.L[p.k] = L; if (L[2] && dist(L[0], L[1], D.B[0], D.B[1]) < PO.M + 45) D.pull = now;
+      return api.tell({ op: 'l', k: p.k, x: L[0], y: L[1], on: L[2] }, true);
+    }
+    if (p.k !== D.turn) return; const near = (x, y, r) => dist(D.B[0], D.B[1], x, y) <= r;
+    if (m.op === 'b') { // the boat: where, which way, how fast, where the finger points, the ducks
+      if (!num(m.x, 0, PO.W) || !num(m.y, 0, PO.H) || !num(m.h, -9, 9) || !num(m.v, 0, 99)) return; const step = dist(m.x, m.y, D.B[0], D.B[1]); if (now - D.pull < 2500) D.slip = 0; else D.slip += step; if (step > 34 + (now - D.at) * PO.V / 800 || D.slip > 60) return; // no faster than a moth, and never without a light
+      D.B = [one(m.x), one(m.y), Math.round(m.h * 100) / 100, one(m.v)]; if (Array.isArray(m.q) && m.q.length === P.Q.length && m.q.every(q => Array.isArray(q) && num(q[0], 0, PO.W) && num(q[1], 0, PO.H))) D.Q = m.q.map(q => [one(q[0]), one(q[1]), q[2] ? 1 : 0]);
+      D.at = now; api.tell({ op: 'b', t: num(m.t, now - 3000, now + 1000) ? m.t : now, x: D.B[0], y: D.B[1], h: D.B[2], v: D.B[3], q: D.Q, a: Array.isArray(m.a) && num(m.a[0], -99, 460) && num(m.a[1], -99, 700) ? [one(m.a[0]), one(m.a[1])] : 0 }, true); if (now - (D.kept || 0) > 2000) { D.kept = now; api.save(); } return;
+    }
+    if (m.op === 'got') { if (!Number.isInteger(m.i) || !P.A[m.i] || D.got[m.i] || !near(...P.A[m.i], PO.GOT + 14)) return; D.got[m.i] = 1; return true; }
+    if (m.op === 'hit') { if (now - D.bump < 900) return; D.bump = now; if (--D.hp < 1) done(S, 'sunk'); return true; }
+    if (m.op === 'home') { if (D.got.includes(0) || !near(P.d, PO.Y0, PO.DOCK + 16)) return; done(S, 'home'); return true; }
+  },
+  due(S) {
+    const D = S.D; if (D.hold) return over(S, false); if (D.stage === 'sail') return done(S, 'dawn'); if (D.stage === 'ready') return here(S).length > 1 ? deal(S) : hold(S);
+    if (D.how === 'home') { if (D.lv >= TOP) return over(S, true); D.lv++; } else if (D.boats < 1) return over(S, false); D.why = D.how; wait(S);
+  },
+  enough(S) { // somebody's phone is gone. The helm goes to the next, and the lamps are dealt out again
+    const D = S.D; if (S.phase !== 'play' || D.hold) return; const P = here(S), helm = (who(S, D.turn) || {}).on;
+    if (P.length > 1) { if (!helm && D.stage !== 'end') D.turn = after(S, D.turn); if (D.stage === 'sail') lamps(S); return go(S); } if (D.stage === 'sail') D.left = D.end - Math.max(D.t0, Date.now()); if (D.stage !== 'end') hold(S);
+  },
+  back(S) { // and here they are again, or somebody new: there's a lamp for them
+    const D = S.D; if (S.phase !== 'play' || here(S).length < 2) return; if (!D.hold) { if (D.stage === 'sail') lamps(S); return; } D.hold = false; if (!(who(S, D.turn) || {}).on) D.turn = after(S, D.turn);
+    if (D.stage === 'sail') { lamps(S); D.t0 = Date.now() + SHOW; D.end = D.t0 + Math.max(8000, D.left); D.at = Date.now(); S.due = D.end; } else { S.due = Date.now() + NEXT; go(S); }
+  }
+};
+
+return moth; })() }; })();</script>
 <script>var PUZZLES = [{"id":"princess","t":"Anybody Want a Peanut?","by":"Anthony","url":"","own":0,"g":["ADDEDON###TORTES","NIAGARA#PERVERSE","TANGRAM#AVIATION","INCONCEIVABLE###","CEE##LIME###LAMP","###DIETS#GUILDER","#AMEN##AMISS#MEA","CLIFFSOFINSANITY","OAR#RILES##ANTS#","PREPARE#SPICE###","AMSO###AMAT##FAR","###PRINCESSBRIDE","STOLENON#SALINAS","PINAFORE#AGESAGO","FLORIN###TOWELED"],"a":["Tacked at the end","Rich layered cakes","Falls for honeymooners?","Stubbornly contrary","Seven-piece puzzle from China","Flying field?","Exclamation used non-literally by an astonished Vizzini","Middling grade","Margarita garnish","Genie's home","Cuts carbs, say","Country across the sea, sworn enemy of 66-Across","\"You said it!\"","Not quite right","___ culpa","Sheer obstacle that Fezzik climbs with three passengers","Rowboat need","Irritates","Picnic crashers","\"___ to die\" (end of Inigo Montoya's famous greeting)","Cumin or cardamom","\"I ___ hungry I could eat a horse\" (2 wds.)","Latin for \"she loves\"","A long way off","With \"The,\" 1987 fairy-tale film celebrated in this puzzle","Approached stealthily, old-style (2 wds.)","Steinbeck's California hometown","Gilbert and Sullivan's \"H.M.S. ___\"","Way back when (2 wds.)","Buttercup's homeland, ruled by Prince Humperdinck","Dried (off) after a shower"],"d":["Zany stunt","Actress Keaton","Waltz or tango","Waffle brand you might \"leggo\"","\"Shoot!\"","Delphi fortune-teller","\"Anything you want!\" (2 wds.)","Chicago paper, familiarly","Racetrack shape","Narrate again","Prefix with cycle or pod","That, in Spanish","Capitol Hill fig.","Cover with asphalt","Actress Longoria","Reassuring text after a storm (2 wds.)","Fess up to","Track competitions","Say grace, say","Excellent, in old hip-hop slang","Prefix with red or structure","Martini base","Letters before Enterprise","Newton or Asimov","Morning rouser","Bogs down","Question from someone back from a long trip (2 wds.)","Manilow hot spot, with \"the\"","Knight's title","Bullring cheer","Opposite of SSW","Tall, fast-growing tree","Volkswagen sedan","\"We're all set!\" (3 wds.)","Teen's skin woe","End-of-semester exam","Old saying","Add grass to again","New home loan, for short","Privy to (2 wds.)","Neither's partner","Squandered, as a lead","Get out of bed","Sunscreen letters","Up to, briefly","Yoko of music"]},{"id":"arentweapair","t":"Aren't We a Pair?","by":"Alex Boisvert","url":"https://crosswordnexus.com/blog/2024/10/08/puzzle-125-arent-we-a-pair-contest-crossword/","own":0,"g":["SCATS#AILS#STAB","PALEO#TTOP#HILO","FLOES#ORAL#EMTS","#COMPANYFOLLIES","###SALE#SSA#DRY","COW#DAMP#HSN###","OPIE#MEAN#EATME","PASSIONROADSHOW","SLEPT#TEST#HAVE","###NAB#DELI#WES","EMO#LEI#CANT###","GYPSYASSASSINS#","YEET#GLEN#IBEAM","PYRE#LEAD#SICKO","TEAM#ETSY#TAKEI"],"a":["Sings like Cab Calloway","Is under the weather","\"Et tu, Brute?\" preceder","Trendy diet where you eat like a caveman","Convertible relative","Largest city on the island of Hawaii","Big chunks of ice","Like some exams","Life-saving experts","Alternate title for \"The Office\"?","Chris of the Atlanta Braves","Govt. agency founded in 1935","Use a towel","Female moose","In need of using a towel","TV network owned by QVC","Role for lil' Ron Howard","Unkind","Words on a cake in Alice in Wonderland","Steamy PBS spin-off?","Caught forty winks","The GRE, e.g.","\"I ___ a dream\"","Catch in the act","Pickle purveyor, probably","Director Anderson","\"[S]ome bands, including My Chemical Romance and Panic! at the Disco, reject[ed] the ___ label because of the social stigma and controversy surrounding it\" -Wikipedia","Garland offered at Daniel K. Inouye International Airport","Is incapable of","People hell-bent on axing a Naomi Watts Netflix show?","Word said while throwing something (no, not \"Kobe\")","___garry ___ Ross","Structural element named for a letter","Wooden structure at a funeral","Pb","2007 film taking on the pharmaceutical industry","The Kraken, e.g.","Site on which you can buy a knitted dissected frog","George of the \"Oh my\" catchphrase"],"d":["Letters on sunscreen bottles","Class following algebra but preceding linear algebra","Potatoes, on Indian menus","Abounds","Scrubber in the kitchen","2007 film starring Keira Knightley","Bashful reply to a compliment","Bread units","Boots-in-a-puddle sound","Where the Sidewalk Ends poet Silverstein","Not exactly the daring type","Change up a bit","Mike of the '80s Islanders, who was not as domineering as his name suggests","Rental car agency owned by Enterprise","Cut with a high-powered ray of light","The fuzz","October birthstone","Sagacious","Performed some apple pie pre-processing","A Beautiful Mind protagonist John","\"Pardon the Interruption\" network","Coke","It's a spring thing","Shake a leg","Rams' mates","Gnocchi nation","Titan given a wicked curse by Zeus","Snoopy, for one","Emphatically claim","Country at the southern end of the Rafah crossing","\"Yeah, right!\"","Der Rosenkavalier, for one","Île Saint-Louis, for one","Shin bone","Nerd stuff, in acronym form","Sail the seven ___","Make out, in old-timey parlance","Omakase accompanier","Me, in Marseille"]},{"id":"speakup","t":"Speak Up!","by":"Alex Boisvert","url":"https://crosswordnexus.com/blog/2023/05/19/puzzle-94-speak-up/","own":1,"g":["BALM#IMPS#CRATE","OREO#NARC#AIDAN","SEED#TRIO#ROOST","CARELESSWHISPER","###REN#SLAB#TRY","GYMNAST##ROD###","ROI#HEARTMURMUR","OGLE##TOO##YORE","WALKTHETALK#LAD","###ERA##DIESELS","SAT#OHIO#GNC###","TWISTANDSHOUT##","EATIT#EDIT#LOIS","MILNE#PERU#PURE","STEED#TRIP#TREE"],"a":["Skin soother","Little rascals","Loot ___ (pay-to-win video game item)","\"Milk's favorite cookie\"","DEA agent","Man's name that reverses to a woman's name","It's planted to make a plant","Cream, notably","Make the nest of a situation?","Hit for George Michael","\"The Force Awakens\" baddie Kylo ___","Thick cut of meat","Make an effort","Simone Biles, for one","Stewart who said \"I've tried to have a regular haircut, but it just pops back up again, so this is the way it's going to be\"","Louis XVI, par exemple","Cardiac concern","Stare at impertinently","Word often said following \"also\", which bugs the heck out of me","Time long past","Back up one's boasts","Young'un","Stat for Max Fried","Efficient but polluting engines","Rested on a bench","State that was the birthplace of seven U.S. presidents, but they were all mediocre at best, so is this really something to brag about?","Chain that sells supplements","Hit for The Isley Brothers","Weird Al parody of a Michael Jackson hit","Cut down to size","\"Family Guy\" matriarch","Pooh creator","Nation whose official languages are Spanish, Quechua and Aymara","___ Heroine (Lorde's debut album)","Rocinante, for Don Quixote","Take a little stumble","Spot for stuck cats"],"d":["Pear variety","___ Mom Off Thinking About Princess Diana Again (The Onion headline)","To read, in Torreón","Up-to-date","Extremely strong, as emotions","Planet whose two moons are described by Jonathan Swift in Gulliver's Travels over a century before their official discovery","Overly proper sort","Bad-tempered expression","Reindeer cousin","El Amazonas y El Congo, por ejemplo","Take as one's own","\"Humane\" police weapon","Way in","Jacob's wife, in the Bible","Cause distress to","Mature","Calming discipline","Run-of-the-___","London museum","Like some chardonnays","Go bad","Leathery-skinned critter","Embedded undercover agent","River that flows through Kazakhstan and Russia","Cincinnati squad","Squeeze (out)","Paraded (out)","\"lolz!\"","Illuminate","Lottery-like casino game","Make, as a statue","Base parts of words","Expect eagerly","\"Speak Up!\", for this crossword","Totally incapable","Even more bizarre","Wave you can't catch","Disembodied voice in an iPhone","___ de force","Serious fury","Get a glimpse of"]},{"id":"gardenparty","t":"Garden Party","by":"Alex Boisvert","url":"https://crosswordnexus.com/blog/2022/07/29/puzzle-50-garden-party/","own":1,"g":["WASTE#ETNA#THUS","AFTER#NEON#BENT","ZAILAAVANTGARDE","ERR#SCI#OFA#BOW","###DEREK#AMP###","PLEASEDISREGARD","LILT###NOM#ACAI","UVEA#DEEDS#TURN","MENS#JET###OREE","PRAETORIANGUARD","###TOK#CLEAR###","DMS#WOW#ING#ROB","JONASVINGEGAARD","EVER#IMIN#ERICA","DESK#CPAS#DELAY"],"a":["Make subpar use of","Suburb of Pittsburgh named for a volcano","___ Spoke Zarathustra","Ensuing","It's a gas!","Tendency","2021 Scripps Spelling Bee winner","To ___ is human","Poli ___","\"Son ___ gun!\"","Stern's opposite","Baseball Hall-of-Famer Jeter","Bit of equipment for a roadie","\"Oops, I didn't mean to send that last email\"","Light vocal cadence","___ de plume","Berry with borderline magical powers, supposedly","Eye part whose name comes from the Latin for \"grape\"","Proofs of ownership","Hook a right, say","TJ Maxx section","Purchase for the super-wealthy","Willie who broke the NHL's color barrier","Ancient Roman bad-asses","Tik ___ (Ke$ha hit)","Cloudless, as a sky","Fun/scary thing to slide into","\"That thing I'm looking at is amazing\"","Gerund suffix","\"Brat Pack\" actor Lowe","2022 Tour de France winner","Penultimate word in many a fairy tale","\"You can count on me!\"","___ Kane (Susan Lucci's All My Children character)","\"Why is a raven like a writing ___?\" (Alice's Adventures in Wonderland riddle with no answer — put your best answer in the comments!)","April hotshots: Abbr.","Brief stoppage"],"d":["App formerly known as FreeMap Israel","Off in the distance","Move around a bit","___ Aviv","Rubs out","Looked up to, but slightly creepier","Chai, literally","Pitching feat accomplished seven times by Nolan Ryan, colloquially","Colony keepers","[Clue forthcoming]","Good name for a gardener","Ctrl-Z","Get real mad all by yourself","Unit of measurement about the size of a football field","Component of a tennis match","Treasure trove for a stats nerd","___ energy","Sports authority with emerging rival LIV","Like lips with implants","\"New ___ Can Really Handle Its Scotch\" (The Onion headline)","Supreme Court Justice Kagan","Grass carpet, basically","Lexus : Toyota :: ___ : Honda","More scarce","Had a fancy supper","Serbian tennis great Novak","Guinevere (/ˈɡwɪnɪvɪər/ GWIN-iv-___; Welsh: Gwenhwyfar; Breton: Gwenivar, Cornish: Gwynnever)","Pulls to safety, or maybe to an impound lot","Matches up","Hawaiian goose with a repetitive name","Reacted to eating onions, if you're me","Played some tunes for, as a bar mitzvah","Bring your little horsey from a white spot to a black spot not too far away","The greatest video game console of all time, don't @ me","What crypto ads imply that you are if you don't invest in crypto","Staircase part","Animal known in German as \"Mörderwal\" (literally, \"murder whale\")","Annual celebration, for short","___ of bulrushes (craft that carried baby Moses)","Vardalos of My Big Fat Greek Wedding","Earth Girls ___ Easy"]},{"id":"twobytwo","t":"Two by Two","by":"Alex Boisvert","url":"https://crosswordnexus.com/blog/2022/05/13/puzzle-42-two-by-two-plus-special-announcement/","own":1,"g":["SPIN#DEALS#SHAG","ARLO#RACES#POLL","COLTPYTHON#ELLA","###EERIE##FEEDS","INKBLOT#BIRDDOG","MYFOOT#HALO#UNO","PECOS#SETS#SPEW","###KITTYHAWK###","CELS#YAYS#RIOTS","ALI#ARIA#SIPTEA","BUGBEAR#ENTICED","ASHER##SPAHN###","RITA#CRICKETBAT","EVEN#FAROE#RAWR","TENS#OMITS#ONLY"],"a":["Washing machine cycle","Groupon.com offerings","Carpet type","Woody and Marjorie's son","Churchill Downs events","Gallup specialty","Classic handgun sometimes called the \"Rolls Royce of revolvers\"","1969 jazz album","Freaky-deaky","Provides sustenance for","Rorschach pattern","Follow persistently","\"Yeah, right!\"","Angelic ring","Mattel card game that's a great way to lose your friends","Legendary cowboy ___ Bill","Tennis frames","Barf","North Carolina town in 1903 news","Animation units","Pep rally cheers","Raises some serious ruckus","Actor Mahershala of Green Book","Opera solo","Spread some gossip","Source of irritation","Was alluring","Actor Angel of Shazam!","Legendary Braves pitcher Warren","Actress Hayworth of Gilda","Sports equipment usually made of willow wood","Divisible by two","___ Islands (North Atlantic archipelago)","[I am a scary lil furball]","Hamiltons, in the line \"You can call us Aaron Burr from the way we're dropping Hamiltons\"","Leaves out","___ Murders in the Bulding (TV show starring Steve Martin, Martin Short, and S̶h̶o̶r̶t̶ ̶S̶t̶e̶v̶e̶ Selena Gomez)"],"d":["Biological pouch","Con's opposite","Ailing","Students' purchases","Timber fungus","\"Weird\" Al Yankovic parody","Feel pain","Name of thirteen Popes","Datum on a 1040-EZ","1994 Keanu Reeves film","Hid","\"Finished!\"","Largest Scottish city","First woman to be Speaker of the House","To and ___","Mischievous pixie","Bill ___, the Science Guy","Restaurant that features the \"Double Down\"","Tubs","Ingrid's \"Casablanca\" role","Ubiquitous 2003 hit","Part of a flight","Netflix feature whose creator deserves a Nobel Prize or something","Banks who founded the \"Fierce\" awards","Squirm like crazy","Musical based on the play \"I Am a Camera\"","Hard to grasp","Make less heavy","Not prescription, briefly","Concrete box that begins a disc golf hole","Blue","___ Lingus","___ on a Plane (possibly Kenan Thompson's best movie, which, hmm)","Black-eyed peas and chickpeas, for two","Site of \"Spaceship Earth\"","\"Hey ___, I don't suppose you can help me write crossword clues\"","Money expert, in a startup (Abbr.)","L.A. athlete","Disallow completely","Poking tool","Rugby analogue of a touchdown"]},{"id":"imalright","t":"I'm Alright","by":"Alex Boisvert","url":"https://crosswordnexus.com/blog/2022/02/25/puzzle-31-im-alright/","own":1,"g":["WORTH#ALPO#IDLE","ADIEU#BOAR#NEAP","FINEDINING#KCUP","TED#SPEND#OPEDS","###ROAR#AARON##","ABOUND#MCBATTLE","NIKE##DOUBT#WAR","GNC#GOODBYE#ORR","EGO#LINES##ERGO","REMNANTS#SHAKER","##PARKS#SEAT###","ACUTE#TAKEN#SPA","MOTH#MAKINGITUP","IDEA#PROP#ADORE","DARN#HENS#ROPES"],"a":["Value","Brand stocked at Petco","Not really doing much","\"Farewell\", pretentiously","Wild pig that sounds like a real snoozefest","Tide type","Not exactly McDonald's fare","Coffee pod that reverses to a piece of hockey equipment","Lasso on TV","Drop some cash","\"Think\" pieces from David Brooks, e.g.","Katy Perry song with a music video featuring a tiger named \"Kitty Purry\"","Hammerin' Hank ___","Proliferate","Rap session?","Shoe company named for a Greek goddess","Be unsure of","Simple card game with an overly bellicose name","Store selling vitamin supplements","\"Later, gator!\"","NHL legend Bobby","\"Me me me\" quality","Things to memorize, for a stage actor","Hence","Leftover bits","Mover and ___","Pulls into a spot","An usher may show you to one","Not quite right?","Liam Neeson vehicle","Relaxation location","Animal whose name in French translates to \"night butterfly\"","Prevaricating","Inkling","Thing to hold, for a stage actor","Love the heck out of","\"Gosh dang it!\"","Females in coops","Hard-hit balls, in baseball lingo"],"d":["Float by, as an odor","Garfield's doggy pal","Tough outer layer","Concert souvenir purchase","River named for explorer Henry","Gettysburg hero Doubleday who didn't invent baseball, despite rumors to the contrary","Butcher shop option","Black-and-white cuties","www.unicef.___","Old-school desk accessory","Employment that \"respects the fundamental rights of the human person\", per the UN","Sing the praises of","Actor Omar of House","Portable Apple offering","Make like Cicero","Feel remorse for","Dear ___","Infuriate","Stay up all night watching that hot new Netflix show, say","\"Best Alternative Music Album\" winner at the 1998 Grammy Awards","Certain statistical averages","___ and in charge","Mistake","Admonishment to a child who's being a looky-loo","Give the evil eye","Pig's pronouncement","Wolf down","Figure skater Chen","Observed","Airplane storage location","Passes over","Right in the thick of","Closing passage, in music","Senegalese-American singer of \"Lonely\"","Word on a red octagon","Like the driven snow, in idiom","Tailless simians","Dashboard reading","Altar words"]},{"id":"thebigstore","t":"The Big Store","by":"Alex Boisvert","url":"https://crosswordnexus.com/blog/2023/02/24/puzzle-82-the-big-store/","own":0,"g":["TECHS#USAIN#SAW","DROOP#RUNNY#TBA","SEXPOIKEATS#RON","###ETRE##RESIDE","PEZ#TOLEDO#OKED","EPIPEN#WASHME##","PIPES#FAM#YEAST","ECLAT#USE#PAINE","##INSIST#FENDER","ROKU#SEEFIT#ESP","EXETER##AFRO###","CIA#BATIKEATERY","ADO#BEENE#IRATE","PEC#SLATS#NOTES"],"a":["\"Geek Squad\" geeks","Bolt from Jamaica","Caught sight of","Sag","Like the worst omelettes or the best fried eggs","[Details coming soon]","Hawaii-based, poetry-focused sequel to \"Eat Pray Love\"?","Hextall who was the first NHL goaltender to score a goal","Je suis, tu es, il est, nous sommes, vous êtes, ils sont","Hang one's hat, figuratively speaking","I am certain I've mentioned once or twice how disgusting this candy is but I'm going to keep doing it #candyawareness","Ohio city with a world-class art museum","Gave the green light","Emergency allergy treatment","Scrawl on a filthy car","Singing voice, slangily","\"Nah, ___\"","Pizza dough ingredient","Flash of brilliance","\"Woman Has No Idea She Is the Reason Couple Can't ___ Her Name For Their Baby\" (Reductress headline)","Thomas who wrote \"Common Sense\"","Really make an effort to have yourself heard","Car part known in Britain as a \"wing\"","Streaming company whose name is Japanese for \"six\"","Deem appropriate","Facility with Zener cards","English city with a notable cathedral","Hairstyle for Foxxy Cleopatra, in Goldmember","Group behind the MKUltra program","Restaurant decorated with Indonesian cloth?","Much ___ About Nothing","Geoffrey ___ Lifetime Achievement Award (fashion prize)","Ticked off","Muscle worked out with a bench press, briefly","Base for a \"Malm\" or \"Hemnes\" bed","Best Album ___ (Grammy category that I had to triple-check was real)"],"d":["Football feats: Abbr.","Obsolete palindromic adverb","Bobby whose number 6 is retired by the Atlanta Braves","Princess Leia's only line in Rogue One","Quick checks","\"Did I do that?\" speaker of '90s TV","Take to court","Actress de Armas of ̶K̶n̶i̶v̶e̶s̶ ̶O̶u̶t̶ No Time to Die","Oft-skipped bits of Netflix shows","Market whose trading floor is located at 11 Wall Street","Helper for a pitcher with control issues?","Dwelling that may or may not be made of adobe","Faded down","Element on the periodic table between manganese and cobalt","\"That's a real jerk move\"","Portuguese footballer who shares a name with a cartoon skunk","___ Games (Fortnite company)","Emulate a speedy congresswoman?","Trash TV, e.g.?","Title akin to \"Sir\"","\"Aww, twenty dollars? I wanted a ___\" —a disappointed Homer Simpson","Twitch event that may have chat typing \"choo choo\"","Circuit breaker alternative","The best video game console of all time, fight me","University of Maryland athlete, for short","Only country in the world with mandatory military service for women","Instrument similar to a piccolo","Will Nediger's \"Indie Puzzle Highlights\", for one","Nitrous ___ (laughing gas)","Cheap imitations","Recedes","___ día para morir (la vigésima película de James Bond)","Sweet, sweet gossip","Pick-six, for one: Abbr.","Chow down","___ 66","\"I'm on board!\""]},{"id":"girldinner","t":"Girl Dinner","by":"Kelsey Dixon and Alex Boisvert","url":"https://crosswordnexus.com/blog/","own":1,"g":["#FIAT#OLGA#CBD","HENRI#NEAL#HOE","BREADBOARD#EWW","CAPPED#SNARE##","ULTA#ACHE#USER","###HIYA#TWEETY","ONGOD#MYTH#IRA","MAR#OHIO#OFTEN","ISAYSO#LIAR###","TAPE#MOOD#EPIC","##EASES#ORELSE","NBA#PICKLEBALL","OOP#ACAI#FINAL","DYE#NERD#SEEM#"],"a":["Awesome Italian cars : Maserati :: Much less awesome Italian cars : ___","Actress Kurylenko of Quantum of Solace","Wonder drug purported to cure everything from epilepsy to acne","Mathematician Poincaré known as \"the last universalist\"","Actor and Syracuse University alumnus McDonough","Weed-removing tool","Construction base for an electronic circuit","\"Yuck!\"","Set a maximum value","Center drum on a drum set","Place to buy your Kylie Cosmetics","More than smart","Person making an in-app Candy Crush purchase","\"Oh hey there!\"","Sylvester's foil","\"I swear!\"","Avril Lavigne being replaced by a doppelgänger named Melissa, for example","401(k) alternative","La ___ (label on a tub of counterfeit moisturizer)","State home to a river that was one so polluted it caught on fire","With some frequency","\"According to me!\"","\"Boy's a ___ Pt. 2\" (Pink Pantheress and Ice Spice hit)","\"Roll the ___!\" (\"I gotta see this!)","Vibe","Legendary","___ into (smoothly enters)","Words after an ultimatum","League for Manute Bol and Bol Bol (Abbr.)","\"\"\"Sport\"\"\" with paddles that retail for $1,025 at Hermès","[I shouldn't have said that!]","South American superfood","Season-deciding game","Red 40 or Blue 1 Lake","Person \"toiling away under the delusion that overt displays of precocity are tolerable,\" per a Rosa Lyster essay","Come off as"],"d":["Like FFVI's Gau, who grew up among the monsters of the Veldt","Like Inspector Clouseau","Chief Little Raven, for one","Phenomenon that may help determine if it's a good time to go fishing","Japanese surname meaning \"small field\"","Dog walker’s need","\"Man, I'm so hype right now. Anything's possible\" speaker","Alan who has been married since 1957","\"Scram! The cops are here!\"","Curtsy alternative","Do the ___, if you're due a new 'do à la Hüsker Dü","Howard or Hampton. e.g.","Annual celebration, and not a bottom-cleaning apparatus","Regret crossing the Parisian thoroughfare","Certain undershirt, for short","\"___ ou ne pas ___, telle est la question\"","Canadian Gosling","Words exchanged at the altar","\"One more look and I forget everything, ___  / Mamma mia, here I go again\" (ABBA lyrics)","Fail to mention","Government org. name-checked in an Ariana Grande song","Purple cartoon gorilla of '70s TV","Phrase before doing some cliff diving, maybe","Ball Arena, for the Avalanche","Cialis wall clock or Skyrizi tote bag, for example","\" ...and?\"","Personal hero","Slimey's owner, on Sesame Street","Something something graphs something math blah blah","Muhammad Ali's faith","One of many in an Excel sheet","Hand measurement for some athletes, or crossword constructors (Kelsey's is 9\")","Sports officials who neeeeeever have a bias","Certain recognition","\"So that happened ...\"","Likely \"Cocomelon\" watcher"]}];
 // Languages. The app is written in English; this swaps the text as it reaches the page, before it is drawn. So everyone at one table can use their own.
 // The translations are in lang/*.json, one line per text, the same keys in every file (tests/lang.test.js checks). What the keys can hold:
@@ -218,7 +609,7 @@ function ask(q, yes, fn) {
 function askStyle() { if (document.getElementById('askst')) return; var s = document.createElement('style'); s.id = 'askst'; s.textContent = '#ask{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(10,24,28,.5);animation:askb .18s;touch-action:none}#ask>div{width:100%;max-width:330px;background:#fff;color:#27343b;border-radius:26px;padding:22px 18px 16px;text-align:center;animation:asks .26s cubic-bezier(.2,1.3,.4,1)}#ask b{display:block;font:800 23px/1.2 Baloo,Nun,sans-serif}#ask p{margin:6px 4px 0;font:700 16.5px/1.35 Nun,system-ui,sans-serif;color:#5b6a71}#ask button{display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:17px;font:800 18.5px/1.2 Nun,system-ui,sans-serif;cursor:pointer;background:#f3ead7;color:#27343b}#ask .y{background:#d62e67;color:#fff;margin-top:18px}#ask .n{margin-top:9px}#ask button:active{transform:scale(.97)}@keyframes askb{from{opacity:0}}@keyframes asks{from{opacity:0;transform:scale(.88)}}@media(prefers-reduced-motion:reduce){#ask,#ask>div{animation:none}}'; document.head.appendChild(s); }
 // What all the shared games have in common: the connection to their table, the players, the waiting room and the result
 'use strict';
-var $ = function (i) { return document.getElementById(i); }, TR = parent !== window && parent.TRAM || {}, ME = TR.k, S = null, Games = {}, G = null, st = 'lobby';
+var $ = function (i) { return document.getElementById(i); }, TR = parent !== window && parent.TRAM || {}, ME = TR.k, S = null, Games = {}, G = null, st = 'lobby', LES = null, Learn = null; // LES: the tutorial that is open, Learn: how to open one (learn.js)
 var COLORS = ['#d3275f', '#1d63c4', '#1c8446', '#b85c00', '#7738bd', '#0a7f89', '#8b4f1f', '#4b5863', '#a81c1c', '#5b7a00'], PENC = ['#ee96b3', '#8fb6ea', '#8fcaa4', '#e5b27c', '#bd9ce3', '#84c6cb', '#cda98a', '#a9b3bb', '#e09090', '#b3c77a'];
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 var T = I18N.t; if (TR.lang) I18N.set(TR.lang);
@@ -250,7 +641,7 @@ function confetti() {
 var N = { room: TR.room || code4(), fresh: !TR.room || !!TR.make, off: Date.now() - performance.now(), rtt: 1e9, ws: null, wait: 500, tries: 0, end: 0, down: true, timer: 0 };
 function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
 function clock() { return performance.now() + N.off; }
-function send(o) { if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify(o)); return true; } return false; }
+function send(o) { if (LES && o.op !== 'time' && o.op !== 'hi') return LES.op(o); if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify(o)); return true; } return false; }
 function ping() { send({ op: 'time', c: performance.now() }); }
 function connect() {
   clearTimeout(N.timer); var A = null, ws; try { A = JSON.parse(localStorage.getItem('golf.acct.' + ME) || 'null'); } catch (e) {}
@@ -258,14 +649,14 @@ function connect() {
   try { ws = N.ws = new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' : '') + (TR.f ? '&f=1' : ''), ['hc', A.token]); } catch (e) { return again(); }
   ws.onopen = function () { send({ op: 'hi', n: TR.name, a: TR.a }); N.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(ping, d); }); };
   ws.onmessage = function (e) { var m; if (N.ws !== ws) return; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
-  ws.onclose = function (e) { if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { N.end = e.code; S = null; panel(); } else again(); };
+  ws.onclose = function (e) { if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { if (LES) LES.stop(true); N.end = e.code; S = null; panel(); } else again(); };
   function again() { N.tries++; N.down = true; N.back = true; panel(); N.timer = setTimeout(connect, N.wait + Math.random() * 300); N.wait = Math.min(8000, N.wait * 1.7); }
 }
 document.addEventListener('visibilitychange', function () { if (document.hidden && window.TINYAPP && N.ws) { var w = N.ws; N.ws = w.onclose = w.onmessage = null; N.down = true; try { w.close(); } catch (e) {} } if (document.hidden || N.end) return; if (!N.ws) { N.wait = 500; connect(); } else ping(); });
 addEventListener('online', function () { if (!N.ws && !N.end) { N.wait = 500; connect(); } }); setInterval(ping, 15000);
 function heard(m) {
   if (m.op === 'time') { var now = performance.now(), d = now - m.c; if (d < N.rtt + 5) { N.rtt = d; N.off = m.now + d / 2 - now; } return; }
-  if (m.op !== 's') { if (S && G) G.msg(m); return; }
+  if (LES) return LES.real(m); if (m.op !== 's') { if (S && G) G.msg(m); return; }
   var prev = S; if (N.rtt > 1e8) N.off = m.now - performance.now(); var back = N.down; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; S = m.S; if (window.TINY) S.P.forEach(function (p) { if (p.bot && PUBA[p.a] === 'tiny') p.name = 'Tiny'; if (p.bot && PUBA[p.a] === 'schemer') p.name = 'Schemer'; }); if (!G) { G = Games[S.g]; $('ttl').textContent = G.name; gear(); }
   st = S.phase; if (st !== 'lobby' && (!prev || prev.phase === 'lobby' || (prev.phase === 'done' && st === 'play'))) G.begin(); if (st !== 'lobby') G.state(prev, back);
   if (TINY && parent !== window) { var L = S.P.filter(function (p) { return !p.bot; }).map(function (p) { return [p.k, p.name, p.a]; }), j = JSON.stringify(L); if (j !== N.met) { N.met = j; parent.postMessage({ met: L }, location.origin); } if (G.stay && st === 'play' && prev && prev.phase === 'lobby' && L.length > 1) parent.postMessage({ turns: 1 }, location.origin); }
@@ -285,11 +676,12 @@ if (TINY) addEventListener('message', function (e) { if (e.origin === location.o
 function show(h) { var e = $('panel'); if (!h) { shown = ''; e.classList.add('hid'); return; } if (h !== shown) { $('toast').classList.remove('on'); var o = e.querySelector('.pick.sc'), y = o ? o.scrollTop : 0; shown = h; var rm = TINY && (!S || N.end || st === 'lobby'); e.classList.toggle('room', !!rm); e.innerHTML = rm ? '<div>' + ant('ant') + h.replace(HD, '$1<div class="card">') + '</div></div>' : '<div class="card">' + h + '</div>'; o = e.querySelector('.pick.sc'); if (o) o.scrollTop = y; } e.classList.remove('hid'); }
 function panel() {
   var back = '<button class="btn pl" data-r="quit">Back</button>';
+  if (LES) return show(st === 'play' && G.panel ? G.panel() : '');
   if (N.end) return show('<h2>' + (N.end === 4001 ? 'You’re playing on another device' : N.end === 4005 ? 'This table is full' : 'This table is closed') + '</h2><button class="btn" data-r="quit">Back</button>');
   if (!S) return show('<h2>Connecting…</h2>' + (N.tries > 3 ? '<p>Can’t reach the table right now. Trying again.</p>' : '') + back); if (N.down) { toast('Reconnecting…', 2500); if (st === 'play') return; }
   if (st === 'lobby') {
     var on = S.P.filter(function (p) { return p.on; }); opt = opt || keep('opt.' + S.g, '');
-    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + (TINY && p.k !== ME ? '<button data-r="who" data-k="' + esc(p.k) + '">' + face(p) + esc(p.name) + '</button>' : TINY && p.k === ME ? '<button data-r="me" aria-label="Your player"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + face(p) + esc(p.name) + '<small>You</small></button>' : face(p) + esc(nm(p.k))) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < (G.max || 8) ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code" translate="no">' + N.room + '</span></p>' + back);
+    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (Learn && !keep('learn.' + S.g, 0) ? Learn.note(S.g) : '') + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + (TINY && p.k !== ME ? '<button data-r="who" data-k="' + esc(p.k) + '">' + face(p) + esc(p.name) + '</button>' : TINY && p.k === ME ? '<button data-r="me" aria-label="Your player"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + face(p) + esc(p.name) + '<small>You</small></button>' : face(p) + esc(nm(p.k))) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < (G.max || 8) ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code" translate="no">' + N.room + '</span></p>' + (Learn && keep('learn.' + S.g, 0) ? Learn.note(S.g) : '') + back);
   }
   if (st === 'done' && Date.now() >= (N.showAt || 0) - 30) {
     if (G.over) return show(G.over(back));
@@ -302,11 +694,11 @@ function panel() {
 }
 $('panel').onclick = function (e) {
   var b = e.target.closest('[data-r],[data-o]'); if (!b || b.disabled) { if (e.target === $('panel') && G && G.shut) G.shut(); return; } if (b.dataset.o) { opt = b.dataset.o; put('opt.' + S.g, opt); return panel(); } var a = b.dataset.r;
-  if (a === 'me') parent.postMessage('player', location.origin); else if (a === 'who') parent.postMessage({ who: b.dataset.k }, location.origin); else if (a === 'quit') quit(); else if (a === 'start') send({ op: 'start', o: opt || G.first || '' }); else if (a === 'again') send({ op: 'again' }); else if (a === 'watch' || a === 'skip') send({ op: a }); else if (a === 'bot') send({ op: 'bot', lv: +b.dataset.i }); else if (a === 'unbot') send({ op: 'unbot', k: b.dataset.k });
+  if (a === 'me') parent.postMessage('player', location.origin); else if (a === 'who') parent.postMessage({ who: b.dataset.k }, location.origin); else if (a === 'quit') quit(); else if (a === 'learn') Learn.go(); else if (a === 'nolearn') { put('learn.' + S.g, 1); panel(); } else if (a === 'start') send({ op: 'start', o: opt || G.first || '' }); else if (a === 'again') send({ op: 'again' }); else if (a === 'watch' || a === 'skip') send({ op: a }); else if (a === 'bot') send({ op: 'bot', lv: +b.dataset.i }); else if (a === 'unbot') send({ op: 'unbot', k: b.dataset.k });
   else if (a === 'invite') { var x = T('Come play ' + G.name + ' with me! Already have HC Games on your Home Screen? Open it, tap “Join with a code” and enter ' + N.room + '.') + '\n\n' + T('Don’t have the web app yet? Play here:') + '\n\nhttps://tinyschemes.com/hartfordcitygames/?t=' + N.room; if (navigator.share) navigator.share({ text: x }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(x).then(function () { b.textContent = 'Copied! ✓'; }); }
   else if (G.act) G.act(a, b);
 };
-function quit() { if (S && st === 'play' && !G.stay && of(ME).in && S.P.filter(function (p) { return p.in; }).length > 1) return ask(T('Leave the game? You’ll be out.'), 'Leave', out); out(); }
+function quit() { if (LES) return LES.stop(); if (S && st === 'play' && !G.stay && of(ME).in && S.P.filter(function (p) { return p.in; }).length > 1) return ask(T('Leave the game? You’ll be out.'), 'Leave', out); out(); }
 function out() { if (N.ws) { var w = N.ws; N.ws = null; w.onclose = null; try { if (w.readyState === 1) w.send('{"op":"leave"}'); else w.close(); } catch (e) {} } N.end = N.end || 1; clearTimeout(N.timer); if (parent !== window) parent.postMessage('closeGame', location.origin); }
 $('x').onclick = quit; $('skip').onclick = function () { send({ op: 'skip' }); }; document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 var last = 0; (function loop(t) { var dt = Math.min(.1, (t - last) / 1000); last = t; if (S && G && G.frame && st !== 'lobby') G.frame(dt); requestAnimationFrame(loop); })(0);
@@ -678,7 +1070,7 @@ var Scene = (function () {
       if (menu === 'log') return '<h2>Clues so far</h2>' + (d.log.length ? '<div class="lgs">' + d.log.map(function (l) { return '<div>' + face(of(l.k)) + '<span translate="no"><b>' + esc(l.w) + ' ' + l.c + '</b>' + (l.H.length ? '<small>' + l.H.map(function (h) { return '<i class="' + h[1] + '">' + (h[1] === 'ok' ? '✓ ' : h[1] === 'x' ? '✕ ' : '– ') + esc(d.W[h[0]]) + '</i>'; }).join(' ') + '</small>' : '') + '</span></div>'; }).reverse().join('') + '</div>' : '<p>No clues yet.</p>') + x;
       if (menu === 'set') {
         var gone = st === 'play' && plays() && up().every(function (k) { return k !== ME && !of(k).on; }), g = giver(), take = gone && d.mode === 'vs' && d.stage === 'clue' && me().t === d.team && team(d.team).length > 2;
-        return '<h2>Settings</h2><div class="pick"><button data-r="how"><span>How to play</span></button><button data-r="snd" role="switch" aria-checked="' + sound + '"><span>Sound effects</span><s class="' + (sound ? 'on' : '') + '"></s></button>' + (take ? '<button data-r="take"><span>Give the clues instead<small>' + esc(of(g).name) + ' isn’t here right now</small></span></button>' : '') + (gone ? '<button data-r="skip"><span>Skip this turn<small>' + esc(names(up().map(of))) + (up().length > 1 ? ' aren’t' : ' isn’t') + ' here right now</small></span></button>' : '') + '</div>' + x;
+        return '<h2>Settings</h2><div class="pick"><button data-r="how"><span>How to play</span></button>' + (LES ? '' : '<button data-r="learn"><span>Tutorial</span></button>') + '<button data-r="snd" role="switch" aria-checked="' + sound + '"><span>Sound effects</span><s class="' + (sound ? 'on' : '') + '"></s></button>' + (take ? '<button data-r="take"><span>Give the clues instead<small>' + esc(of(g).name) + ' isn’t here right now</small></span></button>' : '') + (gone ? '<button data-r="skip"><span>Skip this turn<small>' + esc(names(up().map(of))) + (up().length > 1 ? ' aren’t' : ' isn’t') + ' here right now</small></span></button>' : '') + '</div>' + x;
       }
       return '<h2>How to play</h2><div class="hw">' + HOW[d.mode] + '<div class="lgd"><span style="color:' + SAFE + '">' + I.c + 'Contact</span><span style="color:#8a6a45">' + I.n + 'Guest</span><span style="color:#27343b">' + I.x + 'Inspector</span></div></div><button class="btn" data-r="shut">Got it</button>';
     },
@@ -1271,7 +1663,7 @@ var Scene = (function () {
           '<div class="trd"><h3>You give</h3>' + tradeRows(ME, mine(ME), 'gs') + step('gc', coins(ME)) + '<h3>You get</h3>' + tradeRows(to, mine(to), 'ws') + step('wc', coins(to)) + '</div><button class="btn" data-r="offer"' + (tradeOk() ? '>Offer this trade' : ' disabled>Pick a shop to trade') + '</button>' + x;
       }
       if (menu === 'log') return '<h2>What happened</h2><div class="llg">' + D().log.slice().reverse().map(line).join('') + '</div>' + x;
-      if (menu === 'set') return '<h2>Settings</h2><div class="pick"><button data-r="log"><span>What happened</span></button><button data-r="how"><span>How to play</span></button><button data-r="snd" role="switch" aria-checked="' + sound + '"><span>Sound effects</span><s class="' + (sound ? 'on' : '') + '"></s></button></div>' + x;
+      if (menu === 'set') return '<h2>Settings</h2><div class="pick"><button data-r="log"><span>What happened</span></button><button data-r="how"><span>How to play</span></button>' + (LES ? '' : '<button data-r="learn"><span>Tutorial</span></button>') + '<button data-r="snd" role="switch" aria-checked="' + sound + '"><span>Sound effects</span><s class="' + (sound ? 'on' : '') + '"></s></button></div>' + x;
       return '<h2>How to play</h2><div class="hw">' + HOW + '<div class="prc">' + [0, 1, 2, 3].map(function (c) { return '<div><span>' + street(c).map(function (i) { return ICON[i]; }).join(' ') + '</span>' + cn(LN.PRICE[c]) + '</div>'; }).join('') + '</div></div><button class="btn" data-r="shut">Got it</button>';
     },
     gear: function () { if (st === 'lobby') return; menu = 'set'; panel(); }, shut: function () { menu = ''; sel = -1; draw(); panel(); },
@@ -1743,7 +2135,7 @@ var Scene = (function () {
   }
   function sec(n) { return n === 1 ? '1 second' : n + ' seconds'; }
   Games.moth = {
-    name: 'Moth Ahoy', first: '1', how: 'One of you steers a little boat in the dark. The others shine their lamps, and a moth tows the boat to the light. It takes at least two: 2 to 8 players.',
+    sim: { PO: PO, spot: spot, boat: boat, step: step }, name: 'Moth Ahoy', first: '1', how: 'One of you steers a little boat in the dark. The others shine their lamps, and a moth tows the boat to the light. It takes at least two: 2 to 8 players.',
     wait: function (on) { return on.length < 2 ? 'Waiting for one more' : ''; },
     lobby: function () { var o = opt || '1'; return '<div class="lvs">' + [['1', 'Rocks'], ['6', 'Logs'], ['11', 'Ducks']].map(function (a) { return '<button data-o="' + a[0] + '" class="' + (a[0] === o ? 'on' : '') + '">' + a[1] + '<small>Level ' + a[0] + '</small></button>'; }).join('') + '</div>'; },
     begin: function () {
@@ -2202,7 +2594,7 @@ const home = s => s.P.every(p => p[1] <= HOME);
     panel: function () {
       if (st === 'lobby') return ''; var d = D(), x = '<button class="btn pl" data-r="shut">Close</button>';
       if (menu === 'who') { var k = this.who, R = rooms(k); return '<h2>' + esc(nm(k)) + '</h2><div class="prc"><div><span>At home</span>' + cube(d.home[k]) + '</div><div><span>Carrying</span>' + cube(ph ? '…' : d.carry[k]) + '</div>' + R.map(function (a) { return '<div class="hrm">' + icon(a) + '<span>' + ROOM[a][0] + '<small>' + ROOM[a][1] + '</small></span></div>'; }).join('') + '</div>' + x; }
-      if (menu === 'set') return '<h2>Settings</h2><div class="pick"><button data-r="how"><span>How to play</span></button><button data-r="snd" role="switch" aria-checked="' + sound + '"><span>Sound effects</span><s class="' + (sound ? 'on' : '') + '"></s></button></div>' + x;
+      if (menu === 'set') return '<h2>Settings</h2><div class="pick"><button data-r="how"><span>How to play</span></button>' + (LES ? '' : '<button data-r="learn"><span>Tutorial</span></button>') + '<button data-r="snd" role="switch" aria-checked="' + sound + '"><span>Sound effects</span><s class="' + (sound ? 'on' : '') + '"></s></button></div>' + x;
       if (menu === 'how') return '<h2>How to play</h2><svg class="hhw" viewBox="24 0 312 124" aria-hidden="true">' + bear(0) + '</svg><div class="hw">' + HOW + '</div><button class="btn" data-r="shut">Got it</button>';
       if (st === 'play' && d.stage === 'hill' && mine()) return '<h2>Your anthill</h2><p>You have ' + d.home[ME] + ' sugar at home. Build a room before the next picnic?</p><div class="hsh">' + Object.keys(ROOM).map(function (a) { var has = rooms(ME).indexOf(a) >= 0, no = d.home[ME] < HS.COST[a]; return '<button data-r="buy" data-i="' + a + '"' + (has || no ? ' disabled' : '') + '>' + icon(a) + '<span>' + ROOM[a][0] + '<small>' + ROOM[a][1] + '</small></span>' + (has ? '<b class="hok">✓</b>' : cube(HS.COST[a])) + '</button>'; }).join('') + '</div><button class="btn sec" data-r="buy" data-i="save">Save my sugar</button>';
       return '';
@@ -2215,6 +2607,176 @@ const home = s => s.P.every(p => p[1] <= HOME);
     dbg: function () { return { ph: ph, put: put1, menu: menu, mine: mine() }; }
   };
 })();
+// The tutorials of Picnic Heist, Lemonade Lane, Café Spies and Moth Ahoy: a short practice game against Grandma (in the public app: Tiny), who also explains.
+// It runs on this phone alone, by the real rules (RULES: the files from server/src, put into the page by build.py), so what people learn is what the game does.
+// The table they came from stays connected all the time. If a game starts there, the tutorial makes way for it.
+// A step: t: what the coach says. next: a button goes on, last: the final one. until: what has to happen, glow: where to tap (nothing else can be tapped). bots: what the coach plays, one after the other.
+// rand: what the dice say in this step, 0 to 1. run: at the beginning of the step, after: once a move of yours is through
+(function () {
+  var RL = window.RULES, CO = 'gma', KEY = { cafe: 'cafe', heist: 'heist', lane: 'lane', moth: 'moth' }, REAL = /^(time|hi)$/, me, T, tick = 0, runs = 0;
+  function D() { return T.D; }
+  function local() { return G.dbg(); }
+  function who(k) { return T.P.filter(function (p) { return p.k === k; })[0]; }
+  function rule() { return RL[KEY[T.g]]; }
+  function api() { return { say: function (o) { G.msg(o); }, save: function () {}, tell: function (o) { G.msg(JSON.parse(JSON.stringify(o))); }, list: function () {} }; }
+  function feed() { // what the table would send to this phone
+    var prev = S === LES.S ? null : S, V = rule().view; S = JSON.parse(JSON.stringify(V ? V(T, ME) : T)); st = S.phase; if (!prev) { var k = T.g + '.how', h = keep(k, 0); G.begin(); put(k, h); G.shut(); } G.state(prev, false); chips(); panel(); mark();
+  }
+  function play(k, m) { // a move, checked by the rules
+    var s = LES.L[LES.i]; RL.rig.rand = s.rand === undefined ? .99 : s.rand; if (m.n === undefined) m.n = D().n;
+    if (rule().msg(T, who(k), m, api()) !== true) return; if (k === ME && s.after) s.after(D()); feed();
+  }
+  function glows() { var s = LES.L[LES.i], g = typeof s.glow === 'function' ? s.glow() : s.glow; return !g ? [] : Array.isArray(g) ? g : [g]; }
+  function mark() {
+    if (!LES) return; var A = [], g = LES.busy ? [] : glows(); g.forEach(function (q) { [].push.apply(A, document.querySelectorAll(q)); }); [].forEach.call(document.querySelectorAll('.glow'), function (e) { if (A.indexOf(e) < 0) e.classList.remove('glow'); }); A.forEach(function (e) { e.classList.add('glow'); });
+    var y = g.join(); if (y !== LES.at) { LES.at = y; if (A[0] && A[0].closest('#panel') && A[0].scrollIntoView && document.activeElement !== A[0]) A[0].scrollIntoView({ block: 'nearest' }); } fit();
+  }
+  function fit() { // the game gets the room that the coach leaves
+    var c = $('coach'), h; if (!c) return; I18N.flush(); h = Math.round(c.getBoundingClientRect().bottom); if (h === LES.h) return; LES.h = h; $('panel').style.top = h + 'px'; if (G.resize) G.resize();
+  }
+  function step(i) {
+    var s = LES.L[i], my = LES, n = 0, id = ++runs; LES.i = i; LES.t = Date.now(); LES.busy = !!s.bots; if (s.run) s.run();
+    $('coach').innerHTML = '<img alt="" src="' + pic(CO) + '"><div role="status"><span>' + s.t + '</span><div class="f"><span>' + (i + 1) + ' of ' + LES.L.length + '</span>' + (s.last ? '' : '<button data-l="skip">Skip</button>') + (s.next || s.last ? '<button class="go" data-l="next">' + (s.last ? 'Let’s play' : 'Next') + '</button>' : '') + '</div></div>'; mark();
+    (function go() { // her moves, one after the other
+      if (!s.bots) return; setTimeout(function () { if (LES !== my || id !== runs) return; var b = s.bots[n]; if (typeof b === 'function') b = b(); if (b) play(CO, Object.assign({}, b)); if (++n < s.bots.length) go(); else setTimeout(function () { if (LES === my && id === runs) { LES.busy = false; LES.t = Date.now(); mark(); } }, s.hold || 0); }, n ? s.pace || 1300 : s.wait || 0);
+    })();
+  }
+  function met() { var s = LES.L[LES.i]; return !LES.busy && !s.next && !s.last && (s.until ? s.until() : true); }
+  function look() { if (!LES) return; if (T.g === 'moth') moor(); mark(); if (met() && Date.now() - LES.t > 500) step(LES.i + 1); }
+  // only what glows can be tapped, and the coach. The gear opens its own menu, and that works as always
+  function gate(e) {
+    if (!LES || e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; var t = e.target, on = function (q) { return t.closest && t.closest(q); }; if (!t.closest || on('#coach,#ask,#x')) return; if (on('#snd')) { LES.side = true; return; }
+    if (LES.side && $('panel').classList.contains('hid')) LES.side = false; if (LES.side && on('#panel') || t.tagName === 'CANVAS') return; var s = LES.L[LES.i]; if (!LES.busy && !met() && (glows().some(on) || s.free && on(s.free))) return void setTimeout(mark, 0);
+    e.preventDefault(); e.stopPropagation(); if (!LES.busy && glows().length && !met() && on('button,[data-i],[data-h]')) toast('Not yet. Follow Grandma’s tip above.');
+  }
+  document.addEventListener('click', gate, true); document.addEventListener('keydown', gate, true);
+
+  // ---- begin and end
+  function begin() {
+    if (!S || LES || !LESSON[S.g]) return; me = of(ME); var g = S.g, c = me.c === 4 ? 1 : 4, e = document.createElement('div');
+    T = { g: g, code: N.room, phase: 'lobby', win: '', P: [{ k: ME, name: me.name, a: me.a, c: me.c }, { k: CO, name: TINY ? 'Tiny' : 'Grandma', a: CO, c: c, bot: g === 'moth' ? 0 : 1 }].map(function (p) { p.on = true; p.in = true; p.w = 0; p.hp = 0; return p; }), D: {} };
+    RL.rig.now = clock; RL.rig.rand = .99; LES = { S: S, L: LESSON[g], i: 0, h: 0, op: function (o) { play(ME, o); return true; }, real: real, stop: stop }; e.id = 'coach'; $('app').insertBefore(e, $('game')); $('app').classList.add('les');
+    e.onclick = function (v) { var b = v.target.closest('[data-l]'); if (!b) return; if (b.dataset.l === 'skip') return stop(); if (LES.L[LES.i].last) { put('learn.' + g, 1); put(g + '.how', 1); return stop(); } if (!LES.busy) step(LES.i + 1); };
+    SETUP[g](); feed(); step(0); clearInterval(tick); tick = setInterval(look, 120);
+  }
+  function real(m) { // the table this phone sits at goes on
+    if (m.op !== 's') return; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; if (m.S.phase !== LES.S.phase) { stop(true); return heard(m); } LES.S = m.S;
+  }
+  function stop(quiet) { // back to where they came from
+    if (!LES) return; clearInterval(tick); clearInterval(sea); S = LES.S; st = S.phase; LES = null; RL.rig.now = clock; var e = $('coach'); if (e) e.remove(); $('app').classList.remove('les'); $('panel').style.top = ''; $('toast').classList.remove('on'); $('game').innerHTML = ''; G.shut(); show('');
+    if (st !== 'lobby') { G.begin(); G.state(null, true); } if (quiet) return; chips(); panel();
+  }
+  Learn = { go: begin, has: function (g) { return !!RL && !!LESSON[g] && !![].at && !!Object.hasOwn; } /* the rules are written for browsers since 2022 */, note: function (g) { // in the waiting room: an offer, and later just a button
+    return !Learn.has(g) ? '' : keep('learn.' + g, 0) ? '<button class="btn pl" data-r="learn">Tutorial</button>' : '<div class="lrn"><img alt="" src="' + pic(CO) + '"><div><b>New to ' + Games[g].name + '?</b><small>Grandma teaches you in 2 minutes</small></div><button class="go" data-r="learn">Learn</button><button data-r="nolearn" aria-label="No thanks">✕</button></div>';
+  } };
+
+  // ---- Picnic Heist
+  function ants(i) { return local().put[i] || 0; }
+  function place(A) { return function () { for (var i = 0; i < A.length; i++) if (ants(i) < A[i]) return '.hds[data-i="' + i + '"]'; return '#hft [data-h=send]'; }; } // the dishes one after the other, then the button
+  function calm(n) { return function () { return D().n === n && !local().ph; }; }
+  // ---- Lemonade Lane
+  function sheet() { return local().menu === 'trade' && local().tr; }
+  // ---- Moth Ahoy. She steers or shines herself: there's no computer player in this game
+  var POND = [{ s: [180], d: 226, R: [[180, 440, 24], [262, 330, 20], [96, 214, 20], [212, 176, 20]], A: [[108, 330]], G: [], Q: [], len: 700 }, { s: [130], d: 210, R: [[130, 446, 24], [250, 400, 20], [120, 250, 22], [282, 180, 20]], A: [[214, 320]], G: [], Q: [], len: 700 }];
+  var WAY = [[176, 484], [186, 420], [214, 322], [204, 200], [210, 60]], sea = 0, w = null, simT = 0, sent = 0, lamp = null, wp = 0, lit = {};
+  function launch(n) { // one of the two ponds, without a sunrise
+    var d = D(), now = clock(); d.p = JSON.parse(JSON.stringify(POND[n])); d.stage = 'ready'; d.why = ''; d.how = ''; d.more = 0; d.ok = {}; d.turn = n ? ME : CO; d.K = null; [ME, CO].forEach(function (k) { RL.moth.msg(T, who(k), { op: 'ok', n: d.n }, api()); }); d.t0 = now; d.secs = 600; d.end = now + 6e5; d.at = now; w = null; lamp = null; wp = 0; lit = {}; clearInterval(sea); sea = setInterval(row, 40);
+  }
+  function moor() { var d = D(), now = clock(); if (d.stage === 'sail' && d.end - now < 3e5) { d.end = now + 6e5; feed(); } }
+  function hyp(a, b, c, d) { return Math.sqrt((a - c) * (a - c) + (b - d) * (b - d)); }
+  function course(b, l) { // the helm: towards the light, and around the rocks that the lamp has shown
+    var a = [l[0], l[1]], X = l[0] - b.x, Y = l[1] - b.y, n = hyp(X, Y, 0, 0) || 1, near = 1e9; X /= n; Y /= n;
+    D().p.R.forEach(function (o, i) { if (!lit[i]) return; var u = (o[0] - b.x) * X + (o[1] - b.y) * Y, v = (o[1] - b.y) * X - (o[0] - b.x) * Y, m = o[2] + 11 + 9; if (u < -4 || u > n + m || Math.abs(v) > m || u > near) return; near = u; var q = v > 0 ? -1 : 1; a = [o[0] - Y * q * (m + 7), o[1] + X * q * (m + 7)]; }); return a;
+  }
+  function row() { // her part, 25 times a second
+    if (!LES || T.g !== 'moth') return; var d = D(), now = clock(), M = Games.moth.sim, L, a, ev = []; if (d.stage !== 'sail' || now < d.t0) return;
+    if (d.turn === CO) {
+      if (!w || now - simT > 400) { w = w || M.boat(d.B, d.Q); simT = now; } L = d.L[ME] && d.L[ME][2] ? [[d.L[ME][0], d.L[ME][1]]] : []; if (L[0]) d.p.R.forEach(function (o, i) { if (hyp(o[0], o[1], L[0][0], L[0][1]) < M.spot(1) + o[2] * .4) lit[i] = 1; });
+      a = L[0] && hyp(L[0][0], L[0][1], w.x, w.y) < M.PO.M ? course(w, L[0]) : null; while (simT + 16 <= now) { simT += 16; ev = ev.concat(M.step(w, d.p, .016, (simT - d.t0) / 1000, L, M.spot(1), a, d.got)); }
+      if (ev.length || now - sent > 120) { sent = now; play(CO, { op: 'b', t: Math.round(now), x: w.x, y: w.y, h: Math.atan2(Math.sin(w.h), Math.cos(w.h)), v: w.v, q: [], a: a || 0 }); }
+      ev.forEach(function (e) { if (d.stage !== 'sail') return; if (e[0] === 'hit') { bump(CO); toast('Bump! Your light pulled us onto a rock', 2600); } else play(CO, e[0] === 'got' ? { op: 'got', i: e[1] } : { op: 'home' }); });
+    } else {
+      while (wp < WAY.length - 1 && hyp(d.B[0], d.B[1], WAY[wp][0], WAY[wp][1]) < 36 && (wp !== 2 || d.got[0])) wp++; if (wp > 2 && !d.got[0]) wp = 2;
+      var W = WAY[wp], n = hyp(W[0], W[1], d.B[0], d.B[1]) || 1, f = Math.min(1, 74 / n), to = [d.B[0] + (W[0] - d.B[0]) * f, d.B[1] + (W[1] - d.B[1]) * f]; if (!lamp) lamp = to; lamp = [lamp[0] + (to[0] - lamp[0]) * .12, lamp[1] + (to[1] - lamp[1]) * .12]; // always a little ahead of the boat
+      if (now - sent > 120) { sent = now; play(CO, { op: 'l', x: lamp[0], y: lamp[1], on: 1 }); }
+    }
+  }
+  function bump(k) { D().hp = Math.max(2, D().hp); play(k, { op: 'hit' }); } // nobody sinks in here
+  function gone(n) { return function () { return hyp(D().B[0], D().B[1], D().p.s[0], 558) > n; }; }
+  function home() { return D().stage === 'end' && clock() - D().t1 > 1900; }
+
+  // ---- how each practice game begins
+  var SETUP = {
+    heist: function () { RL.heist.start(T, 'short'); D().dish = [5, 3, 2]; },
+    lane: function () { RL.lane.start(T, 'short'); D().order = [ME, CO]; D().turn = ME; },
+    cafe: function () {
+      RL.cafe.start(T, 'mid'); var d = D(), K = function (c, x) { return d.W.map(function (_, i) { return c.indexOf(i) >= 0 ? 'c' : x.indexOf(i) >= 0 ? 'x' : 'n'; }); }; d.W = 'Snow Lion Piano Bridge Lemon Castle Spoon Sled Clock Garden Robot Candle Tiger Violin Pizza Pirate Balloon Moon Ticket Pickle Train Guitar Pumpkin Key Map'.split(' ');
+      d.K[ME] = K([1, 12, 2, 13, 21, 4, 14, 20, 24], [5, 10, 17]); d.K[CO] = K([0, 7, 8, 15, 16, 18, 4, 14, 20], [3, 10, 22]); d.giver = d.turn = CO;
+    },
+    moth: function () { RL.moth.start(T, '1'); launch(0); LES.op = function (o) { if (o.op === 'hit') { bump(ME); toast('Bump! Follow my light around the rock', 2600); return true; } play(ME, o); return true; }; }
+  };
+  function mine(i) { return D().own[i] === ME; }
+  function flips() { // the words she thinks of, whatever the clue was
+    var c = D().clue, A = c && /^(MUSI|BAND|ORCH|CONC|INSTR|MELOD|SONG)/.test(c.w) ? [2, 13, 21] : [1, 12]; return A.slice(0, c ? c.c : 2).filter(function (i) { return !D().R[i]; });
+  }
+  function think() { return D().stage !== 'guess' ? null : flips().length ? { op: 'pick', i: flips()[0] } : { op: 'stop' }; }
+  function turn() { var i = D().pick[CO]; return D().stage !== 'guess' || i === undefined ? null : { op: 'flip', i: i }; }
+  var LESSON = {
+    heist: [
+      { t: 'A bear is napping, and his picnic is all ours! The number on a dish is how much <b>sugar</b> it’s worth.', next: 1 },
+      { t: 'You have 3 ants. Tap the <b>cheese</b> twice to send 2 of them there.', glow: '.hds[data-i="0"]', until: function () { return ants(0) >= 2; } },
+      { t: 'Now 1 ant to the <b>cookie</b>, and then tap <b>Send the ants</b>.', bots: [{ op: 'send', a: [1, 2, 0] }], glow: place([2, 1]), until: function () { return D().n === 2; }, after: function (d) { if (d.n === 2) d.dish = [6, 4, 2]; } },
+      { t: 'All the ants arrive at the same time. Who gets what?', until: calm(2) },
+      { t: '<b>Most ants</b> take the treat! You got the cheese, and I got the cookie. Now you’re carrying 5 sugar.', next: 1 },
+      { t: 'This time I want the <b>cake</b> too. Send 2 ants there and 1 to the <b>lemonade</b>.', bots: [{ op: 'send', a: [2, 0, 1] }], glow: place([2, 1]), until: function () { return D().n === 3; }, after: function (d) { if (d.n === 3) d.dish = [6, 5, 3]; } },
+      { t: 'We both sent 2 ants to the cake…', until: calm(3) },
+      { t: 'A <b>tie</b>! We each get just 1 sugar, and the cake stays there. But the lemonade was all yours.', next: 1 },
+      { t: 'Nothing is safe until you’re home, and the bear gets more restless every time. Tap <b>Run home</b>!', rand: 0, bots: [{ op: 'send', a: [1, 1, 1] }], glow: '#hft [data-h=home]', until: function () { return D().n === 4; } },
+      { t: 'You’re on your way home. I stay for one more bite…', until: calm(4) },
+      { t: 'He woke up, and I dropped everything! Your sugar is safe, and it buys rooms for your anthill. Take the <b>Nursery</b>: it gives you one more ant.', bots: [{ op: 'buy', i: 'save' }], glow: '#panel [data-r=buy][data-i=nest]', until: function () { return D().day === 2; } },
+      { t: 'Now you have 4 ants! After the last picnic, whoever has the <b>most sugar at home</b> wins. You’re ready!', last: 1 }
+    ],
+    lane: [
+      { t: 'Welcome to the lane! You buy little shops, and whoever lands on them pays you <b>rent</b>. You start with 15 coins.', next: 1 },
+      { t: 'It’s your turn. Tap <b>Roll the die</b>.', rand: 0, glow: '#lft [data-h=roll]', until: function () { return D().pos[ME] === 1; } },
+      { t: 'Nobody owns <b>Cupcake Corner</b> yet. Tap <b>Buy it</b>.', glow: '#lft [data-h=buy]', until: function () { return mine(1); } },
+      { t: 'Your first shop! Tap <b>Finish turn</b>, and then it’s my turn.', glow: '#lft [data-h=end]', until: function () { return D().turn === CO; } },
+      { t: 'My turn… Oh dear, I landed on your shop! That’s 1 coin of rent for you.', rand: 0, wait: 1300, pace: 2600, hold: 900, bots: [{ op: 'roll' }, { op: 'end' }] },
+      { t: 'Your turn again. Roll the die, buy the <b>Jam Jar</b> and finish your turn.', rand: 0, glow: function () { return D().stage === 'roll' ? '#lft [data-h=roll]' : mine(2) ? '#lft [data-h=end]' : '#lft [data-h=buy]'; }, until: function () { return mine(2) && D().turn === CO; } },
+      { t: 'I’ll take the <b>Pie Palace</b> next door.', rand: .2, wait: 1300, pace: 1500, hold: 900, bots: [{ op: 'roll' }, { op: 'buy' }, { op: 'end' }] },
+      { t: 'Own <b>all 3 shops of a color</b>, and their rent goes up. You need mine! Tap <b>Trade</b>.', glow: '#lft [data-h=trade]', until: sheet },
+      { t: 'Pick the <b>Pie Palace</b>, and tap the <b>+</b> until you give me 5 coins for it.', glow: function () { var r = sheet(); return !r ? '#lft [data-h=trade]' : r.ws.indexOf(3) < 0 ? '#panel [data-r=tws][data-i="3"]' : '#panel [data-r=ngc][data-i="1"]'; }, until: function () { var r = sheet(); return r && r.ws.indexOf(3) >= 0 && r.gc >= 5; } },
+      { t: 'That’s a fair price. Tap <b>Offer this trade</b>.', glow: function () { return sheet() ? '#panel [data-r=offer]' : '#lft [data-h=trade]'; }, until: function () { return !!D().offer; } },
+      { t: 'Let me think… It’s a deal!', wait: 1700, hold: 1200, bots: [function () { return D().offer && { op: 'yes', id: D().offer.id }; }] },
+      { t: 'All 3 are yours, so now you can <b>upgrade</b> them. Tap <b>Cupcake Corner</b> on the lane.', glow: '#lbd [data-i="1"]', until: function () { return local().menu === 'info' && local().sel === 1; } },
+      { t: 'An upgrade costs 3 coins, and the rent goes from 2 to 5. Tap <b>Upgrade</b>.', glow: function () { return local().menu === 'info' ? '#panel [data-r=up]' : '#lbd [data-i="1"]'; }, until: function () { return !!D().up[1]; } },
+      { t: 'You get 3 coins every time you pass <b>Sunrise</b>. After the last round, your coins and your shops count together, and the most wins. You’re ready!', last: 1 }
+    ],
+    cafe: [
+      { t: '<b>15 contacts</b> are hiding behind these words, and we look for them together. I know some of the secret words, and you know others.', next: 1 },
+      { t: 'I go first. My clue is <b>WINTER, 2</b>: it fits 2 of my secret words.', next: 1, bots: [{ op: 'clue', w: 'WINTER', c: 2 }] },
+      { t: 'Which words do I mean? Tap <b>Snow</b>, and then turn it over.', glow: function () { return D().pick[ME] === 0 ? '#cft [data-c=flip]' : '#cgr [data-i="0"]'; }, until: function () { return !!D().R[0]; } },
+      { t: 'A <b>contact</b>! That means you can go on. Turn over <b>Sled</b> too.', glow: function () { return D().pick[ME] === 7 ? '#cft [data-c=flip]' : '#cgr [data-i="7"]'; }, until: function () { return !!D().R[7]; } },
+      { t: 'Both found! A wrong word ends your turn, and if it’s the <b>Inspector</b>, we lose at once. So tap <b>Stop</b>.', glow: '#cft [data-c=stop]', until: function () { return D().giver === ME; } },
+      { t: 'Now you give the clue. The <b>green</b> words are your secret ones, and I can’t see them. The black ones are the Inspector, so keep me away from those!', next: 1 },
+      { t: '<b>Lion</b> and <b>Tiger</b> are both green. Which word fits the two of them? Tap <b>Give a clue</b>.', glow: '#cft [data-c=clue]', until: function () { return !!$('cw') && !$('panel').classList.contains('hid'); } },
+      { t: 'Type <b>ZOO</b>, choose <b>2</b>, and tap <b>Give this clue</b>.', free: '#cw,#panel .nums button,#panel [data-r=say]', glow: function () { var c = $('cw'), n = document.querySelector('#panel .nums .on'); return !c || $('panel').classList.contains('hid') ? '#cft [data-c=clue]' : !c.value.trim() ? '#cw' : !n || n.dataset.i !== '2' ? '#panel .nums [data-i="2"]' : '#panel [data-r=say]'; }, until: function () { return D().stage === 'guess'; } },
+      { t: 'Hmm, let me think…', wait: 1500, pace: 1200, hold: 900, bots: [think, turn, think, turn, think, turn, think] },
+      { t: 'Good clue! If we find all 15 before the clues run out, we win. With 4 or more players, two teams race each other. You’re ready!', last: 1 }
+    ],
+    moth: [
+      { t: 'It’s night on the pond. I <b>steer the boat</b>, and you <b>shine the lamp</b>.', next: 1 },
+      { t: 'Hold your finger on the water, just ahead of the boat. That’s your light!', until: gone(24) },
+      { t: 'The <b>moth</b> flies to your light and tows the boat along. No light, no ride! Lead us around the rock to the lost ant on the left.', until: function () { return !!D().got[0]; } },
+      { t: 'Got it! Your light shows me the rocks, but it <b>always pulls the boat</b> too. So don’t rest it on a rock. Now lead us to the <b>dock</b> with the flag.', until: home },
+      { t: 'Home safe! Now we swap: you <b>steer</b>, and I shine the lamp.', next: 1 },
+      { t: 'Hold your finger where the boat should go. It only moves <b>towards my light</b>, so follow it.', run: function () { D().lv = 1; launch(1); feed(); }, until: gone(40) },
+      { t: 'Go around the rocks and pick up the lost ant.', until: function () { return !!D().got[0]; } },
+      { t: 'And now to the <b>dock</b> with the flag!', until: home },
+      { t: 'You can do both! In the real game, be home <b>before sunrise</b>, and watch out: after 3 bumps the boat sinks. With more players, each lamp has its own part of the pond. You’re ready!', last: 1 }
+    ]
+  };
+  })();
 addEventListener('resize', function () { if (G && G.resize && st !== 'lobby') G.resize(); });
 if (TR.g && Games[TR.g]) { $('ttl').textContent = Games[TR.g].name; panel(); connect(); }
 </script>
