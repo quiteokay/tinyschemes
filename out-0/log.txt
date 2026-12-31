@@ -1,0 +1,3 @@
+785707d v0.67: rate a game with one to three stars, quietly, mode browser
+ok   0-1-wing (27 s)
+RESULT: all ok

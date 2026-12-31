@@ -1,0 +1,15 @@
+en 390 {'page': 390, 'vw': 390, 'tiles': []}
+en 430 {'page': 430, 'vw': 430, 'tiles': []}
+en 320 {'page': 320, 'vw': 320, 'tiles': []}
+de 390 {'page': 390, 'vw': 390, 'tiles': ['Planschbrigade', 'Vogelparty']}
+de 430 {'page': 430, 'vw': 430, 'tiles': []}
+de 320 {'page': 320, 'vw': 320, 'tiles': ['Planschbrigade', 'Vogelparty', 'Shanghai', 'Tram Dash', 'Sachertorte stapeln']}
+es 390 {'page': 390, 'vw': 390, 'tiles': []}
+es 430 {'page': 430, 'vw': 430, 'tiles': []}
+es 320 {'page': 320, 'vw': 320, 'tiles': []}
+zh 390 {'page': 390, 'vw': 390, 'tiles': []}
+zh 430 {'page': 430, 'vw': 430, 'tiles': []}
+zh 320 {'page': 320, 'vw': 320, 'tiles': []}
+ar 390 {'page': 390, 'vw': 390, 'tiles': []}
+ar 430 {'page': 430, 'vw': 430, 'tiles': []}
+ar 320 {'page': 320, 'vw': 320, 'tiles': []}

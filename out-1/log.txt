@@ -1,0 +1,14 @@
+785707d v0.67: rate a game with one to three stars, quietly, mode browser
+FAIL 1-1-langs
+      - done scrolling
+      - <iframe title="Tram Dash" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/tram/?embed=1&v=0.67"></iframe> from <div class="" id="tram">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    56 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <iframe title="Tram Dash" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/tram/?embed=1&v=0.67"></iframe> from <div class="" id="tram">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
