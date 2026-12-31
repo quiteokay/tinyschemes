@@ -1,46 +1,48 @@
 {
- "ref": "back-top-left",
- "mode": "publish",
+ "ref": "game-ratings",
+ "mode": "browser",
  "tests": [
-  [],
   [
-   "back:pages",
-   "back:swipe",
-   "back:other"
+   "server/ratings.test.mjs"
   ],
   [
-   "back:games"
+   "rate"
   ],
   [
-   "public",
+   "public"
+  ],
+  [
    "tabs"
   ],
   [
    "lane",
-   "heist",
-   "names"
+   "crumb:en"
   ],
   [
-   "ants"
+   "server/know.test.mjs",
+   "server/ident.test.mjs",
+   "account"
   ],
   [
-   "moth",
+   "back:pages",
+   "back:games"
+  ],
+  [
    "learn",
-   "server"
-  ],
-  [
-   "crumb:en",
-   "lid"
+   "people"
   ]
  ],
  "pics": [
-  "back-home17-golf.png",
-  "back-home17-splash.png",
-  "back-home17-race.png",
-  "back-swipe-lobby.png",
-  "back-swipe-rules.png",
-  "back-swipe-ar.png",
-  "back-family.png"
+  "rate-card.png",
+  "rate-open.png",
+  "rate-mine.png",
+  "rate-profile.png",
+  "rate-list.png",
+  "rate-list2.png",
+  "rate-one.png",
+  "rate-ar-390.png",
+  "rate-es-320.png",
+  "rate-mine-de.png"
  ],
- "message": "v0.66: back at the top left, and a swipe from the edge\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "message": "v0.67: rate a game with one to three stars, quietly\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
