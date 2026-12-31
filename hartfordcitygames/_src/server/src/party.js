@@ -6,6 +6,7 @@ import { Names } from './rude.js';
 import { newBot, human, aim, slip, look, rnd } from './bots.js';
 import { splash } from './splash.js';
 import { cake } from './cake.js';
+import { lid } from './lid.js';
 import { cafe } from './spies.js';
 import { harbor } from './harbor.js';
 import { lane } from './lane.js';
@@ -163,6 +164,7 @@ export const GAMES = {
       const L = []; for (let i = 0; i < D.n; i++) if (!D.F[i]) L.push(i); D.F[L[Math.random() * L.length | 0]] = k; p.w++; if (L.length < 2) return GAMES.spot.end(S); D.B[k] = now + look(p.bot - 1, D.n - L.length + 1); GAMES.spot.next(S);
     }
   },
+  lid, // one team in an escape room. busy, tick: only while they lift the lid
   splash // one team, and nobody can do it alone. enough: a phone is gone, back: somebody is here (again)
 };
 

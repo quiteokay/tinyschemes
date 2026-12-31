@@ -1,0 +1,14 @@
+# The card of Lidlocked (360 x 360): inside a picnic basket, the lid open just a crack, a big padlock and the ants looking for the way out. Afterwards run ants.py, it adds Tiny for the public app
+import cairosvg,math,os
+from PIL import Image
+S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; K='#27343b'; G='#ffc93c'; W=f'stroke="{K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'
+weave=''.join(f'<rect x="{x*40-20*(y%2)}" y="{96+y*24}" width="36" height="18" rx="7" fill="{("#a9713d","#9a6433")[(x+y)%2]}"/>' for y in range(9) for x in range(11))
+cloth=''.join(f'<rect x="{x*30}" y="{304+y*28}" width="30" height="28" fill="#e0405e" opacity="{(.95,.5)[(x+y)%2] if x%2==0 or y%2==0 else 0}"/>' for x in range(12) for y in range(2))
+def ant(x,y,s,c,r=0): return f'<g transform="translate({x} {y}) rotate({r}) scale({s})"><path d="M-9 -24Q-20 -36 -28 -34M9 -24Q20 -36 28 -34" fill="none" {W}/><path d="M0 -27C20 -27 31 -18 31 0S18 28 0 28S-31 18 -31 0S-20 -27 0 -27Z" fill="{c}" {W}/><circle cx="-12" cy="-3" r="5" fill="{K}"/><circle cx="12" cy="-3" r="5" fill="{K}"/><ellipse cx="0" cy="12" rx="6" ry="7" fill="{K}"/></g>'
+key=f'<g transform="translate(292 214) rotate(32)"><path d="M-8 20H8V92H-8ZM8 62H26V76H8ZM8 82H22V92H8Z" fill="{G}" {W}/><circle r="26" fill="{G}" {W}/><circle r="9" fill="#7d4f26" {W}/></g>'
+svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><rect width="360" height="360" fill="#7d4f26"/>{weave}<path d="M0 98L360 98L360 0H0Z" fill="#bfe6f5"/><path d="M0 98L-60 360H420L360 98Z" fill="#fff3c4" opacity=".22"/>
+<rect y="92" width="360" height="16" fill="#c98b4a" {W}/><g transform="rotate(-11 356 92)"><rect x="-40" y="40" width="404" height="48" rx="16" fill="#e0a860" {W}/><path d="M-20 64H350" stroke="#b87a36" stroke-width="7" stroke-dasharray="26 14" stroke-linecap="round"/></g>
+<rect y="304" width="360" height="56" fill="#fff"/>{cloth}<path d="M0 304H360" stroke="{K}" stroke-width="4" opacity=".25"/>
+<g transform="translate(180 206)"><path d="M-36 -20V-52a36 36 0 0 1 72 0V-20" fill="none" stroke="{K}" stroke-width="28"/><path d="M-36 -20V-52a36 36 0 0 1 72 0V-20" fill="none" stroke="#dfe6ea" stroke-width="17"/><rect x="-62" y="-26" width="124" height="104" rx="22" fill="{G}" {W}/><path d="M-48 -10Q-46 -16 -38 -16H20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/><circle cy="18" r="15" fill="{K}"/><path d="M0 20V50" stroke="{K}" stroke-width="13" stroke-linecap="round"/></g>
+{key}{ant(142,322,.9,'#ff8d83',-6)}{ant(206,326,.82,'#9fd3f8',5)}{ant(262,322,.88,'#a5e3bd',-3)}</svg>'''
+if __name__=='__main__': cairosvg.svg2png(svg.encode(),write_to='/tmp/lid.png',output_width=720); Image.open('/tmp/lid.png').convert('RGB').resize((360,360),Image.LANCZOS).save(S+'party/tiles/lid.webp',quality=90,method=6)
