@@ -1,27 +1,37 @@
 {
- "ref": "game-ratings",
- "mode": "publish",
+ "ref": "ratings-notes",
+ "mode": "browser",
  "tests": [
-  [],
-  [],
-  [],
-  [],
-  [],
-  [],
-  [],
-  []
+  [
+   "rate"
+  ],
+  [
+   "server/ratings.test.mjs",
+   "server/plays.test.mjs"
+  ],
+  [
+   "public"
+  ],
+  [
+   "tabs"
+  ],
+  [
+   "server/know.test.mjs"
+  ],
+  [
+   "server/ident.test.mjs"
+  ],
+  [
+   "account"
+  ],
+  [
+   "people"
+  ]
  ],
  "pics": [
-  "rate-card.png",
-  "rate-open.png",
-  "rate-mine.png",
-  "rate-profile.png",
   "rate-list.png",
-  "rate-list2.png",
   "rate-one.png",
-  "rate-ar-390.png",
-  "rate-es-320.png",
-  "rate-mine-de.png"
+  "rate-notes.png"
  ],
  "message": "v0.67: rate a game with one to three stars, quietly\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
