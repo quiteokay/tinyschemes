@@ -8,29 +8,12 @@
   [
    "rate"
   ],
-  [
-   "public"
-  ],
-  [
-   "tabs"
-  ],
-  [
-   "lane",
-   "crumb:en"
-  ],
-  [
-   "server/know.test.mjs",
-   "server/ident.test.mjs",
-   "account"
-  ],
-  [
-   "back:pages",
-   "back:games"
-  ],
-  [
-   "learn",
-   "people"
-  ]
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
  ],
  "pics": [
   "rate-card.png",
