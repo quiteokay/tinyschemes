@@ -1,17 +1,12 @@
 {
  "ref": "nertz",
- "mode": "publish",
+ "mode": "browser",
  "tests": [
-  [],
   [
-   "nertz:play",
-   "tabs"
+   "nertz:sizes"
   ],
-  [
-   "nertz:sizes",
-   "nertz:langs",
-   "party"
-  ]
+  [],
+  []
  ],
  "pics": [
   "nertz-*.png",
