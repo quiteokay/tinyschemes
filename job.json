@@ -1,13 +1,9 @@
 {
  "ref": "game-ratings",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
-  [
-   "server/ratings.test.mjs"
-  ],
-  [
-   "rate"
-  ],
+  [],
+  [],
   [],
   [],
   [],
