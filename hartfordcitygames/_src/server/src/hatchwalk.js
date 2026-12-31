@@ -10,24 +10,24 @@ export const SCENES = [
     E: [['a', 'b', 'r'], ['b', 'c', 'r'], ['c', 'pa', 'r'], ['pb', 'd', 'r'], ['d', 'pc', 'r'], ['pd', 'e', 'r'], ['e', 'ex', 'r']], L: [['pa', 'pb', 1], ['pc', 'pd', 0]], F: [['pd', 'pc'], ['pb', 'pa']], B: ['a', 'd'], P: ['c', 'b'], ex: 'ex' },
   { ch: 1, N: { a: [26, 500], b: [62, 500], pa: [106, 500], pb: [194, 474], c: [246, 474], pc: [326, 474], pd: [160, 300], d: [96, 300], u: [40, 300], v: [40, 176], ex: [110, 176] },
     E: [['a', 'b', 'r'], ['b', 'pa', 'r'], ['pb', 'c', 'r'], ['c', 'pc', 'r'], ['pd', 'd', 'r'], ['d', 'u', 'r'], ['u', 'v', ''], ['v', 'ex', '']], L: [['pa', 'pb', 1], ['pc', 'pd', 0]], F: [['pd', 'pc']], B: ['a'], P: ['pa', 'b'], ex: 'ex' },
-  { ch: 1, N: { sl: [84, 512], m: [196, 530], sr: [216, 530], f: [262, 530], g: [344, 530], rt: [252, 462], lo: [30, 530], tl: [30, 292], t: [66, 292], pa: [118, 292], fp: [150, 530], pb: [226, 236], ex: [310, 236] },
-    E: [['lo', 'sl', ''], ['lo', 'fp', 'r'], ['fp', 'm', 'r'], ['m', 'sr', 'r'], ['sr', 'f', 'r'], ['f', 'g', 'r'], ['g', 'rt', 'r'], ['tl', 't', 'r'], ['t', 'pa', 'r'], ['pb', 'ex', '']], L: [['pa', 'fp', 0, 1], ['pa', 'pb', 1]], F: [['tl', 'lo'], ['pb', 'f']], B: ['f'], P: ['fp', 'm'], U: [['tl', 'lo']], ex: 'ex', X: 'saw' },
-  { ch: 1, N: { a: [180, 540], pa: [128, 540], pb: [232, 540], b: [180, 540], la: [70, 420], l: [40, 420], gl: [84, 212], ra: [290, 420], r: [320, 420], gr: [276, 212] },
+  { ch: 1, N: { lo: [24, 530], fp: [54, 530], sl: [98, 522], sr: [214, 530], f: [262, 530], g: [344, 530], rt: [250, 462], tl: [24, 292], t: [66, 292], pa: [118, 292], pb: [226, 236], ex: [310, 236] },
+    E: [['fp', 'sl', ''], ['lo', 'fp', 'r'], ['fp', 'sr', 'r'], ['sr', 'f', 'r'], ['f', 'g', 'r'], ['g', 'rt', 'r'], ['tl', 't', 'r'], ['t', 'pa', 'r'], ['pb', 'ex', '']], L: [['pa', 'fp', 0, 1], ['pa', 'pb', 1]], F: [['tl', 'lo'], ['pb', 'f']], B: ['f'], P: ['fp', 'sr'], U: [['tl', 'lo']], ex: 'ex', X: 'saw' },
+  { ch: 1, N: { a: [180, 540], pa: [128, 540], pb: [232, 540], la: [70, 420], l: [40, 420], gl: [84, 212], ra: [290, 420], r: [320, 420], gr: [276, 212] },
     E: [['pa', 'a', 'r'], ['a', 'pb', 'r'], ['la', 'l', ''], ['l', 'gl', ''], ['ra', 'r', ''], ['r', 'gr', '']], L: [['pa', 'la', 0], ['pb', 'ra', 0]], F: [['la', 'pa'], ['ra', 'pb']], B: ['a'], P: ['pa', 'pb'], X: 'pull' },
   { ch: 2, N: { a: [28, 500], b: [70, 500], p1: [118, 500], c: [158, 500], d: [206, 500], e: [268, 500], p2: [312, 500], f: [342, 470], g: [342, 300], k: [296, 270], m: [148, 270], ex: [54, 270] },
     E: [['a', 'b', ''], ['b', 'p1', ''], ['p1', 'c', ''], ['c', 'd', 'g'], ['d', 'e', 'h'], ['e', 'p2', ''], ['p2', 'f', ''], ['f', 'g', ''], ['g', 'k', ''], ['k', 'm', 'b'], ['m', 'ex', '']], P: ['a', 'b'], ex: 'ex', X: 'lid', give: .3 },
   { ch: 2, N: { fl: [40, 540], fm: [180, 540], fr: [320, 540], ls: [40, 400], rs: [320, 400], pl: [96, 400], pr: [264, 400], l1: [44, 336], ln: [16, 336], r1: [316, 326], r2: [338, 326], ru: [338, 150], tl: [44, 150], ex: [180, 150] },
-    E: [['fl', 'fm', ''], ['fm', 'fr', ''], ['fl', 'ls', ''], ['fr', 'rs', ''], ['l1', 'ln', ''], ['r1', 'r2', ''], ['r2', 'ru', ''], ['ru', 'ex', ''], ['ex', 'tl', '']], F: [['l1', 'fl'], ['r1', 'fr'], ['pl', 'fl'], ['pr', 'fr']], P: ['fl', 'fr'], ex: 'ex', X: 'scale', give: .2 },
+    E: [['fl', 'fm', ''], ['fm', 'fr', ''], ['fl', 'ls', ''], ['fr', 'rs', ''], ['l1', 'ln', ''], ['r1', 'r2', ''], ['r2', 'ru', ''], ['ru', 'ex', ''], ['ex', 'tl', '']], F: [['l1', 'fl'], ['r1', 'fr'], ['pl', 'fl'], ['pr', 'fr']], P: ['fl', 'fr'], ex: 'ex', X: 'scale', give: .15 },
   { ch: 2, N: { a: [26, 540], b: [58, 540], k: [92, 540], l2: [318, 290], l3: [342, 290], ll: [318, 440], lm: [342, 440], ex: [342, 160] },
     E: [['a', 'b', ''], ['b', 'k', ''], ['l2', 'l3', ''], ['ll', 'lm', ''], ['lm', 'l3', ''], ['l3', 'ex', '']], P: ['b', 'a'], ex: 'ex', X: 'steam', give: .17 },
   { ch: 2, N: { l: [84, 400], r: [276, 400] }, E: [], P: ['l', 'r'], X: 'spoon', give: .34 }
 ];
 export const TOP = SCENES.length, CH = [1, 5]; // CH: the scene each chapter begins with
 // ---- the scale: how far the left pan hangs below the middle, and which shelves a pan stops at. The steam: how high an ant hangs in it. The bars in its way: [x0, y0, x1, y1], before and after the first one is up
-export const PAN = { R: 130, NEAR: 15, NUT: 3.4 }, STEAM = { X0: 78, X1: 330, TOP: 140, LEN: 380, LAND: 17, BARS: [[[78, 422, 214, 438], [186, 322, 330, 338], [198, 222, 214, 338]], [[158, 250, 186, 600], [240, 352, 330, 368]]] };
+export const PAN = { R: 130, NEAR: 15, NUT: 3.4, CATCH: 30 }, STEAM = { X0: 78, X1: 330, TOP: 140, LEN: 380, LAND: 22, BARS: [[[78, 422, 214, 438], [186, 322, 330, 338], [198, 222, 214, 338]], [[158, 250, 186, 600], [240, 352, 330, 368]]] };
 export const steamY = z => STEAM.TOP + STEAM.LEN * z, coat = z => 9 + 9 * z, weight = z => 1 + 3 * z;
 // ---- the spoon over the cocoa: [begins, lasts, how hard: more than 0 pushes the left end down]. All in seconds
-export const WAVES = [[2.2, 4, .55], [7, 4, -.6], [11.8, 4.4, .75], [17, 3.4, -.8], [21, 3.6, .7]], SPOON = { T: 26.5, EDGE: 62, STILL: .16 };
+export const WAVES = [[2.2, 4, .55], [7.6, 4, -.6], [13, 4.4, .75], [18.8, 3.4, -.8], [23.6, 3.6, .7]], SPOON = { T: 28.6, EDGE: 62, STILL: .16 };
 export function wave(t, ease = 0) { let s = 0; for (const [a, d, h] of WAVES) if (t > a && t < a + d) s += h * Math.min(1, (t - a) / .9, (a + d - t) / .9); return s * Math.max(.76, 1 - .08 * ease); }
 
 const same = (e, u, v) => e[0] === u && e[1] === v || e[0] === v && e[1] === u, hyp = Math.hypot;
@@ -39,7 +39,7 @@ export function at(W, n) { // where a point is: the pans of the scale move
 }
 export function fresh(sc) { // a scene as it begins
   const s = SCENES[sc - 1], ant = n => ({ e: [n, n], t: 0, to: null, job: null, safe: n, air: null, fly: null, give: 0, pull: 0, x: null }), W = { sc, q: 0, A: s.P.map(ant), B: (s.B || []).map(n => ({ e: [n, n], t: 0, safe: n, fly: null })), T: [], z: .5, X: {}, won: 0 };
-  if (s.X === 'lid') W.X = { up: 0, p: 0 }; if (s.X === 'saw') W.X = { saw: 0, off1: 0 }; if (s.X === 'scale') W.X = { off: 0, nut: 0, lace: 0 }; if (s.X === 'steam') W.X = { side: 0, mv: 0 }; if (s.X === 'spoon') W.X = { t: 0, c: 0, th: 0, miss: 0, sp: 0 }; return W;
+  if (s.X === 'lid') W.X = { up: 0, p: 0 }; if (s.X === 'saw') W.X = { saw: 0, off1: 0 }; if (s.X === 'scale') W.X = { off: 0, nut: 0, lace: 0 }; if (s.X === 'steam') W.X = { side: 0, mv: 0 }; if (s.X === 'spoon') W.X = { t: 0, c: 0, th: 0, miss: 0, sp: 0, ease: 0, gave: 0 }; return W;
 }
 export const copy = W => JSON.parse(JSON.stringify(W));
 
@@ -88,9 +88,9 @@ function lost(W, t) { // a thread has come loose: whoever is on it floats back t
 export function act(W, i, c) {
   const s = scene(W), a = W.A[i]; if (!a || !c || W.won) return false; const N = s.N, pt = n => typeof n === 'string' && Object.hasOwn(N, n);
   if (c.k === 'give') { if (s.ch !== 2) return false; a.give = c.on ? 1 : 0; return true; }
-  if (c.k === 'steer') { if (s.X !== 'steam' || !(c.x === null || c.x >= 0 && c.x <= SW)) return false; a.x = c.x; return true; }
+  if (c.k === 'steer') { if (s.X !== 'steam' || !(c.x === null || Number.isFinite(c.x) && c.x >= 0 && c.x <= SW)) return false; a.x = c.x; return true; }
   if (a.fly || a.air || s.X === 'spoon') return false; if (a.job && a.job.on) { if (!['go', 'spin', 'roll', 'lift', 'pull', 'nut'].includes(c.k)) return false; a.job.next = c; return true; } // first the button has to lie still
-  if (c.k === 'go') { const t = c.to; if (!Array.isArray(t) || !pt(t[0]) || !pt(t[1]) || !(t[2] >= 0 && t[2] <= 1)) return false; if (!has(lines(W), t[0], t[1])) return false; if (!reach(W, i, t)) { const D = dists(W, lines(W, i), t), f = (s.F || []).find(f => reach(W, i, [f[0], f[0], 0]) && (D[f[1]] !== undefined || t[0] === f[1])); if (!f && s.X === 'scale') { a.to = [t[0], t[1], t[2]]; a.job = null; return true; } if (!f) return false; a.job = { k: 'float', a: f[0], u: f[1], next: [t[0], t[1], t[2]] }; a.to = [f[0], f[0], 0]; return true; } a.to = [t[0], t[1], t[2]]; a.job = null; return true; }
+  if (c.k === 'go') { const t = c.to; if (!Array.isArray(t) || !pt(t[0]) || !pt(t[1]) || !Number.isFinite(t[2]) || t[2] < 0 || t[2] > 1) return false; if (!has(lines(W), t[0], t[1])) return false; if (!reach(W, i, t)) { const D = dists(W, lines(W, i), t), f = (s.F || []).find(f => reach(W, i, [f[0], f[0], 0]) && (D[f[1]] !== undefined || t[0] === f[1])); if (!f && s.X === 'scale') { a.to = [t[0], t[1], t[2]]; a.job = null; return true; } if (!f) return false; a.job = { k: 'float', a: f[0], u: f[1], next: [t[0], t[1], t[2]] }; a.to = [f[0], f[0], 0]; return true; } a.to = [t[0], t[1], t[2]]; a.job = null; return true; }
   if (c.k === 'spin') { if (i || !pt(c.a) || !pt(c.b) || !threads(W, c.a).some(l => l[0] === c.b) || !reach(W, i, [c.a, c.a, 0])) return false; a.job = { k: 'spin', a: c.a, b: c.b }; a.to = [c.a, c.a, 0]; return true; }
   if (c.k === 'lift') { if (i || !Number.isInteger(c.b) || !W.B[c.b]) return false; const u = (s.U || []).find(u => rest(W, u[1]) === c.b); if (!u || rest(W, u[0]) >= 0 || !reach(W, i, [u[0], u[0], 0])) return false; a.job = { k: 'lift', b: c.b, a: u[0], u: u[1] }; a.to = [u[0], u[0], 0]; return true; }
   if (c.k === 'roll') { const b = W.B[c.b]; if (!i || !Number.isInteger(c.b) || !b || b.fly || !pt(c.to) || node(b) === c.to || rest(W, c.to) >= 0 || !reach(W, i, [node(b), node(b), 0])) return false; const L = lines(W, 'r'), D = dists(W, L, [c.to, c.to, 0]); let to = c.to, dn = null; if (D[node(b)] === undefined) { const f = (s.F || []).find(f => D[f[1]] !== undefined && (node(b) === f[0] || dists(W, L, [f[0], f[0], 0])[node(b)] !== undefined)); if (!f || rest(W, f[1]) >= 0) return false; to = f[0]; dn = f[1]; } a.job = { k: 'roll', b: c.b, n: to, dn }; a.to = [node(b), node(b), 0]; return true; }
@@ -126,18 +126,19 @@ function special(W) {
     for (const i of [0, 1]) { if (!W.A[i].give) continue; const o = W.A[1 - i], e = s.E.find(l => o.e[0] !== o.e[1] && same(o.e, l[0], l[1])), room = e && e[2] === 'h' ? SMALL : e && e[2] === 'b' ? THIN : 1, zo = size(W, 1 - i), d = Math.min(s.give / 30, size(W, i), Math.max(0, room - zo)); W.z += i ? d : -d; } W.z = Math.max(0, Math.min(1, Math.round(W.z * 1e5) / 1e5));
   }
   if (s.X === 'saw') { const b = W.B[0]; if (X.saw) X.saw--; if (b.fly && b.fly.k === 'saw' && b.fly.n === b.fly.N - 1) { X.saw = 34; const o = W.A.findIndex(q => node(q) === 'sl'); if (o === 0 && !W.A[0].to) { fly(W, W.A[0], 't', 'fling', 40, 70); W.A[0].job = null; } }
-    const up = ['tl', 't', 'pa'].includes(node(b)) && W.A.every(q => { const p = pos(W, q); return p[1] > 420; }) && W.A.every(q => !q.fly && !q.job); if (up && ++X.off1 > 90) { X.off1 = 0; fly(W, b, 'f', 'drop', 40); } else if (!up) X.off1 = 0; }
+    const up = ['tl', 't', 'pa', 'pb'].includes(node(b)) && W.A.every(q => { const p = pos(W, q); return p[1] > 420; }) && W.A.every(q => !q.fly && !q.job); if (up && ++X.off1 > 90) { X.off1 = 0; fly(W, b, 'f', 'drop', 40); } else if (!up) X.off1 = 0; }
   if (s.X === 'pull' && a.pull && b.pull && node(a) !== node(b)) W.won = 1;
   if (s.X === 'lid') { const p = ['p1', 'p2'].map(n => on(n).some(q => size(W, W.A.indexOf(q)) >= (X.p ? BIG - .06 : BIG))); X.p = p[0] ? 1 : p[1] ? 2 : 0; const under = W.A.some(q => same(q.e, 'c', 'd') && q.e[0] !== q.e[1]); X.up = Math.max(under ? 1 : 0, Math.min(1, Math.round((X.up + (X.p ? .07 : -.05)) * 100) / 100)); }
   if (s.X === 'scale') {
     let l = X.nut === 2 ? PAN.NUT : 0, r = 0; W.A.forEach((q, i) => { const w = weight(size(W, i)); if (q.e.includes('pl') && q.e[0] === q.e[1]) l += w; if (q.e.includes('pr') && q.e[0] === q.e[1]) r += w; }); const moving = W.A.some(q => q.e[0] !== q.e[1] && (q.e.includes('pl') || q.e.includes('pr')));
-    if (!moving && l && r) { const to = Math.max(-PAN.R, Math.min(PAN.R, PAN.R * (l - r) / 3)); X.off += Math.max(-1.9, Math.min(1.9, (to - X.off) * .09)); } else if (!moving) X.off += Math.max(-1.5, Math.min(1.5, -X.off)); X.off = Math.round(X.off * 100) / 100;
+    if (!moving && l && r) { let to = Math.max(-PAN.R, Math.min(PAN.R, PAN.R * (l - r) / 3)); if (!a.give && !b.give) for (const v of X.nut ? [74] : [-64]) if (Math.abs(to - v) < PAN.CATCH) to = v; // close to a shelf, a pan catches on its edge once nobody gives any more
+      X.off += Math.max(-1.9, Math.min(1.9, (to - X.off) * .09)); } else if (!moving) X.off += Math.max(-1.5, Math.min(1.5, -X.off)); X.off = Math.round(X.off * 100) / 100;
     if (X.nut === 1) { X.drop = (X.drop || 0) + 1; if (X.drop > 18) { X.nut = 2; } } if (!X.lace && on('tl').length) X.lace = 1;
   }
   if (s.X === 'steam') { if (X.mv) X.mv--; for (const q of W.A) if (node(q) === 'k' && !q.to) { q.air = at(W, 'k').slice(); q.x = null; } }
   if (s.X === 'spoon') {
-    if (X.sp) { if (--X.sp) return; X.c = 0; X.th = 0; W.z = .5; return; } X.t = Math.round((X.t + 1 / 30) * 1e4) / 1e4; const to = W.z * 2 - 1 + wave(X.t, X.miss); X.th += (to - X.th) * .09; if (Math.abs(X.th) > SPOON.STILL) X.c -= (X.th - Math.sign(X.th) * SPOON.STILL) * 2.2; else X.c *= .985; X.th = Math.round(X.th * 1e4) / 1e4; X.c = Math.round(X.c * 100) / 100; // the sugar slides to the lower end
-    if (Math.abs(X.c) > SPOON.EDGE) { X.miss++; X.sp = 75; let k = 0; for (const w of WAVES) if (X.t > w[0]) k = Math.max(0, w[0] - 1.6); X.t = Math.round(k * 1e4) / 1e4; } else if (X.t >= SPOON.T) W.won = 1;
+    if (X.sp) { if (--X.sp) return; X.c = 0; X.th = 0; W.z = .5; return; } X.gave |= (a.give ? 1 : 0) | (b.give ? 2 : 0); X.t = Math.round((X.t + 1 / 30) * 1e4) / 1e4; const to = W.z * 2 - 1 + wave(X.t, X.ease); X.th += (to - X.th) * .09; if (Math.abs(X.th) > SPOON.STILL) X.c -= (X.th - Math.sign(X.th) * SPOON.STILL) * 2.2 * Math.max(.7, 1 - .06 * X.ease); else X.c *= .985; X.th = Math.round(X.th * 1e4) / 1e4; X.c = Math.round(X.c * 100) / 100; // the sugar slides to the lower end. It gets a little easier each time it falls in, if both of them have tried
+    if (Math.abs(X.c) > SPOON.EDGE) { X.miss++; if (X.gave === 3) X.ease++; X.gave = 0; X.sp = 75; let k = 0; for (const w of WAVES) if (X.t > w[0]) k = w[0] - 1.3; X.t = Math.round(k * 1e4) / 1e4; } else if (X.t >= SPOON.T) W.won = 1;
   }
   if (s.ex && a && b && node(a) === s.ex && node(b) === s.ex) W.won = 1;
 }
