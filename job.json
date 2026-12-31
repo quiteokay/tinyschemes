@@ -1,1 +1,1 @@
-{"ref":"save-on-top","mode":"publish","message":"v0.62: Save at the top of the ant window","tests":[]}
+{"n":8,"ref":"computer-ants","mode":"browser","tests":[["ants"],["public","tabs"],["cpu","mixed","names"]],"pics":["bot-*.png","p-sh.png","p-lobby.png","p-sol.png","p-de.png"]}
