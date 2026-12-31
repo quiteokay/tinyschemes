@@ -1,1 +1,2 @@
-{"ref":"spies-count","mode":"browser","report":true,"clean":true,"tests":["cafe"],"pics":["s2.png"]}
+{"ref":"spies-count","mode":"publish","report":true,"clean":true,"tests":["cafe","account"],"pics":["s2.png"],
+ "message":"v0.69: Café Spies counts the clues left the same way everywhere\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"}
