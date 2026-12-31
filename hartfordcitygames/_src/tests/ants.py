@@ -34,6 +34,8 @@ with sync_playwright() as p:
         m.is_visible('#ov') and m.locator('#ov [data-a=close]').first.click(); m.click('.tile[data-g=golf]'); m.wait_for_timeout(1200); gc=m.inner_text('#code').strip(); m.click('#adda'); m.wait_for_timeout(300); z=m.evaluate(SEEN); ok(f'{n}, animals: {z}',z['end'] and not z['cut'])
         f=iphone(n,True,q='&t='+gc); fits(f'{n}: joining fits',f); f.screenshot(path=f't/ant-{n}-join.png'); f.context.close()
         m.evaluate("(()=>{const d=document.createElement('div');d.innerHTML='<div class=\"sheet\" id=\"sh-group\"><div class=\"pickp\">'+'<button class=\"seat\"><span class=\"nm\">Pal</span></button>'.repeat(20)+'</div><button class=\"btn\" data-a=\"gsave\">Save</button></div>';document.querySelector('#ov').replaceChildren(d.firstChild)})()"); z=m.evaluate(SEEN); ok(f'{n}, a group of many: {z}',z['end'] and not z['cut']); m.context.close()
+    # the check itself: the fixed height that cut Save off on a real iPhone (v0.59) has to be noticed
+    m=iphone('home17',True); m.evaluate('localStorage.removeItem("golf.picked")'); m.fill('#hcode','QQQQ'); m.click('#joinp .btn'); m.wait_for_timeout(500); fits('home17: a code fits',m); m.evaluate("document.head.appendChild(document.createElement('style')).textContent='#sh-name #antg{flex:none;height:344px}'"); ok('  and the old height would not',not all(m.evaluate(FITS).values())); m.context.close()
     for lang in ('de','es','zh','ar'):
         m=iphone('safari-se',lang=lang); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500); fits(f'safari-se {lang}',m); m.screenshot(path=f't/ant-se-{lang}.png'); m.context.close()
     # other sizes
