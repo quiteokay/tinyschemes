@@ -1,7 +1,30 @@
 {
  "ref": "lidlocked",
  "mode": "browser",
- "tests": [["lid"], ["lid:de,es"], ["lid:zh,ar"], ["tabs"], ["public"], ["ants"]],
- "pics": ["lid-*.png", "p-lid.png"],
+ "tests": [
+  [
+   "lid"
+  ],
+  [
+   "lid:de,es"
+  ],
+  [
+   "lid:zh,ar"
+  ],
+  [
+   "ants"
+  ],
+  [
+   "party"
+  ],
+  [
+   "people",
+   "hatch:"
+  ]
+ ],
+ "pics": [
+  "lid-*.png",
+  "p-lid.png"
+ ],
  "message": " "
 }
