@@ -1,6 +1,6 @@
 # Your own ant in a real browser: the builder on small, normal and wide screens, and the ant at the tables and on the games' canvases. Pictures in t/ant-*.png. Rules, saving and languages: tests/ants.test.mjs, without a browser.
 # Needs the server: cd server; npx wrangler dev --port 8799 --var DEV:1
-import sys; sys.path.insert(0,'tests')
+import re,sys; sys.path.insert(0,'tests')
 from lib import *
 port=serve(); U=f'http://127.0.0.1:{port}/?srv=http://127.0.0.1:8799'; bad=0
 def ok(n,c):
