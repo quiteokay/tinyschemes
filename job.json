@@ -1,27 +1,59 @@
 {
- "ref": "game-ratings",
- "mode": "publish",
- "tests": [
-  [],
-  [],
-  [],
-  [],
-  [],
-  [],
-  [],
-  []
- ],
- "pics": [
-  "rate-card.png",
-  "rate-open.png",
-  "rate-mine.png",
-  "rate-profile.png",
-  "rate-list.png",
-  "rate-list2.png",
-  "rate-one.png",
-  "rate-ar-390.png",
-  "rate-es-320.png",
-  "rate-mine-de.png"
- ],
- "message": "v0.67: rate a game with one to three stars, quietly\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+  "ref": "wing-by-wing",
+  "mode": "publish",
+  "tests": [
+    [],
+    [
+      "wing",
+      "server/flap.test.mjs"
+    ],
+    [
+      "public",
+      "names"
+    ],
+    [
+      "tabs",
+      "rate"
+    ],
+    [
+      "party"
+    ],
+    [
+      "langs",
+      "ants"
+    ]
+  ],
+  "pics": [
+    "wing-en-390-card.png",
+    "wing-en-320-card.png",
+    "wing-en-390-room.png",
+    "wing-en-320-room.png",
+    "wing-en-done.png",
+    "wing-en-home.png",
+    "wing-de-390-card.png",
+    "wing-de-320-card.png",
+    "wing-de-390-room.png",
+    "wing-de-320-room.png",
+    "wing-de-done.png",
+    "wing-de-home.png",
+    "wing-es-390-card.png",
+    "wing-es-320-card.png",
+    "wing-es-390-room.png",
+    "wing-es-320-room.png",
+    "wing-es-done.png",
+    "wing-es-home.png",
+    "wing-zh-390-card.png",
+    "wing-zh-320-card.png",
+    "wing-zh-390-room.png",
+    "wing-zh-320-room.png",
+    "wing-zh-done.png",
+    "wing-zh-home.png",
+    "wing-ar-390-card.png",
+    "wing-ar-320-card.png",
+    "wing-ar-390-room.png",
+    "wing-ar-320-room.png",
+    "wing-ar-done.png",
+    "wing-ar-home.png"
+  ],
+  "message": "v0.68: Flock Party is now Wing by Wing\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
