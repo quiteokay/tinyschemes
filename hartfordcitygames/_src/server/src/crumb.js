@@ -63,8 +63,9 @@ export const crumb = {
   start(S, o) {
     if (S.P.length < 2) return false; const [n, l] = String(o || '').split('.'); for (const p of S.P) { p.in = true; p.w = 0; }
     const K = S.P.filter(human).map(p => new Set((S.know && S.know[p.k] || {}).s || [])), old = i => K.filter(s => s.has(i)).length * 2 + ((S.used || []).includes(i) ? 3 : 0); // first the ones that nobody here has seen
+    const read = !l || Object.values(S.know || {}).some(x => x.l === l); // a language nobody here reads is left over from another table
     const L = mix(IDS.map((_, i) => i)).sort((a, b) => old(a) - old(b)), of = CT.ROUNDS[n] || 5; S.F = L.slice(0, of);
-    S.D = { id: Math.random().toString(36).slice(2, 8), lang: LANGS.includes(l) ? l : tongue(S), of, n: 0, stage: '', q: null, W: {}, O: [], V: {}, past: [], B: {}, turn: '' }; S.phase = 'play'; ask(S);
+    S.D = { id: Math.random().toString(36).slice(2, 8), lang: LANGS.includes(l) && read ? l : tongue(S), of, n: 0, stage: '', q: null, W: {}, O: [], V: {}, past: [], B: {}, turn: '' }; S.phase = 'play'; ask(S);
   },
   // what player k may see: the sentence, their own answer and pick, and of the others only who is done. The answers without who wrote them. Past sentences with everything
   view(S, k) {
@@ -84,10 +85,12 @@ export const crumb = {
     if (m.op === 'me') { // a phone says which language it reads and which sentences its player has already met
       if (S.phase !== 'lobby' || !LANGS.includes(m.l) || !Array.isArray(m.s)) return; S.know = Object.fromEntries(Object.entries(S.know || {}).filter(([k]) => who(S, k))); S.know[p.k] = { l: m.l, s: [...new Set(m.s.filter(i => Number.isInteger(i) && i >= 0 && i < IDS.length))] }; return true;
     }
+    if (m.op === 'saw') { const D = S.D; if (S.phase !== 'done' || !p.in || (D.saw ||= {})[p.k]) return; D.saw[p.k] = 1; return true; } // has watched the last solution: a new game doesn't have to wait for them
     const D = S.D, k = p.k; if (S.phase !== 'play' || !p.in || m.n !== D.n) return; const w = D.W[k] ||= {};
     if (m.op === 'write') {
-      if (D.stage !== 'write') return; const t = tidy(String(m.t || '').slice(0, 200)).slice(0, CT.MAX).trim(); if (!bare(t, D.lang)) return api.say({ op: 'no', r: 'empty' }); if (Names.rude(t)) return api.say({ op: 'no', r: 'rude' });
+      if (D.stage !== 'write') return; const t = tidy(String(m.t || '').slice(0, 200)).slice(0, CT.MAX).trim(); if (!bare(t, D.lang)) return api.say({ op: 'no', r: 'empty' });
       w.c = (w.c || 0) + 1; if (w.c > CT.TRIES) return api.say({ op: 'no', r: 'many' }); if (real(FACTS[IDS[D.q.i]], D.lang, t)) { api.save(); return api.say({ op: 'no', r: 'real' }); } // they know it now, and that is their luck. The others still need something to fall for
+      if (Names.rude(t)) { api.save(); return api.say({ op: 'no', r: 'rude' }); }
       w.t = t; next(S); return true;
     }
     if (m.op === 'idea') { if (D.stage !== 'write' || w.t) return; if (!w.idea) { const f = free(S); if (!f.length) return api.say({ op: 'no', r: 'idea' }); w.idea = f[0]; api.save(); } return api.say({ op: 'idea', t: w.idea }); }
