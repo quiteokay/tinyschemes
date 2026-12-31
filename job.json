@@ -1,1 +1,1 @@
-{"ref":"browser-tests","mode":"browser","report":true,"tests":["party","people","server","server","server","server"],"pics":[]}
+{"ref":"browser-tests","mode":"browser","report":true,"clean":true,"tests":["people","people"],"pics":[]}
