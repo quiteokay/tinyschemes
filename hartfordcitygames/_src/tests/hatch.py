@@ -1,6 +1,6 @@
 # Hatch Night on two phones in a real browser: the waiting room, the story, a whole scene of each chapter by real touches on what the hand shows, and pictures in t/. The rules and the whole story: server/hatch.test.mjs and tests/hatch.test.mjs, without a browser.
-# Needs the server: cd server; npx wrangler dev --port 8799 --var DEV:1
-import sys,re,time; sys.path.insert(0,'tests')
+# Needs the server: cd server; npx wrangler dev --port 8799 --var DEV:1. LANGS=de,es plays only in those, LANGS= only in English
+import os,sys,re,time; sys.path.insert(0,'tests')
 from lib import *
 port=serve(); U=f'http://127.0.0.1:{port}/?srv=http://127.0.0.1:8799'; bad=0
 def ok(n,c):
@@ -39,7 +39,7 @@ with sync_playwright() as p:
         if h['m'][0]=='tap': m.touchscreen.tap(*X(h['m'][1]))
         else: m.mouse.move(*X(h['m'][1])); m.mouse.down(); m.mouse.move(*[(a+b)/2 for a,b in zip(X(h['m'][1]),X(h['m'][2]))]); m.mouse.move(*X(h['m'][2]),steps=4); m.wait_for_timeout(60); m.mouse.up()
         m.wait_for_timeout(250)
-    for lang in ('','de','es','zh','ar'):
+    for lang in (LANGS.split(',') if (LANGS:=os.environ.get('LANGS')) is not None else ('','de','es','zh','ar')):
         t=lang or 'en'; held.clear(); a=ph('Alex','fox',390,844,lang=lang); a.click('.tile[data-g=hatch]'); until(lambda:F(a).locator('.code').count()); f=F(a); ok(t+': alone there is no start',f.locator('[data-r=start]').is_disabled()); code=f.inner_text('.code')
         s=ph('Satia','cat',360,600,'&t='+code,lang); ok(t+': invite link opens the table',until(lambda:F(s).locator('.ppl').count())); g=F(s); until(lambda:f.locator('[data-r=start]').is_enabled()); a.screenshot(path=f't/h-{t}-lobby.png'); f.click('[data-r=start]'); ok(t+': both read the story',until(lambda:f.is_visible('.hnk') and g.is_visible('.hnk'))); a.wait_for_timeout(500); a.screenshot(path=f't/h-{t}-story.png'); s.screenshot(path=f't/h-{t}-story2.png')
         n0=f.evaluate('__q.S.D.K.join()'); f.click('[data-r=swap]'); ok(t+': they can swap',until(lambda:f.evaluate('__q.S.D.K.join()')!=n0)); g.click('[data-r=ok]'); f.click('[data-r=ok]'); ok(t+': the night begins',until(lambda:f.evaluate("__q.S.D.stage")=='play')); a.wait_for_timeout(1200); a.screenshot(path=f't/h-{t}-1.png'); s.screenshot(path=f't/h-{t}-1s.png'); shot=False
