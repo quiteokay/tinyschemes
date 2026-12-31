@@ -1,1 +1,1 @@
-{"n":11,"ref":"computer-ants","mode":"browser","tests":[["ants"],["cpu"],["sol","lane","heist"]],"pics":["bot-*.png","c-stack*.png"]}
+{"n":12,"ref":"main","mode":"browser","tests":[["cpu"],["sol"]],"pics":["c-stack*.png"]}
