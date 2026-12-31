@@ -1,4 +1,4 @@
-# The card of Flock Party (360 x 360): birds at sunset, a gate of toy blocks, like in the game (party/flap.js). Afterwards run ants.py, it adds Tiny for the public app
+# The card of Wing by Wing (360 x 360): birds at sunset, a gate of toy blocks, like in the game (party/flap.js). Afterwards run ants.py, it adds Tiny for the public app
 import cairosvg,math,os
 from PIL import Image
 S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; INK='#33264f'
