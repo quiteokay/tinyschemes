@@ -101,6 +101,7 @@
     },
     msg: function (m) {
       if (m.op === 'ink' && S && st === 'play') { var a = A(m.k); if (a && m.i === a.L.length) { a.L.push(m.s); draw(); } }
+      if (m.op === 'bad') toast(m.t, 3000);
       if (m.op === 'full') { var b = A(ME); if (b && b.L.length) b.L.pop(); toast('This drawing is full. Post it, or undo a little.', 3000); draw(); }
     },
     chip: function (p) { return st === 'lobby' ? '' : '<i>' + p.w + '</i>'; },

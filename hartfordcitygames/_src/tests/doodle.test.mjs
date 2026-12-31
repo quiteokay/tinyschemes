@@ -1,7 +1,7 @@
 // Doodle Post's phone screen against the real table rules, without a browser: a pretend page, three players, a whole game.
 // Checks that every screen can be drawn, shows the right things, and never tells a word too early. Run from _src: node tests/doodle.test.mjs
 import A from 'node:assert'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import vm from 'node:vm';
-const f = path.join(os.tmpdir(), 'doodle-c-' + process.pid + '.mjs'); fs.copyFileSync('server/src/doodle.js', f); const { doodle, STROKE, fin } = await import(f); fs.unlinkSync(f);
+const f = path.join(os.tmpdir(), 'doodle-c-' + process.pid + '.mjs'); fs.writeFileSync(f, fs.readFileSync('server/src/doodle.js', 'utf8').replace('./rude.js', new URL('../server/src/rude.js', import.meta.url).href)); const { doodle, STROKE, fin } = await import(f); fs.unlinkSync(f);
 const ok = s => console.log('ok   ' + s);
 // a pretend page: elements remember what is put in them
 function el(id) { return { id, innerHTML: '', textContent: '', className: '', style: {}, value: '', dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, addEventListener() {}, setPointerCapture() {}, focus() {}, getContext: () => ctx, getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 300 }), clientWidth: 360, clientHeight: 420, toDataURL: () => 'data:image/jpeg;base64,xx', width: 0, height: 0 }; }
