@@ -1,5 +1,1 @@
-{
-  "ref": "game-tutorials",
-  "mode": "publish",
-  "message": "v0.58: tutorials for Picnic Heist, Lemonade Lane, Café Spies and Moth Ahoy"
-}
+{"ref":"your-ant","mode":"browser","tests":[["ants","mixed","names"],["public","tabs","heist","lane"],["moth","cake","learn"]],"pics":["ant-*.png","p-*.png"]}
