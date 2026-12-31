@@ -118,7 +118,7 @@ function steam(W, i) { // hanging in the steam: the smaller, the higher. Up and 
   const a = W.A[i], z = size(W, i), r = coat(z), B = STEAM.BARS[W.X.side], hit = (x, y) => B.some(b => x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r); let [x, y] = a.air; const Y = steamY(z), v = Math.max(-2.6, Math.min(2.6, (Y - y) * .16));
   if (hit(x, y)) { for (const b of B) { if (!(x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r)) continue; const o = [[b[0] - r - x, 0], [b[2] + r - x, 0], [0, b[1] - r - y], [0, b[3] + r - y]].filter(p => x + p[0] >= STEAM.X0 && x + p[0] <= STEAM.X1).sort((p, q) => Math.abs(p[0] + p[1]) - Math.abs(q[0] + q[1]))[0]; if (o) { x += o[0]; y += o[1]; } } } // it grew while it was right beside something: make room
   if (!hit(x, y + v)) y += v; if (a.x !== null) { const u = Math.max(-2.3, Math.min(2.3, a.x - x)), n = Math.max(STEAM.X0, Math.min(STEAM.X1, x + u)); if (!hit(n, y)) x = n; }
-  a.air = [x, y]; for (const n of W.X.side ? ['l2', 'll'] : ['l2']) { const p = scene(W).N[n]; if (Math.abs(x - p[0]) < STEAM.LAND && Math.abs(y - p[1]) < STEAM.LAND) { a.air = null; a.x = null; a.e = [n, n]; a.t = 0; a.safe = n; if (!W.X.side) { W.X.side = 1; W.X.mv = 40; const o = W.A[1 - i]; if (o.air) { fly(W, o, 'b', 'float', FALL, 0); o.x = null; } } return; } }
+  a.air = [x, y]; for (const n of W.X.side ? ['l2', 'll'] : ['l2']) { const p = scene(W).N[n]; if (Math.abs(x - p[0]) < STEAM.LAND && Math.abs(y - p[1]) < STEAM.LAND) { a.x = null; fly(W, a, n, 'hop', 8, 5); if (!W.X.side) { W.X.side = 1; W.X.mv = 40; const o = W.A[1 - i]; if (o.air) { fly(W, o, 'b', 'float', FALL, 0); o.x = null; } } return; } }
 }
 function special(W) {
   const s = scene(W), X = W.X, [a, b] = W.A, on = n => W.A.filter(q => node(q) === n);
