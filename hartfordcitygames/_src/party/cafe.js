@@ -50,7 +50,7 @@
     vs: '<p>Two teams look for their own contacts behind the 25 words. The first team to find all of theirs wins.</p><p>In each team, <b>one player knows the secret words</b> and gives clues: <b>one word</b>, and how many words it fits, like “winter, 3”. The rest of the team taps the words they think are meant, up to one more than the number.</p><p>Your <b>contact</b>: keep going, or stop. A <b>guest</b> or the other team’s contact: the turn is over. The <b>Inspector</b>: your team loses at once!</p>'
   };
   Games.cafe = {
-    name: 'Café Spies', stay: true, linger: 2300, first: 'mid', how: 'Give one-word clues so the others find the hidden spies. 2 or 3 play together, 4 to 8 in teams. No hurry: the game waits for you.',
+    name: 'Café Spies', stay: true, calm: true, linger: 2300, first: 'mid', how: 'Give one-word clues so the others find the hidden spies. 2 or 3 play together, 4 to 8 in teams. No hurry: the game waits for you.',
     ppl: function () { return vs(); }, hue: function (k) { return S && vs() && TEAM[of(k).t] ? TEAM[of(k).t][1] : ''; }, tint: function (t) { return TEAM[t][1]; },
     wait: function (on) { return on.length < 2 ? 'Waiting for one more' : on.length > 3 && [0, 1].some(function (t) { return on.filter(function (p) { return p.t === t; }).length < 2; }) ? 'Each team needs two' : ''; },
     lobby: function () {

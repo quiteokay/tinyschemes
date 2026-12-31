@@ -4,6 +4,7 @@
 // Everybody plays in one shared space ("main"), like before: people with a family link see each other's tables, others join with a code.
 import { DurableObject } from 'cloudflare:workers';
 import { Names } from './rude.js';
+import { Plays, NAMES as GAME } from './plays.js';
 import { canPush, send as ring, waiting } from './push.js';
 export { Race } from './race.js'; // Tram Dash
 export { Party } from './party.js'; // the other beta games
@@ -58,6 +59,7 @@ export class Group extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS says (a TEXT, b TEXT, PRIMARY KEY (a, b))'); // a's phone says it has met b, from the time before we counted. It takes both
     this.sql.exec('CREATE TABLE IF NOT EXISTS folk (k TEXT PRIMARY KEY, name TEXT, a TEXT)'); this.sql.exec('CREATE TABLE IF NOT EXISTS acts (t TEXT, k TEXT, ts INTEGER, PRIMARY KEY (t, k))'); // who moved at a card table lately
     this.sql.exec('CREATE TABLE IF NOT EXISTS book (k TEXT PRIMARY KEY, v TEXT)'); // a player's favorites and groups. Nobody else sees them
+    this.plays = new Plays(this.sql); // what people try, finish and like
     this.K = new Set(this.rows('SELECT a,b FROM days').map(r => r.a + ' ' + r.b));
     this.H = new Set(this.rows('SELECT a,b FROM hidden').map(r => r.a + ' ' + r.b)); this.out = new Set(this.rows('SELECT k FROM banned').map(r => r.k));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -127,9 +129,15 @@ export class Group extends DurableObject {
   }
   ban(k, on) { if (on) { this.sql.exec('INSERT OR REPLACE INTO banned VALUES (?,?)', k, Date.now()); this.out.add(k); for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.k === k) ws.close(4010, 'banned'); } } else { this.sql.exec('DELETE FROM banned WHERE k=?', k); this.out.delete(k); } }
   isOut(k) { return this.out.has(k); }
+  // ---- ratings
+  play(k, o) { return this.plays.saw(k, o); }
+  over(g, ks) { this.plays.over(g, ks); }
+  rated(k) { return this.plays.mine(k); }
+  ratings(not) { return this.plays.all(not); }
+  became(a, b) { this.plays.move(a, b); }
   // ---- notifications
   device(k, tok, d) { this.sql.exec('DELETE FROM push WHERE tok=?', tok); if (!d) return; this.sql.exec('INSERT INTO push VALUES (?,?,?,?,?)', tok, k, d.env, d.lang, Date.now()); this.sql.exec('DELETE FROM push WHERE k=? AND tok NOT IN (SELECT tok FROM push WHERE k=? ORDER BY ts DESC LIMIT 5)', k, k); }
-  forget(k) { this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const T of ['days', 'says']) this.sql.exec(`DELETE FROM ${T} WHERE a=? OR b=?`, k, k); for (const r of this.rows('SELECT k,v FROM book WHERE instr(v,?)>0', '"' + k + '"')) if (r.k !== k) { const o = JSON.parse(r.v), no = a => a.filter(x => x !== k); this.book(r.k, { fav: no(o.fav), groups: o.groups.map(g => ({ n: g.n, m: no(g.m) })) }); } for (const T of ['folk', 'acts', 'book']) this.sql.exec(`DELETE FROM ${T} WHERE k=?`, k); for (const x of [...this.K]) if (x.split(' ').includes(k)) this.K.delete(x); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
+  forget(k) { this.plays.forget(k); this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const T of ['days', 'says']) this.sql.exec(`DELETE FROM ${T} WHERE a=? OR b=?`, k, k); for (const r of this.rows('SELECT k,v FROM book WHERE instr(v,?)>0', '"' + k + '"')) if (r.k !== k) { const o = JSON.parse(r.v), no = a => a.filter(x => x !== k); this.book(r.k, { fav: no(o.fav), groups: o.groups.map(g => ({ n: g.n, m: no(g.m) })) }); } for (const T of ['folk', 'acts', 'book']) this.sql.exec(`DELETE FROM ${T} WHERE k=?`, k); for (const x of [...this.K]) if (x.split(' ').includes(k)) this.K.delete(x); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
   here(k) { return this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a && a.k === k; }); }
   async nudge(k, code, g) {
     if (!canPush(this.env) || this.here(k) || this.rows('SELECT 1 FROM rung WHERE k=? AND code=?', k, code).length) return; const D = this.rows('SELECT * FROM push WHERE k=?', k); if (!D.length) return;
@@ -152,7 +160,7 @@ export class Group extends DurableObject {
       if (this.rows('SELECT count(*) n FROM kept')[0].n >= LIMITS.kept) return ws.send(JSON.stringify({ op: 'no', t: m.t })); }
     const was = this.old(m.t);
     if (m.r) { if (o === null) this.sql.exec('DELETE FROM kept WHERE t=?', m.t); else { const cur = m.t.startsWith('t/') && this.rows('SELECT v FROM kept WHERE t=?', m.t)[0]; if (!cur || !this.older(JSON.parse(cur.v), o)) this.sql.exec('INSERT OR REPLACE INTO kept VALUES (?,?,?)', m.t, JSON.stringify(o), now); } }
-    this.spread(m.t, o, was); if (o && m.t.startsWith('t/')) this.acted(m.t, o, a.k); if (o && m.r && m.t.startsWith('t/')) for (const k of waiting(o)) if (k !== a.k) this.ctx.waitUntil(this.nudge(k, m.t.slice(2), o.game === 'shanghai' ? 'shanghai' : 'golf'));
+    this.spread(m.t, o, was); if (o && m.t.startsWith('t/')) this.acted(m.t, o, a.k); if (o && o.phase === 'done' && m.t.startsWith('t/')) this.plays.over(o.game === 'shanghai' ? 'shanghai' : 'golf', o.seats.filter(s => !s.ai).map(s => s.k)); if (o && m.r && m.t.startsWith('t/')) for (const k of waiting(o)) if (k !== a.k) this.ctx.waitUntil(this.nudge(k, m.t.slice(2), o.game === 'shanghai' ? 'shanghai' : 'golf'));
   }
   // to everybody who wants to know. Whoever shouldn't see it gets "nothing there"
   old(t) { if (!/^(open|race|party)\//.test(t)) return null; const r = this.rows('SELECT v FROM kept WHERE t=?', t)[0]; return r ? JSON.parse(r.v) : null; }
@@ -167,7 +175,7 @@ export class Group extends DurableObject {
     this.spread(t, o, was);
   }
   webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} }
-  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); this.sql.exec('DELETE FROM acts WHERE ts<?', Date.now() - DAY); this.sql.exec('DELETE FROM rung WHERE ts<?', Date.now() - 7 * DAY); await this.ctx.storage.setAlarm(Date.now() + DAY); }
+  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); this.sql.exec('DELETE FROM acts WHERE ts<?', Date.now() - DAY); this.sql.exec('DELETE FROM rung WHERE ts<?', Date.now() - 7 * DAY); this.plays.old(); await this.ctx.storage.setAlarm(Date.now() + DAY); }
 }
 
 // ---------------------------------------------------------------- the front door
@@ -212,7 +220,7 @@ const MINE = {
   async verify(env, b, p) {
     const e = address(b), rec = await mailRec(env, e); if (!(await rec.use(String(b.code || '').replace(/\D/g, ''), true))) throw new Bad(400, 'That code isn’t right, or it’s too old');
     const has = await rec.owner(), old = has && await at(env.ACCOUNT, has).info();
-    if (old) { if (b.only && old.k !== b.only) throw new Bad(409, 'This email belongs to another player'); if (b.open && old.k !== p.k) return { ask: true }; await rec.done(); if (old.id === p.id) return { ...face(p), known: true }; const token = await at(env.ACCOUNT, old.id).token(); if (!p.email) { await at(env.CODE, 'player:' + p.k).drop(p.id); await at(env.ACCOUNT, p.id).wipe(); } return { ...face(old), token, known: true }; }
+    if (old) { if (b.only && old.k !== b.only) throw new Bad(409, 'This email belongs to another player'); if (b.open && old.k !== p.k) return { ask: true }; await rec.done(); if (old.id === p.id) return { ...face(p), known: true }; const token = await at(env.ACCOUNT, old.id).token(); if (!p.email) { if (p.k !== old.k) await at(env.GROUP, 'main').became(p.k, old.k); await at(env.CODE, 'player:' + p.k).drop(p.id); await at(env.ACCOUNT, p.id).wipe(); } return { ...face(old), token, known: true }; }
     if (b.login) return { none: true }; // the code stays good, so the phone can go on and save with it
     if (p.email) throw new Bad(409, 'This account already has an email'); if (!(await at(env.CODE, 'player:' + p.k).own(p.id))) throw new Bad(409, 'This player is already saved with another email'); await rec.own(p.id); await rec.done(); return face(await at(env.ACCOUNT, p.id).save({ ...looks(b), email: e }));
   },
@@ -236,6 +244,19 @@ const MINE = {
   // everybody this player has played with, and on how many days. met: people the phone remembers from before we counted
   async friends(env, b, p) { const g = at(env.GROUP, 'main'); if (Array.isArray(b.met) && b.met.length) { if (!(await at(env.CODE, 'met:' + p.id).allow(5, DAY))) return { friends: await g.friends(p.k), book: await g.book(p.k) }; await g.met(p.k, b.met); } return { friends: await g.friends(p.k), book: await g.book(p.k) }; },
   async book(env, b, p) { return { book: await at(env.GROUP, 'main').book(p.k, { fav: b.fav, groups: b.groups }) }; },
+  // ---- ratings, only in the public app. What this player has tried, how far they got and the stars they gave
+  async play(env, b, p) { if (b.app !== 'tiny') return { ok: true }; if (!(await at(env.CODE, 'play:' + p.id).allow(300, DAY))) throw new Bad(429, 'Try again later'); if (!(await at(env.GROUP, 'main').play(p.k, b))) throw new Bad(400, 'Bad game'); return { ok: true }; },
+  // the note goes to games@ by email and is kept nowhere else. Its own limit, so sign-in codes and feedback always get through
+  async note(env, b, p, req) {
+    const text = String(b.text ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, 500); if (!text || !Object.hasOwn(GAME, b.g)) throw new Bad(400, 'Write something first'); const s = [1, 2, 3].includes(b.s) ? b.s : 0;
+    const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!(await at(env.CODE, 'note:' + p.id).allow(5, 36e5)) || !env.DEV && !(await at(env.CODE, 'noteip:' + await sha(ip)).allow(8, DAY)) || !(await at(env.CODE, 'noteall').allow(20, DAY))) throw new Bad(429, 'Too many messages. Try again later.');
+    const o = { from: 'TinySchemes ratings <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: '★'.repeat(s) + '☆'.repeat(3 - s) + ' ' + GAME[b.g] + ': ' + clean(text.replace(/\s+/g, ' '), 60), text: text + '\n\n--\nGame: ' + GAME[b.g] + '\nStars: ' + (s || 'none') + '\nVersion: ' + clean(b.v, 10) + '\nLanguage: ' + clean(b.lang, 5) };
+    await send(env, o); return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
+  },
+  // a player's own stars. The list of all games is only for the saved account with the address in the secret RATINGS_EMAIL. Without that secret there is no list. A family link is not enough: only the code sent by email makes an account that address's
+  async ratings(env, b, p) {
+    const g = at(env.GROUP, 'main'), boss = String(env.RATINGS_EMAIL || '').trim().toLowerCase(), o = { mine: await g.rated(p.k) }; if (boss && p.email && p.email === boss) o.all = await g.ratings([p.k, 'anthony']); return o;
+  },
   // a report goes to games@ by email, with a link to lock that player out
   async report(env, b, p) {
     if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); if (!(await at(env.CODE, 'reports:' + p.id).allow(10, DAY))) throw new Bad(429, 'Too many reports. Try again tomorrow.'); await at(env.GROUP, 'main').hide(p.k, b.k, true);

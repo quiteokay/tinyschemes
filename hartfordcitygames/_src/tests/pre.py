@@ -19,8 +19,8 @@ try:
     net=[]; m.context.on('request',lambda r:net.append(r.url) if r.service_worker and '/img/' in r.url else None); m.reload(); m.wait_for_timeout(1200); ok(f'second opening downloads {len(net)}',len(net)==0)
     m.context.set_offline(True); m.reload(); m.wait_for_timeout(700); ok('offline all there',m.evaluate("Promise.all([...document.images].map(i=>i.decode().then(()=>1,()=>0))).then(a=>a.every(x=>x))")); m.context.set_offline(False)
     # a sheet opened: painted straight away
-    m.click('.hero [data-a=set]'); m.click('[data-a=backs]'); ok('card designs ready at once',m.evaluate("[...document.querySelectorAll('.bk img')].every(i=>i.complete&&i.naturalWidth>0)")); m.click('#ov .dnb') 
-    if m.locator('#ov .dnb:visible').count(): m.click('#ov .dnb')
+    m.click('.hero [data-a=set]'); m.click('[data-a=backs]'); ok('card designs ready at once',m.evaluate("[...document.querySelectorAll('.bk img')].every(i=>i.complete&&i.naturalWidth>0)")); m.click('#ov [data-a=close]') 
+    if m.locator('#ov [data-a=close]:visible').count(): m.click('#ov [data-a=close]')
     print('404',bad); m.context.close()
     Q="""()=>{const t=document.querySelector('#toast').getBoundingClientRect(),hit=s=>[...document.querySelectorAll(s)].some(e=>{const r=e.getBoundingClientRect();return r.width&&t.left<r.right&&t.right>r.left&&t.top<r.bottom&&t.bottom>r.top});return {opp:hit('#opps'),deck:hit('#mid .pile'),msg:hit('#msg'),melds:hit('.mld'),inside:t.left>=0&&t.right<=innerWidth,h:Math.round(t.height)}}"""
     k=0

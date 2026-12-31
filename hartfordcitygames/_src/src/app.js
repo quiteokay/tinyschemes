@@ -12,11 +12,11 @@
   function cfg(S) { return CFG[gid(S || T)]; }
   var LINK = window.GOLF_ME || (FAM[get('fam', '')] ? get('fam', '') : null), saved = '', canMail = false, T = null, view = 'home', tut = null, sheetId = '', seenAt = {}, tables = {}, changed = 0, lastPub = 0, missT = 0, holeShown = '', downSince = 0, offline = false, gone = {}, moreSaves = false;
   var PETS = ['dog', 'cat', 'bear', 'rabbit', 'raccoon', 'owl', 'fox', 'moose'], OLD = { bunny: 'rabbit', panda: 'raccoon', koala: 'bear', frog: 'owl', penguin: 'moose' }, avm = get('avm', {}), CUTE = 'Waffles Pickles Biscuit Noodle Muffin Peanut Pudding Button Mochi Pancake Dumpling Sprout Nugget Bubbles Twinkle Pumpkin Cupcake Pretzel Jellybean Snickers Tater Pebbles Olive Cocoa Doodle Marbles Truffle Popcorn Clover Sunny'.split(' ');
-  // computers: one Grandma, one Grandpa, and any of the animals
+  // computers: one Grandma, one Grandpa, and any of the animals. In the public app Tiny, Schemer and the ants in ants.js (BOTS), which go by the animals' keys
   // Tiny in different outfits. Until v0.58 people picked one of these or an animal in the public app, and keep it until they change it. Now they make their own ant there. Drawn by public/players.py
   var TINYS = { tinychef: 'Chef', tinyroyal: 'Royal', tinyspy: 'Spy', tinypilot: 'Pilot', tinypirate: 'Pirate', tinyastro: 'Astronaut', tinycowboy: 'Cowboy', tinyflower: 'Flowers' };
   function canBe(a) { return PETS.indexOf(a) >= 0 || TINYS.hasOwnProperty(a) || Ants.is(a); } // or an ant of their own, see ants.js
-  PETS.forEach(function (p) { var n = p[0].toUpperCase() + p.slice(1); AI[p] = [n, '', n]; });
+  PETS.forEach(function (p) { var n = PUB ? Ants.BOTS[p][0] : p[0].toUpperCase() + p.slice(1); AI[p] = [n, '', n]; });
   function get(k, d) { try { var v = localStorage.getItem('golf.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function put(k, v) { try { if (v === null) localStorage.removeItem('golf.' + k); else localStorage.setItem('golf.' + k, JSON.stringify(v)); } catch (e) {} }
   // every unfinished game has its own save, so one can never replace another
@@ -66,7 +66,10 @@
   // a guest's animal: the one they picked, or else the one in their id
   function petOf(k) { var p = /^g-([a-z]+)-/.exec(k), a = p && (OLD[p[1]] || p[1]); return PETS.indexOf(a) >= 0 ? a : 'dog'; }
   function look(k) { if (PUB && FPET[k]) k = k === me.k && me.a || avm[k] || FPET[k]; return FAM[k] || AI[k] || canBe(k) || OLD[k] ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k); }
-  function pic(k) { var a = look(k); return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + a + '.webp?v=' + ART; }
+  function img(a) { return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + a + '.webp?v=' + ART; }
+  function pic(k) { return img(PUB && AI[k] && Ants.bot(k, T ? humans(T).map(function (s) { return look(s.k); }) : null) || look(k)); } // k: a player. A person who once picked the fox still is one, the computer called fox isn't
+  // a computer's name goes with this app's pictures, also in a game from before v0.65 or from the family's app
+  function named(S) { S.seats.forEach(function (s) { if (!s.ai || !Ants.BOTS.hasOwnProperty(s.k) || !AI[s.k]) return; var m = /^(.*?)( \d+)?$/.exec(s.name), n = AI[s.k][0]; if (m[1] !== n && (m[1] === Ants.BOTS[s.k][0] || m[1].toLowerCase() === s.k)) { s.name = ''; s.name = nm(S, n); } }); return S; }
   function learn(k, a) { if ((/^g-/.test(k) || PUB && FAM[k]) && k !== me.k && canBe(a) && avm[k] !== a) { avm[k] = a; put('avm', avm); } }
   function fullName(k, n) { return AI[k] ? n.replace(AI[k][0], AI[k][2]) : n; }
   function av(k, w) { return '<img class="av" alt="" src="' + pic(k) + '"' + (w ? ' style="width:' + w + 'px;height:' + w + 'px"' : '') + '>'; }
@@ -201,7 +204,7 @@
   function setBack() { if (curBack() !== 'photo') new Image().src = backUrl(curBack()); document.documentElement.style.setProperty('--back', 'url(' + backUrl(curBack()) + ')'); }
   // a new screen comes in from the right, going back from the left. Tables only fade in: the cards measure their places
   var DEEP = { home: 0, lobby: 1, table: 2 };
-  function comeIn(id, c) { var e = $(id); e.classList.remove('fwd', 'bwd', 'fad', 'rise'); if (calm) return; void e.offsetWidth; e.classList.add(c); clearTimeout(e._en); e._en = setTimeout(function () { e.classList.remove(c); }, 420); }
+  function comeIn(id, c) { var e = $(id); e.classList.remove('fwd', 'bwd', 'fad', 'rise'); if (calm || Date.now() - landed < 600) return; void e.offsetWidth; e.classList.add(c); clearTimeout(e._en); e._en = setTimeout(function () { e.classList.remove(c); }, 420); }
   function show(v) { var was = view; view = v; appTell(); if (was !== v) setTimeout(function () { if (view === v) comeIn(v, v === 'table' ? 'fad' : DEEP[v] > DEEP[was] ? 'fwd' : 'bwd'); }, 0); if (PUB) colors(); ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); native(); if (v !== 'table') $('coach').classList.add('hid'); }
   // change only what is different, so pictures and pop-ups never blink
   function paint(el, html) { if (el._h === html && el.firstChild) return; el._h = html; var t = document.createElement('template'); t.innerHTML = html; blend(el, t.content); }
@@ -229,40 +232,85 @@
     var I = '/hartfordcitygames/img/', nm = [], q = [], add = function (u) { if (u && q.indexOf(u) < 0) q.push(u); };
     if (curSurf() !== 'classic') add(surfUrl(curSurf())); if (curBack() !== 'photo') add(backUrl(curBack()));
     Object.keys(SURF).forEach(function (k) { if (k !== 'classic') add(surfUrl(k)); }); Object.keys(BACKS).forEach(function (k) { if (k !== 'photo') add(backUrl(k)); });
-    (PUB ? ['tiny', 'schemer', 'panda', 'koala', 'penguin'] : Object.keys(FAM).concat(Object.keys(AI))).forEach(function (k) { nm.push('av-' + k); }); nm.push('joker', 'f-5'); for (var v = 0; v <= 12; v++) nm.push('f' + v);
+    (PUB ? ['tiny', 'schemer'].concat(COURT[10], COURT[11], COURT[12]) : Object.keys(FAM).concat(Object.keys(AI))).forEach(function (k) { nm.push('av-' + k); }); nm.push('joker', 'f-5'); for (var v = 0; v <= 12; v++) nm.push('f' + v);
     nm.forEach(function (n) { add(I + n + '.webp?v=' + ART); });
     var next = function () { var u = q.shift(); if (!u) return; var m = new Image(); kept.push(m); m.onload = function () { if (m.decode) m.decode().catch(function () {}); next(); }; m.onerror = next; m.src = u; };
     next(); next(); next(); next();
   }
   function sheet(id, html, lock) {
-    var o = $('ov'), old = o.firstChild, fresh = o.classList.contains('hid') && Date.now() - shut > 80; if (sheetId === 'inst' && id !== 'inst') carry(false);
-    if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
+    var o = $('ov'), old = o.lastChild, was = sheetId, fresh = o.classList.contains('hid') && Date.now() - shut > 80, page = FULL[id] && (fresh || FULL[was]) && Date.now() - landed > 600; if (sheetId === 'inst' && id !== 'inst') carry(false);
+    if (IOS && id !== was) o.classList.toggle('top1', view === 'home' && !appWin() && !(was === 'set' && FULL[id]) && id !== 'rone'); if (!was || id === 'set') under = null; else if (was === 'set' && FULL[id]) under = { el: old, y: old.scrollTop };
+    if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (page ? id === 'set' && was ? ' bwd' : ' fwd' : fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
     puttStop();
-    sheetId = id; native(); appTell(); locked = !!lock; o.classList.toggle('pop', fresh); o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) leave(); };
+    sheetId = id; locked = !!lock; native(); appTell(); o.classList.toggle('pop', fresh); o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) leave(); };
   }
-  var shut = 0, locked = false;
-  // the ✕, a tap next to the window or Android's Back: a new ant or name is not thrown away without asking
+  var shut = 0, locked = false, under = null; // under: Settings, when a page was opened from there. Back goes there first
+  function dirty() { var i = $('gname'); return sheetId === 'name' && !!i && (nameSheet.a !== nameSheet.was || i.value.trim() !== me.name); }
+  // the ✕ or the arrow, a tap next to the window or Android's Back: a new ant or name is not thrown away without asking
   function leave(then) {
-    var go = function () { closeSheet(); if (then) then(); }, i = $('gname'); if (sheetId !== 'name' || !i || (nameSheet.a === nameSheet.was && i.value.trim() === me.name)) return go();
+    var go = function () { closeSheet(); if (then) then(); }, y; if (under && FULL[sheetId]) { y = under.y; (under.go || settings)(); $('ov').lastChild.scrollTop = y; return; } if (!dirty()) return go();
     ask(I18N.t('Save your changes?'), 'Save', nameGo, 'Don’t save', go);
   }
   function nameGo() { if (Names.rude($('gname').value)) { toast('Please pick another name', 3000); return $('gname').focus(); } rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }
   // Android's Back button or gesture closes what is open, like the button on the screen would. Without this it closes the whole app
   var pushed = !!(history.state && history.state.away), popped = 0;
   function backKey() {
-    if (!ANDR || APP) return; var busy = sheetId || view !== 'home' || tab !== 'home' || !$('tram').classList.contains('hid');
+    edgeOn(); if (!ANDR || APP) return; var busy = sheetId || view !== 'home' || tab !== 'home' || !$('tram').classList.contains('hid');
     if (busy && !pushed) { pushed = true; try { history.pushState({ away: 1 }, ''); } catch (e) {} } else if (!busy && pushed) setTimeout(function () { if (pushed && !sheetId && view === 'home' && tab === 'home' && $('tram').classList.contains('hid')) { pushed = false; popped = Date.now(); history.back(); } }, 60);
   }
   addEventListener('popstate', function () { if (!ANDR || APP) return; if (Date.now() - popped < 700) { popped = 0; return; } pushed = false; stepBack(); backKey(); });
   function stepBack() {
     var q = $('ask'), t = $('tram'), d, x; if (q) return q.click();
-    if (sheetId === 'pause') return goHome(); if (sheetId) { if (!locked) leave(); return; }
+    if (sheetId === 'pause') return goHome(); if (sheetId) { x = $('ov').lastChild.querySelector('[data-a=close]'); if (!locked) x ? x.click() : leave(); return; }
     if (!t.classList.contains('hid')) { try { d = t.querySelector('iframe').contentDocument; q = d.getElementById('ask'); x = q ? q.querySelector('.n') : t.querySelector('.opn:not(.gone)') ? null : d.querySelector('#x,#back'); } catch (e) {} return x ? x.click() : closeGame(); }
     if (view === 'home') { if (tab !== 'home') setTab('home'); return; } if (view === 'lobby') { leaveLobby(); return goHome(); } if (view === 'table') { if (tut) goHome(); else setPause(true); }
   }
-  function closeSheet() { if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; appTell(); $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); native(); }
-  function head(t, x) { return '<div class="top"><h2>' + t + '</h2>' + (x ? '<button class="cl" data-a="close" aria-label="Close">✕</button>' : '<button class="dnb" data-a="close">Done</button>') + '</div>'; }
-  var FULL = { set: 1, rules: 1, log: 1, card: 1, wins: 1, backs: 1, inst: 1, surf: 1 };
+  // Opened from the Home Screen of an iPhone or iPad there is no browser around the app, and iOS has no swipe of its own to go back: it only has one where the address changed, and here it never does.
+  // So a strip along the edge takes the finger: left, in Arabic right. The page follows it, and stepBack() does what the button does. The strip is only there while canBack() says so, never over a game that is played by dragging
+  var SWIPE = SA && (IPHONE || IPAD) && !APP, edge = null, tramE = 0, landed = 0, sw = null;
+  // 0: nowhere to go. 1: the page goes with the finger. 2: it only gives a little, because a question comes first or it isn't a page of its own. The games say it themselves (edge() in party/core.js and Tram Dash)
+  function canBack() {
+    if ($('ask') || !$('gift').classList.contains('hid')) return 0;
+    if (sheetId) return sheetId === 'pause' || dirty() ? 2 : locked || !$('ov').lastChild.querySelector('[data-a=close]') ? 0 : 1;
+    return !$('tram').classList.contains('hid') ? tramE : view === 'lobby' ? 1 : 0;
+  }
+  function edgeOn() { if (edge) edge.classList.toggle('hid', !canBack()); }
+  function swBegin() {
+    var k = canBack(), o = $('ov'), e, u; if (!k) return false; e = sheetId ? o.lastChild : view === 'lobby' && $('tram').classList.contains('hid') ? $('lobby') : $('tram'); sw.k = k; sw.e = e; e.classList.remove('fwd', 'bwd', 'pop', 'rise');
+    if (k === 1 && e === $('lobby')) { e.style.background = 'var(--bg)'; $('home').classList.remove('hid'); }
+    if (k === 1 && sheetId && under && FULL[sheetId]) { u = sw.u = under.el; u.classList.remove('fwd', 'bwd', 'pop'); u.classList.add('und'); o.insertBefore(u, e); u.scrollTop = under.y; }
+    if (k === 1) e.classList.add('drag'); return true;
+  }
+  function swMove(d) { var p; if (sw.k === 2) d = 60 * (1 - Math.exp(-d / 150)); sw.e.style.transform = 'translateX(' + d * sw.r + 'px)'; if (sheetId && sw.k === 1 && !sw.u) { p = Math.min(1, d / innerWidth); $('ov').style.backgroundColor = 'rgba(12,20,18,' + (.62 * (1 - p)).toFixed(3) + ')'; } }
+  function swClean(z) { z.e.style.transform = z.e.style.transition = z.e.style.background = ''; z.e.classList.remove('drag'); $('ov').style.backgroundColor = ''; if (z.u && z.u.classList.contains('und')) { z.u.classList.remove('und'); if (z.u !== $('ov').lastChild) z.u.remove(); } $('home').classList.toggle('hid', view !== 'home'); edgeOn(); }
+  function swEnd(yes) {
+    var z = sw, ms = calm ? 0 : 230; sw = null; if (!z || !z.e) return; yes = yes && z.e.isConnected && canBack() === z.k; z.e.style.transition = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.3,1)'; sw = { busy: 1 };
+    var to = yes && z.k === 1 ? innerWidth + 20 : 0; z.e.style.transform = 'translateX(' + to * z.r + 'px)'; if (sheetId && z.k === 1 && !z.u) { $('ov').style.transition = 'background-color ' + ms + 'ms'; $('ov').style.backgroundColor = yes ? 'rgba(12,20,18,0)' : ''; }
+    setTimeout(function () {
+      var n = 0; $('ov').style.transition = ''; if (!yes || canBack() !== z.k) { sw = null; return swClean(z); } if (z.k === 1) landed = Date.now(); stepBack();
+      (function wait() { if (z.e === $('tram') && z.k === 1 && !z.e.classList.contains('hid') && n++ < 15) return setTimeout(wait, 30); sw = null; swClean(z); })(); // a game says goodbye to its table first
+    }, ms);
+  }
+  // a tap on the strip is meant for what lies under it
+  function through(x, y, f) { edge.style.pointerEvents = 'none'; var e = document.elementFromPoint(x, y), w = window, r; edge.style.pointerEvents = ''; try { if (e && e.nodeName === 'IFRAME') { r = e.getBoundingClientRect(); w = e.contentWindow; x -= r.left; y -= r.top; e = w.document.elementFromPoint(x, y); } } catch (q) { e = null; } if (e) f(e, w, x, y); }
+  if (SWIPE) {
+    edge = document.createElement('div'); edge.id = 'edge'; edge.className = 'hid'; edge.setAttribute('aria-hidden', 'true'); document.body.appendChild(edge);
+    edge.addEventListener('touchstart', function (e) { e.preventDefault(); if (sw || e.touches.length > 1) return; var t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, l: 0, r: document.documentElement.dir === 'rtl' ? -1 : 1, id: t.identifier, H: [] }; }, { passive: false });
+    edge.addEventListener('touchmove', function (e) {
+      e.preventDefault(); if (!sw || sw.busy) return; var t = [].filter.call(e.touches, function (q) { return q.identifier === sw.id; })[0], d, v; if (!t) return; d = (t.clientX - sw.x) * sw.r; v = t.clientY - sw.y;
+      if (!sw.m) { if (Math.abs(d) < 8 && Math.abs(v) < 8) return; if (d > Math.abs(v)) sw.m = swBegin() ? 1 : 3; else { sw.m = 2; through(sw.x, sw.y, function (q, w) { while (q && q.nodeType === 1 && !(q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(w.getComputedStyle(q).overflowY))) q = q.parentNode; sw.s = q && q.nodeType === 1 ? q : null; }); } }
+      if (sw.m === 1) { d = Math.max(0, d - 8); sw.H.push([e.timeStamp, d]); if (sw.H.length > 6) sw.H.shift(); sw.d = d; swMove(d); } else if (sw.m === 2 && sw.s) { sw.s.scrollTop -= v - sw.l; sw.l = v; }
+    }, { passive: false });
+    edge.addEventListener('touchend', function (e) {
+      if (!sw || sw.busy || [].some.call(e.touches, function (q) { return q.identifier === sw.id; })) return; var z = sw, h = z.H[0], v;
+      if (z.m === 1) { v = (z.d - h[1]) / Math.max(1, e.timeStamp - h[0]); return swEnd(z.d > innerWidth * .36 || (z.d > 28 && v > .3)); } sw = null;
+      if (!z.m) through(z.x, z.y, function (q, w, x, y) { if (/^(INPUT|TEXTAREA)$/.test(q.nodeName)) q.focus(); q.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, view: w, clientX: x, clientY: y })); });
+    });
+    edge.addEventListener('touchcancel', function () { if (sw && sw.m === 1) swEnd(false); else if (sw && !sw.busy) sw = null; });
+  }
+  function closeSheet() { under = null; if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; appTell(); $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); native(); }
+  function head(t, x) { return '<div class="top">' + (x ? '' : BKB) + '<h2>' + t + '</h2>' + (x ? '<button class="cl" data-a="close" aria-label="Close">✕</button>' : '') + '</div>'; }
+  var BKB = '<button class="bkb" data-a="close" aria-label="Back">' + BACK_I + '</button>', FULL = { people: 1, acct: 1, set: 1, rules: 1, log: 1, card: 1, wins: 1, backs: 1, inst: 1, surf: 1, rates: 1, rall: 1, rone: 1 };
 
   // ---------------------------------------------------------------- game state
   function mySeat() { return T ? T.seats.findIndex(function (s) { return s.k === me.k; }) : -1; }
@@ -276,8 +324,8 @@
   function publish() { if (!online()) return; lastPub = Date.now(); Net.pub('t/' + room(), T, true); announce(); }
   function announce() { if (!T || T.tut) return; if (T.phase === 'done') Net.pub('open/' + room(), null, true); else if (online()) Net.pub('open/' + room(), { f: T.meta.f ? 1 : undefined, code: T.code, game: gid(T), phase: T.phase, hole: T.hole, seats: T.seats.map(function (s) { return [s.k, s.name, s.a]; }), ts: Date.now() }, true); }
   function set(S, pub) {
-    var prev = T; T = S; appTell(); S.seats.forEach(function (s) { learn(s.k, s.a); }); if (!S.tut) meet(S.seats.filter(function (s) { return !s.ai; }).map(function (s) { return [s.k, s.name, s.a]; })); if (APP && online() && prev && prev.phase === 'lobby' && S.phase !== 'lobby') tell({ kind: 'turns' }); if (!prev || G.cmp(prev, S) !== 0 || !same(prev.up, S.up)) changed = Date.now(); save(); if (pub) publish();
-    if (S.phase === 'done') record(S); else if (S.phase !== 'holeend') puttStop();
+    var prev = T; T = named(S); appTell(); S.seats.forEach(function (s) { learn(s.k, s.a); }); if (!S.tut) meet(S.seats.filter(function (s) { return !s.ai; }).map(function (s) { return [s.k, s.name, s.a]; })); if (APP && online() && prev && prev.phase === 'lobby' && S.phase !== 'lobby') tell({ kind: 'turns' }); if (!prev || G.cmp(prev, S) !== 0 || !same(prev.up, S.up)) changed = Date.now(); save(); if (pub) publish();
+    if (S.phase === 'done') record(S); else if (S.phase !== 'holeend') puttStop(); if (PUB && !S.tut && S.phase !== 'lobby') going({ g: gid(S), on: S.phase !== 'done' && !paused(), at: S.hole, f: S.phase === 'done' });
     if (S.phase === 'lobby') { if (view !== 'lobby') show('lobby'); drawLobby(); }
     else { if (view === 'lobby') show('table'); if (view === 'table') draw(prev); }
   }
@@ -307,7 +355,7 @@
   function addBot(S, k, lv) { if (PUB && /^g[mp]a$/.test(k)) k = FPET[k]; if (!AI[k] || S.seats.length >= 6 || S.seats.some(function (s) { return s.k === k; })) return false; S.seats.push({ k: k, name: nm(S, AI[k][0]), ai: AI[k][1] || (lv === 'hard' ? 'hard' : 'easy') }); }
   // ---------------------------------------------------------------- the public app's three tabs: Home, Play and Friends
   // how many can play, whether one person can (alone or with computers), and whether the game waits, so nobody has to be there at the same time
-  var GM = { hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], lane: [2, 4, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
+  var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], lane: [2, 4, 1, 1], crumb: [2, 8, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
   var tab = 'home', many = 0, slow = false, frs = null, peek = {}, CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7.500V12.500L15 14.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg>';
   function setTab(t) {
     var was = tab; tab = t; $('home').dataset.tab = t; [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { var on = b.dataset.k === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -318,7 +366,7 @@
   function opened(g) { if (!PUB) return; var o = get('opened', {}); if (!o[g]) { o[g] = 1; put('opened', o); } }
   function tileOf(g) { return document.querySelector('#betat .tile' + (g === 'tram' ? '[data-a=tram]' : '[data-g="' + g + '"]')); }
   function newRow() { // games this player hasn't tried yet
-    var L = ['hatch', 'heist', 'splash', 'golf', 'doodle', 'lane', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
+    var L = ['crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'lane', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
     $('newr').innerHTML = L.map(function (g) { return TILE[g]; }).join('');
   }
   function filter() {
@@ -327,6 +375,74 @@
     [].forEach.call(document.querySelectorAll('#filt button'), function (b) { var on = b.dataset.a === 'slow' ? slow : +b.dataset.k === many; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
   if (PUB) { Object.keys(GM).forEach(function (g) { var m = GM[g], h = '<i class="gm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="4.500" fill="currentColor"/><path d="M3.500 21C3.500 10.500 20.500 10.500 20.500 21Z" fill="currentColor"/></svg><span translate="no">' + (m[0] == m[1] ? m[0] : m[0] + '–' + m[1]) + '</span>' + (m[3] ? CLOCK : '') + '</i>'; tileOf(g).insertAdjacentHTML('beforeend', h); TILE[g] = TILE[g].replace('</button>', h + '</button>'); }); }
+  // ---- ratings. After a decent try a quiet card on Home asks for one to three stars, and a note if they like. Only Anthony sees them (server/src/plays.js)
+  // rt: one entry per game. m: seconds played, at: how far, f: finished once, t: when it could first be asked, s: stars, x: asked and closed, q: the server doesn't know yet
+  var rt = PUB ? get('rate', {}) : {}, play = null, rc = null, rest = false, rAll = null, MUTE = navigator.webdriver && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname), WEEK = 7 * 864e5; // MUTE: our own tests on the live site don't count
+  function nameG(g) { return CFG[g] ? CFG[g].name : g === 'tram' ? 'Tram Dash' : PN[g] || ''; }
+  function rtPut(g) { rt[g].q = 1; put('rate', rt); }
+  // what a game says about itself: on (playing right now), at, f (over for this player)
+  function going(o) {
+    if (!GM[o.g]) return; var r = rt[o.g], ch; if (!r) { if (!o.on) return; r = rt[o.g] = { m: 0, at: 0 }; ch = 1; } if (o.on && !play) play = {}; if (play) { play.g = o.g; play.on = o.on; }
+    if (o.at > r.at) { r.at = o.at; rtPut(o.g); } if (o.f && !r.f && (play || GM[o.g][3])) { r.f = 1; ch = 1; } if (ch) { rtPut(o.g); rtSend(); }
+  }
+  setInterval(function () { if (!play || !play.on || document.visibilityState !== 'visible') return; var r = rt[play.g]; r.m += 5; if (r.m % 120 === 0) { rtPut(play.g); rtSend(); } else put('rate', rt); }, 5000);
+  function rtSend() {
+    if (MUTE || !PUB) return; Object.keys(rt).forEach(function (g) { var r = rt[g], j; if (!r.q || r.busy) return; j = { g: g, at: r.at, m: Math.floor(r.m / 60), f: r.f ? 1 : 0, s: r.s || 0 }; r.busy = 1; Srv.ask('play', j).then(function () { delete r.busy; if (j.at === r.at && j.f === (r.f ? 1 : 0) && j.s === (r.s || 0)) { delete r.q; put('rate', rt); } }, function () { delete r.busy; }); });
+  }
+  if (PUB) { Object.keys(rt).forEach(function (g) { delete rt[g].busy; }); Srv.onUp(rtSend); }
+  // a decent try: over once and a minute played, or five minutes of a game that doesn't wait
+  function decent(g) { var r = rt[g]; return !!r && (r.f && r.m >= 60 || !GM[g][3] && r.m >= 300); }
+  function rateLeft() { if (!play) return; var g = play.g, r = rt[g]; play = null; rest = false; if (r) { if (decent(g) && !r.s && !r.x) r.t = Date.now(); rtPut(g); rtSend(); } if (rc && rt[rc.g].s) rc = null; }
+  // one card at a time, the newest game first, at most two games a day, and a week after playing it isn't asked any more
+  function ratePick() {
+    var now = Date.now(), d = new Date().toDateString(), day = get('rday', {}), L; if (day.d !== d) day = { d: d, g: [] };
+    L = Object.keys(rt).filter(function (g) { var r = rt[g]; return GM[g] && r.t && !r.s && !r.x && now - r.t < WEEK && (day.g.indexOf(g) >= 0 || day.g.length < 2); }).sort(function (a, b) { return rt[b].t - rt[a].t; }); if (!L.length) return '';
+    if (day.g.indexOf(L[0]) < 0) { day.g.push(L[0]); put('rday', day); } return L[0];
+  }
+  function STAR(on) { return '<svg class="star' + (on ? ' on' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.300L15 8.600 21.900 9.500 16.800 14.300 18.100 21.200 12 17.800 5.900 21.200 7.200 14.300 2.100 9.500 9 8.600Z"/></svg>'; }
+  function stars(g, n) { return '<div class="rs" role="group" aria-label="' + nameG(g) + '">' + [1, 2, 3].map(function (i) { return '<button data-a="rstar" data-k="' + g + '" data-n="' + i + '" aria-pressed="' + (n === i) + '" aria-label="' + (i === 1 ? '1 star' : i + ' stars') + '">' + STAR(n >= i) + '</button>'; }).join('') + '</div>'; }
+  function rateCard() {
+    var e = $('ratec'), g; if (APP) return; if (!rc && tab === 'home' && view === 'home') { g = rest ? '' : ratePick(); if (g) rc = { g: g, n: 0, text: '' }; } appTell(); e.classList.toggle('hid', !rc); if (!rc) return paint(e, '');
+    paint(e, gameArt(rc.g === 'tram' ? '' : rc.g) + '<div class="q"><b>How was ' + nameG(rc.g) + '?</b>' + stars(rc.g, rc.n) + '</div><button class="x" data-a="rx" aria-label="Close">✕</button>' + (rc.n ? '<div class="more"><textarea id="rtx" rows="2" maxlength="500" placeholder="Want to add anything? (optional)" aria-label="Want to add anything? (optional)"></textarea><button class="btn" data-a="rgo">Done</button><p>Only we see this. The other players don’t.</p></div>' : ''));
+    if ($('rtx')) $('rtx').oninput = function () { rc.text = this.value; };
+  }
+  function rateStar(b) { var g = b.dataset.k, r = rt[g] = rt[g] || { m: 0, at: 0 }; r.s = +b.dataset.n; rtPut(g); rtSend(); if (rc && rc.g === g) { rc.n = r.s; rateCard(); } if (sheetId === 'rates') rates(); } // saved at once. The note is extra
+  function rateOff() { rc = null; rest = true; rateCard(); }
+  function rateNo() { if (!rc) return; if (!rc.n) { rt[rc.g].x = 1; put('rate', rt); } rateOff(); }
+  function rateGo() {
+    var t = rc && rc.text.trim(), b = document.querySelector('#ratec .btn'), thx = function () { rateOff(); toast('Thank you!', 2500); }; if (!rc) return; if (!t || MUTE) return thx(); b.disabled = true;
+    Srv.ask('note', { g: rc.g, s: rc.n, text: t, v: VERSION, lang: I18N.lang }).then(function (r) { rateGo.dev = r.sent; thx(); }, function (e) { b.disabled = false; toast(e && e.say || 'Try again', 4500); });
+  }
+  // Profile: the stars I gave, and for one account the list of all games
+  function rateMine() { return Object.keys(GM).filter(function (g) { return rt[g] && (rt[g].s || decent(g)); }); }
+  function rateRows() {
+    if (Date.now() - (rateRows.at || 0) > 2e4 && !MUTE && Srv.ready()) { rateRows.at = Date.now(); Srv.ask('ratings').then(function (r) { r.mine.forEach(function (x) { if (GM[x.g] && !(rt[x.g] && rt[x.g].s)) { rt[x.g] = rt[x.g] || { m: 0, at: 0 }; rt[x.g].s = x.s; } }); put('rate', rt); rAll = r.all || null; appTell(); if (sheetId === 'set') settings(); }).catch(function () {}); }
+    return (rateMine().length ? '<button class="row" data-a="rates"><span>Your ratings<small>Change the stars you gave</small></span><em>›</em></button>' : '') + (rAll ? '<button class="row" data-a="rall" translate="no"><span>Everyone’s ratings<small>Only your account has this</small></span><em>›</em></button>' : '');
+  }
+  function rates() { sheet('rates', head('Your ratings') + '<p>Tap the stars to change them. Only we see them.</p>' + rateMine().map(function (g) { return '<div class="rrow">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b></span>' + stars(g, rt[g].s || 0) + '</div>'; }).join('')); }
+  // for one person, so only in English
+  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
+  function rSum(o) { return o.s[0] + o.s[1] + o.s[2]; }
+  function rAvg(o) { return (o.s[0] + 2 * o.s[1] + 3 * o.s[2]) / rSum(o); }
+  function rQuit(o) { return o.n - o.fin - o.still; }
+  function rLine(o) { var q = rQuit(o); return '<small>' + o.n + ' tried, ' + o.fin + ' finished</small>' + (q > 1 && q * 2 >= o.n ? '<small class="stp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H5V20H14M10 12H21M17 8L21 12 17 16"/></svg>' + q + ' stopped early</small>' : ''); }
+  function rateAll() {
+    var G = rAll.G, ks = Object.keys(G).filter(function (g) { return GM[g]; }), big = ks.filter(function (g) { return rSum(G[g]) >= 5; }).sort(function (a, b) { return rAvg(G[b]) - rAvg(G[a]) || rSum(G[b]) - rSum(G[a]); }), few = ks.filter(function (g) { return big.indexOf(g) < 0; }).sort(function (a, b) { return rSum(G[b]) - rSum(G[a]) || G[b].n - G[a].n; }), un = Object.keys(GM).filter(function (g) { return !G[g]; });
+    var row = function (g, x, y) { return '<button class="rrow" data-a="rone" data-k="' + g + '">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b>' + x + '</span>' + (y || '') + '</button>'; };
+    sheet('rall', '<div translate="no" lang="en" dir="ltr">' + head('Everyone’s ratings') + '<p>' + (rAll.since ? 'Since ' + new Date(rAll.since).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + '. Your own plays don’t count.' : 'Nobody has played since this was added. Your own plays don’t count.') + '</p>' +
+      (big.length ? '<h3 class="rhd">At least 5 ratings</h3><div class="lgn"><span><i class="s3"></i>3 stars</span><span><i class="s2"></i>2 stars</span><span><i class="s1"></i>1 star</span></div>' + big.map(function (g) { var o = G[g]; return row(g, '<span class="dis">' + [3, 2, 1].map(function (n) { var c = o.s[n - 1]; return c ? '<i class="s' + n + '" style="flex:' + c + '">' + c + '</i>' : ''; }).join('') + '</span>' + rLine(o), '<span class="avg">' + rAvg(o).toFixed(1) + STAR(1) + '</span>'); }).join('') : '') +
+      (few.length ? '<h3 class="rhd">Too few to compare<small>Fewer than 5 ratings, so you see each one and no average.</small></h3>' + few.map(function (g) { var o = G[g]; return row(g, rLine(o) + (rSum(o) ? '<span class="few">' + [3, 2, 1].map(function (n) { return ('<i>' + STAR(1).repeat(n) + '</i>').repeat(o.s[n - 1]); }).join('') + '</span>' : '<small>No ratings yet</small>')); }).join('') : '') + (un.length ? '<h3 class="rhd">Nobody has tried<small>' + un.map(nameG).join(', ') + '</small></h3>' : '') + '</div>');
+  }
+  function rateOne(g) {
+    var o = rAll.G[g], q = rQuit(o), n = rSum(o), u = UNIT[g], X = u ? o.at : o.m, K = Object.keys(X).map(Number), top = Math.max.apply(null, K.concat(1)), S = [], w = Math.max.apply(null, o.s.concat(1)), wx = 1, el = $('ov').lastChild, y = el.scrollTop, set = under, i;
+    if (u) { for (i = X[0] ? 0 : 1; i <= top; i++) if (top < 13 || X[i]) S.push([i ? u + ' ' + i : 'Not known', X[i] || 0]); } else [0, 1, 3, 6, 11].forEach(function (m) { S.push([MINS[m], X[m] || 0]); }); S.forEach(function (s) { wx = Math.max(wx, s[1]); });
+    var bar = function (l, c, m) { return '<span>' + l + '</span><u class="' + (c ? 's2' : 'z') + '" style="width:' + c / m * 100 + '%"></u><s>' + c + '</s>'; };
+    sheet('rone', '<div translate="no" lang="en" dir="ltr">' + head(nameG(g)) + '<div class="four"><div><b>' + o.n + '</b>tried</div><div><b>' + o.fin + '</b>finished</div><div><b>' + q + '</b>stopped</div><div><b>' + o.still + '</b>still at it</div></div>' +
+      '<h3 class="rhd">' + (n ? n + (n === 1 ? ' rating' : ' ratings') + (n >= 5 ? ', ' + rAvg(o).toFixed(1) + ' on average' : '') : 'No ratings yet') + '</h3>' + (n ? '<div class="hb">' + [3, 2, 1].map(function (k) { return bar('<i class="few">' + [1, 2, 3].map(function (j) { return STAR(k >= j); }).join('') + '</i>', o.s[k - 1], w); }).join('') + '</div>' : '') +
+      (q ? '<h3 class="rhd">Where ' + (q === 1 ? '1 person' : q + ' people') + ' stopped<small>' + (u ? 'The furthest ' + u.toLowerCase() + ' they got to' : 'How long they had played') + '. Someone who hasn’t been back for 3 days counts as stopped.</small></h3><div class="hb">' + S.map(function (s) { return bar(s[0], s[1], wx); }).join('') + '</div>' : '') +
+      (o.n < 30 ? '<p class="hint">With so few players, two or three people change this picture.</p>' : '') + '<p class="hint">Notes come to you by email, with the game and the stars in the subject.</p></div>');
+    under = { el: el, y: y, go: function () { rateAll(); under = set; } };
+  }
   // the people I've played with, from the server. The first time it also learns whom this phone remembers
   function getPals() {
     if (!PUB || !Srv.ready() || getPals.on) return; getPals.on = true; var told = get('told', 0); Srv.ask('friends', told ? {} : { met: Object.keys(get('met', {})).slice(0, 100) }).then(function (r) {
@@ -374,7 +490,7 @@
   }
   function animals() {
     var lv = get('petlv', 'easy'), used = T.seats.map(function (s) { return pic(s.k); });
-    sheet('animals', head('Add an animal', 1) + '<div class="tabs">' + ['easy', 'hard'].map(function (l) { return '<button data-a="petlv" data-k="' + l + '" class="' + (l === lv ? 'on' : '') + '">' + (l === 'easy' ? 'Easy' : 'Hard') + '</button>'; }).join('') + '</div><div class="pets">' + PETS.map(function (p) { return '<button data-a="addp" data-k="' + p + '"' + (used.indexOf(pic(p)) >= 0 ? ' disabled' : '') + '>' + av(p) + '<b>' + AI[p][0] + '</b></button>'; }).join('') + '</div>');
+    sheet('animals', head(PUB ? 'Add an ant' : 'Add an animal', 1) + '<div class="tabs">' + ['easy', 'hard'].map(function (l) { return '<button data-a="petlv" data-k="' + l + '" class="' + (l === lv ? 'on' : '') + '">' + (l === 'easy' ? 'Easy' : 'Hard') + '</button>'; }).join('') + '</div><div class="pets">' + PETS.map(function (p) { return '<button data-a="addp" data-k="' + p + '"' + (used.indexOf(pic(p)) >= 0 ? ' disabled' : '') + '>' + av(p) + '<b>' + AI[p][0] + '</b></button>'; }).join('') + '</div>');
   }
   function addMe(S) { if (S.seats.some(function (s) { return s.k === me.k; })) return true; if (humans(S).length >= 6) return false; if (S.seats.length >= 6) { var i = S.seats.findIndex(function (s) { return s.ai; }); if (i < 0) return false; S.seats.splice(i, 1); } S.seats.push({ k: me.k, name: nm(S, me.name), ai: null, a: me.a }); return true; }
   function codeJoin(id) { var e = $(id), v = e.value.trim(); if (!/^[a-z]{4}$/i.test(v)) { toast('The code has 4 letters'); return e.focus(); } e.blur(); if (id === 'hcode') e.value = ''; sitDown(function () { join(v); }); }
@@ -401,7 +517,7 @@
   function meta(fn) { var S = G.clone(T); fn(S.meta); set(G.settle(S), true); }
   function setPause(on) { meta(function (m) { m.pause = { on: on, by: me.name, ts: Math.max(Date.now(), m.pause.ts + 1) }; }); }
   function cover(i, on) { meta(function (m) { m.cover[i] = { on: on, ts: Math.max(Date.now(), ((m.cover[i] || {}).ts || 0) + 1) }; }); }
-  function goHome() { if (tut) endTut(); unsit(); closeSheet(); show('home'); drawHome(); }
+  function goHome() { if (tut) endTut(); unsit(); closeSheet(); show('home'); if (PUB) rateLeft(); drawHome(); }
 
   // everything that happens by itself: computers, heartbeats, waiting for people
   setInterval(function () {
@@ -475,7 +591,7 @@
     var kn = mates(), pal = Object.keys(st).filter(function (k) { return kn[k]; }).sort(function (a, b) { return st[b].w - st[a].w || st[b].n - st[a].n; }).slice(0, 6);
     $('winp').classList.toggle('hid', !Object.keys(led).some(function (i) { return led[i].p.some(function (x) { return x[0] === me.k; }); }));
     paint($('stand'), pal.length > 1 ? pal.map(function (k) { return '<div>' + av(k) + '<b>' + st[k].w + '</b><span>' + esc(st[k].name) + '</span></div>'; }).join('') : '<p style="grid-column:1/4;margin:0;text-align:left;color:var(--mut)">Play a game with someone and your wins show up here.</p>');
-    if (PUB) { newRow(); pals(); $('tabs').classList.toggle('dot', tab !== 'home' && !!document.querySelector('#cards .note[style]')); }
+    if (PUB) { rateCard(); newRow(); pals(); $('tabs').classList.toggle('dot', tab !== 'home' && !!document.querySelector('#cards .note[style]')); }
     $('betat').classList.toggle('hid', !betaOn());
     $('instb').classList.toggle('hid', SA || !(IPHONE || IPAD || /Android/.test(UA)));
     native();
@@ -570,13 +686,14 @@
 
   // ================================================================ Shanghai table
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SU = ['spades', 'hearts', 'diamonds', 'clubs'], SUG = ['♠\uFE0E', '♥\uFE0E', '♦\uFE0E', '♣\uFE0E'];
-  var COURT = { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'gpa'] }; if (PUB) { COURT[11] = ['dog', 'rabbit', 'bear', 'moose']; COURT[12] = ['schemer', 'panda', 'koala', 'penguin']; }
+  var CROWD = ['jack', 'queen', 'king']; // the public app's own: public/court.js draws them
+  var COURT = { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'gpa'] }; if (PUB) { [10, 11, 12].forEach(function (r) { COURT[r] = ['a', 'b', 'c', 'd'].map(function (s) { return CROWD[r - 10] + s; }); }); }
   var jk = null, jk2 = null, pickd = [], staged = {}, stKey = '', fresh = {}, X = Shanghai;
   function isSh(S) { return !!S && S.game === 'shanghai'; }
   function cname(c) { return X.joker(c) ? 'joker' : RK[X.rank(c)] + SUG[X.suit(c)]; }
   function pc(c, cl, at) { // a playing card
     if (X.joker(c)) return '<div class="pc jk ' + (cl || '') + '" ' + (at || '') + '><b>★</b><img class="big" alt="Joker" src="/hartfordcitygames/img/joker.webp?v=' + ART + '"></div>';
-    var r = X.rank(c), s = X.suit(c); return '<div class="pc ' + 's' + s + (r === 9 ? ' ten' : '') + ' ' + (cl || '') + '" ' + (at || '') + '><b>' + RK[r] + '</b><i class="su su' + s + '"></i>' + (COURT[r] ? '<img class="crt' + (r > 10 ? ' cr' : '') + '" alt="" src="' + pic(COURT[r][s]) + '">' : '<i class="su mid su' + s + '"></i>') + '</div>';
+    var r = X.rank(c), s = X.suit(c); return '<div class="pc ' + 's' + s + (r === 9 ? ' ten' : '') + ' ' + (cl || '') + '" ' + (at || '') + '><b>' + RK[r] + '</b><i class="su su' + s + '"></i>' + (COURT[r] ? '<img class="crt' + (r > 10 ? ' cr' : '') + '" alt="" src="' + img(COURT[r][s]) + '">' : '<i class="su mid su' + s + '"></i>') + '</div>';
   }
   function back(at, cl) { return '<div class="pc bk0 ' + (cl || '') + '" ' + (at || '') + '></div>'; }
   // my own order: { key: which round, l: card ids }. It lasts until Sort is tapped or a new round is dealt
@@ -883,10 +1000,10 @@
   }
   function settings() {
     var at = T && view !== 'home' ? gid(T) : '';
-    var who = FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your player<small>Name and animal</small></span><em>' + esc(me.name) + ' ›</em></button>';
+    var who = FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your player<small>Name and picture</small></span><em>' + esc(me.name) + ' ›</em></button>';
     var pro = PUB && !at && !IOS, mine1 = pro ? '<button class="prof" data-a="name"><span class="pw">' + av(me.k, 104) + '<i><svg viewBox="0 0 24 24" width="17" height="17" fill="#fff" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i></span><b translate="no">' + esc(me.name) + '</b><small>Change name and picture</small></button>' : '';
     var acc = saved ? '<button class="row" data-a="acct"><span>Your account<small class="nt">' + esc(saved) + '</small></span><em>›</em></button>' : canMail ? '<button class="row" data-a="save"><span>Save your account<small>Keep your wins, play on any device</small></span><em>›</em></button>' + (T && view !== 'home' ? '' : '<button class="row" data-a="login"><span>Have an account? Log in</span><em>›</em></button>') : '';
-    sheet('set', head(pro ? 'Profile' : 'Settings') + (pro ? mine1 + acc + '<h3 class="hidh">Settings</h3>' : '') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<div class="row cr1"><span>Sound effects<small>Off when your phone is on silent</small></span></div><div class="tabs vols">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, k) { return '<button data-a="snd" data-k="' + k + '" class="' + (k === vol ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
+    sheet('set', head(pro ? 'Profile' : 'Settings') + (pro ? mine1 + acc + rateRows() + '<h3 class="hidh">Settings</h3>' : '') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<div class="row cr1"><span>Sound effects<small>Off when your phone is on silent</small></span></div><div class="tabs vols">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, k) { return '<button data-a="snd" data-k="' + k + '" class="' + (k === vol ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
       '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
       (IOS ? '' : '<div class="row lgs"><span>Language</span><div class="tabs" translate="no">' + Object.keys(I18N.ALL).map(function (l) { return '<button data-a="lang" data-k="' + l + '" lang="' + l + '" class="' + (I18N.lang === l ? 'on' : '') + '">' + I18N.ALL[l] + '</button>'; }).join('') + '</div></div>') +
       (pro || IOS && !at ? '' : who + acc) +
@@ -909,18 +1026,20 @@
   setTimeout(warm, 5000);
   function gameArt(g) { var i = document.querySelector('#betat .tile' + (g ? '[data-g="' + g + '"]' : '[data-a=tram]') + ' img'); return i ? '<img alt="" src="' + i.getAttribute('src') + '">' : ''; }
   function tramOpen(code, g, make) { // make: a new table with this code
-    var loc = IOS && IOS.local && (tramOpen.alone || code && IOS.local.has(code)); window.TRAM = { local: loc ? IOS.local.open : null, alone: !!tramOpen.alone, friends: !!tramOpen.friends, learn: !!tramOpen.learn, g: g || '', k: me.k, name: me.name, a: look(me.k), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', make: make ? 1 : 0, v: ART, lang: I18N.lang };
-    opened(g || 'tram'); var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn">' + gameArt(g) + '<b>Connecting…</b><button class="btn sec" data-a="closeg">Back</button></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
+    var loc = IOS && IOS.local && (tramOpen.alone || code && IOS.local.has(code)); window.TRAM = { local: loc ? IOS.local.open : null, alone: !!tramOpen.alone, friends: !!tramOpen.friends, learn: !!tramOpen.learn, g: g || '', k: me.k, name: me.name, a: look(me.k), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', make: make ? 1 : 0, v: ART, lang: I18N.lang, edge: function (v) { tramE = v; tramOpen.said = 1; edgeOn(); } }; tramE = 1; tramOpen.said = 0;
+    opened(g || 'tram'); var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn"><button class="bkb" data-a="closeg" aria-label="Back">' + BACK_I + '</button>' + gameArt(g) + '<b>Connecting…</b></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
-    var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) { w.classList.add('gone'); setTimeout(function () { w.remove(); }, 200); } try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
+    var f = o.lastChild; f.onload = function () { if (!tramOpen.said) { tramE = 0; edgeOn(); } var d = null, w = o.querySelector('.opn'); if (w) { w.classList.add('gone'); setTimeout(function () { w.remove(); }, 200); } try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
   }
   PN.cake = 'Cake Parade';
+  PN.lid = 'Lidlocked';
   PN.hatch = 'Hatch Night';
+  PN.crumb = 'Crumb of Truth';
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'hcode' || e.target.id === 'cin')) codeJoin(e.target.id); });
-  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); var d = e.origin === location.origin && PUB && e.data; if (d && d.met) meet(d.met); if (d && d.who) whoSheet(d.who); if (d && d.turns) tell({ kind: 'turns' }); if (d && d.done) tell(Object.assign({ kind: 'result' }, d.done)); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); var d = e.origin === location.origin && PUB && e.data; if (d && d.met) meet(d.met); if (d && d.who) whoSheet(d.who); if (d && d.go) going(d.go); if (d && d.turns) tell({ kind: 'turns' }); if (d && d.done) tell(Object.assign({ kind: 'result' }, d.done)); });
   PN.moth = 'Moth Ahoy';
   PN.heist = 'Picnic Heist';
-  function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; appTell(); if (PUB) setTimeout(getPals, 1500); if (view === 'home') { drawHome(); comeIn('home', 'bwd'); } else native(); }
+  function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; appTell(); if (PUB) { rateLeft(); setTimeout(getPals, 1500); } if (view === 'home') { drawHome(); comeIn('home', 'bwd'); } else native(); }
   var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' }; if (PUB) BACKS = { tiny: 'Ants', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
     var b = curBack(), ph = get('photo', ''); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return k === 'photo' && !ph ? '<button data-a="pick"><span class="plus">+</span>Your photo</button>' : '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="' + backUrl(k) + '">' + BACKS[k] + '</button>'; }).join('') + '</div>' +
@@ -960,17 +1079,17 @@
   var ATAB = [['Ants'], ['Color', 0], ['Background', 1], ['Hat', 2], ['Face', 3], ['In hand', 4]];
   function antSheet(first) {
     antSheet.t = 0; // Save stands at the top beside the ✕, where nothing can push it off the screen. Before joining a table, the way on is the big button at the bottom
-    sheet('name', (first ? head('Pick your player', 1) : '<div class="top"><h2>Your player</h2><button class="dnb sv" data-a="namego"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button><button class="cl" data-a="close" aria-label="Close">✕</button></div>') + '<div class="mk"><div class="mkp"><img alt="" id="antp" src="' + pic(nameSheet.a) + '"><button data-a="antrnd" aria-label="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><g fill="#d62e67"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg></button></div>' +
+    sheet('name', (first ? head('Pick your player', 1) : '<div class="top"><h2>Your player</h2><button class="dnb sv" data-a="namego"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button><button class="cl" data-a="close" aria-label="Close">✕</button></div>') + '<div class="mk"><div class="mkp"><img alt="" id="antp" src="' + img(nameSheet.a) + '"><button data-a="antrnd" aria-label="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><g fill="#d62e67"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg></button></div>' +
       '<div class="mkn"><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '">' + (first && canMail ? '<button data-a="login">Have an account? Log in</button>' : '<button data-a="namernd">Another name</button>') + '</div></div><div id="antt"></div><div id="antg"></div>' + (first ? '<button class="btn" data-a="namego">Join the table</button>' : ''));
     antDraw();
   }
   function antDraw() {
     var a = nameSheet.a, w = nameSheet.was, t = antSheet.t, q = Ants.parts(a), i = ATAB[t][1], one = function (act, k, on, label, inner, c) { return '<button data-a="' + act + '" data-k="' + k + '" class="' + (c ? 'sw' : '') + (on ? ' on' : '') + '"' + (c ? ' style="background:' + c + '"' : '') + ' aria-label="' + label + '" aria-pressed="' + on + '">' + inner + '</button>'; };
-    if ($('antp').getAttribute('src') !== pic(a)) { $('antp').src = pic(a); $('antp').classList.remove('hop'); void $('antp').offsetWidth; $('antp').classList.add('hop'); }
+    if ($('antp').getAttribute('src') !== img(a)) { $('antp').src = img(a); $('antp').classList.remove('hop'); void $('antp').offsetWidth; $('antp').classList.add('hop'); }
     paint($('antt'), '<div class="tabs">' + ATAB.map(function (x, n) { return '<button data-a="antt" data-k="' + n + '" class="' + (n === t ? 'on' : '') + '" aria-pressed="' + (n === t) + '">' + x[0] + '</button>'; }).join('') + '</div>');
     paint($('antg'), '<div class="pets">' + (t ? Ants.PARTS[i].map(function (P, n) {
       var r = q.slice(); r[i] = n; return one('antpart', n, Ants.is(a) && q[i] === n, P[0], i < 2 ? '' : '<img class="av" alt="" src="' + Ants.url(Ants.key(r)) + '">', i < 2 ? P[1] : '');
-    }).join('') : (Ants.READY.some(function (r) { return r[1] === w; }) ? [] : [['The one you have', w]]).concat(Ants.READY).map(function (r) { return one('pet', r[1], r[1] === a, r[0], '<img class="av" alt="" src="' + pic(r[1]) + '">'); }).join('')) + '</div>');
+    }).join('') : (Ants.READY.some(function (r) { return r[1] === w; }) ? [] : [['The one you have', w]]).concat(Ants.READY).map(function (r) { return one('pet', r[1], r[1] === a, r[0], '<img class="av" alt="" src="' + img(r[1]) + '">'); }).join('')) + '</div>');
   }
   function antPart(n) { var q = Ants.parts(nameSheet.a); q[ATAB[antSheet.t][1]] = n; nameSheet.a = Ants.key(q); antDraw(); }
   function pet(b) { nameSheet.a = b.dataset.k; if (PUB) return antDraw(); document.querySelectorAll('.pets button').forEach(function (e) { e.classList.toggle('on', e === b); e.setAttribute('aria-pressed', e === b); }); }
@@ -1003,7 +1122,7 @@
       else h = intro + st('<span class="vd">' + I.dots + '</span>', 'Tap the <b>three dots</b> next to the address bar.') + st(I.plus, 'Tap <b>Add to Home screen</b> or <b>Install</b>.') + st(I.down, 'If it asks, choose <b>Install</b>, not <b>Create shortcut</b>.') + last();
     }
     else h = '<p>On an iPhone, open this page in Safari, tap the three lines at the left of the address bar, then <b>Share</b>, then <b>Add to Home Screen</b>.</p><p>On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install</b>.</p>';
-    put('instSeen', 1); carry(true); sheet('inst', '<div class="top"><img alt="" src="/hartfordcitygames/img/icon-180.png?v=' + ART + '" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Hartford City Games on your Home Screen</h2><button class="dnb" data-a="close">' + (first ? 'Later' : 'Done') + '</button></div>' + h, first);
+    put('instSeen', 1); carry(true); sheet('inst', '<div class="top">' + (first ? '' : BKB) + '<img alt="" src="/hartfordcitygames/img/icon-180.png?v=' + ART + '" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Hartford City Games on your Home Screen</h2>' + (first ? '<button class="dnb" data-a="close">Later</button>' : '') + '</div>' + h, first);
   }
   // Home Screen apps start with empty storage, so while the install steps are open the address carries a guest's name and animal
   function carry(on) { if (FAM[me.k] || SA || ANDR) return; // on Android the app shares the browser's storage, and needs the manifest
@@ -1074,7 +1193,7 @@
       more: function () { moreSaves = true; drawHome(); }, save: saveSheet, fb: fbSheet, fbgo: fbSend, login: loginSheet, mailback: mailSheet, mailgo: mailGo, codego: codeGo, loginyes: function () { codeGo(true); }, mailsave: function () { logging = false; codeGo(); }, newguest: function () { nameSheet(true); }, acct: acctSheet, signout: function () { ask(I18N.t('Log out on this device?'), 'Log out', function () { mailRun(Srv.ask('signout'), function () { unsave(); }); }); }, acctdel: function () { ask(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'), 'Delete', function () { mailRun(Srv.ask('delete'), function () { unsave(true); }); }); }, invite: invite, log: logSheet,
       closeg: closeGame, instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); if (view === 'home') drawHome(); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: function () { tramOpen(); }, race: function () { var g = b.dataset.g || 'tram', c = b.dataset.c; sitDown(function () { betaOpen(g, c); }); }, party: function () { betaOpen(b.dataset.g); },
-      people: people, who: function () { whoSheet(b.dataset.k); }, hidep: function () { hideP(b.dataset.k, true); closeSheet(); toast(nameOf(b.dataset.k) + ' is hidden now', 3500); }, showp: function () { hideP(b.dataset.k, false); people(); }, rep: function () { report(b.dataset.k); }, repgo: function () { reportGo(b.dataset.k, b.dataset.w); },
+      rstar: function () { rateStar(b); }, rx: rateNo, rgo: rateGo, rates: rates, rall: rateAll, rone: function () { rateOne(b.dataset.k); }, people: people, who: function () { whoSheet(b.dataset.k); }, hidep: function () { hideP(b.dataset.k, true); closeSheet(); toast(nameOf(b.dataset.k) + ' is hidden now', 3500); }, showp: function () { hideP(b.dataset.k, false); people(); }, rep: function () { report(b.dataset.k); }, repgo: function () { reportGo(b.dataset.k, b.dataset.w); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { var c = b.dataset.c; sitDown(function () { join(c); }); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
       codeb: function () { sheet('codes', head('Join with a code', 1) + '<p>Type the 4 letters shown on the other phone.</p><input id="cin" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em"><button class="btn" data-a="cgo">Join</button>'); },
       inv1: function () { inviteSheet([b.dataset.k]); }, invg: function () { inviteSheet(groups()[+b.dataset.k].m); }, invgo: function () { inviteGo(b.dataset.g); }, sendinv: sendInvite, fav: function () { fav(b.dataset.k); }, gnew: function () { groupSheet(-1); }, gopen: function () { groupSheet(+b.dataset.k); }, gmem: function () { groupMem(b.dataset.k); }, gsave: groupSave, gdel: groupDel,
@@ -1207,7 +1326,7 @@
   }
   function acctSheet() { sheet('acct', head('Your account') + '<p class="nt" style="font-weight:800;overflow-wrap:anywhere">' + esc(saved) + '</p><p>On another phone or computer, open the game and log in with this email.</p><button class="btn sec" data-a="signout">Log out on this device</button><button class="btn pl" data-a="acctdel">Delete my account</button><p style="text-align:center;margin:8px 0 0;font-size:calc(15px*var(--f))"><a href="/hartfordcitygames/privacy/' + (I18N.lang === 'en' ? '' : '#' + I18N.lang) + '" target="_blank" rel="noopener" style="color:var(--mut)">What we store</a></p>'); }
   // back to being a guest on this phone. Someone with a personal link stays that person
-  function unsave(gone) { put('mail.' + me.k, null); try { localStorage.removeItem('golf.acct.' + me.k); } catch (e) {} if (!window.GOLF_ME && !gone) { put('fam', null); put('me', null); put('picked', null); put('ledger', null); saves().forEach(function (o) { put('g.' + o.S.code, null); }); } location.reload(); }
+  function unsave(gone) { put('mail.' + me.k, null); put('rate', null); try { localStorage.removeItem('golf.acct.' + me.k); } catch (e) {} if (!window.GOLF_ME && !gone) { put('fam', null); put('me', null); put('picked', null); put('ledger', null); saves().forEach(function (o) { put('g.' + o.S.code, null); }); } location.reload(); }
   function acctStart() {
     saved = get('mail.' + me.k, ''); if (get('hi', 0)) { var hi = get('hi', 0); put('hi', null); toast('Welcome back, ' + me.name + '!' + (hi === 2 ? ' Your wins came along.' : ''), 4500); }
     Srv.can().then(function (y) { canMail = y; appTell(); canRing = !!Srv.rings; native(); if (sheetId === 'name' && nameSheet.first) { var b = document.querySelector('#sh-name [data-a=namernd]'); if (b && y) { b.dataset.a = 'login'; b.textContent = I18N.t('Have an account? Log in'); } } if (sheetId === 'set') settings(); }).catch(function () {});
@@ -1266,19 +1385,19 @@
       Net.on('t/' + r, function (S) { var q = get('g.' + c, null); if (T || !q || !S || S.code !== c || !G.valid(S) || S.phase === 'done' || G.cmp(S, q.S) <= 0) return; put('g.' + c, { t: q.t, S: S }); appTell(); });
     });
   }
-  function appFace(k, n, ai) { var a = look(k); appInk(a); return { k: k, name: n, a: a, ai: ai ? 1 : 0 }; }
+  function appFace(k, n, ai, pic) { var a = pic || ai && Ants.bot(k) || look(k); if (ai && !pic && Ants.BOTS.hasOwnProperty(k)) n = AI[k][0]; appInk(a); return { k: k, name: n, a: a, ai: ai ? 1 : 0 }; }
   function appInk(a) { // somebody's own ant is a drawing, and the app's own screens can only show pictures: send it one, once
     var h = appInk.had = appInk.had || {}; if (h[a] || !Ants.is(a)) return; h[a] = 1; var i = new Image(); i.onload = function () { try { var c = document.createElement('canvas'); c.width = c.height = 312; c.getContext('2d').drawImage(i, 0, 0, 312, 312); IOS.post({ t: 'ant', a: a, png: c.toDataURL('image/png').split(',')[1] }); } catch (e) {} }; i.src = Ants.url(a);
   }
   function appState() {
     var met = get('met', {}), off = get('hid', {}), some = function (o, n) { return Object.keys(o).map(function (k) { if (met[k]) learn(k, met[k].a); return appFace(k, n(o[k])); }); };
-    var w = appWin(), R = w && w.appRoom ? w.appRoom() : null, hid = get('hidden', []), L = [], had = {}, seats = function (a) { return a.filter(function (s) { return s[0] !== me.k; }).map(function (s) { var bot = !!AI[s[0]] || /^cpu/.test(s[0]), pub = bot && { tiny: 'Tiny', schemer: 'Schemer' }[FPET[s[2]]]; return appFace(s[0], pub || s[1], bot); }); };
+    var w = appWin(), R = w && w.appRoom ? w.appRoom() : null, hid = get('hidden', []), L = [], had = {}, seats = function (a) { return a.filter(function (s) { return s[0] !== me.k; }).map(function (s) { if (!/^cpu/.test(s[0])) return appFace(s[0], s[1], !!AI[s[0]]); var p = { bot: 1, name: s[1], a: s[2] }; Ants.cast([p]); return appFace(s[0], p.name, 1, FPET[p.a] || p.a); }); };
     var ups = function (S) { var i = S.seats.findIndex(function (s) { return s.k === me.k; }); return i >= 0 && (S.phase === 'tee' ? G.bits(S.up[i]) < 2 : S.phase === 'play' ? S.turn === i : S.phase === 'holeend' && !S.ready[i]); };
     var mine = saves(); if (view === 'home' && Srv.up()) appWatch(mine); mine.forEach(function (o) { var S = o.S, r = S.code.split('.')[0], q = tables[r], fresh = q && q.code === S.code && q.up; had[S.code] = 1; L.push({ id: S.code, g: gid(S), at: S.hole, of: CFG[gid(S)].n, turn: fresh ? q.up.indexOf(me.k) >= 0 : ups(S), with: S.seats.filter(function (s) { return s.k !== me.k; }).map(function (s) { return appFace(s.k, s.name, s.ai); }), ts: o.t }); });
     Object.keys(tables).forEach(function (r) { var t = tables[r]; if (had[t.code] || hid.indexOf(t.code) >= 0 || t.phase === 'lobby' || !t.seats.some(function (s) { return s[0] === me.k; })) return; L.push({ id: t.code, join: r, g: t.game === 'shanghai' ? 'shanghai' : 'golf', at: t.hole || 1, of: CFG[t.game === 'shanghai' ? 'shanghai' : 'golf'].n, turn: !!t.up && t.up.indexOf(me.k) >= 0, with: seats(t.seats), ts: t.ts }); });
     Object.keys(parties).forEach(function (r) { var t = parties[r]; if (t.phase !== 'play' || !PN[t.g] || hid.indexOf(t.code) >= 0 || !t.seats.some(function (s) { return s[0] === me.k; })) return; L.push({ id: t.code, room: r, g: t.g, pct: t.pct || 0, solved: !!t.solved, name: t.id ? PZ[t.id] || '' : '', turn: !!t.up && t.up.indexOf(me.k) >= 0, alone: !!t.local, with: seats(t.seats), ts: t.ts }); });
     var at = R || (T ? { g: gid(T), code: T.alone || T.tut ? '' : room(), people: T.seats.filter(function (s) { return !s.ai && s.k !== me.k && !T.tut; }).map(function (s) { return appFace(s.k, s.name); }), play: T.phase !== 'lobby' } : null), pl = palList();
-    return { t: 'state', me: appFace(me.k, me.name), picked: !!get('picked', 0), email: saved || '', canMail: canMail, offline: offline, hid: some(off, function (n) { return n; }), met: some(met, function (q) { return q.n; }).filter(function (p) { return !off[p.k]; }).sort(function (a, b) { return met[b.k].t - met[a.k].t; }).slice(0, 30), open: appOpen(hid), pals: pl.map(function (f) { learn(f.k, f.a); var p = appFace(f.k, callOf(f.k)); p.days = f.n || 0; p.fav = isFav(f.k) ? 1 : 0; return p; }).sort(function (a, b) { return b.fav - a.fav; }), groups: groups().map(function (g) { return { i: g.i, n: g.n, m: g.m }; }), played: Object.keys(GM).filter(played), ready: Ants.READY.map(function (r) { return r[1]; }), lang: I18N.lang, at: view === 'home' && !w ? sheetId ? 'sheet' : 'home' : 'game', bg: w ? R && R.play ? '#17707a' : '#fbf1dd' : view === 'table' ? COLS[curCol()][1] : '#fbf1dd', game: view === 'home' && !w ? null : at, cards: L.sort(function (a, b) { return b.turn - a.turn || b.ts - a.ts; }).slice(0, 12) };
+    return { t: 'state', me: appFace(me.k, me.name), picked: !!get('picked', 0), email: saved || '', canMail: canMail, offline: offline, hid: some(off, function (n) { return n; }), met: some(met, function (q) { return q.n; }).filter(function (p) { return !off[p.k]; }).sort(function (a, b) { return met[b.k].t - met[a.k].t; }).slice(0, 30), open: appOpen(hid), pals: pl.map(function (f) { learn(f.k, f.a); var p = appFace(f.k, callOf(f.k)); p.days = f.n || 0; p.fav = isFav(f.k) ? 1 : 0; return p; }).sort(function (a, b) { return b.fav - a.fav; }), groups: groups().map(function (g) { return { i: g.i, n: g.n, m: g.m }; }), played: Object.keys(GM).filter(played), rate: rc ? { g: rc.g, n: rc.n } : null, rated: rateMine().length > 0, rall: !!rAll, ready: Ants.READY.map(function (r) { return r[1]; }), lang: I18N.lang, at: view === 'home' && !w ? sheetId ? 'sheet' : 'home' : 'game', bg: w ? R && R.play ? '#17707a' : '#fbf1dd' : view === 'table' ? COLS[curCol()][1] : '#fbf1dd', game: view === 'home' && !w ? null : at, cards: L.sort(function (a, b) { return b.turn - a.turn || b.ts - a.ts; }).slice(0, 12) };
   }
   if (IOS) {
     IOS.tell = appTell; IOS.ink = appInk; setTimeout(function () { Ants.READY.forEach(function (r) { appInk(r[1]); }); }, 100); delete PN.harbor; /* not in the app until its makeover */ Srv.onUp(function () { appWatch.on = {}; setTimeout(getPals, 300); }); 
@@ -1299,6 +1418,12 @@
       else if (a === 'gear') { w = appWin(); if (w && w.appGear) w.appGear(); }
       else if (a === 'set') { away(); settings(); }
       else if (a === 'player') { away(); nameSheet(); } // the page where people build their ant
+      else if (a === 'rate') { if (rc) rateStar({ dataset: { k: rc.g, n: o.n } }); } // the card on the app's Home (rateCard)
+      else if (a === 'unrate') rateNo();
+      else if (a === 'rated') { if (!rc) return 'ok'; if (!String(o.text || '').trim()) { rateOff(); return 'ok'; } return say(Srv.ask('note', { g: rc.g, s: rc.n, text: String(o.text).trim().slice(0, 500), v: VERSION, lang: I18N.lang })).then(function (r) { if (r === 'ok') rateOff(); return r; }); }
+      else if (a === 'ratings') rateRows(); // asks the server which stars there are, when Profile opens
+      else if (a === 'rates') { away(); rates(); }
+      else if (a === 'rall') { away(); if (rAll) rateAll(); }
       else if (a === 'account') { away(); if (saved) acctSheet(); else saveSheet(); }
       else if (a === 'me') { var n = String(o.name || '').trim().slice(0, 12); if (Names.rude(n)) return 'rude'; nameSheet.then = null; nameSheet.first = false; nameSheet.a = canBe(o.a) ? o.a : me.a; put('picked', 1); rename(n || me.name); }
       else if (a === 'sleep') { if (T) save(); w = appWin(); if (w && w.appSleep) w.appSleep(); if (!T || !online()) Srv.sleep(); }
@@ -1311,5 +1436,5 @@
     };
     appTell();
   }
-  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get code6() { return mailGo.dev; }, get fb() { return fbSend.dev; }, get saved() { return saved; }, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
+  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get code6() { return mailGo.dev; }, get fb() { return fbSend.dev; }, get rt() { return rt; }, get note() { return rateGo.dev; }, going: going, gone: rateLeft, get saved() { return saved; }, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
 })();

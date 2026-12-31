@@ -137,7 +137,7 @@ final class TinySchemesUITests: XCTestCase {
     func test5MoreGamesWithoutInternet() {
         start(offline: true)
         save()
-        games(["lane", "sol", "shanghai", "stack", "says", "spot"])
+        games(["lane", "crumb", "sol", "shanghai", "stack", "says", "spot"])
     }
 
     /// Opens each of them, looks at it and goes home
@@ -180,7 +180,7 @@ final class TinySchemesUITests: XCTestCase {
     func test7TogetherWithAFriend() {
         start()
         save()
-        for g in ["hatch", "splash", "moth", "cake", "doodle"] {
+        for g in ["lid", "hatch", "splash", "moth", "cake", "crumb", "doodle"] {
             open(g)
             play("friends")
             XCTAssert(app.buttons["players"].waitForExistence(timeout: 60), "Rosa has sat down")
@@ -197,7 +197,7 @@ final class TinySchemesUITests: XCTestCase {
                 at(0.3, 0.55).press(forDuration: 0.05, thenDragTo: at(0.7, 0.7))
                 at(0.7, 0.55).press(forDuration: 0.05, thenDragTo: at(0.3, 0.7))
                 sleep(1)
-            } else {
+            } else if g != "crumb" {  // that one begins at once
                 picture("2 \(g), how to play")
                 tap(web("I’m ready"))
                 sleep(2)
@@ -318,6 +318,36 @@ final class TinySchemesUITests: XCTestCase {
         tap(app.buttons["delete"])
         tap(app.buttons["Delete"].firstMatch)
         XCTAssert(app.textFields["name"].waitForExistence(timeout: 60), "starts from the beginning")
+    }
+
+    /// The quiet question on the start screen, and going back with a swipe
+    func test8StarsAndSwipe() {
+        start(offline: false, ["-stars"])
+        save()
+        tap(app.buttons["star.2"])
+        XCTAssert(app.buttons["rated"].waitForExistence(timeout: 60))
+        sleep(1)
+        picture("1 stars")
+        tap(app.buttons["rated"])
+        XCTAssert(gone(app.buttons["star.2"]), "asked once")
+        tap(me)
+        tap(app.buttons["rates"])
+        XCTAssert(app.webViews.staticTexts["Your ratings"].firstMatch.waitForExistence(timeout: 60))
+        sleep(1)
+        picture("2 your ratings")
+        swipeBack()
+        XCTAssert(me.waitForExistence(timeout: 60), "the swipe closes the page")
+        open("stack")
+        play("alone")
+        XCTAssert(web("Start").waitForExistence(timeout: 60))
+        sleep(1)
+        swipeBack()
+        XCTAssert(me.waitForExistence(timeout: 60), "and leaves a waiting room")
+    }
+
+    private func swipeBack() {
+        let w = app.windows.firstMatch
+        w.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.6)).press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.6)))
     }
 
     func test4Languages() {

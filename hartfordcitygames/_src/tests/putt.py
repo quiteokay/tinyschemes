@@ -28,7 +28,7 @@ try:
     m=start('golf',rm=1); m.evaluate(END,3); m.wait_for_timeout(200); m.evaluate("__s.length=0"); m.click('#mine .card >> nth=7'); m.wait_for_timeout(1000); ok('reduced motion: still picture',m.locator('.putt.calm').count()==1); m.wait_for_timeout(900); s=[k[1] for k in names(m,0)]; ok(f'one drop, no tap',s.count('drop')==1 and 'tap' not in s and m.locator('.putt').count()==0); m.context.close()
     m=start('golf',844,390); m.evaluate(END,3); m.wait_for_timeout(200); m.click('#mine .card >> nth=7'); m.wait_for_timeout(1250); m.screenshot(path='t/puw.png'); m.context.close()
     # off
-    m=start('golf'); m.click('#bar [data-a=set]'); m.click('[data-a=snd][data-k="0"]'); m.click('#ov .dnb'); m.evaluate(END,3); m.evaluate("__s.length=0"); m.click('#mine .card >> nth=7'); m.wait_for_timeout(4200); ok('Off stays silent',len(m.evaluate("__s"))==0); m.context.close()
+    m=start('golf'); m.click('#bar [data-a=set]'); m.click('[data-a=snd][data-k="0"]'); m.click('#ov [data-a=close]'); m.evaluate(END,3); m.evaluate("__s.length=0"); m.click('#mine .card >> nth=7'); m.wait_for_timeout(4200); ok('Off stays silent',len(m.evaluate("__s"))==0); m.context.close()
     # shanghai
     m=start('shanghai'); x=[k[1] for k in names(m,0)]; ok(f'Shanghai: one shuffle {x}',x.count('deal')==1)
     m.evaluate(SET,{'hole':1,'turn':0,'need':'draw','h':['3s 5h 8d Jc','2s 6h 7d','3h 9d Ts'],'d':'Kh'}); m.wait_for_timeout(600); m.evaluate("__s.length=0"); m.click('[data-r=deck]'); m.wait_for_timeout(700); m.click('#mine .pc >> nth=0',position={'x':8,'y':20}); m.click('#mid [data-r=disc]'); m.wait_for_timeout(600); s=[k[1] for k in names(m,0)]; ok(f'draw then discard {s}',s[:2]==['draw','disc'])

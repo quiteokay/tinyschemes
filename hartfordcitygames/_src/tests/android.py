@@ -12,7 +12,7 @@ with sync_playwright() as p:
             c=b.new_context(viewport={'width':402,'height':752},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=u); c.add_init_script(f"localStorage.setItem('golf.instSeen','1');localStorage.setItem('golf.gift','1');localStorage.setItem('golf.tutDone','true');localStorage.setItem('golf.lang',JSON.stringify('{l}'))")
             m=c.new_page(); m.on('pageerror',lambda e:E.append(str(e))); m.goto(f'http://127.0.0.1:{port}/hartfordcitygames/?relay=ws://127.0.0.1:1'); m.wait_for_timeout(500)
             if m.locator('[data-a=namego]').is_visible(): m.click('[data-a=namego]'); m.wait_for_timeout(200)
-            if m.locator('#ov .dnb').is_visible(): m.click('#ov .dnb')
+            if m.locator('#ov [data-a=close]').is_visible(): m.click('#ov [data-a=close]')
             if k=='offer': ok('offer kept',m.evaluate(OFF))
             m.wait_for_timeout(200); m.click('#instb'); m.wait_for_timeout(400); T=m.inner_text('#ov'); m.screenshot(path=f't/an_{k}_{l}.png'); print(l,k,'|',T.replace('\n',' ')[:420])
             ok('no iPhone or Safari text, manifest still there',not any(x in T for x in ('iPhone','Safari')) and m.locator('link[rel=manifest]').count()==1)

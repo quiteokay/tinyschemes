@@ -72,7 +72,7 @@
   var HOW = '<p>Build on the islands. Every hamlet is worth <b>1 point</b>, every town <b>2</b>. The first to <b>8 points</b> wins.</p><p>First, everybody founds two hamlets. Then roll the die on your turn: every region with that number gives its owner one of its goods, a town gives two. This happens on everybody’s roll. The player who rolls also gets one random card.</p><p>Then build and trade as much as you like. Swap <b>3 for 1</b> at the market, or offer the others a trade.</p>';
   function price(k, t) { return '<div><span>' + t + '</span>' + cost(CO[k]).replace(/ no"/g, '"') + '</div>'; }
   Games.harbor = {
-    name: 'Harbor & Hearth', stay: true, bots: true, max: 4, linger: 2600, how: 'Build harbors on the islands, gather goods and trade. First to 8 points wins. For 2 to 4 players. No hurry: the game waits for you.',
+    name: 'Harbor & Hearth', stay: true, calm: true, bots: true, max: 4, linger: 2600, how: 'Build harbors on the islands, gather goods and trade. First to 8 points wins. For 2 to 4 players. No hurry: the game waits for you.',
     wait: function (on) { return on.length < 2 ? 'Add a computer or a friend' : on.length > 4 ? 'At most 4 can play' : ''; },
     resize: function () { $('app').classList.toggle('wide', innerWidth > 860 && innerHeight > 520); },
     begin: function () {

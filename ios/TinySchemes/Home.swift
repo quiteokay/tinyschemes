@@ -19,6 +19,7 @@ struct HomeView: View {
                     title(tr("Friends are waiting"))
                     ForEach(shelf.open) { InvitationRow(table: $0) }
                 }
+                if let r = shelf.now?.rate { RateCard(rate: r).id(r.g).transition(.opacity) }
                 Button { shelf.sheet = .join } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "envelope.open.fill").font(.title3).foregroundStyle(Color.pink).frame(width: 30)
@@ -79,6 +80,53 @@ struct HomeView: View {
 
     private func title(_ t: String) -> some View {
         Text(t).font(.round(.title2, .heavy)).foregroundStyle(Color.ink).padding(.bottom, -6).accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// One to three stars for the last game, and a note if they like. Only Anthony sees them
+private struct RateCard: View {
+    @EnvironmentObject private var shelf: Shelf
+    let rate: Rate
+    @State private var text = ""
+    @State private var sending = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                Tile(game: rate.g).frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(tr("How was %@?", Game.named(rate.g).name)).font(.round(.headline, .heavy)).foregroundStyle(Color.ink)
+                    HStack(spacing: 4) {
+                        ForEach(1...3, id: \.self) { n in
+                            Button { Task { await shelf.games.go("rate", ["n": n]) } } label: {
+                                Image(systemName: rate.stars >= n ? "star.fill" : "star").font(.title2).foregroundStyle(rate.stars >= n ? Color.pink : Color.soft).frame(width: 44, height: 40)
+                            }
+                            .buttonStyle(Squish()).accessibilityLabel(n == 1 ? tr("1 star") : tr("%lld stars", n)).accessibilityAddTraits(rate.stars == n ? .isSelected : []).accessibilityIdentifier("star.\(n)")
+                        }
+                    }
+                    .padding(.leading, -8)
+                }
+                Spacer(minLength: 0)
+                Button { Task { await shelf.games.go("unrate") } } label: { Image(systemName: "xmark").font(.footnote.bold()).foregroundStyle(Color.soft).frame(width: 44, height: 44) }
+                    .accessibilityLabel(tr("Close")).accessibilityIdentifier("unrate").frame(maxHeight: .infinity, alignment: .top)
+            }
+            if rate.stars > 0 {
+                TextField(tr("Want to add anything? (optional)"), text: $text, axis: .vertical).lineLimit(2...5).font(.round(.body, .medium))
+                    .padding(12).background(Color.cream, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).accessibilityIdentifier("ratetext")
+                    .onChange(of: text) { _, t in if t.count > 500 { text = String(t.prefix(500)) } }
+                Button(tr("Done")) {
+                    sending = true
+                    Task {
+                        let r = await shelf.games.go("rated", ["text": text])
+                        sending = false
+                        shelf.say(r == "ok" ? tr("Thank you!") : r, 2.5)
+                    }
+                }
+                .buttonStyle(Chunky()).disabled(sending).accessibilityIdentifier("rated")
+                Text(tr("Only we see this. The other players don’t.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).frame(maxWidth: .infinity)
+            }
+        }
+        .padding(16).paper().accessibilityElement(children: .contain)
     }
 }
 

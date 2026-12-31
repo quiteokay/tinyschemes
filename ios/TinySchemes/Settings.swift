@@ -26,6 +26,12 @@ struct ProfileSheet: View {
                     Button { shelf.page("set") } label: { row(tr("Sound, table and cards"), "paintpalette.fill") }.accessibilityIdentifier("look")
                     NavigationLink { PlayersView() } label: { Label(tr("Report or hide a player"), systemImage: "person.crop.circle.badge.exclamationmark") }.accessibilityIdentifier("people")
                 }
+                if shelf.now?.rated == true || shelf.now?.allRatings == true {
+                    Section {
+                        if shelf.now?.rated == true { Button { shelf.page("rates") } label: { row(tr("Your ratings"), "star.fill", tr("Change the stars you gave")) }.accessibilityIdentifier("rates") }
+                        if shelf.now?.allRatings == true { Button { shelf.page("rall") } label: { row("Everyone’s ratings", "chart.bar.fill", "Only your account has this") }.accessibilityIdentifier("rall") }  // for one person, so only in English
+                    }
+                }
                 Section {
                     if shelf.now?.canMail == true || shelf.now?.email.isEmpty == false {
                         Button { shelf.page("account") } label: { row(tr(shelf.now?.email.isEmpty == false ? "Your account" : "Keep your wins on another phone"), "envelope.fill") }.accessibilityIdentifier("account")
@@ -43,6 +49,7 @@ struct ProfileSheet: View {
             .toolbar { Button(tr("Done")) { shelf.sheet = nil }.accessibilityIdentifier("done") }
         }
         .presentationDragIndicator(.visible)
+        .task { await shelf.games.go("ratings") }
         .confirmationDialog(tr("Delete everything about you?"), isPresented: $sure, titleVisibility: .visible) {
             Button(tr("Delete"), role: .destructive) { Task { let r = await shelf.games.go("erase"); if r != "ok" { shelf.say(r, 3.5) } } }
         } message: { Text(tr("Your player, your saved games, your scores and your account are gone for good, here and on our server.")) }

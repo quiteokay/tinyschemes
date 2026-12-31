@@ -49,13 +49,13 @@ These can't be tried on a simulated one, or need your accounts:
 
 > Making giant distances a little tinier.
 >
-> Seventeen little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
+> Nineteen little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
 >
 > Some games are over in a minute. Others wait for you for days, and tell you when it's your turn.
 >
-> • On the same team: Hatch Night (a story for two), Splash Brigade, Moth Ahoy, Cake Parade, Crossword
+> • On the same team: Lidlocked, Hatch Night (a story for two), Splash Brigade, Moth Ahoy, Cake Parade, Crossword
 > • Cards and board games: Golf, Shanghai, Double Solitaire, Picnic Heist, Lemonade Lane
-> • Party games: Doodle Post, Café Spies, Tram Dash, Spot the Difference and more
+> • Party games: Crumb of Truth, Doodle Post, Café Spies, Tram Dash, Spot the Difference and more
 >
 > Nobody around? Play against Tiny, the ant. That works without internet, too. And Tiny teaches you six of the games in two minutes each.
 >
@@ -77,13 +77,13 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 
 > No account or sign-in is needed.
 >
-> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Eleven of the seventeen games can be played alone. Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
+> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Twelve of the nineteen games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
 >
 > TO PLAY WITH SOMEBODY: tap a game, then "Play with friends". The table shows a 4-letter code. On a second iPhone tap "Join with a code" on Home, or open the invite link in a browser.
 >
 > ALL GAMES ARE IN THE APP. No game code is loaded from the internet. Our server only passes moves between players and sends the "It's your turn" notification. It is online during your review.
 >
-> SAFETY: There is no public lobby, no matchmaking and no chat. Strangers' tables are never shown. Joining takes an invite or the code; only people who have already played together see each other's open tables. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Player names, the one-word clues in Café Spies and the guesses in Doodle Post go through a word filter on our server. Drawings in Doodle Post are only seen by the people at that table, and can be reported there ("A rude drawing"). Contact: Profile > Write to us.
+> SAFETY: There is no public lobby, no matchmaking and no public chat. Strangers' tables are never shown. Joining takes an invite or the code; only people who have already played together see each other's open tables. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Player names, the one-word clues in Café Spies the guesses in Doodle Post, the made-up answers in Crumb of Truth and the short notes to the team in Lidlocked go through a word filter on our server. Drawings in Doodle Post are only seen by the people at that table, and can be reported there ("A rude drawing"). Contact: Profile > Write to us.
 >
 > DELETING DATA: Profile > Delete everything about me. This works with and without a saved account.
 >
@@ -102,10 +102,11 @@ These are my suggestions. You're the one who confirms them to Apple.
 | User ID | the random number that stands for a player |
 | Device ID | the address for "It's your turn" messages, if they're on |
 | Gameplay Content | open tables, wins, whom you've played with, favorites and groups |
-| Other User Content | drawings in Doodle Post, while the game goes on |
+| Other User Content | drawings in Doodle Post, made-up answers and notes to the team, while the game goes on |
 | Customer Support | feedback and reports |
+| Product Interaction (choose "Analytics" for this one) | which games they tried, how far they got, and their stars |
 
-**Age rating.** Violence, sex, drugs, horror, medical: none. Gambling and simulated gambling: no (the card games have no bets). Contests: Game Center leaderboards let people compare scores, so say infrequent. User-generated content and messaging: there's no chat and nothing is shown to the public, but players see each other's names, one-word clues and, in Doodle Post, drawings. I'd say yes to user-generated content because of the drawings: the app has the filter, Report and Hide player that go with it. Ads: no. Don't choose "Made for Kids".
+**Age rating.** Violence, sex, drugs, horror, medical: none. Gambling and simulated gambling: no (the card games have no bets). Contests: Game Center leaderboards let people compare scores, so say infrequent. User-generated content and messaging: nothing is shown to the public, but players at the same table see each other's names, one-word clues, made-up answers, drawings (Doodle Post) and short notes to the team (Lidlocked, up to 80 letters). I'd say yes to user-generated content because of the drawings, and yes to messaging because of the notes in Lidlocked: the app has the filter, Report and Hide player that go with it. Ads: no. Don't choose "Made for Kids".
 
 **Encryption.** The app only uses the encryption that's part of iOS (https).
 

@@ -6,7 +6,9 @@ import { Names } from './rude.js';
 import { newBot, human, aim, slip, look, rnd } from './bots.js';
 import { splash } from './splash.js';
 import { cake } from './cake.js';
+import { lid } from './lid.js';
 import { hatch } from './hatch.js';
+import { crumb } from './crumb.js';
 import { cafe } from './spies.js';
 import { harbor } from './harbor.js';
 import { lane } from './lane.js';
@@ -82,7 +84,7 @@ const flapNext = (S, now) => { // the next moment the table has to look: a compu
 
 const wrote = (S, k) => Object.values(S.D.C || {}).some(c => c[1] === k); // has letters in the crossword: still theirs after they close it
 export const GAMES = {
-  cafe, harbor, lane, doodle, sol, heist, hatch, // stay: a game that is under way waits for its players for 3 days. max: seats, if fewer than 8. pending: a computer has to do something
+  cafe, harbor, lane, doodle, sol, heist, hatch, crumb, // stay: a game that is under way waits for its players for 3 days. max: seats, if fewer than 8. pending: a computer has to do something
   xw: { // anyone can come and go; the puzzle stays for a month
     keep: true,
     start(S, o) { if (!/^[a-z0-9]{2,40}$/.test(o)) return false; S.D = { id: o, C: {}, pct: 0, solved: 0 }; for (const p of S.P) p.in = true; S.phase = 'play'; S.due = Date.now() + 30 * DAY; },
@@ -164,6 +166,7 @@ export const GAMES = {
       const L = []; for (let i = 0; i < D.n; i++) if (!D.F[i]) L.push(i); D.F[L[Math.random() * L.length | 0]] = k; p.w++; if (L.length < 2) return GAMES.spot.end(S); D.B[k] = now + look(p.bot - 1, D.n - L.length + 1); GAMES.spot.next(S);
     }
   },
+  lid, // one team in an escape room. busy, tick: only while they lift the lid
   splash // one team, and nobody can do it alone. enough: a phone is gone, back: somebody is here (again)
 };
 
@@ -182,8 +185,13 @@ export class Party extends DurableObject {
     await this.env.GROUP.get(this.env.GROUP.idFromName('main')).together(L.map(p => [p.k, p.name, p.a]), now, !!sat);
   }
   did(p) { const S = this.S, now = Date.now(); if (S.phase !== 'play') return; S.act = S.act || {}; S.act[p.k] = now; return this.mates(S.P.filter(x => now - (S.act[x.k] || 0) < 12 * 36e5)); }
+  // a game that waits for days, or a crossword, is over: that also counts for those who aren't here (plays.js)
+  ended() {
+    const S = this.S, G = GAMES[S.g], end = S.phase === 'done' && G.stay || G.keep && !!S.D.solved; if (!end) return void (this.fin = false); if (this.fin) return; this.fin = true;
+    this.ctx.waitUntil(this.env.GROUP.get(this.env.GROUP.idFromName('main')).over(S.g, S.P.filter(p => human(p) && (G.keep ? wrote(S, p.k) : p.in)).map(p => p.k)));
+  }
   push() {
-    this.save(); this.run(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
+    this.ended(); this.save(); this.run(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
     else for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) try { ws.send(JSON.stringify({ op: 's', S: V(this.S, a.k), now: Date.now() })); } catch (e) {} } // a game with secrets: everyone gets their own view
     this.call(); return this.list();
   }

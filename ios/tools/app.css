@@ -9,3 +9,5 @@ body>#app>header{display:none}
 /* the app's own color shows behind the page, down to the edge of the screen */
 html:has(#tram:not(.hid)),body:has(#tram:not(.hid)),.tiny #tram{background:transparent!important}
 .room [data-r=quit],.over [data-r=quit],#closeg{display:none!important}
+/* going back: the app's bar has the button, and the swipe from the edge works as on the website. Only a page behind another page keeps its own arrow */
+.room .bck,#panel>.bck,#rc .bck,.hero .bck,#tram .opn .bkb,#ov.top1 .bkb{display:none!important}

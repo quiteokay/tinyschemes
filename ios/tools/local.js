@@ -29,7 +29,7 @@
     };
     obj = new (kind === 'race' ? M.race.Race : M.party.Party)(ctx, env); return all[id] = obj;
   }
-  // games that wait for you: the crossword, Picnic Heist, Lemonade Lane
+  // games that wait for you: the crossword, Picnic Heist, Lemonade Lane, Crumb of Truth
   function waits(S) { var G = S && M.party.GAMES[S.g]; return !!G && S.phase === 'play' && !!(G.stay || G.keep); }
   A.local = {
     // like new WebSocket(...), but to the referee in this phone. g: the game, for a new table

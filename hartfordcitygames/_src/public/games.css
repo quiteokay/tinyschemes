@@ -27,3 +27,4 @@ button:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}.room button:f
 #rc.over:not(.room){background:none}#rc:not(.room)>div{max-width:380px}
 .over .card>br{display:none}.room p,.over p{text-wrap:balance}
 #race.hidden~#play.btn.ghost{background:#d62e67;color:#fff;border:0;box-shadow:0 4px 0 #a3204c}
+.ic.bck,#rc.room .bck,.intro #back{background:#fff;color:#27343b;box-shadow:0 3px 0 #eadcbf}.intro .topline{position:relative;z-index:21}.intro .topline>:not(#back){visibility:hidden}.intro #closeg{display:none!important}

@@ -39,7 +39,7 @@ try:
     drift.sort(); print('   Mom as Anthony sees her: median error %.2f squares, worst %.2f, %d looks'%(drift[len(drift)//2] if drift else -1,drift[-1] if drift else -1,len(drift)))
     # again, and a phone that loses its connection in the middle
     f.click('[data-r=again]'); a.wait_for_timeout(500)
-    for n in ('heidi','satia','g'): fr(ph[n]).click('[data-r=quit]')
+    for n in ('heidi','satia','g'): fr(ph[n]).click('#back')
     a.wait_for_timeout(400); f.click('[data-r=start]'); a.wait_for_timeout(5000); m.evaluate("document.querySelector('#tram iframe').contentWindow.__r.RC.ws.close()"); m.wait_for_timeout(1800); ok('a dropped phone comes back and is still in',fr(m).evaluate("__r.RC.ws&&__r.RC.S.P.find(p=>p.k==='mom').in&&__r.RC.S.P.find(p=>p.k==='mom').on"))
     fr(m).click('#back'); fr(m).click('#ask .y'); a.wait_for_timeout(900); ok('Mom leaves, Anthony wins',f.evaluate('__r.RC.S.win')=='anthony' and m.locator('#tram iframe').count()==0)
     f.click('[data-r=quit]'); a.wait_for_timeout(300); f.evaluate('clearInterval(__b)'); f.click('#play'); a.wait_for_timeout(500); ok('solo still works',f.evaluate('__r.state')=='play'); f.click('#back'); ok('home again',a.is_visible('#home')); print('page errors',E); b.close()

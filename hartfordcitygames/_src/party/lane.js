@@ -96,7 +96,7 @@
   }
   var HOW = '<p>Walk around the lane and buy the little shops you land on. When someone lands on your shop, they pay you rent.</p><p>Own all 3 shops of a color and their rent goes up. Then you can <b>upgrade</b> them for even more.</p><p>Trade shops and coins with the others on your turn. After the last round, whoever is worth the most wins: coins plus what their shops cost.</p>';
   Games.lane = {
-    name: 'Lemonade Lane', stay: true, bots: true, max: 4, linger: 2600, first: 'mid', how: 'Buy little shops, collect rent and trade. After the last round, whoever is worth the most wins. For 2 to 4 players. No hurry: the game waits for you.',
+    name: 'Lemonade Lane', stay: true, calm: true, bots: true, max: 4, linger: 2600, first: 'mid', how: 'Buy little shops, collect rent and trade. After the last round, whoever is worth the most wins. For 2 to 4 players. No hurry: the game waits for you.',
     wait: function (on) { return on.length < 2 ? 'Add a computer or a friend' : on.length > 4 ? 'At most 4 can play' : ''; },
     lobby: function () { var o = opt || 'mid'; return '<div class="lvs">' + [['short', 'Quick', 8], ['mid', 'Normal', 12], ['long', 'Long', 16]].map(function (a) { return '<button data-o="' + a[0] + '" class="' + (a[0] === o ? 'on' : '') + '">' + a[1] + '<small>' + a[2] + ' rounds</small></button>'; }).join('') + '</div>'; },
     resize: function () { $('app').classList.toggle('wide', innerWidth > 860 && innerHeight > 520); },

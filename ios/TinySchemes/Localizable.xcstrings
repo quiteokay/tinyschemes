@@ -30,6 +30,35 @@
         }
       }
     },
+    "%lld stars" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld نجوم"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Sterne"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld estrellas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 颗星"
+          }
+        }
+      }
+    },
     "%lld to %lld players" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -55,6 +84,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 到 %lld 人"
+          }
+        }
+      }
+    },
+    "1 star" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نجمة واحدة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Stern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 estrella"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 颗星"
           }
         }
       }
@@ -552,6 +610,64 @@
         }
       }
     },
+    "Change the stars you gave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غيّر النجوم اللي عطيتها"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändere die Sterne, die du vergeben hast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia las estrellas que diste"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改你给出的星星"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
     "Code" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -664,6 +780,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "填字游戏"
+          }
+        }
+      }
+    },
+    "Crumb of Truth" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتفوتة حقيقة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Krümel Wahrheit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una migaja de verdad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "真相碎屑"
           }
         }
       }
@@ -1099,6 +1244,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最低分"
+          }
+        }
+      }
+    },
+    "Fill the gap in a strange but true sentence, and find the real answer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كمّلوا الفراغ بجملة غريبة بس صحيحة، ولاقوا الجواب الحقيقي."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füllt die Lücke in einem seltsamen, aber wahren Satz und findet die echte Antwort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completen una frase rara pero cierta y encuentren la respuesta real."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给一句奇怪但真实的话填空，再找出真正的答案。"
           }
         }
       }
@@ -1741,6 +1915,35 @@
         }
       }
     },
+    "How was %@?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كيف كانت %@؟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie war %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué te pareció %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@怎么样？"
+          }
+        }
+      }
+    },
     "Invite" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2027,6 +2230,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始玩！"
+          }
+        }
+      }
+    },
+    "Lidlocked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الغطاء مقفل"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deckel zu!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Tapa cerrada!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "盖子锁住了"
           }
         }
       }
@@ -2665,6 +2897,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用一个词的提示，带朋友找出隐藏的间谍。"
+          }
+        }
+      }
+    },
+    "Only we see this. The other players don’t." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هالشي بس نحنا منشوفه، مو باقي اللاعبين."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sehen nur wir, nicht die anderen Spieler."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto solo lo vemos nosotros, no los demás jugadores."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有我们能看到，其他玩家看不到。"
           }
         }
       }
@@ -3655,6 +3916,35 @@
         }
       }
     },
+    "Somebody shut the lid. Every lock needs all of you to open." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في حدا سكّر الغطا. كل قفل بدو ياكم كلكم ليفتح."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jemand hat den Deckel zugemacht. Jedes Schloss braucht euch alle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien cerró la tapa. Cada cerradura los necesita a todos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有人把盖子盖上了。每把锁都要大家一起才能打开。"
+          }
+        }
+      }
+    },
     "Something else" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4032,6 +4322,35 @@
         }
       }
     },
+    "Thank you!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شكراً!"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danke!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Gracias!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "谢谢！"
+          }
+        }
+      }
+    },
     "Thank you. We’ll look at it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4231,6 +4550,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "输入朋友手机上显示的 4 个字母。"
+          }
+        }
+      }
+    },
+    "Want to add anything? (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدك تضيف شي؟ (اختياري)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du etwas dazu sagen? (freiwillig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres añadir algo? (opcional)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还想说点什么吗？（可不填）"
           }
         }
       }
@@ -4753,6 +5101,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的角色、保存的游戏、成绩和账号都会永久删除，包括本机和我们的服务器。"
+          }
+        }
+      }
+    },
+    "Your ratings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقييماتك"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Bewertungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus valoraciones"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的评分"
           }
         }
       }

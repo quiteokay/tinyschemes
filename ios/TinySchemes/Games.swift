@@ -23,6 +23,11 @@ final class Games: NSObject {
             .replacingOccurrences(of: "__LANG__", with: lang)
             .replacingOccurrences(of: "__SRV__", with: test.string(forKey: "srv") ?? "")  // only the tests use another server
         c.userContentController.addUserScript(WKUserScript(source: bridge, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-stars") {  // for the tests: as if somebody had played Flock Party for seven minutes just now
+            c.userContentController.addUserScript(WKUserScript(source: "if (window === top && !localStorage.getItem('golf.rate')) localStorage.setItem('golf.rate', JSON.stringify({ flap: { m: 420, at: 3, t: Date.now() } }))", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         view = WKWebView(frame: .zero, configuration: c)
         super.init()
         view.configuration.userContentController.add(Ear(self), name: "tiny")
