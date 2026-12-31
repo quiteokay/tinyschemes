@@ -27,17 +27,19 @@ try:
     a=ph('anthony',U('anthony/')); g=ph('guest',U('')); g.wait_for_timeout(600)
     if g.is_visible('#gname'): g.fill('#gname','Betty'); g.click('[data-a=namego]')
     o=ph('heidi, old version',f'http://127.0.0.1:{s2.server_port}/hartfordcitygames/heidi/?{RELAY}'); until(lambda:a.evaluate('__g.Net.up()')==3 and g.evaluate('__g.Net.up()')==3); ok('three ways up',a.evaluate('__g.Net.up()')==3)
-    a.click('.tile[data-g=shanghai]'); ok('Mom sees the table, and Heidi on the old version too',until(lambda:m.locator('#cards [data-a=join]').count()==1 and o.locator('#cards [data-a=join]').count()==1,8)); m.click('#cards [data-a=join]'); m.wait_for_timeout(1500); o.click('#cards [data-a=join]'); o.wait_for_timeout(1500); c=a.inner_text('#code'); g.click('[data-a=codeb]'); g.fill('#cin',c); g.click('[data-a=cgo]'); ok('all four sit',until(lambda:a.evaluate("__g.T.seats.filter(s=>!s.ai).length")==4,8)); a.click('#go'); a.wait_for_timeout(1500); ok('the old version has the same cards',o.evaluate(SAVE)==f(a)==f(m)==f(g))
+    # by its code: the family sees everybody's open tables, also those that other tests left on the same local server
+    a.click('.tile[data-g=shanghai]'); until(lambda:a.inner_text('#code').strip(),8); c=a.inner_text('#code').strip(); J=f'#cards [data-a=join][data-c={c}]'; ok('Mom sees the table, and Heidi on the old version too',until(lambda:m.locator(J).count()==1 and o.locator(J).count()==1,8)); m.click(J); m.wait_for_timeout(1500); o.click(J); o.wait_for_timeout(1500); g.click('[data-a=codeb]'); g.fill('#cin',c); g.click('[data-a=cgo]'); ok('all four sit',until(lambda:a.evaluate("__g.T.seats.filter(s=>!s.ai).length")==4,8)); a.click('#go'); a.wait_for_timeout(1500); ok('the old version has the same cards',o.evaluate(SAVE)==f(a)==f(m)==f(g))
     o.close() # she puts her phone away, a robot takes over when asked; here the others leave the table for a new one
     for q in (a,m,g): q.goto(U({a:'anthony/',m:'mom/',g:''}[q])); 
     until(lambda:all(q.evaluate('__g.Net.up()')==3 for q in (a,m,g)),10); a.click('.tile[data-g=shanghai]'); a.wait_for_timeout(1200); c=a.inner_text('#code')
     for q in (m,g): q.click('[data-a=codeb]'); q.fill('#cin',c); q.click('[data-a=cgo]'); q.wait_for_timeout(1800)
     a.click('#go'); a.wait_for_timeout(800); a.evaluate("()=>{window.__n=0;const s=WebSocket.prototype.send;WebSocket.prototype.send=function(d){__n++;return s.call(this,d)}}"); a.wait_for_timeout(8000); q0=a.evaluate('__n'); ok(f'a quiet table stays quiet ({q0} messages in 8 s over 3 connections)',q0<40)
     for q in (a,m,g): q.evaluate(BOT)
-    N=lambda q:q.evaluate('__g.T.hole*1000+__g.T.n'); n0=N(a); a.wait_for_timeout(9000); ok('play moves on',N(a)>n0)
-    br.kill(); br.wait(); ok('relays gone: only the server left',until(lambda:a.evaluate('__g.Relay.up()')==0,8) and a.evaluate('__g.Srv.up()')==1); n0=N(m); a.wait_for_timeout(10000); ok('the game goes on over the server',N(m)>n0 and N(g)>n0); br=broker(); ok('relays back',until(lambda:all(q.evaluate('__g.Relay.up()')==2 for q in (a,m,g)),40))
+    N=lambda q:q.evaluate("[__g.T.hole,['play','holeend','done'].indexOf(__g.T.phase),__g.T.n]") # n starts again at 0 when a round ends
+    n0=N(a); a.wait_for_timeout(9000); ok('play moves on',N(a)>n0)
+    br.kill(); br.wait(); ok('relays gone: only the server left',until(lambda:a.evaluate('__g.Relay.up()')==0,8) and a.evaluate('__g.Srv.up()')==1); n0=N(m); a.wait_for_timeout(10000); n1=[N(m),N(g)]; ok(f'the game goes on over the server ({n0} to {n1})',min(n1)>n0); br=broker(); ok('relays back',until(lambda:all(q.evaluate('__g.Relay.up()')==2 for q in (a,m,g)),40))
     for q in (a,m,g): q.context.route_web_socket('**/ws',lambda w:w.close()) ; q.evaluate('__g.Srv.drop()')
-    ok('server gone: only the relays left',until(lambda:all(q.evaluate('__g.Srv.up()')==0 for q in (a,m,g)),8)); n0=N(m); a.wait_for_timeout(10000); ok('the game goes on over the relays',N(m)>n0 and N(g)>n0)
+    ok('server gone: only the relays left',until(lambda:all(q.evaluate('__g.Srv.up()')==0 for q in (a,m,g)),8)); n0=N(m); a.wait_for_timeout(10000); n1=[N(m),N(g)]; ok(f'the game goes on over the relays ({n0} to {n1})',min(n1)>n0)
     for q in (a,m,g): q.evaluate('clearInterval(__i)')
     a.wait_for_timeout(3000); ok('all three phones agree',f(a)==f(m)==f(g)); 
     x=ph('anthony, unknown to the server',U('anthony/',SRV)); until(lambda:x.evaluate('__g.Srv.up()')==1); x.evaluate("localStorage['golf.acct.anthony']=JSON.stringify({id:'a',token:'b'.repeat(16)+'.'+'c'.repeat(40)})"); x.reload(); ok('a lost guest is made again',until(lambda:x.evaluate('__g.Srv.up()')==1,30))
