@@ -134,6 +134,8 @@ export class Group extends DurableObject {
   over(g, ks) { this.plays.over(g, ks); }
   rated(k) { return this.plays.mine(k); }
   ratings(not) { return this.plays.all(not); }
+  wrote(k, o) { this.plays.note(k, o); }
+  notes(g, own) { return this.plays.notes(g, own); }
   became(a, b) { this.plays.move(a, b); }
   // ---- notifications
   device(k, tok, d) { this.sql.exec('DELETE FROM push WHERE tok=?', tok); if (!d) return; this.sql.exec('INSERT INTO push VALUES (?,?,?,?,?)', tok, k, d.env, d.lang, Date.now()); this.sql.exec('DELETE FROM push WHERE k=? AND tok NOT IN (SELECT tok FROM push WHERE k=? ORDER BY ts DESC LIMIT 5)', k, k); }
@@ -246,16 +248,18 @@ const MINE = {
   async book(env, b, p) { return { book: await at(env.GROUP, 'main').book(p.k, { fav: b.fav, groups: b.groups }) }; },
   // ---- ratings, only in the public app. What this player has tried, how far they got and the stars they gave
   async play(env, b, p) { if (b.app !== 'tiny') return { ok: true }; if (!(await at(env.CODE, 'play:' + p.id).allow(300, DAY))) throw new Bad(429, 'Try again later'); if (!(await at(env.GROUP, 'main').play(p.k, b))) throw new Bad(400, 'Bad game'); return { ok: true }; },
-  // the note goes to games@ by email and is kept nowhere else. Its own limit, so sign-in codes and feedback always get through
+  // the note is kept for the list of all games, and goes to games@ by email, twenty a day at most. Its own limits, so sign-in codes and feedback always get through
   async note(env, b, p, req) {
     const text = String(b.text ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, 500); if (!text || !Object.hasOwn(GAME, b.g)) throw new Bad(400, 'Write something first'); const s = [1, 2, 3].includes(b.s) ? b.s : 0;
-    const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!(await at(env.CODE, 'note:' + p.id).allow(5, 36e5)) || !env.DEV && !(await at(env.CODE, 'noteip:' + await sha(ip)).allow(8, DAY)) || !(await at(env.CODE, 'noteall').allow(20, DAY))) throw new Bad(429, 'Too many messages. Try again later.');
-    const o = { from: 'TinySchemes ratings <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: '★'.repeat(s) + '☆'.repeat(3 - s) + ' ' + GAME[b.g] + ': ' + clean(text.replace(/\s+/g, ' '), 60), text: text + '\n\n--\nGame: ' + GAME[b.g] + '\nStars: ' + (s || 'none') + '\nVersion: ' + clean(b.v, 10) + '\nLanguage: ' + clean(b.lang, 5) };
-    await send(env, o); return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
+    const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!(await at(env.CODE, 'note:' + p.id).allow(5, 36e5)) || !env.DEV && !(await at(env.CODE, 'noteip:' + await sha(ip)).allow(8, DAY)) || !(await at(env.CODE, 'noteall').allow(300, DAY))) throw new Bad(429, 'Too many messages. Try again later.');
+    const v = clean(b.v, 10), lang = clean(b.lang, 5); await at(env.GROUP, 'main').wrote(p.k, { g: b.g, s, t: text, v, lang }); if (!(await at(env.CODE, 'notemail').allow(20, DAY))) return { ok: true };
+    const o = { from: 'TinySchemes ratings <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: '★'.repeat(s) + '☆'.repeat(3 - s) + ' ' + GAME[b.g] + ': ' + clean(text.replace(/\s+/g, ' '), 60), text: text + '\n\n--\nGame: ' + GAME[b.g] + '\nStars: ' + (s || 'none') + '\nVersion: ' + v + '\nLanguage: ' + lang };
+    try { await send(env, o); } catch (e) { return { ok: true }; } // it's kept already, so nobody has to send it twice
+    return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
   },
   // a player's own stars. The list of all games is only for the saved account with the address in the secret RATINGS_EMAIL. Without that secret there is no list. A family link is not enough: only the code sent by email makes an account that address's
   async ratings(env, b, p) {
-    const g = at(env.GROUP, 'main'), boss = String(env.RATINGS_EMAIL || '').trim().toLowerCase(), o = { mine: await g.rated(p.k) }; if (boss && p.email && p.email === boss) o.all = await g.ratings([p.k, 'anthony']); return o;
+    const g = at(env.GROUP, 'main'), boss = String(env.RATINGS_EMAIL || '').trim().toLowerCase(), own = [p.k, 'anthony'], o = { mine: await g.rated(p.k) }; if (boss && p.email && p.email === boss) { if (b.g === undefined) o.all = await g.ratings(own); else if (Object.hasOwn(GAME, b.g)) o.notes = await g.notes(b.g, own); } return o;
   },
   // a report goes to games@ by email, with a link to lock that player out
   async report(env, b, p) {
