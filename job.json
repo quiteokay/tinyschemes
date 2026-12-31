@@ -1,1 +1,2 @@
-{"ref":"browser-tests","mode":"browser","report":true,"clean":true,"tests":["people","people"],"pics":[]}
+{"ref":"browser-tests","mode":"publish","report":true,"clean":true,"tests":["tabs","public"],"pics":[],
+ "message":"v0.59: a table you have just left is back on Home at once\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"}

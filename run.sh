@@ -11,7 +11,8 @@ if [ "$M" = rules ]; then
 fi
 # Anthony said yes to these on Dec 31, for all test runs here: Playwright with Chromium, wrangler, ws, aedes
 { pip install playwright && playwright install --with-deps chromium && (cd server && npm install --no-audit --no-fund) && (cd tests && npm i --no-save --no-package-lock aedes@0.51 ws); } >"$O/install.txt" 2>&1 || { echo "FAIL install"; tail -20 "$O/install.txt"; exit 1; }
-if [ "$M" = browser ]; then
+# browser tests also run before publishing, if job.json names any
+if [ "$M" = browser ] || [ "$(jq -r '.tests // [] | length' "$T/job.json")" != 0 ]; then
   python3 build.py --dev || exit 1; mkdir -p t
   up() { rm -rf server/.wrangler; (cd server && exec npx wrangler dev --port 8799 --var DEV:1 >>"$O/wrangler.txt" 2>&1) & for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8799/ && return; sleep 1; done; }
   down() { pkill -f "wrangler dev"; pkill workerd; sleep 2; }
@@ -21,6 +22,7 @@ if [ "$M" = browser ]; then
   mkdir -p "$O/t"; cp t/learn-*.png "$O/t/" 2>/dev/null; for f in $(jq -r '.pics[]?' "$T/job.json"); do cp t/$f "$O/t/"; done; pkill -f "wrangler dev"
 fi
 if [ "$M" = publish ]; then
+  [ $BAD = 0 ] || { echo "not made: a test failed"; exit $([ "$(jq -r '.report // false' "$T/job.json")" = true ] && echo 0 || echo 1); }
   cd "$T/.."; git clone -q --bare site copy.git; git -C copy.git update-ref refs/heads/main "$(git -C site rev-parse origin/main)"; cd site; git checkout -q -B main; git remote set-url origin "$PWD/../copy.git"; git config user.name Claude; git config user.email noreply@anthropic.com
   FULL=yes bash hartfordcitygames/_src/publish.sh "$(jq -r .message "$T/job.json")" || exit 1
   git -C "$T/../copy.git" bundle create "$O/main.bundle" "$(git rev-parse HEAD~1)..main" && git log --oneline -3
