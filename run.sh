@@ -9,8 +9,8 @@ if [ "$M" = rules ]; then
   for x in $(ls server/*.test.mjs | grep -vE "/(test|flap|ident|race).test"); do t "rules-$(basename "$x" .test.mjs)" node "$x"; done
   exit $BAD
 fi
-# Anthony said yes to these on Dec 31, for all test runs here: Playwright with Chromium, wrangler, ws, aedes
-{ pip install playwright && playwright install --with-deps chromium && (cd server && npm install --no-audit --no-fund) && (cd tests && npm i --no-save --no-package-lock aedes@0.51 ws); } >"$O/install.txt" 2>&1 || { echo "FAIL install"; tail -20 "$O/install.txt"; exit 1; }
+# Anthony said yes to these on Dec 31, for all test runs here: Playwright with Chromium, wrangler, ws, aedes, and OpenCV for the tests that put their pictures side by side
+{ pip install playwright opencv-python-headless && playwright install --with-deps chromium && (cd server && npm install --no-audit --no-fund) && (cd tests && npm i --no-save --no-package-lock aedes@0.51 ws); } >"$O/install.txt" 2>&1 || { echo "FAIL install"; tail -20 "$O/install.txt"; exit 1; }
 # browser tests also run before publishing, if job.json names any
 if [ "$M" = browser ] || [ "$(jq -r '.tests // [] | length' "$T/job.json")" != 0 ]; then
   python3 build.py --dev || exit 1; mkdir -p t
