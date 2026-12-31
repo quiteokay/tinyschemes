@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.58'; import hashlib,glob
+V='0.59'; import hashlib,glob
 # pictures and fonts: a local working copy if there is one, otherwise the published ones next door, so a fresh clone builds
 IMG='img' if os.path.isdir('img') else '../img'; FNT=(('out/b.woff2','out/n.woff2') if os.path.isdir('out') else ('../fonts/baloo-800.woff2','../fonts/nunito.woff2'))
 ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('avatars/snd/*'))+sorted(glob.glob(IMG+'/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
@@ -7,7 +7,7 @@ R=lambda f:open('src/'+f).read()
 app=R('app.js').replace('__PUZ__',json.dumps({p['id']:p['t'] for p in json.load(open('party/puzzles.json',encoding='utf-8'))},ensure_ascii=False))
 if not DEV: app=re.sub(r'  /\*T\*/.*?/\*ET\*/\n','',app,flags=re.S)
 strip=lambda s,n:s.replace("if (typeof module !== 'undefined') module.exports = %s;\n"%n,'')
-js=open('server/src/rude.js',encoding='utf-8').read().replace('export const Names','var Names')+strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+R('net2.js')+'var PACKS=window.PACKS='+json.dumps({l:json.load(open('src/lang/%s.json'%l,encoding='utf-8')) for l in ('de','es','zh','ar')},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';\n'+R('i18n.js')+app.replace('__VER__',V).replace('__ART__',ART)
+js=open('server/src/rude.js',encoding='utf-8').read().replace('export const Names','var Names')+strip(R('engine.js'),'Golf')+strip(R('shanghai.js'),'Shanghai')+R('net.js')+R('net2.js')+'var PACKS=window.PACKS='+json.dumps({l:json.load(open('src/lang/%s.json'%l,encoding='utf-8')) for l in ('de','es','zh','ar')},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';\n'+R('i18n.js')+R('ants.js')+app.replace('__VER__',V).replace('__ART__',ART)
 g=re.search(r"gear: '(.*?)'",app).group(1); p=re.search(r"pause: '(.*?)'",app).group(1)
 O='dist/hartfordcitygames'; shutil.rmtree('dist',ignore_errors=True); os.makedirs(O+'/fonts')
 shutil.copytree(IMG,O+'/img'); shutil.copytree('avatars/snd',O+'/snd'); shutil.copy(FNT[0],O+'/fonts/baloo-800.woff2'); shutil.copy(FNT[1],O+'/fonts/nunito.woff2')
@@ -23,9 +23,9 @@ for me,title,desc in P:
     # the earlier addresses, /golf and /family, keep working
     for old in ('golf','family'):
         o='dist/%s/'%old+s; os.makedirs(o,exist_ok=True); open(o+'index.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>%s</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="https://tinyschemes.com/hartfordcitygames/img/preview.jpg"><script>var q=new URLSearchParams(location.search);q.delete("v");q=q.toString();location.replace("%s"+(q?"?"+q:""))</script><meta http-equiv="refresh" content="1;url=%s"></head><body style="background:#2b7d50;color:#fff;font:18px sans-serif;padding:40px"><a style="color:#fff" href="%s">Hartford City Games has moved here</a></body></html>'%(title,title,desc,base,base,base))
-shutil.copytree('tram',O+'/tram'); h=open(O+'/tram/index.html',encoding='utf-8').read(); open(O+'/tram/index.html','w',encoding='utf-8').write(h.replace('__I18N__',R('i18n.js').replace('</','<\\/'))) # beta: Tram Dash, opened by the app
+shutil.copytree('tram',O+'/tram'); h=open(O+'/tram/index.html',encoding='utf-8').read(); open(O+'/tram/index.html','w',encoding='utf-8').write(h.replace('__I18N__',(R('i18n.js')+R('ants.js')).replace('</','<\\/'))) # beta: Tram Dash, opened by the app
 # beta: the crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference, Café Spies, Flock Party, Harbor & Hearth, Splash Brigade, Lemonade Lane, Doodle Post, Double Solitaire, Moth Ahoy, Cake Parade and Hatch Night share one page
-Q=lambda f:open('party/'+f,encoding='utf-8').read(); pj='var PUZZLES = '+Q('puzzles.json')+';\n'+R('i18n.js')+''.join(Q(f) for f in ('core.js','xw.js','stack.js','says.js','scene.js','spot.js','cafe.js','flap.js','harbor.js','splash.js','lane.js','doodle.js','sol.js','moth.js','cake.js','hatch.js','heist.js','learn.js','boot.js'))
+Q=lambda f:open('party/'+f,encoding='utf-8').read(); pj='var PUZZLES = '+Q('puzzles.json')+';\n'+R('i18n.js')+R('ants.js')+''.join(Q(f) for f in ('core.js','xw.js','stack.js','says.js','scene.js','spot.js','cafe.js','flap.js','harbor.js','splash.js','lane.js','doodle.js','sol.js','moth.js','cake.js','hatch.js','heist.js','learn.js','boot.js'))
 pj=pj.replace('/*CAKEWALK*/',re.sub(r'(?m)^export ','',open('server/src/cakewalk.js',encoding='utf-8').read())) # Cake Parade: phones and the table move the cake by the same file
 pj=pj.replace('/*HATCHWALK*/',re.sub(r'(?m)^export ','',open('server/src/hatchwalk.js',encoding='utf-8').read())) # and Hatch Night the ants, threads and buttons
 if not DEV: pj=re.sub(r'/\*T\*/.*?/\*ET\*/\n','',pj,flags=re.S)
@@ -41,7 +41,8 @@ json.dump({'version':V},open(O+'/version.json','w')); [json.dump({'version':V},o
 sw="""// Pages: the saved copy at once, refreshed in the background (an update asks for ?v=, which always comes from the network). Pictures: saved copy first; their address changes when the art does.
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.open('family').then(function(k){return k.keys().then(function(a){return Promise.all(a.filter(function(q){return q.url.indexOf('/img/')>0}).map(function(q){return k.delete(q)}))})}).then(function(){return self.clients.claim()}))});
-function art(q,u){return caches.open('art').then(function(k){return k.match(q.url).then(function(m){return m||fetch(q).then(function(r){if(r.ok&&r.status===200){var c=r.clone();k.keys().then(function(a){return Promise.all(a.filter(function(o){return new URL(o.url).pathname===u.pathname&&o.url!==q.url}).map(function(o){return k.delete(o)}))}).then(function(){return k.put(q.url,c)})}return r}).catch(function(){return k.match(q.url,{ignoreSearch:true}).then(function(m){return m||Response.error()})})})})}
+// somebody's own ant is no file: a page from before v0.59 that asks for one gets Tiny
+function art(q,u){if(u.pathname.indexOf('/img/av-ants')>0){u=new URL(u.href.replace(/av-ants[a-z]*/,'av-tiny'));q=new Request(u.href)}return caches.open('art').then(function(k){return k.match(q.url).then(function(m){return m||fetch(q).then(function(r){if(r.ok&&r.status===200){var c=r.clone();k.keys().then(function(a){return Promise.all(a.filter(function(o){return new URL(o.url).pathname===u.pathname&&o.url!==q.url}).map(function(o){return k.delete(o)}))}).then(function(){return k.put(q.url,c)})}return r}).catch(function(){return k.match(q.url,{ignoreSearch:true}).then(function(m){return m||Response.error()})})})})}
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
 if(/^\\/hartfordcitygames\\/(img|snd)\\//.test(u.pathname)&&u.search.indexOf('?v=')===0)return e.respondWith(art(e.request,u));
 if(u.pathname.indexOf('/hartfordcitygames/fonts/')===0)return e.respondWith(art(e.request,u));

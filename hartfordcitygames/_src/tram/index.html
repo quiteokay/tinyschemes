@@ -469,8 +469,8 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     }
   }
   var face = TRAM ? pics(TRAM.a) : new Image();
-  function url(a) { if (window.TINY) a = { mom: "rabbit", anthony: "bear", heidi: "fox", satia: "cat", ayman: "owl", lena: "raccoon", kim: "moose", gma: "tiny", gpa: "schemer" }[a] || a; return "/hartfordcitygames/img/av-" + (/^[a-z]{1,12}$/.test(a) ? a : "dog") + ".webp" + (TRAM ? "?v=" + TRAM.v : ""); }
-  function pics(a) { pics.c = pics.c || {}; if (!pics.c[a]) { pics.c[a] = new Image(); pics.c[a].src = url(a); } return pics.c[a]; }
+  function url(a) { if (window.TINY) a = { mom: "rabbit", anthony: "bear", heidi: "fox", satia: "cat", ayman: "owl", lena: "raccoon", kim: "moose", gma: "tiny", gpa: "schemer" }[a] || a; return Ants.is(a) ? Ants.url(a) : "/hartfordcitygames/img/av-" + (/^[a-z]{1,12}$/.test(a) ? a : "dog") + ".webp" + (TRAM ? "?v=" + TRAM.v : ""); }
+  function pics(a) { pics.c = pics.c || {}; if (!pics.c[a]) { if (Ants.is(a)) pics.c[a] = Ants.image(a, function (o) { pics.c[a] = o; }); else { pics.c[a] = new Image(); pics.c[a].src = url(a); } } return pics.c[a]; }
   function round(im, x, y, r, ring) { ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (!im.complete || !im.naturalWidth) return; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 2.5, 0, 7); ctx.clip(); ctx.drawImage(im, x - r, y - r, r * 2, r * 2); ctx.restore(); }
   function drawPlayer() {
     var k = p.hop, x = (p.x + (p.fromX - p.x) * k) * T + T / 2, y = (p.row + (p.fromRow - p.row) * k) * T + T / 2, lift = Math.sin(k * Math.PI) * T * .18;
@@ -483,6 +483,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     }
     ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x, y + T * .3, T * .26, T * .08, 0, 0, 7); ctx.fill();
     y -= lift;
+    if (TRAM) face = pics(TRAM.a);
     if (face.complete && face.naturalWidth) {
       var fr = T * .43; ctx.fillStyle = RC ? "#ffc93c" : "#fff"; ctx.beginPath(); ctx.arc(x, y, fr + (RC ? 1.5 : 0), 0, 7); ctx.fill();
       ctx.save(); ctx.beginPath(); ctx.arc(x, y, fr - 2, 0, 7); ctx.clip(); ctx.drawImage(face, x - fr, y - fr, fr * 2, fr * 2); ctx.restore(); return;
