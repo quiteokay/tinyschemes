@@ -68,7 +68,8 @@
   function level() { // the biscuit is as tall as the longest answer makes it, so the list doesn't jump while you try them in the gap
     var c = $('ctp1'); if (rv || D().stage !== 'pick' || !c.querySelector) return void (c.style.minHeight = ''); if (big !== D().n + innerWidth) { big = D().n + innerWidth; var h = 0; c.style.minHeight = ''; D().O.forEach(function (o) { var g = c.querySelector('.cgp'), was = g.textContent; g.textContent = o.t; h = Math.max(h, c.offsetHeight); g.textContent = was; }); c.style.minHeight = h + 'px'; }
   }
-  function type(on) { typing = on; $('app').classList.toggle('typing', on); if (on || parent !== window) setTimeout(function () { try { window.scrollTo(0, 0); parent.scrollTo(0, 0); } catch (e) {} }, 60); }
+  var ty; function type(on) { typing = on; clearTimeout(ty); if (on) $('app').classList.add('typing'); else ty = setTimeout(function () { $('app').classList.remove('typing'); }, 220); // a little later: a tap on a button must not find it moved away
+    if (on || parent !== window) setTimeout(function () { try { window.scrollTo(0, 0); parent.scrollTo(0, 0); } catch (e) {} }, 60); }
   function post() { var t = $('cin').value.trim(); draft = $('cin').value; if (!t) return say('Write something first'); if (!send({ op: 'write', n: D().n, t: t })) return toast('No connection. Try again.'); }
   function say(t) { note = t; draw(); var e = $('cno'); if (e) { e.classList.remove('shk1'); void e.offsetWidth; e.classList.add('shk1'); } sfx('oops'); }
   var NO = { real: 'That’s too close to the real answer. Keep it to yourself and make up something else!', rude: 'Please keep it friendly', empty: 'Write something first', many: 'That was a lot of tries. Take an idea instead.', idea: 'No ideas left, this one is up to you' };
@@ -88,6 +89,7 @@
       $('game').innerHTML = '<div id="crm"><div id="cno1"></div><div id="ctp1"></div><form id="cfr" class="hid"><input id="cin" maxlength="45" autocomplete="off" autocorrect="on" autocapitalize="sentences" enterkeyhint="send" placeholder="Your answer" aria-label="Your answer"><button class="btn" type="submit">Send</button></form><div id="cbd"></div><div id="cft1"></div></div>';
       ['cno1', 'ctp1', 'cbd', 'cft1'].forEach(function (i) { $(i)._h = undefined; });
       $('cfr').onsubmit = function (e) { e.preventDefault(); post(); }; $('cin').oninput = function () { draft = this.value; if (note) { note = ''; draw(); } }; $('cin').onfocus = function () { type(true); }; $('cin').onblur = function () { type(false); };
+      $('crm').onmousedown = function (e) { if (e.target.closest('#cfr .btn,.cid')) e.preventDefault(); }; // Send and the idea leave the keyboard where it is
       $('crm').onclick = function (e) {
         var w = e.target.closest('[data-w]'), b = e.target.closest('[data-c]'); if (w && rv && rv.done) return void parent.postMessage({ who: w.dataset.w }, location.origin); if (b) return b.disabled ? 0 : Games.crumb.act(b.dataset.c, b);
         if (rv && !rv.done) return step(); var i = e.target.closest('[data-i]'); if (i && !rv && st === 'play' && D().stage === 'pick' && D().V[ME] === undefined && mine()) { if (D().O[+i.dataset.i].my) return toast('That one is yours'); sel = +i.dataset.i; sfx('tick'); draw(); }

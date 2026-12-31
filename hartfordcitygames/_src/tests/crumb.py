@@ -38,7 +38,7 @@ with sync_playwright() as p:
                     ok(f'typing on {w}x{h}: box and Send end at {[round(y) for y in B]}, the keyboard starts at {lim}',max(B)<=lim); m.screenshot(path=f't/crumb-{lang}-kb{w}.png')
                     # phones where the page gets smaller instead
                     m.set_viewport_size({'width':w,'height':lim}); m.wait_for_timeout(200); ok('or a page that shrinks',fits(x,'#cfr input,#cfr .btn',w,lim)); m.set_viewport_size({'width':w,'height':h}); x.evaluate('t=>{S.D.q.t=t;Games.crumb.state(null,true)}',q); m.wait_for_timeout(150)
-            if r==0: g.click('[data-c=idea]'); c.wait_for_timeout(500); ok('an idea in the box',len(g.input_value('#cin'))>1)
+            if r==0: g.click('#cin'); g.click('[data-c=idea]'); c.wait_for_timeout(500); ok('an idea in the box',len(g.input_value('#cin'))>1)
             f.fill('#cin',W[r%3]); f.press('#cin','Enter'); a.wait_for_timeout(500); ok('sent',f.is_visible('[data-c=undo]') and not f.is_visible('#cin') and 'Ben' in f.inner_text('#cbd'))
             if r==0: pic(a,'4sent'); f.click('[data-c=undo]'); a.wait_for_timeout(400); ok('changed my mind, the text is still there',f.input_value('#cin')==W[0]); f.click('#cfr .btn')
             g.fill('#cin',W[(r+1)%3]); g.click('#cfr .btn'); f.wait_for_selector('.cop',timeout=25000); g.wait_for_selector('.cop',timeout=9000); a.wait_for_timeout(300)
