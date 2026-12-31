@@ -1,28 +1,27 @@
 {
  "ref": "crumb-reveal",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
+  [],
   [
    "crumb:en"
-  ],
-  [
-   "crumb:de"
   ],
   [
    "crumb:es"
   ],
   [
-   "crumb:zh"
-  ],
-  [
    "crumb:ar"
   ],
   [
-   "tabs"
+   "public"
+  ],
+  [
+   "tabs",
+   "people"
   ]
  ],
  "pics": [
   "crumb-*.png"
  ],
- "message": "v0.64: Crumb of Truth, make it up and spot the real one\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "message": "v0.71: Crumb of Truth has a clearer, funnier solution and harder sentences\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
