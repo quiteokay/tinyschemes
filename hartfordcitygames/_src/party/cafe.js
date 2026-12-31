@@ -29,7 +29,8 @@
   }
   function draw() {
     if (!$('caf')) return; var d = D(), K = key(), show = seesKey(), end = st === 'done', my = d.pick[ME], h = '';
-    $('ctp').innerHTML = d.mode === 'co' ? '<span><b>' + got() + '</b> of 15 contacts</span><span><b>' + d.left + '</b> ' + (d.left === 1 ? 'clue left' : 'clues left') + '</span>' : TEAM.map(function (T, t) { return '<span class="tm' + (st === 'play' && d.team === t ? ' on' : '') + '" style="--c:' + T[1] + '">' + T[0] + '<b>' + (d.tot[t] - got(t)) + '</b>left</span>'; }).join('');
+    var left = d.left - (d.res && d.res.ok ? 1 : 0); // the clue that won is used up, as the result says
+    $('ctp').innerHTML = d.mode === 'co' ? '<span><b>' + got() + '</b> of 15 contacts</span><span><b>' + left + '</b> ' + (left === 1 ? 'clue left' : 'clues left') + '</span>' : TEAM.map(function (T, t) { return '<span class="tm' + (st === 'play' && d.team === t ? ' on' : '') + '" style="--c:' + T[1] + '">' + T[0] + '<b>' + (d.tot[t] - got(t)) + '</b>left</span>'; }).join('');
     $('cst').textContent = status() || (end ? 'Here’s where everyone was hiding' : ''); $('cst').className = 'say' + (turn() || mine() ? ' me' : ''); $('cst').style.display = $('cst').textContent ? '' : 'none';
     d.W.forEach(function (w, i) {
       var r = d.R[i], k = end ? (d.mode === 'vs' ? K && K[i] : (function () { var a = Object.keys(d.K).map(function (p) { return d.K[p][i]; }); return a.indexOf('c') >= 0 ? 'c' : a.indexOf('x') >= 0 ? 'x' : 'n'; })()) : show && K ? K[i] : '', t = r ? r.t : k, c = 'w l' + sz(w), col0 = '';
