@@ -39,6 +39,6 @@ The family really plays this. Everything outside `hartfordcitygames/_src/` is bu
 - The public game pages are stored per version (`sw.js`): a change without a new version number never reaches players.
 - The iPhone and Android apps are paused until the web app is done.
 - The public app has three tabs since v0.56 (Home, Play, Friends). Plan with Anthony, one after the other (1 and 2, favorites, groups and invites, are done since v0.57): 3. notifications, each kind opt-in. 4. game nights. 5. history and days-together moments. No public matchmaking, streaks or leaderboards.
-- Days together are counted on the server (`days`), since v0.56. `tests/tabs.py` and `server/know.test.mjs` check all this. For `tests/server.py` set `OLD=` to the repo folder.
+- Days together are counted on the server (`days`), since v0.56. `tests/tabs.py` and `server/know.test.mjs` check all this. For `tests/server.py` set `OLD=` to the repo folder. Give a browser test a clean local server (delete `server/.wrangler`): tables that earlier tests left open show up in the family's app.
 - App-wide settings are in the public app's Profile (the picture in the corner). What belongs to one game is behind the gear inside that game.
 - Family members can use the public app too (`golf.fam` is shared in one browser). There they have their own name and picture (`golf.pubme`).
