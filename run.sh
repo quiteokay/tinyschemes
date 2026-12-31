@@ -19,6 +19,6 @@ fi
 if [ "$M" = publish ]; then
   cd "$T/.."; git clone -q --bare site copy.git; git -C copy.git update-ref refs/heads/main "$(git -C site rev-parse origin/main)"; cd site; git checkout -q -B main; git remote set-url origin "$PWD/../copy.git"; git config user.name Claude; git config user.email noreply@anthropic.com
   FULL=yes bash hartfordcitygames/_src/publish.sh "$(jq -r .message "$T/job.json")" || exit 1
-  git -C "$T/../copy.git" bundle create "$O/main.bundle" main && git log --oneline -3
+  git -C "$T/../copy.git" bundle create "$O/main.bundle" "$(git rev-parse HEAD~1)..main" && git log --oneline -3
 fi
 exit $BAD
