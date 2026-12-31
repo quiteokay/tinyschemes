@@ -37,6 +37,6 @@ export async function go(ms, tb, F, each) { // the world goes on, a picture ever
 }
 // a player who does what the hand on the screen shows, after a moment to think. slow: how long that takes, in ms
 export function follow(f, slow = 500) {
-  let since = 0, key = '', busy = 0; return () => { const d = f.dbg; if (!d.sim || f.D.stage !== 'play' || f.D.hold) { f.give(false); return; } if (!d.coach().full && T - since > 1500) { since = T; f.down([370, 30], 3); f.up(3); } const i = d.mine(), h = d.coach(), m = h.m, a = d.sim.A[i], k = (h.t || '') + (m ? m[0] : ''); if (k !== key) { key = k; since = T; } if (T - since < slow) return; f.give(!!m && m[0] === 'hold'); if (f.steering && !a.air) { f.up(5); f.steering = false; }
+  let since = 0, key = '', busy = 0; return () => { const d = f.dbg; if (!d.sim || f.D.stage !== 'play' || f.D.hold) { f.give(false); return; } if (!d.coach().full && T - since > 1500) { since = T; f.down([f.cv.parentElement.clientWidth - 25, 30], 3); f.up(3); } const i = d.mine(), h = d.coach(), m = h.m, a = d.sim.A[i], k = (h.t || '') + (m ? m[0] : ''); if (k !== key) { key = k; since = T; } if (T - since < slow) return; f.give(!!m && m[0] === 'hold'); if (f.steering && !a.air) { f.up(5); f.steering = false; }
     if (!m || m[0] === 'hold') return; if (a.air) { if (m[0] === 'drag') { const p = f.scr(m[2]); if (!f.steering) { f.down(p, 5); f.steering = true; } else f.move(p, 5); } return; } if (a.fly || a.job || a.to || a.pull || T < busy) return; busy = T + 700; f.said = h.t; if (m[0] === 'tap') f.tap(m[1]); else f.drag(m[1], m[2]); };
 }
