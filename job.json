@@ -1,12 +1,12 @@
 {
   "ref": "lemonade-stands",
-  "mode": "browser",
+  "mode": "publish",
   "tests": [
-    ["lane", "server/lane.test.mjs", "server/plays.test.mjs"],
-    ["learn", "public", "rate"],
-    ["back", "ants"],
-    ["tabs", "names", "people", "tests/ants.test.mjs"]
+    [],
+    ["lane", "names", "server/know.test.mjs"],
+    ["learn", "public", "rate", "server/ratings.test.mjs"],
+    ["back", "ants", "tabs"]
   ],
   "pics": ["l-*.png"],
-  "message": "v0.72"
+  "message": "v0.72: Lemonade Lane is a new game: a stand, a spot and a price, all at once"
 }
