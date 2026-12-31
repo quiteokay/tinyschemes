@@ -17,9 +17,10 @@ final class TinySchemesUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-srv", offline ? "http://127.0.0.1:1" : "http://127.0.0.1:8799"] + more + ["-fresh"]
         app.launch()
-        XCTAssert(app.textFields["name"].waitForExistence(timeout: 30), "asks for a name first")
+        XCTAssert(app.textFields["name"].waitForExistence(timeout: 60), "asks for a name first")
     }
 
+    // The waits are long because GitHub's Macs can be very slow. They only cost time when something is missing
     private func picture(_ name: String) {
         let a = XCTAttachment(screenshot: app.screenshot())
         a.name = name
@@ -27,7 +28,7 @@ final class TinySchemesUITests: XCTestCase {
         add(a)
     }
 
-    private func tap(_ e: XCUIElement, _ seconds: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) {
+    private func tap(_ e: XCUIElement, _ seconds: TimeInterval = 60, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssert(e.waitForExistence(timeout: seconds), "\(e) isn’t there", file: file, line: line)
         settle(e)
         e.tap()
@@ -56,20 +57,20 @@ final class TinySchemesUITests: XCTestCase {
             picture("needed a second tap, \(what)")
             if e.exists { e.tap() }
         }
-        XCTAssert(gone(e, 20), what, file: file, line: line)
+        XCTAssert(gone(e), what, file: file, line: line)
     }
 
     /// "Play against Tiny" or "Play with friends"
     private func play(_ how: String) {
         away(app.buttons[how], "the game’s sheet closes")
-        XCTAssert(app.buttons["home"].waitForExistence(timeout: 10), "a table opens")
+        XCTAssert(app.buttons["home"].waitForExistence(timeout: 60), "a table opens")
     }
 
     /// Finds a game under Play, further down if need be
     private func open(_ g: String) {
         tab("Play")
         let e = app.buttons["game." + g]
-        XCTAssert(app.buttons["many.1"].waitForExistence(timeout: 10))
+        XCTAssert(app.buttons["many.1"].waitForExistence(timeout: 60))
         for _ in 0..<8 where !(e.exists && e.isHittable) { app.swipeUp() }
         XCTAssert(e.exists, "\(g) is under Play")
         settle(e)
@@ -82,8 +83,8 @@ final class TinySchemesUITests: XCTestCase {
     private func home(from g: String) {
         tap(app.buttons["home"])
         let leave = app.webViews.buttons["Leave"].firstMatch
-        if leave.waitForExistence(timeout: 1.5) { tap(leave) }
-        XCTAssert(me.waitForExistence(timeout: 10), "back from \(g)")
+        for _ in 0..<40 where !me.isHittable { if leave.exists { tap(leave); break }; usleep(250_000) }
+        XCTAssert(me.waitForExistence(timeout: 60), "back from \(g)")
         settle(me)
         for _ in 0..<2 { app.swipeDown(velocity: .fast) }
     }
@@ -93,7 +94,7 @@ final class TinySchemesUITests: XCTestCase {
     /// A button in a game's page that begins like this
     private func web(_ text: String) -> XCUIElement { app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", text)).firstMatch }
 
-    private func gone(_ e: XCUIElement, _ seconds: TimeInterval = 10) -> Bool {
+    private func gone(_ e: XCUIElement, _ seconds: TimeInterval = 40) -> Bool {
         XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: e)], timeout: seconds) == .completed
     }
 
@@ -101,7 +102,7 @@ final class TinySchemesUITests: XCTestCase {
         start(offline: true)
         picture("1 first start")
         save()
-        XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 10))
+        XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 60))
         sleep(1)
         picture("2 start screen")
         tab("Play")
@@ -111,7 +112,7 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(gone(app.buttons["game.splash"]), "nobody can play that alone")
         tap(app.buttons["many.1"])
         open("golf")
-        XCTAssert(app.buttons["alone"].waitForExistence(timeout: 5))
+        XCTAssert(app.buttons["alone"].waitForExistence(timeout: 60))
         sleep(1)
         picture("4 one game")
         play("alone")
@@ -123,12 +124,12 @@ final class TinySchemesUITests: XCTestCase {
         home(from: "golf")
         tab("Home")
         tap(app.buttons["card.golf"])
-        XCTAssert(app.buttons["home"].waitForExistence(timeout: 10), "the game is still there")
+        XCTAssert(app.buttons["home"].waitForExistence(timeout: 60), "the game is still there")
         home(from: "golf")
-        XCTAssert(app.buttons["card.golf"].waitForExistence(timeout: 10))
+        XCTAssert(app.buttons["card.golf"].waitForExistence(timeout: 60))
         games(["heist", "flap", "tram", "xw"])
         tab("Home")
-        XCTAssert(app.buttons["card.heist"].waitForExistence(timeout: 10))
+        XCTAssert(app.buttons["card.heist"].waitForExistence(timeout: 60))
         sleep(1)
         picture("7 games that wait")
     }
@@ -169,7 +170,7 @@ final class TinySchemesUITests: XCTestCase {
             sleep(1)
             picture("learn \(g)")
             tap(app.buttons["home"])
-            XCTAssert(me.waitForExistence(timeout: 10), "back from the tutorial")
+            XCTAssert(me.waitForExistence(timeout: 60), "back from the tutorial")
             settle(me)
             for _ in 0..<2 { app.swipeDown(velocity: .fast) }
         }
@@ -182,7 +183,7 @@ final class TinySchemesUITests: XCTestCase {
         for g in ["hatch", "splash", "moth", "cake", "doodle"] {
             open(g)
             play("friends")
-            XCTAssert(app.buttons["players"].waitForExistence(timeout: 20), "Rosa has sat down")
+            XCTAssert(app.buttons["players"].waitForExistence(timeout: 60), "Rosa has sat down")
             sleep(1)
             if g == "splash" { picture("1 waiting room") }
             tap(web("Start"))
@@ -205,7 +206,7 @@ final class TinySchemesUITests: XCTestCase {
             home(from: g)
         }
         tab("Friends")
-        XCTAssert(app.staticTexts["Rosa"].firstMatch.waitForExistence(timeout: 15), "Rosa is a friend now")
+        XCTAssert(app.staticTexts["Rosa"].firstMatch.waitForExistence(timeout: 60), "Rosa is a friend now")
         sleep(1)
         picture("4 friends")
         tap(app.buttons["friend"].firstMatch)
@@ -219,14 +220,14 @@ final class TinySchemesUITests: XCTestCase {
         app.textFields["groupname"].typeText("Family")
         picture("6 new group")
         tap(app.buttons["savegroup"])
-        XCTAssert(app.staticTexts["Family"].waitForExistence(timeout: 10), "the group is there")
+        XCTAssert(app.staticTexts["Family"].waitForExistence(timeout: 60), "the group is there")
         sleep(1)
         picture("7 friends and groups")
         tap(app.buttons["friend.invite"].firstMatch)
         sleep(1)
         picture("8 invite")
         tap(app.buttons["with.cake"])
-        XCTAssert(app.buttons["home"].waitForExistence(timeout: 10), "a table opens")
+        XCTAssert(app.buttons["home"].waitForExistence(timeout: 60), "a table opens")
         sleep(5)
         picture("9 the invitation")
     }
@@ -236,18 +237,18 @@ final class TinySchemesUITests: XCTestCase {
         save()
         open("heist")
         play("friends")
-        tap(app.buttons["players"], 20)  // Rosa has sat down
-        XCTAssert(app.staticTexts["Rosa"].waitForExistence(timeout: 5))
+        tap(app.buttons["players"])  // Rosa has sat down
+        XCTAssert(app.staticTexts["Rosa"].waitForExistence(timeout: 60))
         picture("1 players")
         tap(app.buttons["report"])
         tap(app.buttons["why.A rude name"])
         picture("2 report")
         tap(app.buttons["send"])
-        XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 10), "says thank you")
-        XCTAssert(me.waitForExistence(timeout: 10), "and leaves the table, because she’s hidden now")
+        XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 60), "says thank you")
+        XCTAssert(me.waitForExistence(timeout: 60), "and leaves the table, because she’s hidden now")
         tap(me)
         tap(app.buttons["people"])
-        XCTAssert(app.staticTexts["Rosa"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Rosa"].waitForExistence(timeout: 60))
         picture("3 hidden players")
         tap(app.buttons["Show again"])
         XCTAssert(gone(app.buttons["Show again"]))
@@ -261,7 +262,7 @@ final class TinySchemesUITests: XCTestCase {
         sleep(1)
         picture("1 scores")
         tab("Friends")
-        XCTAssert(app.buttons["pick"].waitForExistence(timeout: 5))
+        XCTAssert(app.buttons["pick"].waitForExistence(timeout: 60))
         picture("2 no friends yet")
         tap(me)
         sleep(1)
@@ -272,7 +273,7 @@ final class TinySchemesUITests: XCTestCase {
         tap(app.buttons["make"])
         // its tabs and parts aren't plain buttons to the iPhone
         func part(_ t: String) -> XCUIElement { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", t)).firstMatch }
-        XCTAssert(part("Hat").waitForExistence(timeout: 10), "the page to build your ant")
+        XCTAssert(part("Hat").waitForExistence(timeout: 60), "the page to build your ant")
         tap(part("Hat"))
         tap(part("Crown"))
         sleep(1)
@@ -282,7 +283,7 @@ final class TinySchemesUITests: XCTestCase {
         sleep(1)
         picture("3c with the new hat")
         tap(app.buttons["privacy"])
-        XCTAssert(app.webViews["privacy page"].staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'What we store'")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssert(app.webViews["privacy page"].staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'What we store'")).firstMatch.waitForExistence(timeout: 60))
         sleep(1)
         picture("4 privacy")
         sleep(4)
@@ -305,25 +306,25 @@ final class TinySchemesUITests: XCTestCase {
         tap(app.buttons["home"])
         tab("Home")
         tap(app.buttons["join"])
-        XCTAssert(app.textFields["code"].waitForExistence(timeout: 5))
+        XCTAssert(app.textFields["code"].waitForExistence(timeout: 60))
         app.textFields["code"].typeText("zz")
         XCTAssertFalse(app.buttons["go"].isEnabled)
         app.textFields["code"].typeText("zz")
         picture("7 code")
         away(app.buttons["go"], "the code’s sheet closes")
-        XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 14), "no such table")
+        XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 60), "no such table")
         picture("8 no such table")
         tap(me)
         tap(app.buttons["delete"])
         tap(app.buttons["Delete"].firstMatch)
-        XCTAssert(app.textFields["name"].waitForExistence(timeout: 20), "starts from the beginning")
+        XCTAssert(app.textFields["name"].waitForExistence(timeout: 60), "starts from the beginning")
     }
 
     func test4Languages() {
         for l in ["de", "es", "zh-Hans", "ar"] {
             start(offline: false, ["-AppleLanguages", "(\(l))"])
             save()
-            XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 10))
+            XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 60))
             sleep(1)
             picture(l)
             app.tabBars.buttons.element(boundBy: 1).tap()

@@ -28,7 +28,7 @@ jobs:
       PHONE: ${{ matrix.phone }}
       TESTS: ${{ matrix.tests }}
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Are the games and the texts in the app up to date?
@@ -47,12 +47,12 @@ jobs:
           python3 tests/ci.py build /tmp/build.log
           test -z "$bad"
       - name: Try it out
-        timeout-minutes: 25
+        timeout-minutes: 55
         run: |
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
           cd ios
           only=(); for t in $TESTS; do only+=("-only-testing:TinySchemesUITests/TinySchemesUITests/$t"); done
-          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 600 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
+          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
       - name: What happened
         if: always()
         run: |
