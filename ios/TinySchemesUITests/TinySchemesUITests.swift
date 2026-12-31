@@ -46,16 +46,22 @@ final class TinySchemesUITests: XCTestCase {
 
     /// "Let’s play!" under the name you get
     private func save() {
-        tap(app.buttons["save"])
-        // the very first start on a cold simulator is slow, and a tap can get lost. The picture tells if that happened
-        if !gone(app.buttons["save"], 15) { picture("0 the first button needed a second tap"); if app.buttons["save"].exists { app.buttons["save"].tap() } }
-        XCTAssert(gone(app.buttons["save"], 20), "the first sheet closes")
+        away(app.buttons["save"], "the first sheet closes")
+    }
+
+    /// Taps a button that closes its own sheet. On a slow Mac a tap can get lost: then it taps once more, and a picture tells about it
+    private func away(_ e: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        tap(e, file: file, line: line)
+        if !gone(e, 15) {
+            picture("needed a second tap, \(what)")
+            if e.exists { e.tap() }
+        }
+        XCTAssert(gone(e, 20), what, file: file, line: line)
     }
 
     /// "Play against Tiny" or "Play with friends"
     private func play(_ how: String) {
-        tap(app.buttons[how])
-        XCTAssert(gone(app.buttons[how]), "the game’s sheet closes")
+        away(app.buttons[how], "the game’s sheet closes")
         XCTAssert(app.buttons["home"].waitForExistence(timeout: 10), "a table opens")
     }
 
@@ -304,7 +310,7 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssertFalse(app.buttons["go"].isEnabled)
         app.textFields["code"].typeText("zz")
         picture("7 code")
-        tap(app.buttons["go"])
+        away(app.buttons["go"], "the code’s sheet closes")
         XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 14), "no such table")
         picture("8 no such table")
         tap(me)
