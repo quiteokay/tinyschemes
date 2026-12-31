@@ -1,14 +1,21 @@
 {
-  "ref": "main",
-  "mode": "browser",
-  "tests": [
-    [
-      "wing"
-    ],
-    [
-      "langs"
-    ]
+ "ref": "nertz",
+ "mode": "browser",
+ "tests": [
+  [
+   "nertz:play"
   ],
-  "pics": [],
-  "message": ""
+  [
+   "nertz:sizes"
+  ],
+  [
+   "nertz:langs",
+   "public"
+  ]
+ ],
+ "pics": [
+  "nertz-*.png",
+  "p-nertz.png"
+ ],
+ "message": ""
 }
