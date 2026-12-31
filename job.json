@@ -1,24 +1,21 @@
 {
  "ref": "nertz",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
+  [],
   [
    "nertz:play",
-   "ants"
+   "tabs"
   ],
   [
    "nertz:sizes",
-   "rate"
-  ],
-  [
    "nertz:langs",
-   "public",
-   "tabs"
+   "party"
   ]
  ],
  "pics": [
   "nertz-*.png",
   "p-nertz.png"
  ],
- "message": ""
+ "message": "v0.70: Nertz, a race to get rid of 13 cards, for 2 to 6\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
