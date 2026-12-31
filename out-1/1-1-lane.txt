@@ -1,0 +1,35 @@
+ok   it has a tile
+ok   alone: has to wait
+ok   invite link opens the table
+ok   three at the table
+ok   both see how to play
+ok   5 days
+ok   nothing to open before a spot is picked
+ok   fits []
+ok   the other one sees only that I chose
+ok   changed my mind
+ok   the stands open on both phones
+ok   and then what everybody got
+ok   counted right on the way
+ok   fits []
+ok   the next morning
+ok   what somebody did so far
+ok   back again: first the day she missed
+ok   played to the end (16 s)
+ok   both agree
+ok   the result is on both screens
+ok   back to the table
+ok   en-360-6 fits []
+ok   en-360-6 complete []
+ok   de-360-3 fits []
+ok   de-360-3 complete []
+ok   es-375-6 fits []
+ok   es-375-6 complete []
+ok   zh-390-4 fits []
+ok   zh-390-4 complete []
+ok   ar-360-5 fits []
+ok   ar-360-5 complete []
+ok   de-320-6 fits []
+ok   de-320-6 complete []
+ok   no errors []
+ALL OK

@@ -1,0 +1,7 @@
+86131a3 Ratings list: Lemonade Lane counts days, mode publish
+tests ok: engine shanghai lang smoke round multi (188 s)
+published v0.73
+bc3ffeb v0.73: Lemonade Lane is a new game: a stand, a spot and a price, all at once
+86131a3 Ratings list: Lemonade Lane counts days
+af6b3d6 Merge v0.72 (Nertz)
+RESULT: all ok

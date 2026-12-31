@@ -1,0 +1,10 @@
+ok   strangers hear nothing of a table, not even its code. The family’s app still does
+ok   with the code they find it
+ok   sitting in a waiting room: they know each other, but it isn’t a day together yet
+ok   once it starts, they have played together on 1 day
+ok   now Bea sees Ann’s tables, Cat still doesn’t. The same day counts once
+ok   at a card table it counts when both have done something, so nobody can claim it alone
+ok   tables disappear again
+ok   phones that remember each other know each other, with 0 days so far
+ok   favorites and groups are kept, only for their owner
+ok   hidden and deleted players are gone from the list, and from groups

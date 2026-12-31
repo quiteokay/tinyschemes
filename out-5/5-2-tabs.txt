@@ -1,0 +1,25 @@
+ok   home: a code and new games
+ok   all games: the tab Play
+ok   alone 13, eight 13: no Golf
+ok   eight with time: 4
+ok   tap again: all of them
+ok   no friends yet
+ok   my picture in the corner
+ok   the code opens a stranger’s table
+ok   friends: Ben 1 day together Invite
+ok   favorite
+ok   the name stays while picking
+ok   the group comes back from the server
+ok   games for two
+ok   table open, invite with its code
+ok   the same for Tram Dash
+ok   and Golf
+ok   tap a friend
+ok   hidden friends leave the list
+ok   family can have another name and picture here
+ok   no Golf options in the profile
+ok   Android: Back goes to Home
+ok   first the window
+ok   then Home
+ok   no errors
+[]

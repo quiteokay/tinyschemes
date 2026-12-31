@@ -1,0 +1,59 @@
+ok   nobody new is asked
+ok   and has nothing in Profile yet
+ok   a look at a game: not asked
+ok   over after half a minute: not asked
+ok   a game that waits for days isn’t asked about before it’s over
+ok   five minutes of a live game: asked
+ok   Golf is over, but the open card stays
+ok   ✕ closes it, and no second one comes at once
+ok   after the next game the newest one is asked
+ok   two a day are enough
+ok   tomorrow the next one
+ok   a closed game never asks again
+ok   one card, the newest game
+ok   below whatever is waiting for you
+ok   two stars, saved at once
+ok   three now, the note is still there
+ok   thank you, and Home is quiet again
+ok   the email: ★★★ Moth Ahoy: Level 6 was too dark b
+ok   no player in it
+ok   the next game waits its turn
+ok   Your ratings: rated and skipped games
+ok   changed here
+ok   back is Profile
+ok   a started game counts as tried
+ok   playing time runs
+ok   over
+ok   and the card is on Home
+ok   Golf counts too
+ok   and Tram Dash: {"m": 5, "at": 1}
+ok   a team game says its level: {"m": 0, "at": 6}
+ok   nobody else has the list
+ok   nor a guest
+ok   logged in
+ok   the row is there
+Everyone’s ratings |  | Since December 31, 2026. Tap a game to read its notes. Your own plays and stars aren’t in the numbers. |  | 3 stars | 2 stars | 1 star | Moth Ahoy | 1 | 4 tried, 2 finished | 1 note | 3.0 | 1 rating | Crumb of Truth | 1 | 1 tried, 1 finished | 1.0 | 1 rating | Golf | 4 tried, 1 finished | No ratings | Ankeruhr Says | 2 tried, 2 finished | No ratings | Shanghai | 1 tried, 0 finished | No ratings | Tram Dash | 1 tried, 0 finished | No ratings | Sachertorte Stack | 1 tried, 
+ok   the list
+ok   nothing cut off []
+ok   one game
+ok   its notes, the newest first, as plain text: ['Level 6 was too dark <b>']
+ok   nothing cut off in one game []
+ok   back to the list, where it was
+ok   and to Profile
+ok   en 390x664 size 0: all visible and translated []
+ok   en 360x540 size 2: all visible and translated []
+ok   en 320x568 size 2: all visible and translated []
+ok   de 390x664 size 0: all visible and translated []
+ok   de 360x540 size 2: all visible and translated []
+ok   de 320x568 size 2: all visible and translated []
+ok   es 390x664 size 0: all visible and translated []
+ok   es 360x540 size 2: all visible and translated []
+ok   es 320x568 size 2: all visible and translated []
+ok   zh 390x664 size 0: all visible and translated []
+ok   zh 360x540 size 2: all visible and translated []
+ok   zh 320x568 size 2: all visible and translated []
+ok   ar 390x664 size 0: all visible and translated []
+ok   ar 360x540 size 2: all visible and translated []
+ok   ar 320x568 size 2: all visible and translated []
+ok   no errors
+[]

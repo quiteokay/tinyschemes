@@ -1,0 +1,16 @@
+ok   a rude name is refused, with a friendly message
+ok   another one is fine
+ok   de: Bitte wähle einen anderen Namen
+ok   es: Elige otro nombre, por favor
+ok   zh: 请换一个名字
+ok   ar: اختار اسم تاني لو سمحت
+ok   one from before gets a nice new name: Peanut
+ok   golf: three of them ['Mochi', 'Mochi 2', 'Mochi 3']
+ok   a new name in the waiting room
+ok   and back
+ok   golf: both see it at the table
+ok   shanghai: three of them ['Mochi', 'Mochi 2', 'Mochi 3']
+ok   shanghai: both see it at the table
+ok   party games too
+errors []
+ALL OK

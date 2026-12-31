@@ -1,0 +1,3 @@
+86131a3 Ratings list: Lemonade Lane counts days, mode publish
+ok   2-1-learn (211 s)
+RESULT: all ok

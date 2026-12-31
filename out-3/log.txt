@@ -1,0 +1,5 @@
+86131a3 Ratings list: Lemonade Lane counts days, mode publish
+ok   3-1-public (107 s)
+ok   3-2-rate (97 s)
+ok   3-3-ratings.test (6 s)
+RESULT: all ok

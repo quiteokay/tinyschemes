@@ -1,0 +1,11 @@
+ok   phones say what was played, the family’s app is left out
+ok   no list for guests, other accounts, a family link, or somebody who only says it’s their address
+ok   the list for that account, without its own plays and without players
+ok   everybody gets their own stars back
+ok   notes go out as an email without the player, a few an hour, and only the owner reads them in the list, the newest first
+ok   twenty emails a day at most, the rest is only in the list, and feedback has its own count
+ok   what a guest played moves to the account
+ok   a crossword the others solved later counts as finished, only for who is counted at all
+ok   so does a card game
+ok   deleting the account deletes it here too
+ok   without the secret there is no list for anybody

@@ -1,0 +1,241 @@
+ok   home17 : profile ok
+ok     closes it
+ok   home17 : golf ok
+ok     rules ok
+ok     back to the settings first
+ok     then to the waiting room
+ok     home
+ok   home17 : shanghai ok
+ok     home
+ok   home17 : hatch ok
+ok     home
+ok   home17 : lid ok
+ok     home
+ok   home17 : crumb ok
+ok     home
+ok   home17 : splash ok
+ok     home
+ok   home17 : moth ok
+ok     home
+ok   home17 : cake ok
+ok     home
+ok   home17 : flap ok
+ok     home
+ok   home17 : xw ok
+ok     home
+ok   home17 : heist ok
+ok     home
+ok   home17 : sol ok
+ok     home
+ok   home17 : lane ok
+ok     home
+ok   home17 : doodle ok
+ok     home
+ok   home17 : cafe ok
+ok     home
+ok   home17 : spot ok
+ok     home
+ok   home17 : stack ok
+ok     home
+ok   home17 : says ok
+ok     home
+ok   home17 : tram ok
+ok     its waiting room ok
+ok     first to the menu
+ok     home
+ok   home-se ar: profile ok
+ok     closes it
+ok   home-se ar: golf ok
+ok     rules ok
+ok     back to the settings first
+ok     then to the waiting room
+ok     home
+ok   home-se ar: shanghai ok
+ok     home
+ok   home-se ar: hatch ok
+ok     home
+ok   home-se ar: cafe ok
+ok     home
+ok   home-se ar: xw ok
+ok     home
+ok   home-se ar: tram ok
+ok     its waiting room ok
+ok     first to the menu
+ok     home
+ok   safari17 de: profile ok
+ok     closes it
+ok   safari17 de: golf ok
+ok     rules ok
+ok     back to the settings first
+ok     then to the waiting room
+ok     home
+ok   safari17 de: shanghai ok
+ok     home
+ok   safari17 de: hatch ok
+ok     home
+ok   safari17 de: cafe ok
+ok     home
+ok   safari17 de: xw ok
+ok     home
+ok   safari17 de: tram ok
+ok     its waiting room ok
+ok     first to the menu
+ok     home
+ok   family app: golf ok
+ok   family app: stack ok
+ok   home: no strip
+ok   friends: none either
+ok     a swipe does nothing there
+ok   waiting room: follows the finger [86.5, True]
+ok     let go too early: stays
+ok     nothing left over: stay
+ok     a call comes in: stays
+ok     nothing left over: cancel
+ok     a quick flick goes back
+ok     nothing left over: flick
+ok     the tab is still Play
+ok   from the middle of the page: nothing
+ok   rules: the settings show under them
+ok     one step: the settings, where they were
+ok     nothing left over: settings
+ok   a finger up along the edge scrolls
+ok     next step: the waiting room
+ok     nothing left over: sheet
+ok   a tap on the edge reaches the button under it
+ok   the ant window closes
+ok   with changes it only gives a little 51 and asks
+ok     no strip over a question
+ok     a swipe answers nothing
+ok     nothing left over: question
+ok   golf: no strip while playing
+ok     still at the table
+ok   paused: home, and the game is saved
+ok     nothing left over: pause
+ok   shanghai: no strip while playing
+ok     but its settings go back to the table
+ok     nothing left over: table
+ok   Arabic: not from the left
+ok     from the right -288
+ok     nothing left over: ar
+ok     a game too
+ok   xw: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: xw
+ok   heist: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: heist
+ok   lane: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: lane
+ok   crumb: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: crumb
+ok   cafe: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: cafe
+ok   doodle: strip in the waiting room
+ok     too short: stays
+ok     playing: swipe
+ok     out
+ok     home
+ok     nothing left over: doodle
+ok   says: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: says
+ok   stack: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: stack
+ok   spot: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: spot
+ok   flap: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     the result: swipe
+ok     home
+ok     nothing left over: flap
+ok   sol: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: sol
+ok   moth: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     the button asks first
+ok     home
+ok     nothing left over: moth
+ok   cake: strip in the waiting room
+ok     too short: stays
+ok     started meanwhile: nobody is pulled out
+ok     playing: only the button
+ok     still in the game
+ok     the button asks first
+ok     home
+ok     nothing left over: cake
+ok   splash: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     the button asks first
+ok     home
+ok     nothing left over: splash
+ok   hatch: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     home
+ok     nothing left over: hatch
+ok   lid: strip in the waiting room
+ok     too short: stays
+ok     playing: only the button
+ok     still in the game
+ok     the button asks first
+ok     home
+ok     nothing left over: lid
+ok   a lesson: back to the waiting room {'x': 51.1742}
+ok     then home
+ok   Tram Dash: from its waiting room to the menu
+ok     playing: only the button
+ok     still there
+ok     paused: only the button
+ok     the button
+ok     from the menu home
+ok     nothing left over: tram
+ok   in Safari itself: no strip, it has its own swipe
+ok   Android: no strip
+ok     Back: rules, settings
+ok     waiting room
+ok     Play
+ok     out of a waiting room
+ok     a game under way asks
+ok     Back again: stay
+ok   no errors
+[]
