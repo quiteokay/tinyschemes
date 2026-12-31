@@ -11,6 +11,7 @@ import { harbor } from './harbor.js';
 import { lane } from './lane.js';
 import { doodle } from './doodle.js';
 import { sol } from './sol.js';
+import { heist } from './heist.js';
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
 const MAX = 8, EMPTY = 6e5, DAY = 864e5, BURST = 220, num = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
@@ -79,7 +80,7 @@ const flapNext = (S, now) => { // the next moment the table has to look: a compu
 
 const wrote = (S, k) => Object.values(S.D.C || {}).some(c => c[1] === k); // has letters in the crossword: still theirs after they close it
 export const GAMES = {
-  cafe, harbor, lane, doodle, sol, // stay: a game that is under way waits for its players for 3 days. max: seats, if fewer than 8. pending: a computer has to do something
+  cafe, harbor, lane, doodle, sol, heist, // stay: a game that is under way waits for its players for 3 days. max: seats, if fewer than 8. pending: a computer has to do something
   xw: { // anyone can come and go; the puzzle stays for a month
     keep: true,
     start(S, o) { if (!/^[a-z0-9]{2,40}$/.test(o)) return false; S.D = { id: o, C: {}, pct: 0, solved: 0 }; for (const p of S.P) p.in = true; S.phase = 'play'; S.due = Date.now() + 30 * DAY; },

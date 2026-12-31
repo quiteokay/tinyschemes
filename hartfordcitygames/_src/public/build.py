@@ -40,7 +40,7 @@ h=sub('<button class="btn sec" id="instb" data-a="inst">Add to my Home Screen</b
 h=sub('__GEAR__</button><h1 style="font-size:44px" id="lname"></h1>','__GEAR__</button><img id="lant" alt=""><h1 id="lname"></h1>')
 # all games in three rows to swipe through
 m=re.search(r'<div class="tiles">(.*?)</div><div id="betat" class="hid"><h2>Beta games</h2><div>(.*?)</div></div>',h); tl={re.search(r'data-g="(\w+)"',t).group(1) if 'data-g' in t else 'tram':re.sub(r'class="tile( beta)?( wd)?"','class="tile beta"',t) for t in re.findall(r'<button.*?</button>',m.group(1)+m.group(2))}
-ROWS=[('On the same team','splash moth cake flap xw'),('Cards and board games','golf shanghai sol lane'),('Party games','doodle tram cafe spot stack says')]
+ROWS=[('On the same team','splash moth cake flap xw'),('Cards and board games','heist golf shanghai sol lane'),('Party games','doodle tram cafe spot stack says')]
 assert sorted(' '.join(r[1] for r in ROWS).split())==sorted(tl),'public/build.py: every game belongs in one row'
 h=h.replace(m.group(0),'<div id="betat">'+''.join('<h2>%s</h2><div>%s</div>'%(n,''.join(tl[g] for g in r.split())) for n,r in ROWS)+'</div>')
 h=sub('https://tinyschemes.com/hartfordcitygames/img/preview.jpg','https://tinyschemes.com/app/preview.jpg?v='+PV)

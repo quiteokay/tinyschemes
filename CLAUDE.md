@@ -31,3 +31,9 @@ The family really plays this. Everything outside `hartfordcitygames/_src/` is bu
 - Pushing also redeploys the game server (`_src/server/`) on Cloudflare.
 - `src/app.js` is one shared scope: before adding a top-level name, search whether it exists.
 - Every new text needs a line in all four files in `src/lang/` (de, es, zh, ar), beta games included. `src/i18n.js` explains the format. Publishing stops if a text is missing in only some of them, but not if it is missing in all four, so check that yourself.
+
+## Good to know since v0.54
+- Ask questions with `ask(text, yes, fn)` from `src/i18n.js` (all pages have it), never with the browser's `confirm`.
+- The public start screen has rows: a new game needs a place in `ROWS` in `public/build.py`.
+- The public game pages are stored per version (`sw.js`): a change without a new version number never reaches players.
+- The iPhone and Android apps are paused until the web app is done.
