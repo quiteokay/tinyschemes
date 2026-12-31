@@ -174,6 +174,12 @@ export class Party extends DurableObject {
   free() { const used = this.S.P.map(x => x.c); let c = 0; while (used.includes(c)) c++; return c; } // a color nobody has
   save() { this.kv.put('S', this.S); this.ctx.storage.setAlarm(this.S.due); }
   tell(o, not) { const m = JSON.stringify(o); for (const ws of this.ctx.getWebSockets()) if (ws !== not && ws.deserializeAttachment()) try { ws.send(m); } catch (e) {} }
+  // everybody who did something here in the last hours has played together today. Told once per hour and group
+  async mates(L, sat) {
+    L = L.filter(p => p && human(p)); if (L.length < 2) return; const now = Date.now(), key = L.map(p => p.k).sort().join() + (sat ? ' sat' : ''); if (this.mk === key && now - this.mt < 36e5) return; this.mk = key; this.mt = now;
+    await this.env.GROUP.get(this.env.GROUP.idFromName('main')).together(L.map(p => [p.k, p.name, p.a]), now, !!sat);
+  }
+  did(p) { const S = this.S, now = Date.now(); if (S.phase !== 'play') return; S.act = S.act || {}; S.act[p.k] = now; return this.mates(S.P.filter(x => now - (S.act[x.k] || 0) < 12 * 36e5)); }
   push() {
     this.save(); this.run(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
     else for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) try { ws.send(JSON.stringify({ op: 's', S: V(this.S, a.k), now: Date.now() })); } catch (e) {} } // a game with secrets: everyone gets their own view
@@ -208,15 +214,15 @@ export class Party extends DurableObject {
     const q = this.rate.get(ws) || { n: 0, t: 0 }; if (now - q.t > 10000) { q.t = now; q.n = 0; } this.rate.set(ws, q); if (++q.n > BURST) return ws.close(4008, 'too fast');
     let m; try { m = JSON.parse(msg); } catch (e) { return; } const S = this.S; if (!m || !S) return; const p = S.P.find(x => x.k === a.k), G = GAMES[S.g]; if (!p) return;
     if (m.op === 'time') return ws.send(JSON.stringify({ op: 'time', c: m.c, now }));
-    if (m.op === 'hi') { p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; if (G.keep && S.phase === 'play') p.in = true; if (G.back) G.back(S); return this.push(); }
+    if (m.op === 'hi') { p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; if (G.keep && S.phase === 'play') p.in = true; if (G.back) G.back(S); if (S.phase === 'lobby') this.ctx.waitUntil(this.mates(S.P.filter(x => x.on), true)); return this.push(); }
     if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby' || !G.bots) return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < (G.max || MAX) && newBot(S.P, m.lv); if (b) S.P.push({ ...b, c: this.free(), hp: 0 }); } return this.push(); }
     if (m.op === 'color') { if (Number.isInteger(m.c) && m.c >= 0 && m.c < 10 && !S.P.some(x => x !== p && x.c === m.c)) p.c = m.c; return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
-    if (m.op === 'start') { if (S.phase !== 'lobby') return; S.P = S.P.filter(x => x.on); S.D = {}; S.win = ''; if (G.start(S, String(m.o || '')) === false) return; return this.push(); }
+    if (m.op === 'start') { if (S.phase !== 'lobby') return; S.P = S.P.filter(x => x.on); S.D = {}; S.win = ''; if (G.start(S, String(m.o || '')) === false) return; S.act = {}; this.ctx.waitUntil(this.mates(S.P.filter(x => x.on))); return this.push(); }
     if (m.op === 'again') { if (S.phase !== 'done' && !(G.keep && S.D.solved)) return; S.P = S.P.filter(x => x.on); for (const x of S.P) { x.in = false; x.w = 0; } S.phase = 'lobby'; S.D = {}; S.win = ''; S.due = now + EMPTY; return this.push(); }
     if (G.turns && m.op === 'watch') { if (!S.D.ask) return; S.D.ask = false; S.D.watch = true; S.D.skip = []; S.D.last = null; G.next(S); return this.push(); }
     if (G.turns && m.op === 'skip') { if (!only(S)) return; S.D.skip = [...new Set([...(S.D.skip || []), p.k])]; enough(S); return this.push(); }
-    if (G.msg(S, p, m, this.api(ws)) === true) return this.push(); this.run();
+    const r = G.msg(S, p, m, this.api(ws)); if (r === true || G.keep && m.op === 'c') this.ctx.waitUntil(this.did(p)); if (r === true) return this.push(); this.run();
   }
   api(ws) { return { say: o => ws && ws.send(JSON.stringify(o)), save: () => this.save(), tell: (o, others) => this.tell(o, others && ws), list: () => this.list() }; }
   async gone(k, left) {

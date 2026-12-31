@@ -11,8 +11,9 @@ try:
     mom=ph('mom','/hartfordcitygames/mom/'); mom.evaluate("()=>localStorage.setItem('golf.ledger',JSON.stringify({'FAMX.1#0':{t:Date.now(),g:'golf',p:[['mom','Mom',10,0],['anthony','Anthony',20,0]]}}))"); mom.reload(); mom.wait_for_function('__g.Srv.up()==1'); mom.wait_for_timeout(5500)
     an=ph('anthony','/hartfordcitygames/anthony/'); an.wait_for_timeout(1500); ok('family gets the family wins',an.evaluate("'FAMX.1#0' in __g.led"))
     f=ph('friend','/'); f.click('#home [data-a=set]'); f.click('#ov [data-a=name]'); f.fill('#gname','Finn'); f.click('.pets [data-k=owl]'); f.click('[data-a=namego]'); f.wait_for_timeout(1500); ok('a friend does not',f.evaluate("!Object.keys(__g.led).length"))
-    mom.click('.tile[data-g=golf]'); f.wait_for_timeout(1500); ok('friend sees the table',"Mom wants to play Golf" in f.inner_text('#cards')); src=f.evaluate("[...document.querySelectorAll('#cards img')].map(i=>i.src).join()"); ok('with an animal, not a face','av-rabbit' in src and 'av-mom' not in src)
-    f.click('#cards [data-a=join]'); f.wait_for_timeout(1500); ok('both seated','Finn' in mom.inner_text('#seats') and 'Mom' in f.inner_text('#seats')); mom.click('#go'); mom.wait_for_timeout(1500)
+    mom.click('.tile[data-g=golf]'); f.wait_for_timeout(1500); ok('strangers don’t see the family’s table',not f.inner_text('#cards').strip())
+    f.fill('#hcode',mom.inner_text('#code').strip()); f.press('#hcode','Enter'); f.wait_for_timeout(2500); src=f.evaluate("[...document.querySelectorAll('#seats img')].map(i=>i.src).join()"); ok('with the code they do, with an animal, not a face','av-rabbit' in src and 'av-mom' not in src)
+    ok('both seated','Finn' in mom.inner_text('#seats') and 'Mom' in f.inner_text('#seats')); mom.click('#go'); mom.wait_for_timeout(1500)
     for m in (mom,f):
         for i in (0,5): m.click(f'#mine [data-p="{i}"]'); m.wait_for_timeout(500)
     f.wait_for_timeout(5000); f.screenshot(path='t/m-f.png'); mom.screenshot(path='t/m-m.png')

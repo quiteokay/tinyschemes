@@ -21,25 +21,29 @@
 .duo{position:relative;width:max-content;margin:0 auto}.chant{position:absolute;width:86px;height:86px;inset-inline-end:-54px;bottom:-10px}
 .tiny #ov{z-index:45}.tiny #toast{z-index:60}.tiny #tram{background:#17707a}.tiny #tram.pale{background:#fbf1dd}
 @media(min-width:700px){.tiny #home .scroll{max-width:640px;width:100%;margin:0 auto}.tiny #lobby .scroll{max-width:500px;width:100%;margin:0 auto}}
-/* a computer or a tablet on its side: name and code on the left, all games on the right */
-@media(min-width:1010px){
- .tiny #app:has(>#home:not(.hid)){max-width:none}
- .tiny #home{overflow-y:auto}
- .tiny #home .scroll{--gw:clamp(520px,calc((100vh - 132px)*.79),720px);position:relative;overflow:visible;box-sizing:border-box;max-width:none;width:max-content;min-height:100%;padding:28px 24px;display:grid;grid-template-columns:372px var(--gw);column-gap:64px;grid-template-rows:auto auto auto auto auto 1fr;align-items:start}
- .tiny #home .scroll>*{grid-column:1}.tiny #betat{grid-column:2!important;grid-row:1/7;margin:0}
- .tiny .hero{position:static;padding:10px 0 20px}.tiny #home .ic{right:24px;top:26px}[dir=rtl] .tiny #home .ic{left:24px;right:auto}
- .brand .bant{width:128px}.brand .blog{width:310px}.tag{font-size:calc(20px*var(--f));margin-top:16px}
- .tiny #betat>div{gap:14px;grid-template-columns:1fr 1fr 1fr!important}.tiny .tile.beta{padding:9px 9px 12px;border-radius:22px;transition:transform .12s}.tiny .tile.beta img{border-radius:15px}.tiny .tile.beta b{font-size:calc(19px*var(--f))}.tiny .tile.beta small{font-size:calc(13.500px*var(--f))}
- .tiny #betat h2{font-size:calc(28px*var(--f));margin-top:0}.sub{margin-bottom:14px}
- #foot{align-self:end;padding-bottom:0}
-}
 @media(hover:hover){.tiny .tile:hover{transform:translateY(-3px);box-shadow:0 7px 0 #eadcbf}}
 .tiny button:focus-visible{outline:3px solid #1c63c7;outline-offset:2px}
 /* inside the iPhone app the start screen is the app's own, this one only tells it what to show */
 .app #home{visibility:hidden}
 /* the games: rows to swipe, a big screen shows them all */
-.tiny #betat h2{margin:16px 0 9px 4px;font-size:calc(23px*var(--f))}.tiny #betat h2:first-child{margin-top:4px}
-.tiny #betat>div{display:flex;gap:11px;margin:0 -16px;padding:0 16px 5px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}.tiny #betat>div::-webkit-scrollbar{display:none}
-.tiny #betat .tile{flex:0 0 calc(138px*var(--f));scroll-snap-align:start}.tiny .tile:active{transform:scale(.955)}
+.tiny #betat h2{margin:16px 0 9px 4px;font-size:calc(23px*var(--f))}.tiny #betat h2:first-child{margin-top:20px}
+.tiny .grow{display:flex;gap:11px;margin:0 -16px;padding:0 16px 5px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}.tiny .grow::-webkit-scrollbar{display:none}
+.tiny .grow .tile{flex:0 0 calc(138px*var(--f));scroll-snap-align:start}.tiny .tile:active{transform:scale(.955)}
 .tiny #tram .opn{background:#fbf1dd;color:var(--ink)}
-@media(min-width:1010px){.tiny #home .scroll{--gw:clamp(520px,calc(100vw - 500px),860px)}.tiny #betat>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(124px*var(--f)),1fr))!important;margin:0;padding:0;overflow:visible}.tiny #betat h2{margin-top:22px;font-size:calc(25px*var(--f))}.tiny #betat h2:first-child{margin-top:14px;margin-bottom:22px}}
+/* three tabs */
+#tabs{flex:none;display:flex;background:#fff;box-shadow:0 -2px 0 #eadcbf;padding:5px 10px calc(5px + var(--sab));z-index:2}#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;justify-content:center;color:#6d7a80;font-size:13.500px;border-radius:16px;position:relative;transition:color .15s}#tabs svg{width:27px;height:27px;transition:transform .25s cubic-bezier(.2,1.7,.4,1)}#tabs .on{color:#c0245a}#tabs .on svg{transform:scale(1.12)}#tabs.dot button:first-child::after{content:"";position:absolute;top:5px;left:calc(50% + 11px);width:11px;height:11px;border-radius:50%;background:#d62e67;border:2px solid #fff}
+.tiny #home .scroll{flex:1;min-height:0;padding-bottom:24px}#home .scroll.fad{animation:opn .2s}
+#home:not([data-tab=home]) :is(#cards,#joinp,#newg,#instb,#foot,.brand,.tag),#home:not([data-tab=play]) :is(#betat,#filt),#home:not([data-tab=friends]) :is(#frp,#winp){display:none}
+#home:not([data-tab=home]) .hero{padding:0;min-height:0;height:0;position:relative;z-index:3}.tiny #home:not([data-tab=home]) .ic{top:-6px}#home:not([data-tab=home]) .scroll{padding-top:18px}
+.tiny #home #hello{display:none}.tiny #home .ic.me{padding:0;border-radius:50%;box-shadow:none;background:none}.tiny #home .ic.me .av{display:block;border-radius:50%;box-shadow:0 0 0 3px #fff,0 3px 0 3px #eadcbf}
+#cards{display:flex;flex-direction:column}#cards>[style]:not(.btn){order:-1}
+.rh{display:flex;align-items:baseline;justify-content:space-between;margin:14px 4px 9px}.rh h2{font:800 calc(23px*var(--f))/1 Baloo,Nun,sans-serif;margin:0;color:var(--ink)}.rh button{color:#c0245a;font-size:calc(16px*var(--f));min-height:36px;padding:0 2px}
+#filt{margin:0 0 6px}#filt h2{font:800 calc(23px*var(--f))/1.1 Baloo,Nun,sans-serif;margin:3px 62px 14px 4px;color:var(--ink)}[dir=rtl] #filt h2{margin:3px 4px 14px 62px}.nums{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;direction:ltr}.nums button{background:#fff;border-radius:14px;min-height:44px;font:800 20px/1 Baloo;box-shadow:0 3px 0 #eadcbf}.slow{display:flex;align-items:center;gap:11px;width:100%;margin-top:11px;background:#fff;border-radius:17px;padding:8px 13px;text-align:start;box-shadow:0 3px 0 #eadcbf;color:var(--ink)}.slow svg{width:27px;height:27px;flex:none;color:#17707a}.slow small{display:block;font-size:calc(13.500px*var(--f));font-weight:700;color:var(--mut);margin-top:1px}#filt .on{background:#17707a;color:#fff;box-shadow:0 3px 0 #0e4c53}#filt .on small,#filt .on svg{color:inherit}
+.gm{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:auto;padding-top:6px;font:800 calc(13.500px*var(--f))/1 Nun,sans-serif;color:#17707a}.gm svg{width:15px;height:15px}.gm span+svg{margin-inline-start:5px}
+#frp{padding-top:2px}.tiny #home[data-tab=friends] .scroll::before{content:none}#palp{padding:4px 14px}#pals .seat{width:100%;text-align:start}#pals .seat:first-child{border-top:0}#pals .nm{flex:1;font-weight:800;font-size:calc(19px*var(--f))}#pals .nm small{display:block;font-size:calc(15px*var(--f));font-weight:700;color:var(--mut)}#pals em{font-style:normal;color:var(--mut)}#palno{text-align:center;padding:60px 14px 30px}#palno .far{width:min(300px,82%)}#palno p{font:800 calc(21px*var(--f))/1.25 Baloo,Nun,sans-serif;text-wrap:balance;margin:16px 0 14px}
+.tiny #frp h2{font:800 calc(27px*var(--f))/1.1 Baloo,Nun,sans-serif;margin:2px 62px 20px 4px;color:var(--ink)}[dir=rtl] .tiny #frp h2{margin:2px 4px 20px 62px}#pals .seat:last-child{border-bottom:0}.gm span{direction:ltr}
+@media(min-width:1010px){
+ .tiny #app:has(>#home:not(.hid)){max-width:none}#tabs{order:-1;justify-content:center;gap:8px;box-shadow:0 2px 0 #eadcbf}#tabs button{flex:0 0 150px;flex-direction:row;gap:8px;font-size:17px}#tabs.dot button:first-child::after{left:44px}
+ .tiny #home .scroll{max-width:1000px;width:100%;margin:0 auto;padding:26px 24px}.tiny #home[data-tab=friends] .scroll{max-width:600px}.tiny .hero .ic{top:0}
+ .tiny .grow{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(140px*var(--f)),1fr))!important;margin:0;padding:0;overflow:visible}.tiny .tile.beta{padding:9px 9px 12px;border-radius:22px}#joinp,#cards{max-width:520px;width:100%;margin-left:auto;margin-right:auto}.brand .bant{width:112px}.nums{max-width:440px}.slow{width:auto}
+}

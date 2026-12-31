@@ -142,5 +142,105 @@
   "es": "Juegos para fiestas",
   "zh": "派对游戏",
   "ar": "ألعاب للسهرات"
+ },
+ {
+  "old": "",
+  "new": "New to you",
+  "de": "Neu für dich",
+  "es": "Nuevo para ti",
+  "zh": "还没玩过",
+  "ar": "جديد عليك"
+ },
+ {
+  "old": "",
+  "new": "All games",
+  "de": "Alle Spiele",
+  "es": "Todos los juegos",
+  "zh": "所有游戏",
+  "ar": "كل الألعاب"
+ },
+ {
+  "old": "",
+  "new": "How many are playing?",
+  "de": "Wie viele spielen mit?",
+  "es": "¿Cuántos juegan?",
+  "zh": "几个人玩？",
+  "ar": "كم واحد عم يلعب؟"
+ },
+ {
+  "old": "",
+  "new": "Take your time",
+  "de": "Lass dir Zeit",
+  "es": "Sin prisa",
+  "zh": "慢慢玩",
+  "ar": "على مهلك"
+ },
+ {
+  "old": "",
+  "new": "These games wait for you, even for days",
+  "de": "Diese Spiele warten auf dich, auch tagelang",
+  "es": "Estos juegos te esperan, hasta varios días",
+  "zh": "这些游戏会等你，等几天也行",
+  "ar": "هالألعاب بتستناك، حتى لو أيام"
+ },
+ {
+  "old": "",
+  "new": "Home",
+  "de": "Start",
+  "es": "Inicio",
+  "zh": "首页",
+  "ar": "الرئيسية"
+ },
+ {
+  "old": "",
+  "new": "Play",
+  "de": "Spielen",
+  "es": "Jugar",
+  "zh": "玩",
+  "ar": "العب"
+ },
+ {
+  "old": "",
+  "new": "Friends",
+  "de": "Freunde",
+  "es": "Amigos",
+  "zh": "朋友",
+  "ar": "الأصحاب"
+ },
+ {
+  "old": "",
+  "new": "{d} day together",
+  "de": "{d} Tag zusammen",
+  "es": "{d} día juntos",
+  "zh": "一起玩了 {d} 天",
+  "ar": "يوم سوا"
+ },
+ {
+  "old": "",
+  "new": "{d} days together",
+  "de": "{d} Tage zusammen",
+  "es": "{d} días juntos",
+  "zh": "一起玩了 {d} 天",
+  "ar": {
+   "two": "يومين سوا",
+   "few": "{d} أيام سوا",
+   "other": "{d} يوم سوا"
+  }
+ },
+ {
+  "old": "",
+  "new": "Play with someone, and you find them here again.",
+  "de": "Spiel mit jemandem, dann findest du die Person hier wieder.",
+  "es": "Juega con alguien y lo volverás a encontrar aquí.",
+  "zh": "和别人玩一局，之后就能在这里找到他们。",
+  "ar": "العب مع حدا، وبتلاقيه هون مرة تانية."
+ },
+ {
+  "old": "",
+  "new": "Pick a game",
+  "de": "Such dir ein Spiel aus",
+  "es": "Elige un juego",
+  "zh": "选个游戏",
+  "ar": "اختار لعبة"
  }
 ]

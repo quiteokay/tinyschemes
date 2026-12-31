@@ -14,7 +14,7 @@ The same games for friends, without the family. Also built from `hartfordcitygam
 - `_src/public/build.py` makes it from the family's code: other name, texts (`public/texts.json`), styles (`public/style.css`), and `window.TINY` (`PUB` in `app.js`) for what works differently.
 - Nothing of the family may show up there: no names, faces or card designs. The build prints a warning, and `tests/public.py` checks it (needs the local server).
 - Changed a text that mentions Grandma, Grandpa or the family? Give it a version in `public/texts.json` too, in all languages.
-- Both apps share one server and one space, so they see each other's open tables. The family's win history only goes to the family.
+- Both apps share one server and one space. The family sees all open tables. The public app only gets tables of people you have sat or played with (`near` in `server/src/index.js`), others need the code. The family's win history only goes to the family.
 
 ### The iPhone app
 Two chats built it at the same time. Don't start a third one.
@@ -34,6 +34,8 @@ The family really plays this. Everything outside `hartfordcitygames/_src/` is bu
 
 ## Good to know since v0.54
 - Ask questions with `ask(text, yes, fn)` from `src/i18n.js` (all pages have it), never with the browser's `confirm`.
-- The public start screen has rows: a new game needs a place in `ROWS` in `public/build.py`.
+- The public start screen has rows: a new game needs a place in `ROWS` in `public/build.py`, and a line in `GM` in `src/app.js` (how many players, alone, waits for days).
 - The public game pages are stored per version (`sw.js`): a change without a new version number never reaches players.
 - The iPhone and Android apps are paused until the web app is done.
+- The public app has three tabs since v0.56 (Home, Play, Friends). Plan with Anthony, one after the other: 2. favorites, groups, quick invites. 3. notifications, each kind opt-in. 4. game nights. 5. history and days-together moments. No public matchmaking, streaks or leaderboards.
+- Days together are counted on the server (`days`), since v0.56. `tests/tabs.py` and `server/know.test.mjs` check all this. For `tests/server.py` set `OLD=` to the repo folder.
