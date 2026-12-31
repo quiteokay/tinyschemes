@@ -7,7 +7,7 @@ with sync_playwright() as p:
     for L in sys.argv[1:] or ['de','es','zh','ar']:
         J=json.load(open(f'src/lang/{L}.json')); W='|'.join(v if isinstance(v,str) else '|'.join(v.values()) for v in J.values()); MISS=set(); OVER=set(); ph={}; k=[0]
         for n in ('anthony','mom','heidi','satia'):
-            m=ph[n]=phone(b,E,n,360 if n=='mom' else 390,700 if n=='mom' else 763,sa=True); m.on('dialog',lambda d:d.accept()); m.context.add_init_script(f"localStorage.setItem('golf.lang','\"{L}\"');localStorage.setItem('golf.beta','true')"); m.goto(f'http://127.0.0.1:{port}/hartfordcitygames/{n}/?srv=http://127.0.0.1:8799')
+            m=ph[n]=phone(b,E,n,360 if n=='mom' else 390,700 if n=='mom' else 763,sa=True); yes(m); m.context.add_init_script(f"localStorage.setItem('golf.lang','\"{L}\"');localStorage.setItem('golf.beta','true')"); m.goto(f'http://127.0.0.1:{port}/hartfordcitygames/{n}/?srv=http://127.0.0.1:8799')
         ph['anthony'].wait_for_timeout(2000); F=lambda n:[f for f in ph[n].frames if '/party/' in f.url][0]
         def shot(n,name):
             ph[n].wait_for_timeout(350); ph[n].screenshot(path=f't/K-{L}-{k[0]:02d}-{name}.png'); k[0]+=1; MISS.update(F(n).evaluate('Object.keys(I18N.miss)')); OVER.update(name+' '+x for x in F(n).evaluate(OV))

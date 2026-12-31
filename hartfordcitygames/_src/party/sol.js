@@ -89,7 +89,7 @@
     };
     e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
     $('sstk').onclick = function () { if (!playing()) return; send({ op: 'draw' }); tone(1250, 0, .04, .05); };
-    $('sdone').onclick = function () { if (st !== 'play' || !of(ME).in) return; if (!D().X[ME] && !confirm(T('Stop playing? Your cards stay where they are.'))) return; send({ op: 'done' }); };
+    $('sdone').onclick = function () { if (st !== 'play' || !of(ME).in) return; if (D().X[ME]) return send({ op: 'done' }); ask(T('Stop playing? Your cards stay where they are.'), 'I’m done', function () { send({ op: 'done' }); }); };
   }
   Games.sol = {
     name: 'Double Solitaire', bots: true, max: 4, few: 0, linger: 1800,

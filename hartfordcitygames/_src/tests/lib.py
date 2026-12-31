@@ -15,3 +15,6 @@ def phone(b,errs,name,w=390,h=760,sa=False,ready=True):
     if sa: c.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true});")
     if ready: c.add_init_script("if(!localStorage.getItem('golf.instSeen')){localStorage.setItem('golf.instSeen','1');localStorage.setItem('golf.gift','1');localStorage.setItem('golf.tutDone','true')}")
     p=c.new_page(); p.on('pageerror',lambda e:errs.append(name+': '+str(e))); return p
+def yes(m):
+    """says yes to the app's own questions by itself, and to the browser's"""
+    m.on('dialog',lambda d:d.accept()); m.add_init_script("new MutationObserver(()=>{const y=document.querySelector('#ask .y');y&&y.click()}).observe(document,{childList:true,subtree:true})")

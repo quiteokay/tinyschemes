@@ -22,7 +22,7 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(); E=[]; ph={}
     for n,w,h in (('anthony',390,760),('mom',375,667),('heidi',402,800)):
-        m=ph[n]=phone(b,E,n,w,h,sa=True); m.on('dialog',lambda d:d.accept()); m.goto(U(n+'/')); m.evaluate("localStorage.setItem('golf.beta','true')"); m.reload()
+        m=ph[n]=phone(b,E,n,w,h,sa=True); yes(m); m.goto(U(n+'/')); m.evaluate("localStorage.setItem('golf.beta','true')"); m.reload()
     a,m,h=ph['anthony'],ph['mom'],ph['heidi']; a.wait_for_timeout(2500); a.screenshot(path='t/pa0.png',full_page=True); F=lambda n:fr(ph[n])
     if 'xw' in ONLY:
         f,code=table('xw',['anthony','mom']); f.click('[data-o=gardenparty]'); a.screenshot(path='t/pa1.png'); f.click('[data-r=start]'); a.wait_for_timeout(700); D='__q.dbg()'

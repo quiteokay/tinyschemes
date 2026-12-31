@@ -12,7 +12,7 @@ MOCK="window.top.__m=window.top.__m||[];window.webkit={messageHandlers:{app:{pos
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']); E=[]
     def ph(n,u=O,q=''):
-        c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA,service_workers='block'); u==I and c.add_init_script(MOCK); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e))); m.on('dialog',lambda d:d.accept()); m.goto(u+q); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); return m
+        c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA,service_workers='block'); u==I and c.add_init_script(MOCK); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e))); yes(m); m.goto(u+q); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); return m
     def pick(m,name,pet):
         if not m.is_visible('#gname'): m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(200)
         m.fill('#gname',name); m.click(f'.pets [data-k={pet}]'); m.click('[data-a=namego]'); m.wait_for_timeout(300); m.keyboard.press('Escape')

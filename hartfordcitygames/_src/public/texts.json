@@ -113,26 +113,34 @@
  },
  {
   "old": "",
-  "new": "Pick a game",
-  "de": "Such dir ein Spiel aus",
-  "es": "Elige un juego",
-  "zh": "选个游戏",
-  "ar": "اختار لعبة"
- },
- {
-  "old": "",
-  "new": "Play on your own, or with people anywhere.",
-  "de": "Allein oder mit anderen, egal wo sie sind.",
-  "es": "Juega por tu cuenta o con gente de cualquier lugar.",
-  "zh": "自己玩，或者和任何地方的人一起玩。",
-  "ar": "العب لحالك، أو مع ناس وين ما كانوا."
- },
- {
-  "old": "",
   "new": "Change",
   "de": "Ändern",
   "es": "Cambiar",
   "zh": "更改",
   "ar": "تغيير"
+ },
+ {
+  "old": "",
+  "new": "On the same team",
+  "de": "Alle in einem Team",
+  "es": "Todos en el mismo equipo",
+  "zh": "同一队，一起玩",
+  "ar": "كلنا فريق واحد"
+ },
+ {
+  "old": "",
+  "new": "Cards and board games",
+  "de": "Karten- und Brettspiele",
+  "es": "Juegos de cartas y de mesa",
+  "zh": "纸牌和棋盘游戏",
+  "ar": "ألعاب ورق وطاولة"
+ },
+ {
+  "old": "",
+  "new": "Party games",
+  "de": "Partyspiele",
+  "es": "Juegos para fiestas",
+  "zh": "派对游戏",
+  "ar": "ألعاب للسهرات"
  }
 ]

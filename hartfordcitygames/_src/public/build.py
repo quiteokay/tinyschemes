@@ -38,9 +38,11 @@ h=sub('<div id="cards"></div>','<div class="panel" id="joinp"><h2>Join with a co
 h=sub('<button class="btn pl" data-a="codeb" style="color:#fff;margin:-4px 0 12px">Join with a code</button>','')
 h=sub('<button class="btn sec" id="instb" data-a="inst">Add to my Home Screen</button>','<button class="btn sec" id="instb" data-a="inst">Add to my Home Screen</button><div id="foot">'+svgf('pair.svg','far')+'<p>Keep in touch. Keep it fun.</p></div>')
 h=sub('__GEAR__</button><h1 style="font-size:44px" id="lname"></h1>','__GEAR__</button><img id="lant" alt=""><h1 id="lname"></h1>')
-# all games in one grid
-m=re.search(r'<div class="tiles">(.*?)</div><div id="betat" class="hid"><h2>Beta games</h2><div>',h); h=h.replace(m.group(0),'<div id="betat"><h2>Pick a game</h2><p class="sub">Play on your own, or with people anywhere.</p><div>'+m.group(1).replace('class="tile"','class="tile beta"'))
-w=re.search(r'<button class="tile beta wd".*?</button>',h).group(0); h=h.replace(w,'').replace('people anywhere.</p><div>','people anywhere.</p><div>'+w)
+# all games in three rows to swipe through
+m=re.search(r'<div class="tiles">(.*?)</div><div id="betat" class="hid"><h2>Beta games</h2><div>(.*?)</div></div>',h); tl={re.search(r'data-g="(\w+)"',t).group(1) if 'data-g' in t else 'tram':re.sub(r'class="tile( beta)?( wd)?"','class="tile beta"',t) for t in re.findall(r'<button.*?</button>',m.group(1)+m.group(2))}
+ROWS=[('On the same team','splash moth cake flap xw'),('Cards and board games','golf shanghai sol lane'),('Party games','doodle tram cafe spot stack says')]
+assert sorted(' '.join(r[1] for r in ROWS).split())==sorted(tl),'public/build.py: every game belongs in one row'
+h=h.replace(m.group(0),'<div id="betat">'+''.join('<h2>%s</h2><div>%s</div>'%(n,''.join(tl[g] for g in r.split())) for n,r in ROWS)+'</div>')
 h=sub('https://tinyschemes.com/hartfordcitygames/img/preview.jpg','https://tinyschemes.com/app/preview.jpg?v='+PV)
 h=sub('<meta property="og:type" content="website">','<meta property="og:type" content="website"><meta property="og:url" content="https://tinyschemes.com/"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">')
 h=sub('class="av" alt="" src="/hartfordcitygames/img/av-gma.webp','class="av" alt="" src="/hartfordcitygames/img/av-tiny.webp'); h=sub('/hartfordcitygames/img/av-gpa.webp','/hartfordcitygames/img/av-schemer.webp'); h=sub('+ Grandma<','+ Tiny<'); h=sub('+ Grandpa<','+ Schemer<')
@@ -52,7 +54,7 @@ json.dump({'name':'TinySchemes','short_name':'TinySchemes','id':'/','start_url':
 json.dump({'version':V},open(A+'/version.json','w'))
 # the other games, as built above
 for d in ('party','tram'):
-    os.makedirs(A+'/'+d); s=pub(open(O+'/%s/index.html'%d,encoding='utf-8').read()).replace(':root{--bg:#2b7d50','html{--bg:#17707a'); assert s.count('<script>')>=1; s=s.replace('</head>','<style>'+open('public/games.css').read()+'</style>\n</head>',1).replace('<body>','<body class="tiny">',1); open(A+'/%s/index.html'%d,'w',encoding='utf-8').write(s.replace('<script>','<script>window.TINY=1;</script>\n<script>',1))
+    os.makedirs(A+'/'+d); s=pub(open(O+'/%s/index.html'%d,encoding='utf-8').read()).replace(':root{--bg:#2b7d50','html{--bg:#17707a'); assert s.count('<script>')>=1; s=s.replace('</head>','<meta name="ver" content="'+V+'"><style>'+open('public/games.css').read()+'</style>\n</head>',1).replace('<body>','<body class="tiny">',1); open(A+'/%s/index.html'%d,'w',encoding='utf-8').write(s.replace('<script>','<script>window.TINY=1;</script>\n<script>',1))
 # what we store: the same page without the part about family links, plus a line about open tables
 os.makedirs(A+'/privacy'); s=pub(open('src/pages/privacy.html',encoding='utf-8').read()); P2=re.split(r'(?=<h2>)',s); FL=[x for x in P2 if re.search('Family links|Familien-Links|Enlaces de la familia|家庭链接|روابط العيلة',x)]; assert len(FL)==5,len(FL)
 s=''.join(x for x in P2 if x not in FL)
@@ -65,10 +67,14 @@ os.makedirs(A+'/support'); open(A+'/support/index.html','w',encoding='utf-8').wr
 open('dist/sw.js','w').write("""self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 function art(q,u){return caches.open('art').then(function(k){return k.match(q.url).then(function(m){return m||fetch(q).then(function(r){if(r.ok&&r.status===200){var c=r.clone();k.keys().then(function(a){return Promise.all(a.filter(function(o){return new URL(o.url).pathname===u.pathname}).map(function(o){return k.delete(o)}))}).then(function(){return k.put(q.url,c)}).catch(function(){})}return r})})})}
+// a game's page of this version never changes, so the saved one opens at once. An older page from the network is shown, but not kept as the new one
+function game(u,v){var key=u.pathname+'?v='+v;return caches.open('tiny').then(function(k){return k.match(key).then(function(m){return m||fetch(u.href,{cache:'no-cache'}).then(function(r){if(!r.ok||r.redirected)return r;var c=r.clone(),d=r.clone();return c.text().then(function(t){if(t.indexOf('name="ver" content="'+v+'"')<0)return;return k.keys().then(function(a){return Promise.all(a.filter(function(o){return new URL(o.url).pathname===u.pathname}).map(function(o){return k.delete(o)}))}).then(function(){return Promise.all([k.put(key,d.clone()),k.put(u.pathname,d)])})}).catch(function(){}).then(function(){return r})})})})}
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
 if(/^\\/hartfordcitygames\\/(img|snd|fonts)\\//.test(u.pathname)&&(u.search.indexOf('?v=')===0||u.pathname.indexOf('/fonts/')>0))return e.respondWith(art(e.request,u));
 if(u.pathname!=='/'&&u.pathname.indexOf('/app/')!==0)return;
 var fresh=function(){return fetch(e.request.mode==='navigate'?new Request(u.href,{cache:'no-cache',credentials:'same-origin'}):e.request).then(function(r){if(r.ok&&!r.redirected){var c=r.clone();return caches.open('tiny').then(function(k){return k.put(u.pathname,c)}).then(function(){return r},function(){return r})}return r})};
+var v=/^\\/app\\/(party|tram)\\/$/.test(u.pathname)&&/[?&]v=([\\d.]+)/.exec(u.search);
+if(v)return e.respondWith(game(u,v[1]).catch(function(){return caches.open('tiny').then(function(k){return k.match(u.pathname)}).then(function(m){return m||Response.error()})}));
 if(e.request.mode==='navigate'&&u.search.indexOf('v=')<0){var f=fresh();e.waitUntil(f.catch(function(){}));return e.respondWith(caches.open('tiny').then(function(k){return k.match(u.pathname)}).then(function(m){return m||f}))}
 e.respondWith(fresh().catch(function(){return caches.open('tiny').then(function(k){return k.match(u.pathname)}).then(function(m){return m||Response.error()})}))});
 """)

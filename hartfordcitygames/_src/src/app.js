@@ -194,7 +194,10 @@
   function backUrl(k) { return k === 'photo' ? get('photo', '') : '/hartfordcitygames/img/back-' + k + '.webp?v=' + ART; }
   function curBack() { var b = get('back', 'family'); return !BACKS[b] || (b === 'photo' && !get('photo', '')) ? PUB ? 'tiny' : 'family' : b; }
   function setBack() { if (curBack() !== 'photo') new Image().src = backUrl(curBack()); document.documentElement.style.setProperty('--back', 'url(' + backUrl(curBack()) + ')'); }
-  function show(v) { view = v; if (PUB) colors(); ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); native(); if (v !== 'table') $('coach').classList.add('hid'); }
+  // a new screen comes in from the right, going back from the left. Tables only fade in: the cards measure their places
+  var DEEP = { home: 0, lobby: 1, table: 2 };
+  function comeIn(id, c) { var e = $(id); e.classList.remove('fwd', 'bwd', 'fad', 'rise'); if (calm) return; void e.offsetWidth; e.classList.add(c); clearTimeout(e._en); e._en = setTimeout(function () { e.classList.remove(c); }, 420); }
+  function show(v) { var was = view; view = v; if (was !== v) setTimeout(function () { if (view === v) comeIn(v, v === 'table' ? 'fad' : DEEP[v] > DEEP[was] ? 'fwd' : 'bwd'); }, 0); if (PUB) colors(); ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); native(); if (v !== 'table') $('coach').classList.add('hid'); }
   // change only what is different, so pictures and pop-ups never blink
   function paint(el, html) { if (el._h === html && el.firstChild) return; el._h = html; var t = document.createElement('template'); t.innerHTML = html; blend(el, t.content); }
   function blend(a, b) {
@@ -230,9 +233,22 @@
     var o = $('ov'), old = o.firstChild, fresh = o.classList.contains('hid') && Date.now() - shut > 80; if (sheetId === 'inst' && id !== 'inst') carry(false);
     if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
     puttStop();
-    sheetId = id; native(); o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) closeSheet(); };
+    sheetId = id; native(); locked = !!lock; o.classList.toggle('pop', fresh); o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) closeSheet(); };
   }
-  var shut = 0;
+  var shut = 0, locked = false;
+  // Android's Back button or gesture closes what is open, like the button on the screen would. Without this it closes the whole app
+  var pushed = !!(history.state && history.state.away), popped = 0;
+  function backKey() {
+    if (!ANDR || APP) return; var busy = sheetId || view !== 'home' || !$('tram').classList.contains('hid');
+    if (busy && !pushed) { pushed = true; try { history.pushState({ away: 1 }, ''); } catch (e) {} } else if (!busy && pushed) setTimeout(function () { if (pushed && !sheetId && view === 'home' && $('tram').classList.contains('hid')) { pushed = false; popped = Date.now(); history.back(); } }, 60);
+  }
+  addEventListener('popstate', function () { if (!ANDR || APP) return; if (Date.now() - popped < 700) { popped = 0; return; } pushed = false; stepBack(); backKey(); });
+  function stepBack() {
+    var q = $('ask'), t = $('tram'), d, x; if (q) return q.querySelector('.n').click();
+    if (sheetId === 'pause') return goHome(); if (sheetId) { if (!locked) closeSheet(); return; }
+    if (!t.classList.contains('hid')) { try { d = t.querySelector('iframe').contentDocument; q = d.getElementById('ask'); x = q ? q.querySelector('.n') : t.querySelector('.opn:not(.gone)') ? null : d.querySelector('#x,#back'); } catch (e) {} return x ? x.click() : closeGame(); }
+    if (view === 'lobby') { leaveLobby(); return goHome(); } if (view === 'table') { if (tut) goHome(); else setPause(true); }
+  }
   function closeSheet() { if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); native(); }
   function head(t, x) { return '<div class="top"><h2>' + t + '</h2>' + (x ? '<button class="cl" data-a="close" aria-label="Close">✕</button>' : '<button class="dnb" data-a="close">Done</button>') + '</div>'; }
   var FULL = { set: 1, rules: 1, log: 1, card: 1, wins: 1, backs: 1, inst: 1, surf: 1 };
@@ -804,17 +820,20 @@
   var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Flock Party', harbor: 'Harbor & Hearth', lane: 'Lemonade Lane', doodle: 'Doodle Post', sol: 'Double Solitaire' }, PZ = __PUZ__;
   function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
   PN.splash = 'Splash Brigade';
+  function warm() { var c = navigator.connection; if (!PUB || APP || !navigator.serviceWorker || !navigator.serviceWorker.controller || c && c.saveData) return; ['party', 'tram'].forEach(function (d) { fetch('/app/' + d + '/?embed=1&v=' + VERSION).catch(function () {}); }); }
+  setTimeout(warm, 5000);
+  function gameArt(g) { var i = document.querySelector('#betat .tile' + (g ? '[data-g="' + g + '"]' : '[data-a=tram]') + ' img'); return i ? '<img alt="" src="' + i.getAttribute('src') + '">' : ''; }
   function tramOpen(code, g) {
     window.TRAM = { g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', v: ART, lang: I18N.lang };
-    var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn"><b>Connecting…</b><button class="btn sec" data-a="closeg">Back</button></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid');
+    var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn">' + gameArt(g) + '<b>Connecting…</b><button class="btn sec" data-a="closeg">Back</button></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
-    var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) w.remove(); try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
+    var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) { w.classList.add('gone'); setTimeout(function () { w.remove(); }, 200); } try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
   }
   PN.cake = 'Cake Parade';
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'hcode' || e.target.id === 'cin')) codeJoin(e.target.id); });
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); var d = e.origin === location.origin && PUB && e.data; if (d && d.met) meet(d.met); if (d && d.who) whoSheet(d.who); if (d && d.turns) tell({ kind: 'turns' }); if (d && d.done) tell(Object.assign({ kind: 'result' }, d.done)); });
   PN.moth = 'Moth Ahoy';
-  function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') drawHome(); else native(); }
+  function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') { drawHome(); comeIn('home', 'bwd'); } else native(); }
   var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' }; if (PUB) BACKS = { tiny: 'Ants', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
     var b = curBack(), ph = get('photo', ''); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return k === 'photo' && !ph ? '<button data-a="pick"><span class="plus">+</span>Your photo</button>' : '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="' + backUrl(k) + '">' + BACKS[k] + '</button>'; }).join('') + '</div>' +
@@ -946,8 +965,8 @@
     var F = {
       new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: function () { var go = sheetId === 'name' && nameSheet.first && (want || nameSheet.then); closeSheet(); if (go) first(); }, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { if (Names.rude($('gname').value)) { toast('Please pick another name', 3000); return $('gname').focus(); } rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
-      drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; if (S && !confirm(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')))) return; put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + b.dataset.c, null); drawHome(); },
-      more: function () { moreSaves = true; drawHome(); }, save: saveSheet, fb: fbSheet, fbgo: fbSend, login: loginSheet, mailback: mailSheet, mailgo: mailGo, codego: codeGo, loginyes: function () { codeGo(true); }, mailsave: function () { logging = false; codeGo(); }, newguest: function () { nameSheet(true); }, acct: acctSheet, signout: function () { if (confirm(I18N.t('Log out on this device?'))) mailRun(Srv.ask('signout'), function () { unsave(); }); }, acctdel: function () { if (confirm(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'))) mailRun(Srv.ask('delete'), function () { unsave(true); }); }, invite: invite, log: logSheet,
+      drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; var c = b.dataset.c, go = function () { put('hidden', get('hidden', []).concat(c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + c, null); drawHome(); }; if (!S) return go(); ask(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')), 'Remove', go); },
+      more: function () { moreSaves = true; drawHome(); }, save: saveSheet, fb: fbSheet, fbgo: fbSend, login: loginSheet, mailback: mailSheet, mailgo: mailGo, codego: codeGo, loginyes: function () { codeGo(true); }, mailsave: function () { logging = false; codeGo(); }, newguest: function () { nameSheet(true); }, acct: acctSheet, signout: function () { ask(I18N.t('Log out on this device?'), 'Log out', function () { mailRun(Srv.ask('signout'), function () { unsave(); }); }); }, acctdel: function () { ask(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'), 'Delete', function () { mailRun(Srv.ask('delete'), function () { unsave(true); }); }); }, invite: invite, log: logSheet,
       closeg: closeGame, instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); if (view === 'home') drawHome(); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: function () { tramOpen(); }, race: function () { var g = b.dataset.g || 'tram', c = b.dataset.c; sitDown(function () { betaOpen(g, c); }); }, party: function () { betaOpen(b.dataset.g); },
       people: people, who: function () { whoSheet(b.dataset.k); }, hidep: function () { hideP(b.dataset.k, true); closeSheet(); toast(nameOf(b.dataset.k) + ' is hidden now', 3500); }, showp: function () { hideP(b.dataset.k, false); people(); }, rep: function () { report(b.dataset.k); }, repgo: function () { reportGo(b.dataset.k, b.dataset.w); },
@@ -1003,7 +1022,7 @@
 
   // ---------------------------------------------------------------- the iPhone app around this page (ios/). It shows its own start screen while this page is on "home", with what this page says
   function tell(o) { if (APP) try { window.webkit.messageHandlers.app.postMessage(o); } catch (e) {} }
-  var natT = 0; function native() { if (APP && !natT) natT = setTimeout(function () { natT = 0; tell(front()); }, 40); }
+  var natT = 0; function native() { backKey(); if (APP && !natT) natT = setTimeout(function () { natT = 0; tell(front()); }, 40); }
   function front() {
     var txt = function (e, q) { var x = e.querySelector(q); return x ? x.textContent.trim() : ''; }, src = function (e) { var i = e.querySelector('img'); return i ? i.getAttribute('src').replace(/\?.*/, '') : ''; }, all = function (q) { return [].slice.call(document.querySelectorAll(q)); };
     return { kind: 'home', at: view === 'home' && !sheetId && $('tram').classList.contains('hid'), me: me.name, pic: pic(me.k).replace(/\?.*/, ''), picked: !!get('picked', 0), email: saved, mail: canMail, push: canRing, lang: I18N.lang, vol: vol, v: VERSION,

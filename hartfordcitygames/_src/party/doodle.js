@@ -125,10 +125,10 @@
       if (a === 'word') { send({ op: 'pick', i: +b.dataset.i }); return; }
       if (a === 'col') { pal = +b.dataset.i; rub = false; return draw(); } if (a === 'pen') { pen = +b.dataset.i; rub = false; return draw(); } if (a === 'rub') { rub = !rub; return draw(); }
       if (a === 'undo') { if (me && me.L.length && send({ op: 'undo' })) { me.L.pop(); drawn[ME] = 0; draw(); } return; }
-      if (a === 'clear') { if (me && me.L.length && confirm(T('Start over? Your drawing will be wiped.')) && send({ op: 'clear' })) { me.L = []; drawn[ME] = 0; draw(); } return; }
+      if (a === 'clear') { if (me && me.L.length) ask(T('Start over? Your drawing will be wiped.'), 'Start over', function () { if (send({ op: 'clear' })) { me.L = []; drawn[ME] = 0; draw(); } }); return; }
       if (a === 'post') { if (me && me.L.length && !send({ op: 'post' })) toast('No connection. Try again.'); pinned = false; return; }
       if (a === 'guess') { var i = $('dgi'), w = i ? i.value.trim() : ''; if (!w) { toast('Type a guess first'); if (i) i.focus(); return; } if (!send({ op: 'guess', k: sel, w: w })) return toast('No connection. Try again.'); i.value = ''; return; }
-      if (a === 'pass') { if (confirm(T('Give up on this one? You’ll see the word, with no points.'))) send({ op: 'pass', k: sel }); return; }
+      if (a === 'pass') { var kk = sel; ask(T('Give up on this one? You’ll see the word, with no points.'), 'Give up', function () { send({ op: 'pass', k: kk }); }); return; }
       if (a === 'next') { var n = todo()[0]; if (n) choose(n); return; }
       if (a === 'snd') { flip(); return panel(); } if (a === 'skip1') { menu = ''; send({ op: 'skip' }); return panel(); }
       if (a === 'shut') { menu = ''; return panel(); } menu = a === 'how' || a === 'gal' ? a : ''; panel();

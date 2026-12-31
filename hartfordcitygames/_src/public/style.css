@@ -33,9 +33,13 @@
  .tiny #betat h2{font-size:calc(28px*var(--f));margin-top:0}.sub{margin-bottom:14px}
  #foot{align-self:end;padding-bottom:0}
 }
-@media(hover:hover){.tiny .tile:hover{transform:translateY(-3px);box-shadow:0 7px 0 #eadcbf}.tiny .tile:active{transform:translateY(3px)}}
+@media(hover:hover){.tiny .tile:hover{transform:translateY(-3px);box-shadow:0 7px 0 #eadcbf}}
 .tiny button:focus-visible{outline:3px solid #1c63c7;outline-offset:2px}
-.tiny .tile.beta.wd{padding:8px}
-@media(min-width:1010px){.tiny .tile.beta.wd{padding:9px}.tiny .tile.beta.wd img{width:86px}.tiny .tile.beta.wd b{font-size:calc(23px*var(--f))}.tiny #home .scroll{--gw:clamp(520px,calc((100vh - 250px)*.79),720px)}}
 /* inside the iPhone app the start screen is the app's own, this one only tells it what to show */
 .app #home{visibility:hidden}
+/* the games: rows to swipe, a big screen shows them all */
+.tiny #betat h2{margin:16px 0 9px 4px;font-size:calc(23px*var(--f))}.tiny #betat h2:first-child{margin-top:4px}
+.tiny #betat>div{display:flex;gap:11px;margin:0 -16px;padding:0 16px 5px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}.tiny #betat>div::-webkit-scrollbar{display:none}
+.tiny #betat .tile{flex:0 0 calc(138px*var(--f));scroll-snap-align:start}.tiny .tile:active{transform:scale(.955)}
+.tiny #tram .opn{background:#fbf1dd;color:var(--ink)}
+@media(min-width:1010px){.tiny #home .scroll{--gw:clamp(520px,calc(100vw - 500px),860px)}.tiny #betat>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(124px*var(--f)),1fr))!important;margin:0;padding:0;overflow:visible}.tiny #betat h2{margin-top:22px;font-size:calc(25px*var(--f))}.tiny #betat h2:first-child{margin-top:14px;margin-bottom:22px}}

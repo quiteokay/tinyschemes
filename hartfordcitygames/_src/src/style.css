@@ -200,3 +200,10 @@ textarea{display:block;font:inherit;font-size:18px;font-weight:600;line-height:1
 .tile.beta.wd{grid-column:1/-1;flex-direction:row;gap:13px;text-align:start;padding:8px}.tile.beta.wd img{width:92px;margin:0;flex:none}.tile.beta.wd b{font-size:calc(22px*var(--f))}.tile.beta.wd small{font-size:calc(14.5px*var(--f))}
 .opp b.no,.so b.no{display:flex;justify-content:center;gap:.28em}.opp .h b.no{justify-content:flex-start}.tight .opp .h b.no{justify-content:center}b.no span{overflow:hidden;text-overflow:ellipsis;min-width:0}b.no var{flex:none;font-style:normal}
 .hidh{margin:18px 0 4px;font:800 calc(19px*var(--f))/1.2 Baloo}[data-a=who][role=button]{cursor:pointer}.whop{display:flex;justify-content:center;margin:4px 0 14px}
+/* moving between screens */
+.scr.fwd{animation:fwd .32s cubic-bezier(.22,.9,.3,1)}.scr.bwd{animation:bwd .32s cubic-bezier(.22,.9,.3,1)}.scr.fad{animation:opn .22s}@keyframes fwd{from{opacity:0;transform:translateX(56px)}}@keyframes bwd{from{opacity:0;transform:translateX(-36px)}}[dir=rtl] .scr.fwd{animation-name:bwd}[dir=rtl] .scr.bwd{animation-name:fwd}
+#tram.rise{animation:rise .36s cubic-bezier(.22,.9,.3,1)}@keyframes rise{from{transform:translateY(100%)}}
+#ov.pop{animation:opn .2s}.sheet.pop{animation:up .32s cubic-bezier(.2,1.1,.35,1)}
+#tram .opn{transition:opacity .18s}#tram .opn.gone{opacity:0;pointer-events:none}#tram .opn>*{animation-delay:.9s}#tram .opn>img{width:148px;height:148px;border-radius:32px;box-shadow:0 5px 0 rgba(0,0,0,.14);animation:brea 1.5s .4s ease-in-out infinite alternate}@keyframes brea{to{transform:scale(1.05)}}
+.tile{transition:transform .18s cubic-bezier(.2,1.6,.4,1)}.tile:active{transform:scale(.955);transition-duration:.06s}.btn{transition:transform .12s}
+@media(prefers-reduced-motion:reduce){.scr,#tram,#ov,.sheet.pop,#tram .opn>img{animation:none!important}}

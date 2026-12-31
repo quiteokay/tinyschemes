@@ -7,7 +7,7 @@ def ok(n,c):
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']); E=[]; miss=[]
     def ph(n,path='',w=390,h=844,cls=True):
-        c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e))); m.on('response',lambda r:miss.append(r.url) if r.status>=400 else None); m.on('dialog',lambda d:d.accept())
+        c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent=UA); m=c.new_page(); m.on('pageerror',lambda e:E.append(n+': '+str(e))); m.on('response',lambda r:miss.append(r.url) if r.status>=400 else None); yes(m)
         m.goto(U+path); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(700); return m
     def pick(m,name,pet):
         if not m.is_visible('#gname'): m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(200) # nobody asks at the door
