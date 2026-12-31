@@ -4,7 +4,7 @@
  "tests": [
   [],
   ["back:pages", "back:swipe", "back:other", "tabs"],
-  ["back:games", "public"],
+  ["back:games", "public", "lid"],
   ["ants", "names"],
   ["mixed", "heist", "lane"],
   ["moth", "cake", "learn"],
@@ -12,5 +12,5 @@
   ["hatch:", "race", "vers"]
  ],
  "pics": ["back-home17-golf.png", "back-home17-splash.png", "back-home17-race.png", "back-swipe-lobby.png", "back-swipe-rules.png", "back-swipe-ar.png", "back-family.png"],
- "message": "v0.63: back at the top left, and a swipe from the edge\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "message": "v0.64: back at the top left, and a swipe from the edge\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
