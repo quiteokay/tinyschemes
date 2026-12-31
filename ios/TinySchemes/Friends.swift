@@ -101,7 +101,7 @@ struct FriendSheet: View {
     }
 }
 
-/// Which game? Only those that fit so many people. Then the table opens, and the share sheet with the invitation
+/// Which game? Only those that fit so many people, or all of them if it isn't for somebody on your list. Then the table opens, and the share sheet with the invitation
 struct InviteSheet: View {
     @EnvironmentObject private var shelf: Shelf
     let who: [String]
@@ -111,9 +111,9 @@ struct InviteSheet: View {
         ScrollView {
             VStack(spacing: 16) {
                 Text(tr("What do you want to play?")).font(.round(.title, .heavy)).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding(.top, 30)
-                HStack(spacing: 10) { Pile(faces: faces); Text(tr("With %@", faces.map(\.name).formatted(.list(type: .and)))).font(.round(.headline)).foregroundStyle(Color.soft) }
+                if !faces.isEmpty { HStack(spacing: 10) { Pile(faces: faces); Text(tr("With %@", faces.map(\.name).formatted(.list(type: .and)))).font(.round(.headline)).foregroundStyle(Color.soft) } }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100, maximum: 150), spacing: 12, alignment: .top)], spacing: 16) {
-                    ForEach(Game.all.filter { $0.fits(who.count + 1) }) { g in
+                    ForEach(Game.all.filter { who.isEmpty || $0.fits(who.count + 1) }) { g in
                         Button { shelf.invite(to: g) } label: {
                             VStack(spacing: 6) {
                                 Tile(game: g.id).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -165,9 +165,10 @@ struct CrewSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { shelf.sheet = nil } }
                 ToolbarItem(placement: .confirmationAction) { Button(tr("Save")) { shelf.save(crew: id, name: name, members: members) }.disabled(members.isEmpty).accessibilityIdentifier("savegroup") }
             }
-            .confirmationDialog(tr("Delete this group? Your friends stay on your list."), isPresented: $sure, titleVisibility: .visible) {
+            .alert(tr("Delete this group?"), isPresented: $sure) {
+                Button(tr("Cancel"), role: .cancel) {}
                 Button(tr("Delete"), role: .destructive) { shelf.save(crew: id, name: name, members: []) }
-            }
+            } message: { Text(tr("Your friends stay on your list.")) }
         }
         .onAppear { if let c = shelf.crews.first(where: { $0.id == id }) { name = c.name; members = c.members } }
     }

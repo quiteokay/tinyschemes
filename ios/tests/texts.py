@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Is every text of the app there in all five languages? python3 ios/tests/texts.py"""
+"""The app is in English only for now: is that so everywhere, and are its texts in order? python3 ios/tests/texts.py
+--missing lists what would need a translation, if the languages in ios/translations come back"""
 import json, os, re, sys
-IOS = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = IOS + '/TinySchemes'; LANGS = ('de', 'es', 'zh-Hans', 'ar'); LIT = r'"((?:[^"\\]|\\.)*)"'
+IOS = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = IOS + '/TinySchemes'; LIT = r'"((?:[^"\\]|\\.)*)"'
 def used(s):
     for m in re.finditer(r'\btr\(', s):
         i, deep, inside = m.end(), 1, False; a = i
@@ -18,22 +19,17 @@ for f in sorted(os.listdir(SRC)):
     if f.endswith('.swift'):
         for t in used(open(SRC + '/' + f, encoding='utf-8').read()): want.setdefault(t, f)
 if '--list' in sys.argv: print(json.dumps(list(want), ensure_ascii=False, indent=0)); sys.exit()
-have = json.load(open(SRC + '/Localizable.xcstrings', encoding='utf-8'))['strings']; bad = 0; spec = lambda s: sorted(re.findall(r'%(?:\d\$)?(@|lld)', s))
+have = json.load(open(IOS + '/translations/Localizable.xcstrings', encoding='utf-8'))['strings']; bad = 0
+if '--missing' in sys.argv: print('\n'.join(t for t in want if t not in have)); sys.exit()
 def fail(*a):
     global bad; bad += 1; print('FAIL', *a)
 for t, f in want.items():
-    if t not in have: fail(f, 'not translated:', t); continue
-    L = have[t].get('localizations', {})
-    for l in LANGS:
-        v = L.get(l, {}).get('stringUnit', {}).get('value', '')
-        if not v: fail(l, 'missing:', t)
-        elif spec(v) != spec(t): fail(l, 'other values than in English:', t, '|', v)
-        elif re.search('[—–]', v): fail(l, 'has a dash:', v)
-for t in have:
-    if t not in want: fail('no longer used:', t)
-for l in ('de', 'es', 'zh', 'ar'):  # the games have the same names as in the games themselves
-    lang = json.load(open(IOS + '/../hartfordcitygames/_src/src/lang/%s.json' % l, encoding='utf-8'))
-    for n in re.findall(r'Game\(id: "\w+", name: tr\("([^"]+)"\)', open(SRC + '/Catalog.swift', encoding='utf-8').read()):
-        v = have[n]['localizations']['zh-Hans' if l == 'zh' else l]['stringUnit']['value']
-        if v != lang.get(n, n): fail(l, 'another name than in the game:', v, lang.get(n))
+    if re.search('[—–]', t): fail(f, 'has a dash:', t)
+    if re.search('[ÄÖÜäöüß¿¡\u0600-\u06ff\u4e00-\u9fff]', t): fail(f, 'not English?', t)
+for f in os.listdir(SRC):
+    if f.endswith(('.xcstrings', '.lproj', '.strings')): fail('the app has another language:', f)
+if re.search(r'knownRegions = \(\s*en,\s*Base,\s*\);', open(IOS + '/TinySchemes.xcodeproj/project.pbxproj', encoding='utf-8').read()) is None: fail('the project knows another language than English')
+pages = open(IOS + '/_web/index.html', encoding='utf-8').read(), open(IOS + '/_web/app/party/index.html', encoding='utf-8').read()
+for n in re.findall(r'Game\(id: "\w+", name: tr\("([^"]+)"\)', open(SRC + '/Catalog.swift', encoding='utf-8').read()):  # the same names as in the games themselves
+    if n not in pages[0]: fail('another name than in the game:', n)
 print(len(want), 'texts,', 'ALL OK' if not bad else '%d wrong' % bad); sys.exit(bool(bad))

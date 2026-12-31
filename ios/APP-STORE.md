@@ -49,12 +49,12 @@ These can't be tried on a simulated one, or need your accounts:
 
 > Making giant distances a little tinier.
 >
-> Nineteen little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
+> Twenty little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
 >
-> Some games are over in a minute. Others wait for you for days, and tell you when it's your turn.
+> Some games are over in a minute. Others wait for you for days.
 >
 > • On the same team: Lidlocked, Hatch Night (a story for two), Splash Brigade, Moth Ahoy, Cake Parade, Crossword
-> • Cards and board games: Golf, Shanghai, Double Solitaire, Picnic Heist, Lemonade Lane
+> • Cards and board games: Golf, Shanghai, Nertz, Double Solitaire, Picnic Heist, Lemonade Lane
 > • Party games: Crumb of Truth, Doodle Post, Café Spies, Tram Dash, Spot the Difference and more
 >
 > Nobody around? Play against Tiny, the ant. That works without internet, too. And Tiny teaches you six of the games in two minutes each.
@@ -65,7 +65,7 @@ These can't be tried on a simulated one, or need your accounts:
 >
 > No ads, no purchases, no account. Only people you've played with see your open tables. Everyone else needs your invite or the code.
 >
-> In English, German, Spanish, Chinese and Arabic.
+> In English.
 
 **Screenshots:** App Store Connect wants 1206 × 2622 (iPhone 17 Pro) and 1320 × 2868 (iPhone 17 Pro Max). The check on GitHub makes both, you find them on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures). Good ones to use: Home, Play, Golf, Picnic Heist, Moth Ahoy and Friends.
 
@@ -77,17 +77,17 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 
 > No account or sign-in is needed.
 >
-> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Twelve of the nineteen games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
+> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Thirteen of the twenty games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
 >
 > TO PLAY WITH SOMEBODY: tap a game, then "Play with friends". The table shows a 4-letter code. On a second iPhone tap "Join with a code" on Home, or open the invite link in a browser.
 >
-> ALL GAMES ARE IN THE APP. No game code is loaded from the internet. Our server only passes moves between players and sends the "It's your turn" notification. It is online during your review.
+> ALL GAMES ARE IN THE APP. No game code is loaded from the internet. Our server only passes moves between players and keeps their tables. It is online during your review.
 >
-> SAFETY: There is no public lobby, no matchmaking and no public chat. Strangers' tables are never shown. Joining takes an invite or the code; only people who have already played together see each other's open tables. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Player names, the one-word clues in Café Spies the guesses in Doodle Post, the made-up answers in Crumb of Truth and the short notes to the team in Lidlocked go through a word filter on our server. Drawings in Doodle Post are only seen by the people at that table, and can be reported there ("A rude drawing"). Contact: Profile > Write to us.
+> SAFETY: There is no public lobby, no matchmaking and no public chat. Strangers' tables are never shown. Joining takes an invite or the code; only people who have already played together see each other's open tables. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Nicknames, the one-word clues in Café Spies the guesses in Doodle Post, the made-up answers in Crumb of Truth and the short notes to the team in Lidlocked go through a word filter on our server. Drawings in Doodle Post are only seen by the people at that table, and can be reported there ("A rude drawing"). Contact: Profile > Write to us.
 >
 > DELETING DATA: Profile > Delete everything about me. This works with and without a saved account.
 >
-> IPHONE FEATURES: Home, Play, Friends, scores and settings are native. Game Center leaderboards and achievements, push notifications for turns, and solo games without internet.
+> IPHONE FEATURES: Home, Play, Friends, scores and settings are native. Game Center leaderboards and achievements, the share sheet for invites, a photo of your own on the back of the cards, and solo games without internet.
 
 ## Privacy and age answers
 
@@ -97,10 +97,10 @@ These are my suggestions. You're the one who confirms them to Apple.
 
 | Apple's word | What it is here |
 | --- | --- |
-| Name | the player name they type |
+| Name | the nickname they type (it doesn't have to be a real name) |
 | Email Address | only if they save an account |
 | User ID | the random number that stands for a player |
-| Device ID | the address for "It's your turn" messages, if they're on |
+| Device ID | the address for "It's your turn" messages, if they're on. The switch only shows once the push key (step 3) is on the server |
 | Gameplay Content | open tables, wins, whom you've played with, favorites and groups |
 | Other User Content | drawings in Doodle Post, made-up answers and notes to the team, while the game goes on |
 | Customer Support | feedback and reports |
@@ -142,6 +142,10 @@ None hidden, none more than once.
 
 **Harbor & Hearth** isn't in the app until its makeover.
 
-**Lemonade Lane** is about buying shops and collecting rent, like Monopoly, with its own board, words and rules. Don't use that name anywhere in the listing.
+**Lemonade Lane** is a new game since version 0.73: everybody runs a lemonade stand, and picks a spot and a price in secret at the same time. The first one, about shops and rent, is gone. Builds 1 and 2 of the app only know that one and can't play the new one with others, so upload build 3 or newer.
+
+**Language:** English only for now, like the website. In App Store Connect choose English (U.S.) and add no other language. The translations wait in `ios/translations`.
+
+**"It's your turn"** isn't in the listing or the notes for the reviewer yet, because the server can't send it before step 3. Add it to both when it works.
 
 **Café Spies** has the same idea as Codenames, with its own words, look and rules for 2 and 3 people. Ideas for rules can't be protected the way names and pictures can, but it's the next one a reviewer might ask about.

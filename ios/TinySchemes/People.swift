@@ -46,7 +46,8 @@ struct PersonButtons: View {
             Button { sure = true } label: { Label(tr("Hide player"), systemImage: "eye.slash.fill") }.accessibilityIdentifier("hide")
         }
         .font(.round(.subheadline)).buttonStyle(.bordered).tint(.pink)
-        .confirmationDialog(tr("Hide %@?", person.name), isPresented: $sure, titleVisibility: .visible) {
+        .alert(tr("Hide %@?", person.name), isPresented: $sure) {
+            Button(tr("Cancel"), role: .cancel) {}
             Button(tr("Hide player"), role: .destructive) { Task { if await shelf.hide(person) { shelf.say(tr("%@ is hidden.", person.name)) } } }
         } message: { Text(tr("You won’t see each other’s tables any more. If you’re at a table together, you leave it.")) }
         .sheet(isPresented: $reporting) { ReportSheet(person: person).environmentObject(shelf).tint(.pink).preferredColorScheme(.light) }

@@ -34,8 +34,9 @@ struct Game: Identifiable, Hashable {
             Game(id: "heist", name: tr("Picnic Heist"), line: tr("Send your ants to the picnic, and get home before the bear wakes up."), seats: 2...6, waits: true, lesson: true),
             Game(id: "golf", name: tr("Golf"), line: tr("Nine holes with cards. The lowest score wins."), seats: 2...6, waits: true, lesson: true, best: .low, bestName: tr("Fewest points")),
             Game(id: "shanghai", name: tr("Shanghai"), line: tr("Collect sets and runs for seven rounds."), seats: 2...6, waits: true, lesson: true, best: .low, bestName: tr("Fewest points")),
+            Game(id: "nertz", name: tr("Nertz"), line: tr("Everybody at once, no turns. Be the first to lose 13 cards."), seats: 2...6),
             Game(id: "sol", name: tr("Double Solitaire"), line: tr("Everybody at once, with the piles in the middle shared."), seats: 2...4),
-            Game(id: "lane", name: tr("Lemonade Lane"), line: tr("Buy little shops, collect rent and trade."), seats: 2...4, waits: true, lesson: true),
+            Game(id: "lane", name: tr("Lemonade Lane"), line: tr("Pick a spot, name your price, and hope for sunshine."), seats: 2...6, waits: true, lesson: true),
         ]),
         Row(name: tr("Party games"), games: [
             Game(id: "crumb", name: tr("Crumb of Truth"), line: tr("Fill the gap in a strange but true sentence, and find the real answer."), waits: true),
@@ -49,7 +50,7 @@ struct Game: Identifiable, Hashable {
     ]
     static let all = rows.flatMap { $0.games }
     /// In this order the start screen offers those you haven't tried
-    static let first = ["crumb", "lid", "hatch", "heist", "splash", "golf", "doodle", "lane", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says"].map { Game.named($0) }
+    static let first = ["nertz", "lane", "crumb", "lid", "hatch", "heist", "splash", "golf", "doodle", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says"].map { Game.named($0) }
 
     static func named(_ id: String) -> Game { all.first { $0.id == id } ?? Game(id: id, name: id, line: "") }
 }
@@ -121,10 +122,10 @@ struct Table: Hashable {
 
 /// What the games say about themselves whenever something changes (appState in hartfordcitygames/_src/src/app.js)
 struct Now: Equatable {
-    let me: Face, picked: Bool, email: String, canMail: Bool, offline: Bool, home: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face], open: [Invitation], friends: [Friend], crews: [Crew], played: Set<String>, ready: [String], rate: Rate?, rated: Bool, allRatings: Bool
+    let me: Face, picked: Bool, email: String, canMail: Bool, canRing: Bool, offline: Bool, home: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face], open: [Invitation], friends: [Friend], crews: [Crew], played: Set<String>, ready: [String], rate: Rate?, rated: Bool, allRatings: Bool
 
     init(_ d: [String: Any]) {
-        me = Face(d["me"] as? [String: Any] ?? [:]); picked = d.yes("picked"); email = d.text("email"); canMail = d.yes("canMail"); offline = d.yes("offline"); home = d.text("at") == "home"
+        me = Face(d["me"] as? [String: Any] ?? [:]); picked = d.yes("picked"); email = d.text("email"); canMail = d.yes("canMail"); canRing = d.yes("canRing"); offline = d.yes("offline"); home = d.text("at") == "home"
         bg = d.text("bg").isEmpty ? "#fbf1dd" : d.text("bg"); game = (d["game"] as? [String: Any]).map(Table.init); cards = d.list("cards").map(Waiting.init)
         hidden = d.list("hid").map(Face.init); met = d.list("met").map(Face.init)  // people from earlier tables, newest first
         open = d.list("open").map(Invitation.init); friends = d.list("pals").map(Friend.init); crews = d.list("groups").map(Crew.init); played = Set(d["played"] as? [String] ?? []); ready = d["ready"] as? [String] ?? []

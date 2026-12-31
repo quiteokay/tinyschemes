@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A text in the phone's language. All of them are in Localizable.xcstrings, and ios/tests/texts.py checks that none is missing
+/// A text that can be translated. The app is in English only for now; the translations wait in ios/translations
 func tr(_ text: String, _ values: CVarArg...) -> String {
     let t = NSLocalizedString(text, comment: "")
     return values.isEmpty ? t : String(format: t, arguments: values)
@@ -37,8 +37,8 @@ struct Chunky: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 34).padding(.horizontal, 16).padding(.vertical, 10)
             .foregroundStyle(plain ? Color.ink : .white)
             .background(plain ? Color.white : Color.pink, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(plain ? Color.sand : Color.berry).offset(y: c.isPressed ? 1 : 4))
-            .offset(y: c.isPressed ? 3 : 0)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(plain ? Color.clear : Color.berry).offset(y: c.isPressed ? 1 : 4))
+            .offset(y: c.isPressed && !plain ? 3 : 0)
             .opacity(on ? 1 : 0.45)
             .animation(.easeOut(duration: 0.08), value: c.isPressed)
     }
@@ -59,10 +59,8 @@ struct Squish: ButtonStyle {
 }
 
 extension View {
-    func paper(_ c: Color = .white) -> some View {
-        background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(c))
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.sand).offset(y: 4))
-    }
+    /// A card or a list: flat, like everywhere on the iPhone. Only the big pink buttons have an edge
+    func paper(_ c: Color = .white) -> some View { background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(c)) }
 }
 
 /// Pictures from the games themselves

@@ -1016,8 +1016,8 @@
   function settings() {
     var at = T && view !== 'home' ? gid(T) : '';
     var who = FAM[me.k] ? '' : '<button class="row" data-a="name"><span>Your player<small>Name and picture</small></span><em>' + esc(me.name) + ' ›</em></button>';
-    var pro = PUB && !at && !IOS, mine1 = pro ? '<button class="prof" data-a="name"><span class="pw">' + av(me.k, 104) + '<i><svg viewBox="0 0 24 24" width="17" height="17" fill="#fff" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i></span><b translate="no">' + esc(me.name) + '</b><small>Change name and picture</small></button>' : '';
-    var acc = saved ? '<button class="row" data-a="acct"><span>Your account<small class="nt">' + esc(saved) + '</small></span><em>›</em></button>' : canMail ? '<button class="row" data-a="save"><span>Save your account<small>Keep your wins, play on any device</small></span><em>›</em></button>' + (T && view !== 'home' ? '' : '<button class="row" data-a="login"><span>Have an account? Log in</span><em>›</em></button>') : '';
+    var pro = PUB && !at && !IOS, mine1 = pro ? '<button class="prof" data-a="name"><span class="pw">' + av(me.k, 104) + '<i><svg viewBox="0 0 24 24" width="17" height="17" fill="#fff" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i></span><b translate="no">' + esc(me.name) + '</b><small>Change nickname and picture</small></button>' : '';
+    var acc = saved ? '<button class="row" data-a="acct"><span>Your account<small class="nt">' + esc(saved) + '</small></span><em>›</em></button>' : canMail ? '<button class="row" data-a="save"><span>' + (PUB ? 'Save account or log in' : 'Save your account') + '<small>Keep your wins, play on any device</small></span><em>›</em></button>' + (PUB || T && view !== 'home' ? '' : '<button class="row" data-a="login"><span>Have an account? Log in</span><em>›</em></button>') : '';
     sheet('set', head(pro ? 'Profile' : 'Settings') + (pro ? mine1 + acc + rateRows() + '<h3 class="hidh">Settings</h3>' : '') + (isSh(T) && view === 'table' && !T.tut ? '<div class="now"><b>Round ' + T.hole + ' of 7</b><button class="btn sec" data-a="card9">Scorecard</button><button class="btn sec" data-a="pause">Pause</button></div>' : '') + '<div class="row cr1"><span>Sound effects<small>Off when your phone is on silent</small></span></div><div class="tabs vols">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, k) { return '<button data-a="snd" data-k="' + k + '" class="' + (k === vol ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
       '<div class="row"><span>Text size</span><div class="tabs sec3 sz">' + [0, 1, 2].map(function (z) { return '<button data-a="size" data-k="' + z + '" class="' + (get('size', 0) === z ? 'on' : '') + '">A</button>'; }).join('') + '</div></div>' +
       (IOS ? '' : '<div class="row lgs"><span>Language</span><div class="tabs" translate="no">' + Object.keys(I18N.ALL).map(function (l) { return '<button data-a="lang" data-k="' + l + '" lang="' + l + '" class="' + (I18N.lang === l ? 'on' : '') + '">' + I18N.ALL[l] + '</button>'; }).join('') + '</div></div>') +
@@ -1096,7 +1096,7 @@
   function antSheet(first) {
     antSheet.t = 0; // Save stands at the top beside the ✕, where nothing can push it off the screen. Before joining a table, the way on is the big button at the bottom
     sheet('name', (first ? head('Pick your player', 1) : '<div class="top"><h2>Your player</h2><button class="dnb sv" data-a="namego"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>Save</button><button class="cl" data-a="close" aria-label="Close">✕</button></div>') + '<div class="mk"><div class="mkp"><img alt="" id="antp" src="' + img(nameSheet.a) + '"><button data-a="antrnd" aria-label="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><g fill="#d62e67"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg></button></div>' +
-      '<div class="mkn"><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '">' + (first && canMail ? '<button data-a="login">Have an account? Log in</button>' : '<button data-a="namernd">Another name</button>') + '</div></div><div id="antt"></div><div id="antg"></div>' + (first ? '<button class="btn" data-a="namego">Join the table</button>' : ''));
+      '<div class="mkn"><label class="lab" for="gname">Nickname</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '">' + (first && canMail ? '<button data-a="login">Have an account? Log in</button>' : '<button data-a="namernd">Another one</button>') + '</div></div><div id="antt"></div><div id="antg"></div>' + (first ? '<button class="btn" data-a="namego">Join the table</button>' : ''));
     antDraw();
   }
   function antDraw() {
@@ -1290,7 +1290,7 @@
   function saveSheet() { logging = newbie = false; mailSheet(); }
   function loginSheet() { newbie = sheetId === 'name' && !!nameSheet.first; logging = true; mailSheet(); }
   function mailSheet() {
-    sheet('save', head(logging ? 'Log in' : 'Save your account', 1) + '<p>' + (logging ? 'Type the email you saved your account with. We’ll send you a code.' : 'Get your name and wins back on a new phone, or play on your computer too. No password: we email you a code.') + '</p><label class="lab" for="mailin">Your email</label><input id="mailin" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99" style="font-size:20px" value="' + esc(mailTo) + '"><button class="btn" data-a="mailgo">Send me a code</button><p style="text-align:center;margin:14px 0 0;font-size:calc(15px*var(--f))"><a href="/hartfordcitygames/privacy/' + (I18N.lang === 'en' ? '' : '#' + I18N.lang) + '" target="_blank" rel="noopener" style="color:var(--mut)">What we store</a></p>');
+    sheet('save', head(logging ? 'Log in' : PUB ? 'Save account or log in' : 'Save your account', 1) + '<p>' + (logging ? 'Type the email you saved your account with. We’ll send you a code.' : PUB ? 'We email you a code, there’s no password. If the email already has an account, you’re logged in. If not, your player is saved with it.' : 'Get your name and wins back on a new phone, or play on your computer too. No password: we email you a code.') + '</p><label class="lab" for="mailin">Your email</label><input id="mailin" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99" style="font-size:20px" value="' + esc(mailTo) + '"><button class="btn" data-a="mailgo">Send me a code</button><p style="text-align:center;margin:14px 0 0;font-size:calc(15px*var(--f))"><a href="/hartfordcitygames/privacy/' + (I18N.lang === 'en' ? '' : '#' + I18N.lang) + '" target="_blank" rel="noopener" style="color:var(--mut)">What we store</a></p>');
   }
   function mailGo() { mailTo = ($('mailin') ? $('mailin').value : mailTo).trim(); if (!/^\S+@\S+\.\S+$/.test(mailTo)) return toast('That email address doesn’t look right', 3500); mailRun(Srv.ask('mail', { email: mailTo, lang: I18N.lang }), function (r) { mailGo.dev = r.code; if (sheetId === 'code6') toast('New code sent', 3000); codeSheet(); }); }
   function codeSheet() {
@@ -1301,14 +1301,17 @@
     if (sheetId === 'code6') { var c = $('c6').value.replace(/\D/g, ''); if (c.length !== 6) return toast('The code has 6 digits', 3000); codeGo.c = c; }
     var shared = openGames().filter(function (o) { return humans(o.S).length > 1; });
     mailRun(Srv.ask('verify', { email: mailTo, code: codeGo.c, name: me.name, pet: me.a || '', only: window.GOLF_ME || '', login: logging, open: shared.length > 0 && sure !== true }), function (r) {
-      if (r.none) return noAcct(); if (r.ask) return sheet('openg', head('You have an unfinished game', 1) + '<p>Other people are still playing with you. If you log in now, the computer plays on in your place.</p><button class="btn" data-a="close">Finish it first</button><button class="btn sec" data-a="loginyes">Log in anyway</button>');
-      saved = r.email; put('mail.' + r.k, saved); if (!r.token) { Srv.again(); closeSheet(); setTimeout(shareLed, 3000); return toast('Saved! Use the same email on your other devices.', 5000); }
-      // this phone now belongs to the saved player
-      var wait = 0, n = 0; if (r.k !== me.k) { wait = moveGames(r, shared); n = moveWins(r); }
-      try { localStorage.setItem('golf.acct.' + r.k, JSON.stringify({ id: r.id, token: r.token })); if (r.k !== me.k) localStorage.removeItem('golf.acct.' + me.k); } catch (e) {}
-      if (FAM[r.k]) { if (!window.GOLF_ME) put('fam', r.k); put('gift', 1); } else { put('fam', null); put('me', { k: r.k, name: r.name, a: r.pet || petOf(r.k) }); put('picked', 1); }
-      put('hi', n ? 2 : 1); setTimeout(function () { location.reload(); }, wait);
+      if (r.none) return noAcct(); if (!r.ask) return codeIn(r, shared); sheet('openg', head('You have an unfinished game', 1) + '<p>Other people are still playing with you. If you log in now, the computer plays on in your place.</p><button class="btn" data-a="close">Finish it first</button><button class="btn sec" data-a="loginyes">Log in anyway</button>');
     });
+  }
+  // the code was right
+  function codeIn(r, shared) {
+    saved = r.email; put('mail.' + r.k, saved); if (!r.token) { Srv.again(); closeSheet(); setTimeout(shareLed, 3000); return toast('Saved! Use the same email on your other devices.', 5000); }
+    // this phone now belongs to the saved player
+    var wait = 0, n = 0; if (r.k !== me.k) { wait = moveGames(r, shared); n = moveWins(r); }
+    try { localStorage.setItem('golf.acct.' + r.k, JSON.stringify({ id: r.id, token: r.token })); if (r.k !== me.k) localStorage.removeItem('golf.acct.' + me.k); } catch (e) {}
+    if (FAM[r.k]) { if (!window.GOLF_ME) put('fam', r.k); put('gift', 1); } else { put('fam', null); put('me', { k: r.k, name: r.name, a: r.pet || petOf(r.k) }); put('picked', 1); }
+    put('hi', n ? 2 : 1); setTimeout(function () { location.reload(); }, wait);
   }
   function noAcct() {
     sheet('noacct', head('No account with this email', 1) + '<p class="nt" style="font-weight:800;overflow-wrap:anywhere">' + esc(mailTo) + '</p><p>Maybe there’s a typo, or you used another address.</p><button class="btn" data-a="mailback">Try another email</button>' + (newbie ? '<button class="btn sec" data-a="newguest">Start as a new player</button>' : '<button class="btn sec" data-a="mailsave">Save my account with this email</button>'));
@@ -1331,21 +1334,24 @@
   addEventListener('error', function (e) { if (e.message) oops = oops.concat(String(e.message).slice(0, 200) + ' @' + (e.lineno || 0) + ':' + (e.colno || 0)).slice(-5); });
   addEventListener('unhandledrejection', function (e) { oops = oops.concat('promise: ' + String(e.reason && (e.reason.message || e.reason.say) || e.reason).slice(0, 200)).slice(-5); });
   function fbSheet() {
-    sheet('fb', head('Send feedback', 1) + '<label class="lab" for="fbt">What happened, or what would you like?</label><textarea id="fbt" maxlength="3000" rows="5">' + esc(fbText) + '</textarea><label class="lab" for="fbm">Your email, if you’d like an answer</label><input id="fbm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99" style="font-size:20px" value="' + esc(saved || mailTo) + '"><button class="btn" data-a="fbgo">Send</button><p style="color:var(--mut);margin:12px 0 0;font-size:calc(15px*var(--f))">We also get your name, app version, phone type and your current or last game, so we can find the problem.</p>');
+    sheet('fb', head('Send feedback', 1) + '<label class="lab" for="fbt">What happened, or what would you like?</label><textarea id="fbt" maxlength="3000" rows="5">' + esc(fbText) + '</textarea><label class="lab" for="fbm">Your email, if you’d like an answer</label><input id="fbm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99" style="font-size:20px" value="' + esc(saved || mailTo) + '"><button class="btn" data-a="fbgo">Send</button><p style="color:var(--mut);margin:12px 0 0;font-size:calc(15px*var(--f))">' + (PUB ? 'We also get your nickname, app version, phone type and your current or last game, so we can find the problem.' : 'We also get your name, app version, phone type and your current or last game, so we can find the problem.') + '</p>');
     $('fbt').oninput = function () { fbText = this.value; };
+  }
+  function fbAsk(text, m) {
+    // the table they're at, or the last one if that was today
+    var last = saves()[0], S = T || (last && Date.now() - last.t < 864e5 ? last.S : null);
+    return Srv.ask('feedback', { text: text, email: m, name: me.name, v: VERSION, lang: I18N.lang, where: (T ? 'at a table: ' : 'home, last game: ') + (S ? gid(S) + ' ' + S.code + ', ' + S.phase + ' ' + S.hole : 'none'), ua: UA + (SA ? ' (Home Screen app)' : '') + ' ' + innerWidth + 'x' + innerHeight, errs: oops.join('\n'), game: S ? JSON.stringify(S) : '' });
   }
   function fbSend() {
     var m = $('fbm').value.trim(); fbText = $('fbt').value; if (!fbText.trim()) return toast('Write something first', 3000); if (m && !/^\S+@\S+\.\S+$/.test(m)) return toast('That email address doesn’t look right', 3500);
-    // the table they're at, or the last one if that was today
-    var last = saves()[0], S = T || (last && Date.now() - last.t < 864e5 ? last.S : null);
-    mailRun(Srv.ask('feedback', { text: fbText, email: m, name: me.name, v: VERSION, lang: I18N.lang, where: (T ? 'at a table: ' : 'home, last game: ') + (S ? gid(S) + ' ' + S.code + ', ' + S.phase + ' ' + S.hole : 'none'), ua: UA + (SA ? ' (Home Screen app)' : '') + ' ' + innerWidth + 'x' + innerHeight, errs: oops.join('\n'), game: S ? JSON.stringify(S) : '' }), function (r) { fbSend.dev = r.sent; fbText = ''; closeSheet(); toast('Thank you! Your message is on its way.', 4000); });
+    mailRun(fbAsk(fbText, m), function (r) { fbSend.dev = r.sent; fbText = ''; closeSheet(); toast('Thank you! Your message is on its way.', 4000); });
   }
   function acctSheet() { sheet('acct', head('Your account') + '<p class="nt" style="font-weight:800;overflow-wrap:anywhere">' + esc(saved) + '</p><p>On another phone or computer, open the game and log in with this email.</p><button class="btn sec" data-a="signout">Log out on this device</button><button class="btn pl" data-a="acctdel">Delete my account</button><p style="text-align:center;margin:8px 0 0;font-size:calc(15px*var(--f))"><a href="/hartfordcitygames/privacy/' + (I18N.lang === 'en' ? '' : '#' + I18N.lang) + '" target="_blank" rel="noopener" style="color:var(--mut)">What we store</a></p>'); }
   // back to being a guest on this phone. Someone with a personal link stays that person
   function unsave(gone) { put('mail.' + me.k, null); put('rate', null); try { localStorage.removeItem('golf.acct.' + me.k); } catch (e) {} if (!window.GOLF_ME && !gone) { put('fam', null); put('me', null); put('picked', null); put('ledger', null); saves().forEach(function (o) { put('g.' + o.S.code, null); }); } location.reload(); }
   function acctStart() {
     saved = get('mail.' + me.k, ''); if (get('hi', 0)) { var hi = get('hi', 0); put('hi', null); toast('Welcome back, ' + me.name + '!' + (hi === 2 ? ' Your wins came along.' : ''), 4500); }
-    Srv.can().then(function (y) { canMail = y; appTell(); canRing = !!Srv.rings; native(); if (sheetId === 'name' && nameSheet.first) { var b = document.querySelector('#sh-name [data-a=namernd]'); if (b && y) { b.dataset.a = 'login'; b.textContent = I18N.t('Have an account? Log in'); } } if (sheetId === 'set') settings(); }).catch(function () {});
+    Srv.can().then(function (y) { canMail = y; canRing = !!Srv.rings; appTell(); native(); if (sheetId === 'name' && nameSheet.first) { var b = document.querySelector('#sh-name [data-a=namernd]'); if (b && y) { b.dataset.a = 'login'; b.textContent = I18N.t('Have an account? Log in'); } } if (sheetId === 'set') settings(); }).catch(function () {});
     if (!FAM[me.k]) Srv.on('wins/' + me.k, takeLed);
     if (saved) Srv.ask('me').then(function (r) { if (r.k !== me.k || !r.email) { saved = ''; put('mail.' + me.k, null); return; } saved = r.email; put('mail.' + me.k, saved); if (!FAM[me.k] && r.name && (r.name !== me.name || r.pet !== me.a)) { me.name = r.name; if (r.pet) me.a = r.pet; put('me', me); if (view === 'home') drawHome(); } }).catch(function (e) { if (e && e.say === 'sign in') { saved = ''; put('mail.' + me.k, null); } });
   }
@@ -1413,7 +1419,18 @@
     Object.keys(tables).forEach(function (r) { var t = tables[r]; if (had[t.code] || hid.indexOf(t.code) >= 0 || t.phase === 'lobby' || !t.seats.some(function (s) { return s[0] === me.k; })) return; L.push({ id: t.code, join: r, g: t.game === 'shanghai' ? 'shanghai' : 'golf', at: t.hole || 1, of: CFG[t.game === 'shanghai' ? 'shanghai' : 'golf'].n, turn: !!t.up && t.up.indexOf(me.k) >= 0, with: seats(t.seats), ts: t.ts }); });
     Object.keys(parties).forEach(function (r) { var t = parties[r]; if (t.phase !== 'play' || !PN[t.g] || hid.indexOf(t.code) >= 0 || !t.seats.some(function (s) { return s[0] === me.k; })) return; L.push({ id: t.code, room: r, g: t.g, pct: t.pct || 0, solved: !!t.solved, name: t.id ? PZ[t.id] || '' : '', turn: !!t.up && t.up.indexOf(me.k) >= 0, alone: !!t.local, with: seats(t.seats), ts: t.ts }); });
     var at = R || (T ? { g: gid(T), code: T.alone || T.tut ? '' : room(), people: T.seats.filter(function (s) { return !s.ai && s.k !== me.k && !T.tut; }).map(function (s) { return appFace(s.k, s.name); }), play: T.phase !== 'lobby' } : null), pl = palList();
-    return { t: 'state', me: appFace(me.k, me.name), picked: !!get('picked', 0), email: saved || '', canMail: canMail, offline: offline, hid: some(off, function (n) { return n; }), met: some(met, function (q) { return q.n; }).filter(function (p) { return !off[p.k]; }).sort(function (a, b) { return met[b.k].t - met[a.k].t; }).slice(0, 30), open: appOpen(hid), pals: pl.map(function (f) { learn(f.k, f.a); var p = appFace(f.k, callOf(f.k)); p.days = f.n || 0; p.fav = isFav(f.k) ? 1 : 0; return p; }).sort(function (a, b) { return b.fav - a.fav; }), groups: groups().map(function (g) { return { i: g.i, n: g.n, m: g.m }; }), played: Object.keys(GM).filter(played), rate: rc ? { g: rc.g, n: rc.n } : null, rated: rateMine().length > 0, rall: !!rAll, ready: Ants.READY.map(function (r) { return r[1]; }), lang: I18N.lang, at: view === 'home' && !w ? sheetId ? 'sheet' : 'home' : 'game', bg: w ? R && R.play ? '#17707a' : '#fbf1dd' : view === 'table' ? COLS[curCol()][1] : '#fbf1dd', game: view === 'home' && !w ? null : at, cards: L.sort(function (a, b) { return b.turn - a.turn || b.ts - a.ts; }).slice(0, 12) };
+    return { t: 'state', me: appFace(me.k, me.name), picked: !!get('picked', 0), email: saved || '', canMail: canMail, canRing: canRing, offline: offline, hid: some(off, function (n) { return n; }), met: some(met, function (q) { return q.n; }).filter(function (p) { return !off[p.k]; }).sort(function (a, b) { return met[b.k].t - met[a.k].t; }).slice(0, 30), open: appOpen(hid), pals: pl.map(function (f) { learn(f.k, f.a); var p = appFace(f.k, callOf(f.k)); p.days = f.n || 0; p.fav = isFav(f.k) ? 1 : 0; return p; }).sort(function (a, b) { return b.fav - a.fav; }), groups: groups().map(function (g) { return { i: g.i, n: g.n, m: g.m }; }), played: Object.keys(GM).filter(played), rate: rc ? { g: rc.g, n: rc.n } : null, rated: rateMine().length > 0, rall: !!rAll, ready: Ants.READY.map(function (r) { return r[1]; }), lang: I18N.lang, at: view === 'home' && !w ? sheetId ? 'sheet' : 'home' : 'game', bg: w ? R && R.play ? '#17707a' : '#fbf1dd' : view === 'table' ? COLS[curCol()][1] : '#fbf1dd', game: view === 'home' && !w ? null : at, cards: L.sort(function (a, b) { return b.turn - a.turn || b.ts - a.ts; }).slice(0, 12) };
+  }
+  // the app's own screens for the settings: what can be chosen, and what is
+  function appLook() {
+    var L = function (o) { return Object.keys(o).map(function (k) { return { k: k, n: I18N.t(Array.isArray(o[k]) ? o[k][0] : o[k]), c: Array.isArray(o[k]) ? o[k][1] : '' }; }); };
+    return JSON.stringify({ vol: vol, size: get('size', 0), col: curCol(), surf: curSurf(), back: curBack(), boxes: get('boxes', true), hints: get('hints', true), mayi: get('mayi', 5), cols: L(COLS), surfs: L(SURF), backs: L(BACKS), photo: get('photo', '') });
+  }
+  function appOpt(k, v) {
+    if (k === 'vol') { vol = +v; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } }
+    else if (k === 'size') { put('size', +v); sizes(); layout(); } else if (k === 'col') { put('col', v); colors(); } else if (k === 'surf') { put('surf', v); surface(); }
+    else if (k === 'back') { put('back', v); setBack(); } else if (k === 'photo') { put('photo', v || null); if (v && get('photo', '')) put('back', 'photo'); setBack(); } else if (['boxes', 'hints', 'mayi'].indexOf(k) >= 0) put(k, v);
+    return appLook();
   }
   if (IOS) {
     IOS.tell = appTell; IOS.ink = appInk; setTimeout(function () { Ants.READY.forEach(function (r) { appInk(r[1]); }); }, 100); delete PN.harbor; /* not in the app until its makeover */ Srv.onUp(function () { appWatch.on = {}; setTimeout(getPals, 300); }); 
@@ -1432,7 +1449,6 @@
       else if (a === 'drop') { if (o.room && IOS.local && IOS.local.has(o.room)) IOS.local.drop(o.room); var s = get('g.' + o.id, null), S = s && s.S; put('hidden', get('hidden', []).concat(o.id).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + o.id, null); drawHome(); }
       else if (a === 'home') { var w = appWin(); if (w && w.appQuit) w.appQuit(); else if (w) closeGame(); else away(); }
       else if (a === 'gear') { w = appWin(); if (w && w.appGear) w.appGear(); }
-      else if (a === 'set') { away(); settings(); }
       else if (a === 'player') { away(); nameSheet(); } // the page where people build their ant
       else if (a === 'rate') { if (rc) rateStar({ dataset: { k: rc.g, n: o.n } }); } // the card on the app's Home (rateCard)
       else if (a === 'unrate') rateNo();
@@ -1440,7 +1456,13 @@
       else if (a === 'ratings') rateRows(); // asks the server which stars there are, when Profile opens
       else if (a === 'rates') { away(); rates(); }
       else if (a === 'rall') { away(); if (rAll) rateAll(); }
-      else if (a === 'account') { away(); if (saved) acctSheet(); else saveSheet(); }
+      else if (a === 'look') return appLook();
+      else if (a === 'opt') return appOpt(o.k, o.v);
+      else if (a === 'mail') { mailTo = String(o.email || '').trim(); if (!/^\S+@\S+\.\S+$/.test(mailTo)) return I18N.t('That email address doesn’t look right'); return say(Srv.ask('mail', { email: mailTo, lang: I18N.lang }).then(function (r) { mailGo.dev = r.code; })); }
+      else if (a === 'code') { // saves this player, or logs in if the email has an account already
+        if (o.sure) away(); var shared = openGames().filter(function (g) { return humans(g.S).length > 1; }), ask1 = 0; return say(Srv.ask('verify', { email: mailTo, code: String(o.code), name: me.name, pet: me.a || '', only: '', login: false, open: shared.length > 0 && !o.sure }).then(function (r) { if (r.ask) ask1 = 1; else codeIn(r, shared); })).then(function (r) { return ask1 ? 'ask' : r; }); }
+      else if (a === 'signout' || a === 'acctdel') return say(Srv.ask(a === 'signout' ? 'signout' : 'delete')).then(function (r) { if (r === 'ok') { if (a === 'signout') IOS.post({ t: 'out' }); unsave(a === 'acctdel'); } return r; });
+      else if (a === 'feedback') { var fm = String(o.email || '').trim(); if (fm && !/^\S+@\S+\.\S+$/.test(fm)) return I18N.t('That email address doesn’t look right'); return say(fbAsk(String(o.text || '').slice(0, 3000), fm)); }
       else if (a === 'me') { var n = String(o.name || '').trim().slice(0, 12); if (Names.rude(n)) return 'rude'; nameSheet.then = null; nameSheet.first = false; nameSheet.a = canBe(o.a) ? o.a : me.a; put('picked', 1); rename(n || me.name); }
       else if (a === 'sleep') { if (T) save(); w = appWin(); if (w && w.appSleep) w.appSleep(); if (!T || !online()) Srv.sleep(); }
       else if (a === 'wake') { Srv.wake(); }

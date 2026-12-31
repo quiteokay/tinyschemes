@@ -16,6 +16,8 @@ final class Shelf: ObservableObject {
     @Published var sheet: Sheet?
     enum Tab: Hashable { case home, play, friends, scores }
     @Published var tab = Tab.home
+    /// What opens again when one of the games' own pages closes
+    @Published private(set) var after: Sheet?
     @Published private(set) var note: String?
     @Published private(set) var busy = false
 
@@ -59,7 +61,10 @@ final class Shelf: ObservableObject {
             if was == nil {
                 if !n.picked { sheet = .player(first: true) }
                 alerts.wake()
-            } else if n.home, was?.home == false, hadFriends, alerts.shouldAsk, sheet == nil {
+            } else if n.home, was?.home == false, let s = after {
+                after = nil
+                sheet = s
+            } else if n.home, was?.home == false, hadFriends, n.canRing, alerts.shouldAsk, sheet == nil {
                 sheet = .alerts  // after the first game with friends, not before
             }
         case "toast": say(o.text("m"), Double(max(1500, o.int("ms"))) / 1000)
@@ -68,6 +73,7 @@ final class Shelf: ObservableObject {
         case "share": share(o.text("text"))
         case "buzz": UIImpactFeedbackGenerator(style: .light).impactOccurred()
         case "erased": forgetAll()
+        case "out": now = nil  // logged out: the next thing we hear comes from somebody new
         default: break
         }
     }
@@ -119,9 +125,10 @@ final class Shelf: ObservableObject {
 
     func goHome() { Task { await games.go("home") } }
 
-    /// The games' own pages ("set", "account") and the button in the bar ("gear")
-    func page(_ which: String) {
+    /// The games' own pages ("player", "rates") and the button in the bar ("gear")
+    func page(_ which: String, from: Sheet? = nil) {
         sheet = nil
+        after = from
         Task { await games.go(which) }
     }
 
@@ -191,7 +198,7 @@ final class Shelf: ObservableObject {
 
     private func forgetAll() {
         games.forget(); scores.forget(); alerts.forget()
-        hadFriends = false; now = nil; tab = .home
+        hadFriends = false; now = nil; after = nil; tab = .home
     }
 
     private func share(_ text: String) {

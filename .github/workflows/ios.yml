@@ -19,7 +19,7 @@ jobs:
       max-parallel: 2 # GitHub gives up on a job that waits 15 minutes for a Mac
       matrix:
         include:
-          - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4Languages test8StarsAndSwipe }
+          - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4GermanPhone test8StarsAndSwipe }
           - { part: big, phone: iPhone 17 Pro Max, tests: test1AloneWithoutInternet test7TogetherWithAFriend }
           - { part: friends, phone: iPhone 17 Pro, tests: test6Tutorials test7TogetherWithAFriend }
           - { part: games, phone: iPhone 17 Pro, tests: test1AloneWithoutInternet test5MoreGamesWithoutInternet }

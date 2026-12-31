@@ -49,11 +49,8 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, -18)
                 }
-                VStack(spacing: 4) {
-                    Image("Ant").resizable().scaledToFit().frame(height: 54).accessibilityHidden(true)
-                    Text(tr("Keep in touch. Keep it fun.")).font(.round(.subheadline)).foregroundStyle(Color.soft)
-                }
-                .frame(maxWidth: .infinity).padding(.top, 8)
+                Button { shelf.sheet = .invite([]) } label: { Label(tr("Invite a friend"), systemImage: "person.badge.plus") }
+                    .buttonStyle(Chunky()).disabled(shelf.offline).frame(maxWidth: 460).frame(maxWidth: .infinity).accessibilityIdentifier("invite")
             }
             .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 32)
             .frame(maxWidth: 760).frame(maxWidth: .infinity)
@@ -274,9 +271,10 @@ struct JoinSheet: View {
     }
 }
 
-/// Name and picture. The first thing in a new app, later behind your picture on the start screen
+/// Nickname and picture. The first thing in a new app, later a page of the profile
 struct PlayerSheet: View {
     @EnvironmentObject private var shelf: Shelf
+    @Environment(\.dismiss) private var dismiss
     let first: Bool
     @State private var name = ""
     @State private var a = ""
@@ -292,7 +290,7 @@ struct PlayerSheet: View {
             VStack(spacing: 16) {
                 FacePic(a: a, size: 104).overlay(Circle().stroke(.white, lineWidth: 5)).padding(.top, 28)
                 Text(tr(first ? "Hello! Who’s playing?" : "Your player")).font(.round(.title, .heavy)).foregroundStyle(Color.ink)
-                TextField(tr("Your name"), text: $name)
+                TextField(tr("Nickname"), text: $name)
                     .font(.round(.title2, .heavy)).multilineTextAlignment(.center).foregroundStyle(Color.ink).textContentType(.nickname).autocorrectionDisabled().submitLabel(.done).onSubmit { save() }
                     .padding(.vertical, 12).background(.white, in: RoundedRectangle(cornerRadius: 18)).onChange(of: name) { _, n in wrong = ""; if n.count > 12 { name = String(n.prefix(12)) } }
                     .accessibilityIdentifier("name")
@@ -306,13 +304,13 @@ struct PlayerSheet: View {
                 Button { save(then: "player") } label: { Label(tr("Make your own: color, hat, face and more"), systemImage: "paintbrush.pointed.fill").font(.round(.callout)).frame(minHeight: 44) }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("make")
                 Button(tr(first ? "Let’s play!" : "Save")) { save() }.buttonStyle(Chunky()).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("save")
-                Text(tr("Players at your table see your name and picture. You don’t need an account.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
+                Text(tr("Players at your table see your nickname and picture. You don’t need an account.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
                 if first { Button(tr("Privacy policy")) { shelf.sheet = .privacy }.font(.round(.footnote)) }
             }
             .padding(.horizontal, 24).padding(.bottom, 28).frame(maxWidth: 460).frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(Color.cream).presentationBackground(Color.cream).presentationDragIndicator(.visible)
+        .background(Color.cream).navigationBarTitleDisplayMode(.inline).presentationBackground(Color.cream).presentationDragIndicator(.visible)
         .onAppear { if a.isEmpty { a = shelf.now?.me.a ?? ""; name = shelf.now?.me.name ?? "" } }
         .onDisappear { if first, shelf.now?.picked == false { Task { await shelf.games.go("me", ["name": name, "a": a]) } } }
     }
@@ -321,7 +319,7 @@ struct PlayerSheet: View {
     private func save(then page: String? = nil) {
         Task {
             let r = await shelf.games.go("me", ["name": name.trimmingCharacters(in: .whitespaces), "a": a])
-            if r == "ok" { if let page { shelf.page(page) } else { shelf.sheet = nil } } else { wrong = r == "rude" ? tr("Please pick a friendlier name.") : r }
+            if r == "ok" { if let page { shelf.page(page, from: first ? nil : .profile) } else if first { shelf.sheet = nil } else { dismiss() } } else { wrong = r == "rude" ? tr("Please pick a friendlier name.") : r }
         }
     }
 }
