@@ -67,7 +67,7 @@
   function look(k) { if (PUB && FPET[k]) k = k === me.k && me.a || avm[k] || FPET[k]; return FAM[k] || AI[k] || canBe(k) || OLD[k] ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k); }
   function img(a) { return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + a + '.webp?v=' + ART; }
   function pic(k) { return img(PUB && AI[k] && Ants.bot(k, T ? humans(T).map(function (s) { return look(s.k); }) : null) || look(k)); } // k: a player. A person who once picked the fox still is one, the computer called fox isn't
-  // a computer's name goes with this app's pictures, also in a game from before v0.63 or from the family's app
+  // a computer's name goes with this app's pictures, also in a game from before v0.64 or from the family's app
   function named(S) { S.seats.forEach(function (s) { if (!s.ai || !Ants.BOTS.hasOwnProperty(s.k) || !AI[s.k]) return; var m = /^(.*?)( \d+)?$/.exec(s.name), n = AI[s.k][0]; if (m[1] !== n && (m[1] === Ants.BOTS[s.k][0] || m[1].toLowerCase() === s.k)) { s.name = ''; s.name = nm(S, n); } }); return S; }
   function learn(k, a) { if ((/^g-/.test(k) || PUB && FAM[k]) && k !== me.k && canBe(a) && avm[k] !== a) { avm[k] = a; put('avm', avm); } }
   function fullName(k, n) { return AI[k] ? n.replace(AI[k][0], AI[k][2]) : n; }
@@ -309,7 +309,7 @@
   function addBot(S, k, lv) { if (PUB && /^g[mp]a$/.test(k)) k = FPET[k]; if (!AI[k] || S.seats.length >= 6 || S.seats.some(function (s) { return s.k === k; })) return false; S.seats.push({ k: k, name: nm(S, AI[k][0]), ai: AI[k][1] || (lv === 'hard' ? 'hard' : 'easy') }); }
   // ---------------------------------------------------------------- the public app's three tabs: Home, Play and Friends
   // how many can play, whether one person can (alone or with computers), and whether the game waits, so nobody has to be there at the same time
-  var GM = { hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], lane: [2, 4, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
+  var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], lane: [2, 4, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
   var tab = 'home', many = 0, slow = false, frs = null, peek = {}, CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7.500V12.500L15 14.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg>';
   function setTab(t) {
     var was = tab; tab = t; $('home').dataset.tab = t; [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { var on = b.dataset.k === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -320,7 +320,7 @@
   function opened(g) { if (!PUB) return; var o = get('opened', {}); if (!o[g]) { o[g] = 1; put('opened', o); } }
   function tileOf(g) { return document.querySelector('#betat .tile' + (g === 'tram' ? '[data-a=tram]' : '[data-g="' + g + '"]')); }
   function newRow() { // games this player hasn't tried yet
-    var L = ['hatch', 'heist', 'splash', 'golf', 'doodle', 'lane', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
+    var L = ['lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'lane', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
     $('newr').innerHTML = L.map(function (g) { return TILE[g]; }).join('');
   }
   function filter() {
@@ -918,6 +918,7 @@
     var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) { w.classList.add('gone'); setTimeout(function () { w.remove(); }, 200); } try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
   }
   PN.cake = 'Cake Parade';
+  PN.lid = 'Lidlocked';
   PN.hatch = 'Hatch Night';
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'hcode' || e.target.id === 'cin')) codeJoin(e.target.id); });
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); var d = e.origin === location.origin && PUB && e.data; if (d && d.met) meet(d.met); if (d && d.who) whoSheet(d.who); if (d && d.turns) tell({ kind: 'turns' }); if (d && d.done) tell(Object.assign({ kind: 'result' }, d.done)); });
