@@ -1018,7 +1018,7 @@
       '<div class="row"><span>Version</span><em>v' + VERSION + '</em></div>' + (APP ? '' : '<button class="btn sec" data-a="upd" id="upd">Check for updates</button>'));
   }
   // Tram Dash (beta): its own page, shown over the app. It races over our own server only, which is the referee
-  var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Flock Party', harbor: 'Harbor & Hearth', lane: 'Lemonade Lane', doodle: 'Doodle Post', sol: 'Double Solitaire' }, PZ = __PUZ__;
+  var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Wing by Wing', harbor: 'Harbor & Hearth', lane: 'Lemonade Lane', doodle: 'Doodle Post', sol: 'Double Solitaire' }, PZ = __PUZ__;
   function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
   PN.splash = 'Splash Brigade';
   function warm() { var c = navigator.connection; if (!PUB || APP || !navigator.serviceWorker || !navigator.serviceWorker.controller || c && c.saveData) return; ['party', 'tram'].forEach(function (d) { fetch('/app/' + d + '/?embed=1&v=' + VERSION).catch(function () {}); }); }
