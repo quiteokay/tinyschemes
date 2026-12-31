@@ -1,0 +1,7 @@
+eaeeceb v0.70, mode publish
+tests ok: engine shanghai lang smoke round multi (180 s)
+published v0.70
+e2f1438 v0.70: the private ratings list shows every game's numbers, and its notes on tap
+eaeeceb v0.70
+f048eb9 Ratings list: every game's numbers however few, and its notes on tap, newest first
+RESULT: all ok

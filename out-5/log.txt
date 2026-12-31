@@ -1,0 +1,2 @@
+eaeeceb v0.70, mode publish
+RESULT: all ok

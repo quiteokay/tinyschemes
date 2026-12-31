@@ -1,0 +1,3 @@
+eaeeceb v0.70, mode publish
+ok   1-1-account (96 s)
+RESULT: all ok

@@ -1,0 +1,17 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Your Worker has access to the following bindings:
+Binding                                                       Resource                  Mode
+env.ACCOUNT (Account)                                         Durable Object            local
+env.GROUP (Group)                                             Durable Object            local
+env.CODE (Code)                                               Durable Object            local
+env.RACE (Race)                                               Durable Object            local
+env.PARTY (Party)                                             Durable Object            local
+env.ORIGINS ("https://tinyschemes.com,tiny://app")            Environment Variable      local
+env.DEV ("(hidden)")                                          Environment Variable      local
+env.RATINGS_EMAIL ("(hidden)")                                Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8799
+[wrangler:info] GET / 200 OK (14ms)
