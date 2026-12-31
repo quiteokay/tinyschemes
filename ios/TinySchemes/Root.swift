@@ -8,7 +8,7 @@ struct Root: View {
         ZStack {
             // The games stay in the window behind the start screen: iOS stops pages that aren't
             VStack(spacing: 0) {
-                TableBar(dark: isDark(bg))
+                TableBar(dark: isDark(bg)).opacity(shelf.home ? 0 : 1)
                 GamesView(games: shelf.games).ignoresSafeArea(.container, edges: [.bottom, .horizontal])
             }
             .background(Color(hex: bg).ignoresSafeArea())

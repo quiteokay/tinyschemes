@@ -43,6 +43,7 @@ final class Shelf: ObservableObject {
             let n = Now(o), was = now
             if n == was { return }
             withAnimation(.easeInOut(duration: 0.22)) { now = n }
+            games.view.accessibilityElementsHidden = n.home  // VoiceOver doesn't read the page behind the start screen
             if n.home != was?.home { busy = false }
             if let g = n.game, g.play, !g.people.isEmpty { hadFriends = true }
             if n.picked { scores.start() }  // Game Center comes after your name, not on top of it

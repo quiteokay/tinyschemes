@@ -56,7 +56,7 @@ struct PrivacySheet: View {
     var body: some View {
         NavigationStack {
             PrivacyPage().background(Color.cream).ignoresSafeArea(edges: .bottom).navigationTitle(tr("Privacy policy")).navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button(tr("Done")) { shelf.sheet = shelf.now?.picked == false ? .player(first: true) : nil } }
+                .toolbar { Button(tr("Done")) { shelf.sheet = shelf.now?.picked == false ? .player(first: true) : nil }.accessibilityIdentifier("close") }
         }
     }
 }
