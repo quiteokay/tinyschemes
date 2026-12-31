@@ -12,7 +12,9 @@ html{--bg:#17707a;--cream:#fff8e9;--ink:#27343b;--mut:#5b6a71;--pink:#d62e67;--g
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:#fff;font:600 16px/1.35 Nun,system-ui,sans-serif;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}.hid{display:none!important}
 #app{position:absolute;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto}#app.wide{max-width:1180px}
-header{display:flex;align-items:center;gap:8px;padding:4px 10px 2px;flex:none}header h1{flex:1;margin:0;text-align:center;font:800 25px/1.1 Baloo;text-shadow:0 2px 0 rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ic{width:44px;height:42px;border-radius:13px;background:rgba(255,255,255,.16);font-size:18px;font-weight:800;flex:none;display:grid;place-items:center}.ic svg{width:22px;height:22px}
+header{display:flex;align-items:center;gap:8px;padding:4px 10px 2px;flex:none}header h1{flex:1;margin:0;text-align:center;font:800 25px/1.1 Baloo;text-shadow:0 2px 0 rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ic{width:44px;height:42px;border-radius:13px;background:rgba(255,255,255,.16);font-size:18px;font-weight:800;flex:none;display:grid;place-items:center}.ic svg{width:22px;height:22px}[dir=rtl] .bki{transform:scaleX(-1)}
+/* the way back in the waiting room, where the header has it during the game */
+.ic.bck{position:fixed;top:4px;inset-inline-start:max(10px,calc(50% - 270px));z-index:2;color:#fff;background:rgba(255,255,255,.2)}
 #chips{display:flex;justify-content:center;gap:5px;padding:3px 8px 5px;min-height:38px;flex:none}.chip{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.17);border-radius:99px;padding:2px 8px 2px 2px;font:800 15px/1 Baloo;min-width:0}.chip img{width:27px;height:27px;border-radius:50%;border:2.500px solid var(--c);flex:none}.chip.turn{background:var(--gold);color:#3b2c00}.chip.out{opacity:.4;filter:grayscale(1)}.chip.off img{opacity:.45}.many .chip{padding-right:5px;gap:2px;font-size:13px}.many .chip img{width:23px;height:23px}.chip i{font-style:normal;font-size:12px;letter-spacing:-1px}
 #game{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 #panel{position:fixed;inset:0;background:rgba(12,20,18,.55);display:grid;place-items:safe center;overflow-y:auto;padding:14px;z-index:20;-webkit-overflow-scrolling:touch}.card{background:var(--cream);color:var(--ink);border-radius:26px;padding:18px;width:100%;max-width:420px;text-align:center}.card h2{font:800 28px/1.1 Baloo;margin:0 0 6px}.card p{margin:0 0 10px;color:var(--mut)}
@@ -188,7 +190,7 @@ button.glow,input.glow{animation:glow 1.1s infinite alternate;position:relative;
 @media(max-height:700px){.cbi{padding:10px 13px}.cbi p{font-size:19px;line-height:1.3}.cbi.m p{font-size:17.500px}.cbi.s p{font-size:16px}.cbi .cmo{font-size:14.500px}#crm{gap:6px;padding-bottom:7px}.cop{min-height:46px;padding:5px 12px}.cop b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.cgp.tru,.cop.tru,.shk1{animation:none}}
 </style>
-<meta name="ver" content="0.65"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
+<meta name="ver" content="0.66"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
 html:root{--bg:#17707a}
 .btn,.over .btn{display:block;width:100%;min-width:0;min-height:56px;padding:6px 14px;border:0;border-radius:18px;background:#d62e67;color:#fff;font:800 19px/1.2 Nun,system-ui,sans-serif;box-shadow:0 4px 0 #a3204c;margin-top:12px;cursor:pointer}
 .btn:active,.over .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3204c}
@@ -217,10 +219,11 @@ button:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}.room button:f
 #rc.over:not(.room){background:none}#rc:not(.room)>div{max-width:380px}
 .over .card>br{display:none}.room p,.over p{text-wrap:balance}
 #race.hidden~#play.btn.ghost{background:#d62e67;color:#fff;border:0;box-shadow:0 4px 0 #a3204c}
+.ic.bck,#rc.room .bck,.intro #back{background:#fff;color:#27343b;box-shadow:0 3px 0 #eadcbf}.intro .topline{position:relative;z-index:21}.intro .topline>:not(#back){visibility:hidden}.intro #closeg{display:none!important}
 </style>
 </head>
 <body class="tiny">
-<div id="app"><header><button class="ic" id="x" aria-label="Close">✕</button><h1 id="ttl"></h1><button class="ic" id="snd" aria-label="Sound"></button></header><div id="chips"></div><div id="game"></div><button id="skip" class="hid"></button></div>
+<div id="app"><header><button class="ic" id="x" aria-label="Back"><svg class="bki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.800 4.800L7.600 12l7.200 7.200"/></svg></button><h1 id="ttl"></h1><button class="ic" id="snd" aria-label="Sound"></button></header><div id="chips"></div><div id="game"></div><button id="skip" class="hid"></button></div>
 <div id="panel" class="hid"></div><div id="big"></div><div id="toast" role="status"></div><canvas id="fx"></canvas>
 <script>window.TINY=1;</script>
 <script>var RULES = (function () { var rig = { rand: .99, now: null }, Names = { rude: function () { return false; } }, Math = Object.create(window.Math), Date = { now: function () { return rig.now(); } }; Math.random = function () { return rig.rand; }; return { rig: rig, heist: (function () {
@@ -669,6 +672,8 @@ var I18N = (function () {
   function own1() { var l = String(navigator.language || '').slice(0, 2).toLowerCase(); return PACKS[l] ? l : 'en'; }
   return { set: set, t: t, names: names, flush: flush, phone: own1, ALL: { en: 'English', de: 'Deutsch', es: 'Español', zh: '简体中文', ar: 'العربية' }, get lang() { return lang; }, miss: miss };
 })();
+// the way back, at the top left of every page (top right in Arabic)
+var BACK_I = '<svg class="bki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.800 4.800L7.600 12l7.200 7.200"/></svg>';
 // a question in the app's own look instead of the browser's grey window. Go on with fn only after a yes
 // with a second way out, no and other: that button does other, and a tap next to the question goes back to where you were
 function ask(q, yes, fn, no, other) {
@@ -869,15 +874,15 @@ var TINY = window.TINY, HD = /^(<h2>[^]*?<\/h2>(?:<p>[^]*?<\/p>)?)/; // the publ
 function ant(c) { return TINY ? '<img class="' + c + '" alt="" src="/app/ants/' + (S ? S.g : TR.g) + '.svg">' : ''; }
 function champ(p) { return TINY ? '<div class="duo">' + face(p, 'win') + ant('chant') + '</div>' : face(p, 'win'); }
 if (TINY) addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'me') send({ op: 'hi', n: TR.name, a: TR.a }); });
-function show(h) { var e = $('panel'); if (!h) { shown = ''; e.classList.add('hid'); return; } if (h !== shown) { $('toast').classList.remove('on'); var o = e.querySelector('.pick.sc'), y = o ? o.scrollTop : 0; shown = h; var rm = TINY && (!S || N.end || st === 'lobby'); e.classList.toggle('room', !!rm); e.innerHTML = rm ? '<div>' + ant('ant') + h.replace(HD, '$1<div class="card">') + '</div></div>' : '<div class="card">' + h + '</div>'; o = e.querySelector('.pick.sc'); if (o) o.scrollTop = y; } e.classList.remove('hid'); }
+function show(h) { var e = $('panel'); if (!h) { shown = ''; e.classList.add('hid'); return; } if (h !== shown) { $('toast').classList.remove('on'); var o = e.querySelector('.pick.sc'), y = o ? o.scrollTop : 0; shown = h; var pre = !S || N.end || st === 'lobby', rm = TINY && pre; e.classList.toggle('room', !!rm); e.innerHTML = (pre ? '<button class="ic bck" data-r="quit" aria-label="Back">' + BACK_I + '</button>' : '') + (rm ? '<div>' + ant('ant') + h.replace(HD, '$1<div class="card">') + '</div></div>' : '<div class="card">' + h + '</div>'); o = e.querySelector('.pick.sc'); if (o) o.scrollTop = y; } e.classList.remove('hid'); }
 function panel() {
   var back = '<button class="btn pl" data-r="quit">Back</button>';
   if (LES) return show(st === 'play' && G.panel ? G.panel() : '');
   if (N.end) return show('<h2>' + (N.end === 4001 ? 'You’re playing on another device' : N.end === 4005 ? 'This table is full' : 'This table is closed') + '</h2><button class="btn" data-r="quit">Back</button>');
-  if (!S) return show('<h2>Connecting…</h2>' + (N.tries > 3 ? '<p>Can’t reach the table right now. Trying again.</p>' : '') + back); if (N.down) { toast('Reconnecting…', 2500); if (st === 'play') return; }
+  if (!S) return show('<h2>Connecting…</h2>' + (N.tries > 3 ? '<p>Can’t reach the table right now. Trying again.</p>' : '')); if (N.down) { toast('Reconnecting…', 2500); if (st === 'play') return; }
   if (st === 'lobby') {
     var on = S.P.filter(function (p) { return p.on; }); opt = opt || keep('opt.' + S.g, '');
-    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (Learn && !keep('learn.' + S.g, 0) ? Learn.note(S.g) : '') + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + (TINY && p.k !== ME ? '<button data-r="who" data-k="' + esc(p.k) + '">' + face(p) + esc(p.name) + '</button>' : TINY && p.k === ME ? '<button data-r="me" aria-label="Your player"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + face(p) + esc(p.name) + '<small>You</small></button>' : face(p) + esc(nm(p.k))) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < (G.max || 8) ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code" translate="no">' + N.room + '</span></p>' + (Learn && keep('learn.' + S.g, 0) ? Learn.note(S.g) : '') + back);
+    return show('<h2>' + G.name + '</h2><p>' + G.how + '</p>' + (Learn && !keep('learn.' + S.g, 0) ? Learn.note(S.g) : '') + (G.ppl && G.ppl() ? '' : '<div class="ppl">' + S.P.map(function (p) { return p.bot ? '<button data-r="unbot" data-k="' + p.k + '" aria-label="Remove ' + esc(p.name) + '"><i>✕</i>' + face(p) + esc(p.name) + '<small>' + LV[p.bot - 1] + '</small></button>' : '<div class="' + (p.on ? '' : 'off') + '">' + (TINY && p.k !== ME ? '<button data-r="who" data-k="' + esc(p.k) + '">' + face(p) + esc(p.name) + '</button>' : TINY && p.k === ME ? '<button data-r="me" aria-label="Your player"><i class="ed"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" style="vertical-align:-1px"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></i>' + face(p) + esc(p.name) + '<small>You</small></button>' : face(p) + esc(nm(p.k))) + '</div>'; }).join('') + '</div>') + (G.bots && S.P.length < (G.max || 8) ? '<div class="cpu"><span>Add a computer</span>' + LV.map(function (l, i) { return '<button data-r="bot" data-i="' + i + '">' + l + '</button>'; }).join('') + '</div>' : '') + (G.lobby ? G.lobby() : '') + '<button class="btn" data-r="start"' + (G.wait && G.wait(on) ? ' disabled>' + G.wait(on) : '>' + (on.length < 2 ? 'Start alone' : 'Start')) + '</button><button class="btn sec" data-r="invite">Send an invite</button><p style="margin:12px 0 0">Table code <span class="code" translate="no">' + N.room + '</span></p>' + (Learn && keep('learn.' + S.g, 0) ? Learn.note(S.g) : ''));
   }
   if (st === 'done' && Date.now() >= (N.showAt || 0) - 30) {
     if (G.over) return show(G.over(back));
@@ -897,7 +902,13 @@ $('panel').onclick = function (e) {
 function quit() { if (LES) return LES.stop(); if (S && st === 'play' && !G.stay && of(ME).in && S.P.filter(function (p) { return p.in; }).length > 1) return ask(T('Leave the game? You’ll be out.'), 'Leave', out); out(); }
 function out() { if (N.ws) { var w = N.ws; N.ws = null; w.onclose = null; try { if (w.readyState === 1) w.send('{"op":"leave"}'); else w.close(); } catch (e) {} } N.end = N.end || 1; clearTimeout(N.timer); if (parent !== window) parent.postMessage('closeGame', location.origin); }
 $('x').onclick = quit; $('skip').onclick = function () { send({ op: 'skip' }); }; document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
-var last = 0; (function loop(t) { var dt = Math.min(.1, (t - last) / 1000); last = t; if (S && G && G.frame && st !== 'lobby') G.frame(dt); requestAnimationFrame(loop); })(0);
+var last = 0; (function loop(t) { var dt = Math.min(.1, (t - last) / 1000); last = t; if (S && G && G.frame && st !== 'lobby') G.frame(dt); edge(); requestAnimationFrame(loop); })(0);
+// the swipe from the edge of the screen (app.js) asks what a way back would do right now. 1: the page goes with the finger. 2: only a little, a question or the waiting room comes next. 0: no swipe, only the button.
+// While a game is played it's off, because a thumb that steers or drags must never end up outside. Games where nothing is dragged and nobody hurries say calm: true, or a function
+var edgeWas = -1; function edge() {
+  if (!TR.edge) return; var v = document.getElementById('ask') ? 0 : !S || N.end || st === 'lobby' ? 1 : LES ? G.calm === true ? 2 : 0 : st === 'done' ? shown ? 1 : 0 : G && (typeof G.calm === 'function' ? G.calm() : G.calm) ? 1 : 0;
+  if (v !== edgeWas) { edgeWas = v; TR.edge(v); }
+}
 // "3, 2, 1" before a game that starts for everybody at once
 var bigWas = ''; function count(t0, text) { var n = Math.ceil((t0 - clock()) / 1000), h = n > 0 && n < 4 ? (text ? '<small>' + text + '</small>' : '') + n : ''; if (h !== bigWas) { bigWas = h; $('big').innerHTML = h; if (h) sfx('tick'); } return n > 0; }
 // The shared crossword. Everybody writes in their own color, lighter in pencil
@@ -937,7 +948,7 @@ var bigWas = ''; function count(t0, text) { var n = Math.ceil((t0 - clock()) / 1
   function lists(e, w) { var h = [0, 1].map(function (d) { return '<div class="cls"><h3>' + (d ? 'Down' : 'Across') + '</h3>' + words.filter(function (x) { return x.d === d; }).map(function (x) { return '<button data-w="' + x.i + '" translate="no" class="' + (x === w ? 'on' : full(x) ? 'f' : '') + '"><b>' + x.n + '</b><span>' + esc(x.t) + '</span></button>'; }).join('') + '</div>'; }).join(''); if (e._h === h) return; var Y = [].map.call(e.children, function (c) { return c.scrollTop; }); e._h = h; e.innerHTML = h; [].forEach.call(e.children, function (c, i) { c.scrollTop = Y[i] || 0; var o = c.querySelector('.on'); if (o && (o.offsetTop < c.scrollTop || o.offsetTop > c.scrollTop + c.clientHeight - 50)) c.scrollTop = o.offsetTop - 80; }); }
   function check(L) { var n = 0, any = 0; L.forEach(function (i) { if (!C[i]) return; any++; if (C[i][0] !== sol(i)) { bad[i] = 1; n++; } }); toast(!any ? 'Nothing to check yet' : n ? n + (n > 1 ? ' letters aren’t right' : ' letter isn’t right') : 'All good so far!', 2400); if (!n && any) sfx('got'); }
   Games.xw = {
-    name: 'Crossword', stay: true, how: 'Solve it together, each in your own color. Come and go as you like: the puzzle waits for you.', first: 'princess',
+    name: 'Crossword', stay: true, calm: true, how: 'Solve it together, each in your own color. Come and go as you like: the puzzle waits for you.', first: 'princess',
     lobby: function () { var o = opt || this.first; return '<div class="pick sc">' + PUZZLES.map(function (p) { return '<button data-o="' + p.id + '" class="' + (p.id === o ? 'on' : '') + '"><span><bdi translate="no">' + esc(p.t) + '</bdi><small>' + (p.id === 'princess' ? 'The Princess Bride, by Anthony' : 'by ' + esc(p.by)) + '</small></span><small dir="ltr">' + p.g[0].length + ' × ' + p.g.length + '</small></button>'; }).join('') + '</div>'; },
     begin: function () {
       if (!open(S.D.id)) return; C = {}; pend = {}; box = []; bad = {}; them = {}; menu = ''; seen = !!S.D.solved; $('ttl').textContent = Z.t;
@@ -1235,7 +1246,7 @@ var Scene = (function () {
     vs: '<p>Two teams look for their own contacts behind the 25 words. The first team to find all of theirs wins.</p><p>In each team, <b>one player knows the secret words</b> and gives clues: <b>one word</b>, and how many words it fits, like “winter, 3”. The rest of the team taps the words they think are meant, up to one more than the number.</p><p>Your <b>contact</b>: keep going, or stop. A <b>guest</b> or the other team’s contact: the turn is over. The <b>Inspector</b>: your team loses at once!</p>'
   };
   Games.cafe = {
-    name: 'Café Spies', stay: true, linger: 2300, first: 'mid', how: 'Give one-word clues so the others find the hidden spies. 2 or 3 play together, 4 to 8 in teams. No hurry: the game waits for you.',
+    name: 'Café Spies', stay: true, calm: true, linger: 2300, first: 'mid', how: 'Give one-word clues so the others find the hidden spies. 2 or 3 play together, 4 to 8 in teams. No hurry: the game waits for you.',
     ppl: function () { return vs(); }, hue: function (k) { return S && vs() && TEAM[of(k).t] ? TEAM[of(k).t][1] : ''; }, tint: function (t) { return TEAM[t][1]; },
     wait: function (on) { return on.length < 2 ? 'Waiting for one more' : on.length > 3 && [0, 1].some(function (t) { return on.filter(function (p) { return p.t === t; }).length < 2; }) ? 'Each team needs two' : ''; },
     lobby: function () {
@@ -1494,7 +1505,7 @@ var Scene = (function () {
   var HOW = '<p>Build on the islands. Every hamlet is worth <b>1 point</b>, every town <b>2</b>. The first to <b>8 points</b> wins.</p><p>First, everybody founds two hamlets. Then roll the die on your turn: every region with that number gives its owner one of its goods, a town gives two. This happens on everybody’s roll. The player who rolls also gets one random card.</p><p>Then build and trade as much as you like. Swap <b>3 for 1</b> at the market, or offer the others a trade.</p>';
   function price(k, t) { return '<div><span>' + t + '</span>' + cost(CO[k]).replace(/ no"/g, '"') + '</div>'; }
   Games.harbor = {
-    name: 'Harbor & Hearth', stay: true, bots: true, max: 4, linger: 2600, how: 'Build harbors on the islands, gather goods and trade. First to 8 points wins. For 2 to 4 players. No hurry: the game waits for you.',
+    name: 'Harbor & Hearth', stay: true, calm: true, bots: true, max: 4, linger: 2600, how: 'Build harbors on the islands, gather goods and trade. First to 8 points wins. For 2 to 4 players. No hurry: the game waits for you.',
     wait: function (on) { return on.length < 2 ? 'Add a computer or a friend' : on.length > 4 ? 'At most 4 can play' : ''; },
     resize: function () { $('app').classList.toggle('wide', innerWidth > 860 && innerHeight > 520); },
     begin: function () {
@@ -1827,7 +1838,7 @@ var Scene = (function () {
   }
   var HOW = '<p>Walk around the lane and buy the little shops you land on. When someone lands on your shop, they pay you rent.</p><p>Own all 3 shops of a color and their rent goes up. Then you can <b>upgrade</b> them for even more.</p><p>Trade shops and coins with the others on your turn. After the last round, whoever is worth the most wins: coins plus what their shops cost.</p>';
   Games.lane = {
-    name: 'Lemonade Lane', stay: true, bots: true, max: 4, linger: 2600, first: 'mid', how: 'Buy little shops, collect rent and trade. After the last round, whoever is worth the most wins. For 2 to 4 players. No hurry: the game waits for you.',
+    name: 'Lemonade Lane', stay: true, calm: true, bots: true, max: 4, linger: 2600, first: 'mid', how: 'Buy little shops, collect rent and trade. After the last round, whoever is worth the most wins. For 2 to 4 players. No hurry: the game waits for you.',
     wait: function (on) { return on.length < 2 ? 'Add a computer or a friend' : on.length > 4 ? 'At most 4 can play' : ''; },
     lobby: function () { var o = opt || 'mid'; return '<div class="lvs">' + [['short', 'Quick', 8], ['mid', 'Normal', 12], ['long', 'Long', 16]].map(function (a) { return '<button data-o="' + a[0] + '" class="' + (a[0] === o ? 'on' : '') + '">' + a[1] + '<small>' + a[2] + ' rounds</small></button>'; }).join('') + '</div>'; },
     resize: function () { $('app').classList.toggle('wide', innerWidth > 860 && innerHeight > 520); },
@@ -1959,7 +1970,7 @@ var Scene = (function () {
   }
   var HOW = '<p>Everybody gets <b>three secret words</b> and picks one to draw. You all draw at the same time, then guess each other’s drawings.</p><p>Type what you think it is. You get <b>three guesses</b> for each drawing: right the first time is 3 points, then 2, then 1. The artist gets 1 point for everyone who gets it.</p><p>No hurry: play together right now, or draw today and guess tomorrow. The next round starts when everyone is done.</p>';
   Games.doodle = {
-    name: 'Doodle Post', stay: true, linger: 1800, first: '2', how: 'Everyone draws a secret word, then guesses the others’ drawings. 2 to 8 players. Play live, or draw today and guess tomorrow.',
+    name: 'Doodle Post', stay: true, calm: function () { return !$('dcv') || mode() !== 'draw'; }, linger: 1800, first: '2', how: 'Everyone draws a secret word, then guesses the others’ drawings. 2 to 8 players. Play live, or draw today and guess tomorrow.',
     wait: function (on) { return on.length < 2 ? 'Waiting for one more' : ''; },
     lobby: function () { var o = opt || '2'; return '<div class="lvs">' + [['1', 'Quick', '1 drawing each'], ['2', 'Normal', '2 drawings each'], ['3', 'Long', '3 drawings each']].map(function (a) { return '<button data-o="' + a[0] + '" class="' + (a[0] === o ? 'on' : '') + '">' + a[1] + '<small>' + a[2] + '</small></button>'; }).join('') + '</div>'; },
     begin: function () {
@@ -3382,7 +3393,7 @@ const calm = W => scene(W).X !== 'spoon' && !W.won && W.A.every(quiet) && W.B.ev
   function langs() { var o = {}; if (S.langs) for (var k in S.langs) o[S.langs[k]] = 1; return Object.keys(o).sort(); }
   function pickd() { var a = String(opt || '').split('.'), L = langs(); return { n: /^[358]$/.test(a[0]) ? a[0] : '5', l: L.length > 1 && L.indexOf(a[1]) >= 0 ? a[1] : '', L: L }; }
   Games.crumb = {
-    name: 'Crumb of Truth', stay: true, bots: true, first: '5', how: 'Fill the gap in a strange but true sentence. Fool the others, and find the real answer. 2 to 8 players, live or over days.',
+    name: 'Crumb of Truth', stay: true, calm: true, bots: true, first: '5', how: 'Fill the gap in a strange but true sentence. Fool the others, and find the real answer. 2 to 8 players, live or over days.',
     wait: function () { return S.P.length < 2 ? 'Add a computer or a friend' : ''; },
     lobby: function () {
       var me = keep('crumb.met', []).filter(function (i) { return i === (i | 0); }).slice(0, 400), k = I18N.lang + me.length; if (N.ws && (told !== k || toldWs !== N.ws)) { told = k; toldWs = N.ws; send({ op: 'me', l: I18N.lang, s: me }); }
@@ -3540,7 +3551,7 @@ const calm = W => scene(W).X !== 'spoon' && !W.won && W.A.every(quiet) && W.B.ev
   }
   var HOW = '<p>A bear is napping, and his picnic is all yours. Everybody sends their ants to the dishes <b>in secret</b>.</p><p><b>Most ants</b> on a dish take the treat. If it’s a tie, you each get just 1 sugar.</p><p>What you carry isn’t safe until you <b>run home</b>. If the bear wakes up first, you drop it all!</p><p>Between picnics, spend sugar on rooms for your anthill. Most sugar at home wins.</p>';
   Games.heist = {
-    name: 'Picnic Heist', stay: true, bots: true, max: 6, linger: 5200, first: 'mid', how: 'Send your ants to steal the picnic, and run home before the bear wakes up. For 2 to 6 players. No hurry: the game waits for you.',
+    name: 'Picnic Heist', stay: true, calm: true, bots: true, max: 6, linger: 5200, first: 'mid', how: 'Send your ants to steal the picnic, and run home before the bear wakes up. For 2 to 6 players. No hurry: the game waits for you.',
     wait: function (on) { return on.length < 2 ? 'Add a computer or a friend' : on.length > 6 ? 'At most 6 can play' : ''; },
     lobby: function () { var o = opt || 'mid'; return '<div class="lvs">' + [['short', 'Quick', 2], ['mid', 'Normal', 3], ['long', 'Long', 4]].map(function (a) { return '<button data-o="' + a[0] + '" class="' + (a[0] === o ? 'on' : '') + '">' + a[1] + '<small>' + a[2] + ' picnics</small></button>'; }).join('') + '</div>'; },
     begin: function () {
