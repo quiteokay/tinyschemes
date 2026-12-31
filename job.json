@@ -1,32 +1,29 @@
 {
  "ref": "hatch-night",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
+  [],
   [
-   "hatch:"
+   "hatch:",
+   "hatch:de"
   ],
   [
-   "hatch:de",
-   "hatch:es"
+   "hatch:es,zh,ar"
   ],
   [
-   "hatch:zh",
-   "hatch:ar"
-  ],
-  [
-   "tabs"
-  ],
-  [
+   "tabs",
    "public"
   ],
   [
    "party"
+  ],
+  [
+   "people",
+   "server"
   ]
  ],
  "pics": [
-  "h-*.png",
-  "p-first.png",
-  "p-home.png"
+  "h-homew.png"
  ],
- "message": ""
+ "message": "v0.61: Hatch Night, a story for two\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
