@@ -128,7 +128,7 @@
           '<div class="trd"><h3>You give</h3>' + tradeRows(ME, mine(ME), 'gs') + step('gc', coins(ME)) + '<h3>You get</h3>' + tradeRows(to, mine(to), 'ws') + step('wc', coins(to)) + '</div><button class="btn" data-r="offer"' + (tradeOk() ? '>Offer this trade' : ' disabled>Pick a shop to trade') + '</button>' + x;
       }
       if (menu === 'log') return '<h2>What happened</h2><div class="llg">' + D().log.slice().reverse().map(line).join('') + '</div>' + x;
-      if (menu === 'set') return '<h2>Settings</h2><div class="pick"><button data-r="log"><span>What happened</span></button><button data-r="how"><span>How to play</span></button><button data-r="snd" role="switch" aria-checked="' + sound + '"><span>Sound effects</span><s class="' + (sound ? 'on' : '') + '"></s></button></div>' + x;
+      if (menu === 'set') return '<h2>Settings</h2><div class="pick"><button data-r="log"><span>What happened</span></button><button data-r="how"><span>How to play</span></button>' + (LES ? '' : '<button data-r="learn"><span>Tutorial</span></button>') + '<button data-r="snd" role="switch" aria-checked="' + sound + '"><span>Sound effects</span><s class="' + (sound ? 'on' : '') + '"></s></button></div>' + x;
       return '<h2>How to play</h2><div class="hw">' + HOW + '<div class="prc">' + [0, 1, 2, 3].map(function (c) { return '<div><span>' + street(c).map(function (i) { return ICON[i]; }).join(' ') + '</span>' + cn(LN.PRICE[c]) + '</div>'; }).join('') + '</div></div><button class="btn" data-r="shut">Got it</button>';
     },
     gear: function () { if (st === 'lobby') return; menu = 'set'; panel(); }, shut: function () { menu = ''; sel = -1; draw(); panel(); },

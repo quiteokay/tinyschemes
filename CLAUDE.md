@@ -33,6 +33,7 @@ The family really plays this. Everything outside `hartfordcitygames/_src/` is bu
 - Every new text needs a line in all four files in `src/lang/` (de, es, zh, ar), beta games included. `src/i18n.js` explains the format. Publishing stops if a text is missing in only some of them, but not if it is missing in all four, so check that yourself.
 
 ## Good to know since v0.54
+- Tutorials: Golf and Shanghai have theirs in `src/app.js`, Picnic Heist, Lemonade Lane, Café Spies and Moth Ahoy in `party/learn.js`. Those run on the phone alone by the real rules: `build.py` puts the files from `server/src` into the page. Changed the rules, the buttons or the texts of one of these games? Play its tutorial through: `node tests/learn.test.mjs heist` (needs jsdom, no browser), and `tests/learn.py` in a browser.
 - Ask questions with `ask(text, yes, fn)` from `src/i18n.js` (all pages have it), never with the browser's `confirm`.
 - The public start screen has rows: a new game needs a place in `ROWS` in `public/build.py`, and a line in `GM` in `src/app.js` (how many players, alone, waits for days).
 - The public game pages are stored per version (`sw.js`): a change without a new version number never reaches players.

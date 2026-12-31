@@ -196,7 +196,7 @@
   }
   function sec(n) { return n === 1 ? '1 second' : n + ' seconds'; }
   Games.moth = {
-    name: 'Moth Ahoy', first: '1', how: 'One of you steers a little boat in the dark. The others shine their lamps, and a moth tows the boat to the light. It takes at least two: 2 to 8 players.',
+    sim: { PO: PO, spot: spot, boat: boat, step: step }, name: 'Moth Ahoy', first: '1', how: 'One of you steers a little boat in the dark. The others shine their lamps, and a moth tows the boat to the light. It takes at least two: 2 to 8 players.',
     wait: function (on) { return on.length < 2 ? 'Waiting for one more' : ''; },
     lobby: function () { var o = opt || '1'; return '<div class="lvs">' + [['1', 'Rocks'], ['6', 'Logs'], ['11', 'Ducks']].map(function (a) { return '<button data-o="' + a[0] + '" class="' + (a[0] === o ? 'on' : '') + '">' + a[1] + '<small>Level ' + a[0] + '</small></button>'; }).join('') + '</div>'; },
     begin: function () {
