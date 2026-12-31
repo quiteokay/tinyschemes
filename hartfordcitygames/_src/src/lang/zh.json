@@ -1701,9 +1701,6 @@
 "Which one is real?": "哪个是真的？",
 "I believe this one": "我相信这个",
 "The real answer": "真正的答案",
-"Made up by": "编的人：",
-"Just a stray crumb": "只是一粒碎屑",
-"Fell for it": "上当的：",
 "See the results": "看结果",
 "See all the facts": "看所有的句子",
 "All the facts": "所有的句子",
@@ -1727,5 +1724,12 @@
 "Your ratings": "你的评分",
 "Change the stars you gave": "修改你给出的星星",
 "Tap the stars to change them. Only we see them.": "点星星就能修改。只有我们能看到。",
-"Thank you!": "谢谢！"
+"Thank you!": "谢谢！",
+"Written by": "谁写的",
+"Guessed by": "谁选的",
+"the game": "游戏",
+"nobody": "没有人",
+"Who fell for what?": "谁上了什么当？",
+"Nobody was fooled!": "没有人上当！",
+"Nobody picked these": "这些没人选"
 }
