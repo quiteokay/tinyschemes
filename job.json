@@ -1,1 +1,1 @@
-{"n":6,"ref":"save-on-top","mode":"browser","tests":[["ants"],["mixed"],["lane"]],"pics":["ant-*.png"]}
+{"n":7,"ref":"save-on-top","mode":"browser","tests":[["ants"],["public","tabs"],["people","names","mixed"]],"pics":["ant-*.png"]}
