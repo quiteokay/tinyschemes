@@ -261,7 +261,7 @@ struct JoinSheet: View {
                 .textInputAutocapitalization(.characters).autocorrectionDisabled().keyboardType(.asciiCapable).focused($typing).submitLabel(.join).onSubmit { shelf.join(code) }
                 .padding(.vertical, 10).background(.white, in: RoundedRectangle(cornerRadius: 18)).environment(\.layoutDirection, .leftToRight)
                 .onChange(of: code) { _, c in
-                    let ok = String(c.uppercased().filter { $0.isASCII && $0.isLetter }.prefix(4))
+                    let ok = String(c.filter { $0.isASCII && $0.isLetter }.prefix(4))  // small letters stay as typed: changing every one of them can swallow the next when somebody types fast
                     if ok != c { code = ok }
                 }
                 .accessibilityLabel(tr("Code")).accessibilityIdentifier("code")

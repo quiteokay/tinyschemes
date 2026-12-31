@@ -51,6 +51,7 @@ jobs:
         run: |
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
           cd ios
+          xcrun simctl bootstatus "$PHONE" -b > /dev/null || true # not before the iPhone has fully started
           only=(); for t in $TESTS; do only+=("-only-testing:TinySchemesUITests/TinySchemesUITests/$t"); done
           xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
       - name: What happened

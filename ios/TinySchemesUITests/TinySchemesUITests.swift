@@ -310,6 +310,7 @@ final class TinySchemesUITests: XCTestCase {
         app.textFields["code"].typeText("zz")
         XCTAssertFalse(app.buttons["go"].isEnabled)
         app.textFields["code"].typeText("zz")
+        XCTAssertEqual(app.textFields["code"].value as? String, "zzzz", "no letter gets lost")
         picture("7 code")
         away(app.buttons["go"], "the code’s sheet closes")
         XCTAssert(app.staticTexts["note"].waitForExistence(timeout: 60), "no such table")
