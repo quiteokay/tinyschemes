@@ -952,7 +952,7 @@
   var ATAB = [['Ants'], ['Color', 0], ['Background', 1], ['Hat', 2], ['Face', 3], ['In hand', 4]];
   function antSheet(first) {
     antSheet.t = 0; sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="mk"><div class="mkp"><img alt="" id="antp" src="' + pic(nameSheet.a) + '"><button data-a="antrnd" aria-label="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><g fill="#d62e67"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg></button></div>' +
-      '<div class="mkn"><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button data-a="namernd">Another name</button></div></div><div id="antt"></div><div id="antg"></div><button class="btn" data-a="namego">' + (first ? 'Join the table' : 'Save') + '</button>' + (first && canMail ? '<button class="btn pl" data-a="login">Have an account? Log in</button>' : ''));
+      '<div class="mkn"><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '">' + (first && canMail ? '<button data-a="login">Have an account? Log in</button>' : '<button data-a="namernd">Another name</button>') + '</div></div><div id="antt"></div><div id="antg"></div><button class="btn" data-a="namego">' + (first ? 'Join the table' : 'Save') + '</button>');
     antDraw();
   }
   function antDraw() {

@@ -32,7 +32,7 @@ with sync_playwright() as p:
         for m in (x,y): # the rules or a "ready" in some games
             q=fr(m).locator('[data-r=ok],[data-r=ready]'); q.count() and q.first.is_visible() and q.first.click()
         x.wait_for_timeout(2500); x.screenshot(path=f't/ant-{g}-x.png'); y.screenshot(path=f't/ant-{g}-y.png')
-        if g in ('flap','moth','cake','splash','stack'): ok('  a finished picture for the canvas',fr(x).evaluate(f"(()=>{{const i=im('ants{A}');return i.complete&&i.naturalWidth>0&&i.src.startsWith('data:image/png')}})()"))
+        if g in ('flap','moth','cake','splash','stack'): ok('  a finished picture for the canvas',fr(x).evaluate(f"(()=>{{const i=im('ants{B if g=="splash" else A}');return i.complete&&i.naturalWidth>0&&i.src.startsWith('data:image/png')}})()"))
         shut(y); shut(x)
     x.click('#tabs [data-k=play]'); x.click('#tramt'); x.wait_for_timeout(1500); x.screenshot(path='t/ant-tram-lobby.png'); shut(x)
     ok('no errors',not E); print(E); b.close()
