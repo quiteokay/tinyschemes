@@ -82,7 +82,7 @@ with sync_playwright() as p:
     LONG="n=>{const D=S.D,K=[12,24,10,22,8,20,6,18,4,16,2,14,0];D.order=S.P.map(p=>p.k).concat(Array(9).fill(ME)).slice(0,n);D.F=Array.from({length:4*n},(_,i)=>i%5?i*13%52+i%9:-1);D.my.T=[K,K.slice(0,7).map(c=>c+26>51?c-26:c+26),[],[51]];D.my.W=[3,9,48];D.my.n=13;Games.nertz.resize();return D.my.T[0].length}"
     if PART in ('','sizes'):
         for s in SIZES:
-            m=ph('Ann',s); m.click('.tile[data-g=nertz]'); f=F(m); f.wait_for_selector('.code'); [(f.click('[data-i="0"][data-r=bot]'),m.wait_for_timeout(250)) for _ in range(5)]; m.wait_for_timeout(700); ok('6 at most: '+str(f.evaluate('S.P.length')),f.locator('[data-r=bot]').count()==0); f.click('[data-r=start]'); m.wait_for_timeout(1200); fits(m,f,s+', 6 players'); m.screenshot(path=f't/nertz-{s}-6.png')
+            m=ph('Ann',s); m.click('.tile[data-g=nertz]'); f=F(m); f.wait_for_selector('.code'); [(f.click('[data-i="0"][data-r=bot]'),f.wait_for_function('S.P.length==%d'%n)) for n in range(2,7)]; m.wait_for_timeout(700); ok('6 at most: '+str(f.evaluate('S.P.length')),f.locator('[data-r=bot]').count()==0); f.click('[data-r=start]'); m.wait_for_timeout(1200); fits(m,f,s+', 6 players'); m.screenshot(path=f't/nertz-{s}-6.png')
             for n in (2,4,6): f.evaluate(LONG,n); m.wait_for_timeout(120); fits(m,f,f'{s}, {n} players, long piles')
             m.screenshot(path=f't/nertz-{s}-long.png'); m.context.close()
     if PART in ('','langs'):
