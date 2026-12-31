@@ -1,0 +1,79 @@
+ok   alone there is no start
+ok   clock: the story fits
+ok   clock: lines opens by touch in 1 s
+ok   clock: scale opens by touch in 0 s
+ok   clock: photos opens by touch in 2 s
+ok   clock: drawer opens by touch in 2 s
+ok   clock: pack opens by touch in 1 s
+ok   the push button is in reach without scrolling
+ok   the push button is in reach without scrolling
+ok   clock: lift opens by touch in 22 s
+ok   clock: out
+ok   clock: no mistakes
+ok   clock: the end fits
+ok   basket: the story fits
+ok   basket: keys opens by touch in 0 s
+ok   basket: lines opens by touch in 1 s
+ok   basket: scale opens by touch in 0 s
+ok   the push button is in reach without scrolling
+ok   the push button is in reach without scrolling
+ok   basket: lift opens by touch in 22 s
+ok   basket: out
+ok   basket: no mistakes
+ok   basket: the end fits
+ok   a note reaches the other phone
+ok   alone: it waits
+ok   en: the waiting room fits []
+ok   en 390x664 keys2: everything in reach []
+ok   en 390x664 lines2: everything in reach []
+ok   en 390x664 scale2: everything in reach []
+ok   en 390x664 photos2: everything in reach []
+ok   en 390x664 drawer2: everything in reach []
+ok   en 390x664 pack2: everything in reach []
+ok   en 390x664 lift2: everything in reach []
+ok   en 390x664 keys8: everything in reach []
+ok   en 390x664 lines8: everything in reach []
+ok   en 390x664 scale8: everything in reach []
+ok   en 390x664 photos8: everything in reach []
+ok   en 390x664 drawer8: everything in reach []
+ok   en 390x664 pack8: everything in reach []
+ok   en 390x664 lift8: everything in reach []
+ok   en 390x664 the story []
+ok   en 390x664 waiting []
+ok   en 390x664 the end []
+ok   en 360x540 keys2: everything in reach []
+ok   en 360x540 lines2: everything in reach []
+ok   en 360x540 scale2: everything in reach []
+ok   en 360x540 photos2: everything in reach []
+ok   en 360x540 drawer2: everything in reach []
+ok   en 360x540 pack2: everything in reach []
+ok   en 360x540 lift2: everything in reach []
+ok   en 360x540 keys8: everything in reach []
+ok   en 360x540 lines8: everything in reach []
+ok   en 360x540 scale8: everything in reach []
+ok   en 360x540 photos8: everything in reach []
+ok   en 360x540 drawer8: everything in reach []
+ok   en 360x540 pack8: everything in reach []
+ok   en 360x540 lift8: everything in reach []
+ok   en 360x540 the story []
+ok   en 360x540 waiting []
+ok   en 360x540 the end []
+ok   en 844x390 keys2: everything in reach []
+ok   en 844x390 lines2: everything in reach []
+ok   en 844x390 scale2: everything in reach []
+ok   en 844x390 photos2: everything in reach []
+ok   en 844x390 drawer2: everything in reach []
+ok   en 844x390 pack2: everything in reach []
+ok   en 844x390 lift2: everything in reach []
+ok   en 844x390 keys8: everything in reach []
+ok   en 844x390 lines8: everything in reach []
+ok   en 844x390 scale8: everything in reach []
+ok   en 844x390 photos8: everything in reach []
+ok   en 844x390 drawer8: everything in reach []
+ok   en 844x390 pack8: everything in reach []
+ok   en 844x390 lift8: everything in reach []
+ok   en 844x390 the story []
+ok   en 844x390 waiting []
+ok   en 844x390 the end []
+errors []
+ALL OK

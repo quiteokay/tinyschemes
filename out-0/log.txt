@@ -1,0 +1,7 @@
+1136063 Lidlocked: quick taps on a dial count on a slow connection, mode publish
+tests ok: engine shanghai lang smoke round multi (186 s)
+published v0.63
+03f1b7c v0.63: Lidlocked, an escape room for 2 to 8
+1136063 Lidlocked: quick taps on a dial count on a slow connection
+fc77f04 v0.63
+RESULT: all ok

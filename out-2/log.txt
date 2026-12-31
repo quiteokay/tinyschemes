@@ -1,0 +1,3 @@
+1136063 Lidlocked: quick taps on a dial count on a slow connection, mode publish
+ok   2-1-lid (110 s)
+RESULT: all ok
