@@ -266,7 +266,7 @@ final class TinySchemesUITests: XCTestCase {
         func part(_ t: String) -> XCUIElement { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", t)).firstMatch }
         XCTAssert(part("Hat").waitForExistence(timeout: 10), "the page to build your ant")
         tap(part("Hat"))
-        tap(part("Wizard"))
+        tap(part("Crown"))
         sleep(1)
         picture("3b your own ant")
         tap(web("Save"))

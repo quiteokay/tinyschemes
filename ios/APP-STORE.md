@@ -25,7 +25,7 @@ Only you can do these, they need your Apple and Cloudflare accounts.
 These can't be tried on a simulated one, or need your accounts:
 
 - [ ] Start Picnic Heist or Lemonade Lane with a friend, close the app when it's their turn, and wait for "It's your turn" (after step 3)
-- [ ] Play Splash Brigade, Moth Ahoy and Cake Parade on two phones: they need two people, and fingers
+- [ ] Play Hatch Night, Splash Brigade, Moth Ahoy and Cake Parade on two phones: they need two people, and fingers
 - [ ] Draw something in Doodle Post
 - [ ] Friends > Invite: the table opens, and then the share sheet
 - [ ] Finish a round of Flock Party, and look for the score under Scores > Compare with friends

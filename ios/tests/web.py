@@ -91,6 +91,7 @@ try:
             c.evaluate("void IOSAPP.go('erase')"); c.wait_for_timeout(1500); ok('erase everything: a new player', state(c)['me']['name'] != 'Ben' and len(got(c, 'boot')) == 1 and got(c, 'boot')[0]['empty'], state(c)['me'])
         if want('small'):  # the smallest iPhone, under the app's own bar
             m = phone('small', w=375, h=603, offline=True)
+            go(m, 'player'); m.wait_for_selector('#antt'); shot(m, 'small-player'); m.click('#antt [data-k="3"]'); m.wait_for_timeout(200); m.click('#antg button >> nth=3'); m.wait_for_timeout(200); ok('the player window stays open', m.is_visible('#antg')); shot(m, 'small-hat'); was = state(m)['me']['a']; m.click('[data-a=namego]'); m.wait_for_timeout(400); st = state(m); ok('a new hat, saved, and home again', st['me']['a'] != was and st['at'] == 'home', st['me'])
             for g in ('golf', 'shanghai'): go(m, 'new', g=g, alone=True); m.wait_for_timeout(200); m.click('#go'); m.wait_for_timeout(700); shot(m, 'small-' + g); ok(g + ' fits a small iPhone', m.evaluate("(()=>{var r=document.querySelector('#mine').getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>0})()")); go(m, 'home')
         ok('no errors', not E, E); b.close()
 finally: game.kill()
