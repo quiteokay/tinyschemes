@@ -8,9 +8,9 @@ function of(k) { return (S ? S.P : []).filter(function (p) { return p.k === k; }
 function nm(k) { return k === ME ? 'You' : of(k).name; }
 function col(k) { return G && G.hue && G.hue(k) || COLORS[of(k).c % 10]; }
 var PUBA = { mom: 'rabbit', anthony: 'bear', heidi: 'fox', satia: 'cat', ayman: 'owl', lena: 'raccoon', kim: 'moose', gma: 'tiny', gpa: 'schemer' }; // the public app shows animals instead of the family
-function pic(a) { if (window.TINY && PUBA[a]) a = PUBA[a]; return '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
+function pic(a) { if (window.TINY && PUBA[a]) a = PUBA[a]; return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
 function face(p, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : '') + 'src="' + pic(p.a) + '" style="--c:' + col(p.k) + '">'; }
-var ims = {}; function im(a) { if (!ims[a]) { ims[a] = new Image(); ims[a].src = pic(a); } return ims[a]; }
+var ims = {}; function im(a) { if (!ims[a]) { if (Ants.is(a)) ims[a] = Ants.image(a, function (o) { ims[a] = o; }); else { ims[a] = new Image(); ims[a].src = pic(a); } } return ims[a]; }
 function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 function keep(k, d) { try { var v = localStorage.getItem('golf.p.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function put(k, v) { try { localStorage.setItem('golf.p.' + k, JSON.stringify(v)); } catch (e) {} }

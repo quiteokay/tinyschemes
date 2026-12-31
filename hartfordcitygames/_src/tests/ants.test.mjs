@@ -1,0 +1,47 @@
+// Your own ant: the short word it travels as, the drawings, the builder in the public app, and that the others see it. No browser needed, but jsdom, see learn.test.mjs.
+// Run from _src after python3 build.py --dev:   NODE_PATH=…/node_modules node tests/ants.test.mjs
+import A from 'node:assert'; import fs from 'node:fs'; import { createRequire } from 'node:module'; import { table, phone } from './learn.test.mjs';
+const { JSDOM, VirtualConsole } = createRequire(import.meta.url)('jsdom'), sleep = ms => new Promise(r => setTimeout(r, ms)), ok = s => console.log('ok   ' + s);
+const Ants = (0, eval)('(function(){' + fs.readFileSync('src/ants.js', 'utf8') + ';return Ants})()');
+
+{ // ---- the word and the drawing
+  const src = ['index', 'party', 'race'].map(f => fs.readFileSync('server/src/' + f + '.js', 'utf8')).join('\n'), R = [...src.matchAll(/\/(\^\[a-z\]\{\d+,\d+\}\$)\/\.test\((?:m\.a|a|s\[2\]|b\.pet)[ )]/g)].map(m => new RegExp(m[1])); A(R.length >= 5, 'the server’s checks: ' + R.length);
+  const all = Ants.READY.map(r => r[1]).concat(Array.from({ length: 2000 }, Ants.some)); Ants.PARTS.forEach((P, i) => { A(P.length <= 26); P.forEach((_, n) => { const q = [0, 0, 0, 0, 0]; q[i] = n; all.push(Ants.key(q)); q[0] = 11; all.push(Ants.key(q)); }); });
+  const DP = new JSDOM('').window.DOMParser, xml = new DP(); for (const [i, a] of all.entries()) { A(Ants.is(a)); for (const r of R) A(r.test(a), a + ' ' + r); A.equal(Ants.key(Ants.parts(a)), a); if (i > 300) continue; const u = Ants.url(a); A(!/["<>#\s]\s*$|["<>#]/.test(u)); const d = xml.parseFromString(decodeURIComponent(u.slice(u.indexOf(',') + 1)), 'image/svg+xml'); A(!d.querySelector('parsererror'), a); A(!/NaN|undefined/.test(u), a); }
+  A.equal(new Set(Ants.READY.map(r => r[1])).size, 16); for (const x of ['fox', 'tiny', 'anthony', 'ants', 'antsabcd', 'antsabcdef', 'antsABCDE', '"><b>', '', undefined]) A(!Ants.is(x)); A.deepEqual(Ants.parts('antszzzzz'), [0, 0, 0, 0, 0]); Ants.url('antszzzzz');
+  ok(all.length + ' ants fit through the server and can be drawn, unknown parts too');
+}
+// ---- the app
+async function app(store, { file = 'dist/index.html', path = '/', lang } = {}) {
+  const E = [], vc = new VirtualConsole(); vc.on('jsdomError', e => { if (!/Not implemented|Could not load/.test(e.message)) E.push(e.message + (e.cause && e.cause.stack || '')); });
+  const dom = new JSDOM(fs.readFileSync(file, 'utf8'), { url: 'https://tinyschemes.com' + path, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(x) {
+    for (const k in store) x.localStorage.setItem('golf.' + k, JSON.stringify(store[k])); if (lang) x.localStorage.setItem('golf.lang', JSON.stringify(lang)); x.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} }); x.scrollTo = () => {}; x.HTMLElement.prototype.scrollIntoView = () => {}; x.fetch = () => Promise.reject(new Error('offline')); x.WebSocket = class { constructor() { this.readyState = 0; } send() {} close() {} }; x.HTMLCanvasElement.prototype.getContext = () => null;
+  } }), x = dom.window; await sleep(300); const $ = q => x.document.querySelector(q), $$ = q => [...x.document.querySelectorAll(q)];
+  return { x, $, $$, E, tap: async q => { const e = typeof q === 'string' ? $(q) : q; A(e, 'not there: ' + q); e.dispatchEvent(new x.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(30); }, get: k => JSON.parse(x.localStorage.getItem('golf.' + k)), all: () => { const o = {}; for (let i = 0; i < x.localStorage.length; i++) { const k = x.localStorage.key(i); if (k.startsWith('golf.')) o[k.slice(5)] = JSON.parse(x.localStorage.getItem(k)); } return o; }, end() { A.deepEqual(E, []); x.close(); } };
+}
+const pic = a => Ants.url(a), open = async p => { await p.tap('#home [data-a=set]'); await p.tap('.prof'); A(p.$('#gname')); };
+{ // somebody new
+  let p = await app({}); const a = p.get('me').a; A(Ants.READY.some(r => r[1] === a), 'new people start as a ready-made ant: ' + a); A.match(p.get('me').k, /^g-[a-z]+-[a-z0-9]{4,8}$/); A.equal(p.$('#home .ic.me .av').getAttribute('src'), pic(a));
+  await open(p); A.equal(p.$$('#antg button').length, 16); A(!p.$('#antg img[src*="av-"]'), 'no animals'); A.equal(p.$$('#antg .on').length, 1);
+  await p.tap('#antg [data-k=' + Ants.READY[4][1] + ']'); A.equal(p.$('#antp').getAttribute('src'), pic(Ants.READY[4][1])); p.$('#gname').value = 'Ada'; const q = Ants.parts(Ants.READY[4][1]);
+  for (let t = 1; t < 6; t++) { await p.tap('#antt [data-k="' + t + '"]'); const n = Ants.PARTS[t - 1].length; A.equal(p.$$('#antg button').length, n); q[t - 1] = n - 1; await p.tap('#antg [data-k="' + (n - 1) + '"]'); A.equal(p.$('#antp').getAttribute('src'), pic(Ants.key(q))); A.equal(p.$('#antg .on').dataset.k, String(n - 1)); }
+  A.equal(p.$('#gname').value, 'Ada', 'the typed name stays'); await p.tap('[data-a=namego]'); A.equal(p.get('me').a, Ants.key(q)); A.equal(p.get('me').name, 'Ada'); A.equal(p.$('#home .ic.me .av').getAttribute('src'), pic(Ants.key(q)));
+  const st = p.all(); p.end(); p = await app(st); A.equal(p.$('#home .ic.me .av').getAttribute('src'), pic(Ants.key(q)), 'after a reload'); await open(p); A.equal(p.$$('#antg button').length, 17); A.equal(p.$('#antg .on').dataset.k, Ants.key(q)); await p.tap('[data-a=antrnd]'); A.notEqual(p.$('#antp').getAttribute('src'), pic(Ants.key(q))); await p.tap('#sh-name [data-a=close]'); A.equal(p.get('me').a, Ants.key(q), 'closing changes nothing');
+  await p.tap('.tile[data-g=golf]'); await sleep(200); A(p.$('#seats img').getAttribute('src') === pic(Ants.key(q)), 'at the card table'); p.end();
+  p = await app(st, { file: 'dist/hartfordcitygames/index.html', path: '/hartfordcitygames/' }); A(p.$('#hello img').getAttribute('src') === pic(Ants.key(q)), 'the family’s app shows it too'); p.end(); ok('a new ant: choose, change every part, save, reload, sit down');
+}
+{ // people who have an animal or one of the eight outfits
+  for (const a of ['fox', 'tinychef']) {
+    const me = { k: 'g-fox-abc123', name: 'Finn', a }; let p = await app({ me, picked: 1 }); A.equal(p.get('me').a, a); A.match(p.$('#home .ic.me .av').src, new RegExp('av-' + a + '\\.webp')); await open(p); A.match(p.$('#antp').src, new RegExp('av-' + a)); A.equal(p.$('#antg .on').dataset.k, a); await p.tap('#antt [data-k="3"]'); A.equal(p.$$('#antg .on').length, 0); await p.tap('[data-a=namego]'); A.equal(p.get('me').a, a, 'saving without a change keeps it');
+    await open(p); await p.tap('#antt [data-k="4"]'); await p.tap('#antg [data-k="3"]'); const q = Ants.parts(a); q[3] = 3; await p.tap('[data-a=namego]'); A.equal(p.get('me').a, Ants.key(q)); p.end();
+  }
+  let p = await app({ me: { k: 'g-owl-abc123', name: 'Olive', a: 'owl' } }); A(Ants.is(p.get('me').a), 'an animal by chance becomes an ant'); A.equal(p.get('me').k, 'g-owl-abc123'); p.end();
+  p = await app({ fam: 'anthony' }); await open(p); A.match(p.$('#antp').src, /av-bear/); A(!/av-(mom|anthony|heidi|satia|gma|gpa)/.test(p.$('#ov').innerHTML)); await p.tap('#antg [data-k=' + Ants.READY[2][1] + ']'); await p.tap('[data-a=namego]'); A.equal(p.get('pubme').a, Ants.READY[2][1]); p.end(); ok('animals and outfits stay until they are changed');
+}
+{ // every text, every language
+  for (const lang of ['de', 'es', 'zh', 'ar']) { const p = await app({}, { lang }); await open(p); for (let t = 0; t < 6; t++) { await p.tap('#antt [data-k="' + t + '"]'); await sleep(40); } const miss = Object.keys(p.x.eval('I18N.miss')).filter(k => !/^(TinySchemes|English)$/.test(k) && k !== p.get('me').name && [...Ants.PARTS.flat(), ...Ants.READY].map(r => r[0]).concat(['Ants', 'Color', 'Background', 'Hat', 'Face', 'In hand', 'Another name', 'Surprise me', 'The one you have', 'Save']).includes(k)); A.deepEqual(miss, [], lang); A.notEqual(p.$('#antt button').textContent, 'Ants'); p.end(); } ok('all texts in de, es, zh, ar');
+}
+{ // through the real table to the other phones
+  await Promise.all(['heist', 'lane', 'cafe', 'moth'].map(async g => { const tb = table(g), P = await phone(g, tb), a = Ants.READY[11][1], c = await tb.join('p2', () => {}); c.send(JSON.stringify({ op: 'hi', n: 'Ben', a })); await sleep(120); A.equal(P.S().P[1].a, a); A([...P.x.document.querySelectorAll('#panel img')].some(i => i.getAttribute('src') === pic(a)), g + ': in the waiting room'); c.send('{"op":"start","o":"short"}'); await sleep(200); A.equal(P.S().phase, 'play'); P.errors(); P.close(); })); ok('seen in the waiting room and at the table of four games');
+}
+process.exit(0);

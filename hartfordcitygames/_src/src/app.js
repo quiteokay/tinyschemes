@@ -12,9 +12,9 @@
   var LINK = window.GOLF_ME || (FAM[get('fam', '')] ? get('fam', '') : null), saved = '', canMail = false, T = null, view = 'home', tut = null, sheetId = '', seenAt = {}, tables = {}, changed = 0, lastPub = 0, missT = 0, holeShown = '', downSince = 0, offline = false, gone = {}, moreSaves = false;
   var PETS = ['dog', 'cat', 'bear', 'rabbit', 'raccoon', 'owl', 'fox', 'moose'], OLD = { bunny: 'rabbit', panda: 'raccoon', koala: 'bear', frog: 'owl', penguin: 'moose' }, avm = get('avm', {}), CUTE = 'Waffles Pickles Biscuit Noodle Muffin Peanut Pudding Button Mochi Pancake Dumpling Sprout Nugget Bubbles Twinkle Pumpkin Cupcake Pretzel Jellybean Snickers Tater Pebbles Olive Cocoa Doodle Marbles Truffle Popcorn Clover Sunny'.split(' ');
   // computers: one Grandma, one Grandpa, and any of the animals
-  // Tiny in different outfits, to choose from in the public app. Both apps can show them. Drawn by public/players.py
+  // Tiny in different outfits. Until v0.58 people picked one of these or an animal in the public app, and keep it until they change it. Now they make their own ant there. Drawn by public/players.py
   var TINYS = { tinychef: 'Chef', tinyroyal: 'Royal', tinyspy: 'Spy', tinypilot: 'Pilot', tinypirate: 'Pirate', tinyastro: 'Astronaut', tinycowboy: 'Cowboy', tinyflower: 'Flowers' };
-  function canBe(a) { return PETS.indexOf(a) >= 0 || TINYS.hasOwnProperty(a); }
+  function canBe(a) { return PETS.indexOf(a) >= 0 || TINYS.hasOwnProperty(a) || Ants.is(a); } // or an ant of their own, see ants.js
   PETS.forEach(function (p) { var n = p[0].toUpperCase() + p.slice(1); AI[p] = [n, '', n]; });
   function get(k, d) { try { var v = localStorage.getItem('golf.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function put(k, v) { try { if (v === null) localStorage.removeItem('golf.' + k); else localStorage.setItem('golf.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -50,20 +50,22 @@
   var SA = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   // the family can have another name and picture in the public app
   var me = LINK ? Object.assign({ k: LINK, name: FAM[LINK] }, window.TINY ? get('pubme', {}) : {}) : get('me', null) || guest(), led = get('ledger', {}), vol = get('vol', get('sound', true) ? 2 : 0), sound = vol > 0;
+  if (PUB && !LINK && !get('picked', 0) && PETS.indexOf(me.a) >= 0) { me.a = any(Ants.READY)[1]; put('me', me); } // an animal by chance, from before the ants. One they chose stays
   if (!LINK && Names.rude(me.name)) { me.name = any(CUTE); put('me', me); } // picked before there was a filter
   var tap = window.PointerEvent ? 'click' : 'click';
 
   function any(a) { return a[Math.random() * a.length | 0]; }
   // no personal link: hand out a cute name and animal. ?p= carries them over when the page is added to the Home Screen
   function guest() {
-    var q = new URLSearchParams(location.search), c = /^(g-[a-z]+-[a-z0-9]{4,8})\.(.{1,16})$/.exec(q.get('p') || ''), a = canBe(q.get('a')) ? q.get('a') : any(PETS);
-    if (c) { put('picked', 1); if (/^[a-z0-9]{24}$/.test(q.get('h') || '')) put('pass', q.get('h')); } var g = c ? { k: c[1], name: c[2], a: q.get('a') ? a : petOf(c[1]) } : { k: 'g-' + a + '-' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'), name: any(CUTE), a: a }; put('me', g); return g;
+    var q = new URLSearchParams(location.search), c = /^(g-[a-z]+-[a-z0-9]{4,8})\.(.{1,16})$/.exec(q.get('p') || ''), p = any(PETS), a = canBe(q.get('a')) ? q.get('a') : PUB ? any(Ants.READY)[1] : p; if (PETS.indexOf(a) >= 0) p = a;
+    if (c) { put('picked', 1); if (/^[a-z0-9]{24}$/.test(q.get('h') || '')) put('pass', q.get('h')); } var g = c ? { k: c[1], name: c[2], a: q.get('a') ? a : petOf(c[1]) } : { k: 'g-' + p + '-' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'), name: any(CUTE), a: a }; put('me', g); return g; // the animal in the id is what a version from before ants shows
   }
 
   // ---------------------------------------------------------------- pictures
   // a guest's animal: the one they picked, or else the one in their id
   function petOf(k) { var p = /^g-([a-z]+)-/.exec(k), a = p && (OLD[p[1]] || p[1]); return PETS.indexOf(a) >= 0 ? a : 'dog'; }
-  function pic(k) { if (PUB && FPET[k]) k = k === me.k && me.a || avm[k] || FPET[k]; return '/hartfordcitygames/img/av-' + (FAM[k] || AI[k] || canBe(k) || OLD[k] ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k)) + '.webp?v=' + ART; }
+  function look(k) { if (PUB && FPET[k]) k = k === me.k && me.a || avm[k] || FPET[k]; return FAM[k] || AI[k] || canBe(k) || OLD[k] ? k : k === me.k && me.a ? me.a : avm[k] || petOf(k); }
+  function pic(k) { var a = look(k); return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + a + '.webp?v=' + ART; }
   function learn(k, a) { if ((/^g-/.test(k) || PUB && FAM[k]) && k !== me.k && canBe(a) && avm[k] !== a) { avm[k] = a; put('avm', avm); } }
   function fullName(k, n) { return AI[k] ? n.replace(AI[k][0], AI[k][2]) : n; }
   function av(k, w) { return '<img class="av" alt="" src="' + pic(k) + '"' + (w ? ' style="width:' + w + 'px;height:' + w + 'px"' : '') + '>'; }
@@ -900,7 +902,7 @@
   setTimeout(warm, 5000);
   function gameArt(g) { var i = document.querySelector('#betat .tile' + (g ? '[data-g="' + g + '"]' : '[data-a=tram]') + ' img'); return i ? '<img alt="" src="' + i.getAttribute('src') + '">' : ''; }
   function tramOpen(code, g, make) { // make: a new table with this code
-    window.TRAM = { g: g || '', k: me.k, name: me.name, a: pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', make: make ? 1 : 0, v: ART, lang: I18N.lang };
+    window.TRAM = { g: g || '', k: me.k, name: me.name, a: look(me.k), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', make: make ? 1 : 0, v: ART, lang: I18N.lang };
     opened(g || 'tram'); var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn">' + gameArt(g) + '<b>Connecting…</b><button class="btn sec" data-a="closeg">Back</button></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
     var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) { w.classList.add('gone'); setTimeout(function () { w.remove(); }, 200); } try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
@@ -942,12 +944,29 @@
   function sitDown(f) { if (!PUB || get('picked', 0)) return f(); nameSheet(true); nameSheet.then = f; }
   function nameSheet(first) {
     nameSheet.then = null; first = first === true;
-    var a = me.a || PUB && FPET[me.k] || petOf(me.k); nameSheet.a = a; nameSheet.first = !!first; put('picked', 1);
-    sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="pets">' + PETS.concat(PUB || TINYS[a] ? Object.keys(TINYS) : []).map(function (p) { return '<button data-a="pet" data-k="' + p + '" class="' + (p === a ? 'on' : '') + '" aria-label="' + (TINYS[p] || p[0].toUpperCase() + p.slice(1)) + '" aria-pressed="' + (p === a) + '">' + av(p) + '</button>'; }).join('') + '</div><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button class="btn" data-a="namego">' + (first ? want || PUB ? 'Join the table' : 'Let’s play' : 'Save') + '</button>' + (first && canMail ? '<button class="btn pl" data-a="login">Have an account? Log in</button>' : '<button class="btn pl" data-a="namernd">Surprise me with a name</button>'));
+    var a = me.a || PUB && FPET[me.k] || petOf(me.k); nameSheet.a = nameSheet.was = a; nameSheet.first = !!first; put('picked', 1);
+    if (PUB) return antSheet(first);
+    sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="pets">' + PETS.concat(TINYS[a] ? Object.keys(TINYS) : Ants.is(a) ? [a] : []).map(function (p) { return '<button data-a="pet" data-k="' + p + '" class="' + (p === a ? 'on' : '') + '" aria-label="' + (Ants.is(p) ? 'Your player' : TINYS[p] || p[0].toUpperCase() + p.slice(1)) + '" aria-pressed="' + (p === a) + '">' + av(p) + '</button>'; }).join('') + '</div><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button class="btn" data-a="namego">' + (first ? want || PUB ? 'Join the table' : 'Let’s play' : 'Save') + '</button>' + (first && canMail ? '<button class="btn pl" data-a="login">Have an account? Log in</button>' : '<button class="btn pl" data-a="namernd">Surprise me with a name</button>'));
   }
-  function pet(b) { nameSheet.a = b.dataset.k; document.querySelectorAll('.pets button').forEach(function (e) { e.classList.toggle('on', e === b); e.setAttribute('aria-pressed', e === b); }); }
+  // the public app: everybody makes their own ant. Take a ready one and go, or change it part by part. The picture at the top shows it all the time
+  var ATAB = [['Ants'], ['Color', 0], ['Background', 1], ['Hat', 2], ['Face', 3], ['In hand', 4]];
+  function antSheet(first) {
+    antSheet.t = 0; sheet('name', head(first ? 'Pick your player' : 'Your player', 1) + '<div class="mk"><div class="mkp"><img alt="" id="antp" src="' + pic(nameSheet.a) + '"><button data-a="antrnd" aria-label="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><g fill="#d62e67"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg></button></div>' +
+      '<div class="mkn"><label class="lab" for="gname">Your name</label><input id="gname" maxlength="12" autocomplete="off" value="' + esc(me.name) + '"><button data-a="namernd">Another name</button></div></div><div id="antt"></div><div id="antg"></div><button class="btn" data-a="namego">' + (first ? 'Join the table' : 'Save') + '</button>' + (first && canMail ? '<button class="btn pl" data-a="login">Have an account? Log in</button>' : ''));
+    antDraw();
+  }
+  function antDraw() {
+    var a = nameSheet.a, w = nameSheet.was, t = antSheet.t, q = Ants.parts(a), i = ATAB[t][1], one = function (act, k, on, label, inner, c) { return '<button data-a="' + act + '" data-k="' + k + '" class="' + (c ? 'sw' : '') + (on ? ' on' : '') + '"' + (c ? ' style="background:' + c + '"' : '') + ' aria-label="' + label + '" aria-pressed="' + on + '">' + inner + '</button>'; };
+    if ($('antp').getAttribute('src') !== pic(a)) { $('antp').src = pic(a); $('antp').classList.remove('hop'); void $('antp').offsetWidth; $('antp').classList.add('hop'); }
+    paint($('antt'), '<div class="tabs">' + ATAB.map(function (x, n) { return '<button data-a="antt" data-k="' + n + '" class="' + (n === t ? 'on' : '') + '" aria-pressed="' + (n === t) + '">' + x[0] + '</button>'; }).join('') + '</div>');
+    paint($('antg'), '<div class="pets">' + (t ? Ants.PARTS[i].map(function (P, n) {
+      var r = q.slice(); r[i] = n; return one('antpart', n, Ants.is(a) && q[i] === n, P[0], i < 2 ? '' : '<img class="av" alt="" src="' + Ants.url(Ants.key(r)) + '">', i < 2 ? P[1] : '');
+    }).join('') : (Ants.READY.some(function (r) { return r[1] === w; }) ? [] : [['The one you have', w]]).concat(Ants.READY).map(function (r) { return one('pet', r[1], r[1] === a, r[0], '<img class="av" alt="" src="' + pic(r[1]) + '">'); }).join('')) + '</div>');
+  }
+  function antPart(n) { var q = Ants.parts(nameSheet.a); q[ATAB[antSheet.t][1]] = n; nameSheet.a = Ants.key(q); antDraw(); }
+  function pet(b) { nameSheet.a = b.dataset.k; if (PUB) return antDraw(); document.querySelectorAll('.pets button').forEach(function (e) { e.classList.toggle('on', e === b); e.setAttribute('aria-pressed', e === b); }); }
   function rename(n) {
-    me.name = n; me.a = nameSheet.a; if (LINK) put('pubme', { name: n, a: me.a }); else put('me', me); closeSheet(); if (saved && !LINK) Srv.ask('profile', { name: n, pet: me.a }).catch(function () {}); if (view === 'home') { drawHome(); if (nameSheet.first) first(); if (window.TRAM && $('tram').lastChild && !$('tram').classList.contains('hid')) { TRAM.name = n; TRAM.a = pic(me.k).replace(/^.*av-(\w+)\.webp.*$/, '$1'); $('tram').lastChild.contentWindow.postMessage('me', location.origin); } return; }
+    me.name = n; me.a = nameSheet.a; if (LINK) put('pubme', { name: n, a: me.a }); else put('me', me); closeSheet(); if (saved && !LINK) Srv.ask('profile', { name: n, pet: me.a }).catch(function () {}); if (view === 'home') { drawHome(); if (nameSheet.first) first(); if (window.TRAM && $('tram').lastChild && !$('tram').classList.contains('hid')) { TRAM.name = n; TRAM.a = look(me.k); $('tram').lastChild.contentWindow.postMessage('me', location.origin); } return; }
     if (T && T.phase === 'lobby') edit(function (S) { var s = S.seats[mySeat()]; if (!s) return false; s.name = n; s.a = me.a; names(S); }); else if (T) { draw(); toast('The others see your changes from your next game', 3200); }
   }
   function r4(n, vals, txt) { return '<div class="rule"><div class="grid" style="--n:' + n + '">' + vals.map(function (v) { return mc(v); }).join('') + '</div><div>' + txt + '</div></div>'; }
@@ -1040,7 +1059,7 @@
       if (mv) { if (tut) tutAct(mv); else act(mv); } else if (!tut && S.phase === 'play') { if (S.turn !== i) toast('It’s ' + S.seats[S.turn].name + '’s turn'); else if (S.need === 'src') toast('Take a card from the deck or the discard pile first'); } return;
     }
     var F = {
-      new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: function () { var go = sheetId === 'name' && nameSheet.first && (want || nameSheet.then); closeSheet(); if (go) first(); }, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { if (Names.rude($('gname').value)) { toast('Please pick another name', 3000); return $('gname').focus(); } rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
+      new: function () { put('last', b.dataset.g); newTable(b.dataset.g); }, resume: function () { resume(b.dataset.c); }, sort: function () { if (mine()) { ord = null; put('ord', null); } else put('sort', get('sort', 'set') === 'run' ? 'set' : 'run'); draw(); }, hints: function () { put('hints', !get('hints', true)); settings(); }, wait: function () { var v = +b.dataset.s; put('mayi', v); if (host()) meta(function (m) { m.wait = { s: v, ts: Math.max(Date.now(), ((m.wait || {}).ts || 0) + 1) }; }); settings(); }, home: goHome, close: function () { var go = sheetId === 'name' && nameSheet.first && (want || nameSheet.then); closeSheet(); if (go) first(); }, set: settings, rules: function () { (b.dataset.g === 'shanghai' ? rulesSh : rules)(); }, backs: backs, tut: function () { startTut(b.dataset.g); }, inst: function () { install(); }, wins: function () { wins(); }, wf: function () { wins(true); }, wc: function () { wins(false); }, wg: function () { wins(undefined, 'golf'); }, ws: function () { wins(undefined, 'shanghai'); }, name: nameSheet, pick: pick, cropok: cropOk, unphoto: function () { put('photo', null); if (get('back', '') === 'photo') put('back', 'family'); setBack(); backs(); }, namego: function () { if (Names.rude($('gname').value)) { toast('Please pick another name', 3000); return $('gname').focus(); } rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }, pet: function () { pet(b); }, antt: function () { antSheet.t = +b.dataset.k; antDraw(); $('antg').scrollTop = 0; }, antpart: function () { antPart(+b.dataset.k); }, antrnd: function () { nameSheet.a = Ants.some(); antDraw(); }, namernd: function () { var n; do n = any(CUTE); while (n === $('gname').value); $('gname').value = n; }, upd: function () { check(true); },
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; var c = b.dataset.c, go = function () { put('hidden', get('hidden', []).concat(c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + c, null); drawHome(); }; if (!S) return go(); ask(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')), 'Remove', go); },
       more: function () { moreSaves = true; drawHome(); }, save: saveSheet, fb: fbSheet, fbgo: fbSend, login: loginSheet, mailback: mailSheet, mailgo: mailGo, codego: codeGo, loginyes: function () { codeGo(true); }, mailsave: function () { logging = false; codeGo(); }, newguest: function () { nameSheet(true); }, acct: acctSheet, signout: function () { ask(I18N.t('Log out on this device?'), 'Log out', function () { mailRun(Srv.ask('signout'), function () { unsave(); }); }); }, acctdel: function () { ask(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'), 'Delete', function () { mailRun(Srv.ask('delete'), function () { unsave(true); }); }); }, invite: invite, log: logSheet,
@@ -1100,9 +1119,13 @@
   // ---------------------------------------------------------------- the iPhone app around this page (ios/). It shows its own start screen while this page is on "home", with what this page says
   function tell(o) { if (APP) try { window.webkit.messageHandlers.app.postMessage(o); } catch (e) {} }
   var natT = 0; function native() { backKey(); if (APP && !natT) natT = setTimeout(function () { natT = 0; tell(front()); }, 40); }
+  // a picture for the iPhone app: the address of a file in it, or somebody's own ant as a PNG (data:image/png;base64,…), because the app can't show a drawing. Empty until the PNG is ready, then it is told again
+  var shots = {}; function shot(u) {
+    if (!/^data:/.test(u)) return u.replace(/\?.*/, ''); if (shots[u] === undefined) { shots[u] = ''; var i = new Image(); i.onload = function () { try { var c = document.createElement('canvas'); c.width = c.height = 208; c.getContext('2d').drawImage(i, 0, 0, 208, 208); shots[u] = c.toDataURL('image/png'); native(); } catch (e) {} }; i.src = u; } return shots[u];
+  }
   function front() {
-    var txt = function (e, q) { var x = e.querySelector(q); return x ? x.textContent.trim() : ''; }, src = function (e) { var i = e.querySelector('img'); return i ? i.getAttribute('src').replace(/\?.*/, '') : ''; }, all = function (q) { return [].slice.call(document.querySelectorAll(q)); };
-    return { kind: 'home', at: view === 'home' && !sheetId && $('tram').classList.contains('hid'), me: me.name, pic: pic(me.k).replace(/\?.*/, ''), picked: !!get('picked', 0), email: saved, mail: canMail, push: canRing, lang: I18N.lang, vol: vol, v: VERSION,
+    var txt = function (e, q) { var x = e.querySelector(q); return x ? x.textContent.trim() : ''; }, src = function (e) { var i = e.querySelector('img'); return i ? shot(i.getAttribute('src')) : ''; }, all = function (q) { return [].slice.call(document.querySelectorAll(q)); };
+    return { kind: 'home', at: view === 'home' && !sheetId && $('tram').classList.contains('hid'), me: me.name, pic: shot(pic(me.k)), picked: !!get('picked', 0), email: saved, mail: canMail, push: canRing, lang: I18N.lang, vol: vol, v: VERSION,
       cards: all('#cards .panel').map(function (e, i) { var b = e.querySelector('.btn'), x = e.querySelector('.x'); return { i: i, t: txt(e, 'b'), s: [].slice.call(e.querySelectorAll('small')).map(function (s) { return s.textContent.trim(); }).join(' · '), b: b ? b.textContent.trim() : '', pic: src(e), hot: !!e.style.background, x: !!x }; }),
       tiles: all('#betat .tile').map(function (e) { return { g: e.dataset.g || 'tram', t: txt(e, 'b'), s: txt(e, 'small'), pic: src(e) }; }),
       stand: $('winp').classList.contains('hid') ? [] : all('#stand > div').map(function (e) { return { pic: src(e), n: txt(e, 'span'), w: +txt(e, 'b') || 0 }; }) };
@@ -1188,7 +1211,7 @@
   var want = LINK ? '' : ((/^[A-Za-z]{4}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0]).toUpperCase();
   function wantDone() { if (!want) return; want = ''; try { history.replaceState(null, '', '/hartfordcitygames/'); } catch (e) {} }
   // somebody else already has this player (their phone was first): be a new one with the same name and picture
-  Srv.taken = function () { if (FAM[me.k]) return; var a = me.a || petOf(me.k); put('me', { k: 'g-' + a + '-' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'), name: me.name, a: a }); put('pass', null); location.replace(location.pathname + (want ? '?t=' + want : '')); };
+  Srv.taken = function () { if (FAM[me.k]) return; var a = me.a || petOf(me.k); put('me', { k: 'g-' + (PETS.indexOf(a) >= 0 ? a : petOf(me.k)) + '-' + Math.random().toString(36).slice(2, 8).padEnd(6, '0'), name: me.name, a: a }); put('pass', null); location.replace(location.pathname + (want ? '?t=' + want : '')); };
   function first() { var f = nameSheet.then; nameSheet.then = null; if (f) return f(); if (want && get('picked', 0)) return join(want); if (!LINK && !get('picked', 0) && (!PUB || want)) return nameSheet(true); if ((IPHONE || IPAD) && !SA && !PUB && !get('instSeen', 0)) install(true); }
   var wired = false;
   function boot2() {
