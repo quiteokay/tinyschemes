@@ -35,7 +35,7 @@
   function step() {
     if (!rv) return; clearTimeout(rv.tm); var f = rv.fell.length; if (rv.n > f + 1) return; rv.n++;
     if (rv.n <= f) { giggle(); rv.tm = setTimeout(step, Math.max(1500, 2500 - f * 150)); } else if (rv.n === f + 1) { rv.done = true; sfx('got'); chips(); rv.tm = setTimeout(step, 1500); }
-    draw(); if (rv.n <= f + 1) show1(rv.n <= f ? rv.fell[rv.n - 1] : rv.real);
+    draw(); show1(rv.n <= f ? rv.fell[rv.n - 1] : rv.real);
   }
   function finish(loud) { clearTimeout(rv.tm); if (loud && !rv.done) sfx('got'); rv.n = rv.fell.length + 2; rv.done = true; draw(); chips(); show1(rv.real); }
   function show1(i) { var e = $('cbd') && $('cbd').querySelector && $('cbd').querySelector('[data-i="' + i + '"]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center', behavior: LESS() ? 'auto' : 'smooth' }); }
