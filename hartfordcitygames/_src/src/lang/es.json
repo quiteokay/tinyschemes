@@ -1644,7 +1644,7 @@
 "Try it": "Probar",
 "You’re all locked in together, and nobody can get out alone.": "Estáis todos encerrados juntos, y nadie puede salir solo.",
 "Every lock is split between you: <b>your screen shows things nobody else can see</b>. Talk, call each other or tap <b>Write</b> to tell the others what you have.": "Cada cerradura está repartida entre todos: <b>tu pantalla muestra cosas que nadie más ve</b>. Hablad, llamaos o tocad <b>Escribir</b> para contar a los demás lo que tenéis.",
-"A wrong try adds 15 seconds to the clock. Stuck? A <b>Tip</b> shows everybody a piece of the answer, for one minute. The faster you’re out, the more stars you get.": "Un intento fallido suma 15 segundos. ¿Atascados? Una <b>Pista</b> muestra a todos un trozo de la respuesta y cuesta un minuto. Cuanto antes salgáis, más estrellas.",
+"A wrong try adds 15 seconds to the clock. Stuck? A <b>Tip</b> shows everybody a piece of the answer, but adds a minute. The faster you’re out, the more stars you get.": "Un intento fallido suma 15 segundos. ¿Atascados? Una <b>Pista</b> muestra a todos un trozo de la respuesta y cuesta un minuto. Cuanto antes salgáis, más estrellas.",
 "1 star": "1 estrella",
 "{d} stars": "{d} estrellas",
 "Write to the team": "Escribe al equipo",

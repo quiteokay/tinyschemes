@@ -34,7 +34,8 @@ export function sums(H) { let L = [[0, []]]; for (const h of H) L = L.flatMap(([
 function scale(n, hard) {
   const c = (n < 3 ? 4 : n < 5 ? 3 : 2) + (hard && n < 4 ? 1 : 0), top = n > 4 ? 24 : 12 + hard * 4; for (;;) {
     const H = Array.from({ length: n }, () => { const s = new Set(); while (s.size < c) s.add(2 + R(top)); return { W: [...s] }; }), A = sums(H), by = {}; for (const [s] of A) by[s] = (by[s] || 0) + 1;
-    const lo = sum(H.map(h => Math.min(...h.W))), hi = sum(H.map(h => Math.max(...h.W))), ok = A.filter(([s]) => by[s] === 1 && s > lo && s < hi); if (!ok.length) continue; const [goal, sol] = ok[R(ok.length)]; return { H, sol, goal, put: Array(n).fill(-1), sum: -1 };
+    const lo = sum(H.map(h => Math.min(...h.W))), hi = sum(H.map(h => Math.max(...h.W))), mid = (hi - lo) / 4, ok = A.filter(([s]) => by[s] === 1 && s > lo + mid && s < hi - mid); // not so light or heavy that it's plain which jars to take
+    if (!ok.length) continue; const [goal, sol] = ok[R(ok.length)]; return { H, sol, goal, put: Array(n).fill(-1), sum: -1 };
   }
 }
 // ---- photos: four portraits in a row, and everybody knows some of them or what some ants stand for. Never both of the same ant

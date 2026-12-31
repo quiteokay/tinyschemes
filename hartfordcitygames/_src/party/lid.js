@@ -40,7 +40,7 @@
   }
 
   // ---- the lock everybody sees, and my own parts
-  function who(txt) { return '<div class="qwh">' + D().own.map(function (k, i) { return '<span class="' + (L().set[i] && L().kind !== 'lift' ? 'on' : '') + '" data-w="' + i + '">' + face(of(k)) + '<i>✓</i><small>' + esc(nm(k)) + '</small></span>'; }).join('') + '</div>' + (txt ? '<p class="qsm">' + txt + '</p>' : ''); }
+  function who(txt) { return '<div class="qwh' + (D().own.length > 5 ? ' many' : '') + '">' + D().own.map(function (k, i) { return '<span class="' + (L().set[i] && L().kind !== 'lift' ? 'on' : '') + '" data-w="' + i + '">' + face(of(k)) + '<i>✓</i><small>' + esc(nm(k)) + '</small></span>'; }).join('') + '</div>' + (txt ? '<p class="qsm">' + txt + '</p>' : ''); }
   function dials() { var l = L(); return '<div class="qdl" translate="no">' + l.dial.map(function (v, i) { var t = l.tips.filter(function (t) { return t[0] === i; })[0]; return '<div class="' + (t ? 'tip' : '') + '"><button data-c="dial" data-i="' + i + '" data-d="1" aria-label="' + T('One more') + '">' + arrow(2) + '</button><b>' + v + '</b><button data-c="dial" data-i="' + i + '" data-d="9" aria-label="' + T('One less') + '">' + arrow(3) + '</button>' + (t ? '<small>★ ' + t[1] + '</small>' : '') + '</div>'; }).join('') + '</div>'; }
   function board() { // the drawer: the walls I see, those somebody ran into, the marble and the hole
     var l = L(), z = 40, W = l.w * z, H = l.h * z, x = function (c) { return (c % l.w + .5) * z; }, y = function (c) { return (Math.floor(c / l.w) + .5) * z; }, mine = {}, h = '<rect x="-5" y="-5" width="' + (W + 10) + '" height="' + (H + 10) + '" rx="9" fill="#2b211a" stroke="#c98b4a" stroke-width="6"/>';
@@ -78,7 +78,7 @@
   function ready() { var l = L(); return clock() >= D().jam && (l.dial || l.kind === 'scale' && l.set.every(Boolean) || l.row && l.row.indexOf(-1) < 0); }
   function set(id, h) { var e = $(id); if (e && e._h !== h) { e._h = h; e.innerHTML = h; return true; } }
   function draw() {
-    if (!$('lid') || st !== 'play') return; var d = D(); $('lid').className = 'r-' + d.room; set('qsn', scene()); var b = $('qbo'), k = d.n + d.stage; if (set('qbo', body()) && b._k !== k) { b._k = k; b.scrollTop = 0; push = {}; } set('qft', foot()); lamps(); clearTimeout(jamT); if (d.jam > clock()) jamT = setTimeout(draw, d.jam - clock() + 60);
+    if (!$('lid') || st !== 'play') return; var d = D(); $('lid').className = 'r-' + d.room; set('qsn', scene()); var b = $('qbo'), k = d.n + d.stage; if (set('qbo', body()) && b._k !== k) { b._k = k; b.scrollTop = 0; push = {}; } b.className = L() ? 'k-' + L().kind : ''; set('qft', foot()); lamps(); clearTimeout(jamT); if (d.jam > clock()) jamT = setTimeout(draw, d.jam - clock() + 60);
   }
   function lamps() { // what changes all the time while lifting, without drawing the buttons anew: a finger is on them
     var l = S && D() && L(); if (!l || l.kind !== 'lift') return; var e = $('qbr'), now = clock(); if (e) { e.style.width = Math.min(100, bar / l.need * 100) + '%'; e.className = good ? '' : 'bad'; }
@@ -90,7 +90,7 @@
   function letGo() { for (var i in push) if (push[i] && S && st === 'play') hold(+i, false); push = {}; }
 
   // ---- words
-  function how() { return '<p>You’re all locked in together, and nobody can get out alone.</p><p>Every lock is split between you: <b>your screen shows things nobody else can see</b>. Talk, call each other or tap <b>Write</b> to tell the others what you have.</p><p>A wrong try adds 15 seconds to the clock. Stuck? A <b>Tip</b> shows everybody a piece of the answer, for one minute. The faster you’re out, the more stars you get.</p>'; }
+  function how() { return '<p>You’re all locked in together, and nobody can get out alone.</p><p>Every lock is split between you: <b>your screen shows things nobody else can see</b>. Talk, call each other or tap <b>Write</b> to tell the others what you have.</p><p>A wrong try adds 15 seconds to the clock. Stuck? A <b>Tip</b> shows everybody a piece of the answer, but adds a minute. The faster you’re out, the more stars you get.</p>'; }
   function crew(t, b) { var d = D(), P = S.P.filter(function (p) { return p.on; }), me = d.ok[ME], W = P.filter(function (p) { return !d.ok[p.k]; }).map(function (p) { return p.k; }); return '<div class="rdy">' + P.map(function (p) { return '<span class="' + (d.ok[p.k] ? 'on' : '') + '">' + face(p) + '<i>✓</i></span>'; }).join('') + '</div><button class="btn" data-r="ok"' + (me ? ' disabled>' + (W.length === 1 ? 'Waiting for ' + esc(of(W[0]).name) : 'Waiting for the others') : '>' + t) + '</button>' + (b || ''); }
   function stars(n) { return '<div class="qst" role="img" aria-label="' + T(n === 1 ? '1 star' : n + ' stars') + '" translate="no">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? 'on' : '') + '">★</i>'; }).join('') + '</div>'; }
   function write() { return '<div id="cw"></div><h2>Write to the team</h2><div class="qsy"><input id="qsi" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="What do you see?" aria-label="What do you see?"></div><button class="btn" data-r="send">Send</button><button class="btn pl" data-r="shut">Close</button><div class="qlg">' + told.map(function (n) { return '<div>' + face(of(n.k)) + '<span translate="no">' + esc(n.t) + '</span></div>'; }).join('') + '</div>'; }

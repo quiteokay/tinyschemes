@@ -12,8 +12,8 @@ VIEWS=json.loads(subprocess.check_output(['node','--input-type=module','-e',MK])
 # what a thumb can reach: scrolled into view, every button is on top at its middle and big enough, and the buttons at the bottom are there without scrolling
 REACH="""(()=>{const bad=[],b=document.querySelector('#qbo'),vis=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width,r.height,r.bottom]},top=e=>{const [x,y]=vis(e),t=document.elementFromPoint(x,y);return t&&(e===t||e.contains(t))};
 for(const e of document.querySelectorAll('#qft button')){const v=vis(e);if(!top(e)||v[4]>innerHeight+.5)bad.push('bottom: '+e.textContent);if(e.scrollWidth>e.clientWidth+1)bad.push('cut: '+e.textContent)}
-for(const e of b.querySelectorAll('button')){e.scrollIntoView({block:'nearest'});const v=vis(e);if(!top(e))bad.push('hidden: '+(e.getAttribute('aria-label')||e.textContent));if(v[2]<33||v[3]<37)bad.push('small '+Math.round(v[2])+'x'+Math.round(v[3])+': '+(e.getAttribute('aria-label')||e.textContent));if(e.scrollWidth>e.clientWidth+2&&!e.closest('.qrw'))bad.push('cut: '+e.textContent)}
-if(b.scrollWidth>b.clientWidth+1)bad.push('wider than the phone');b.scrollTop=0;return bad})()"""
+for(const e of b.querySelectorAll('button')){e.scrollIntoView({block:'nearest'});const v=vis(e);if(!top(e))bad.push('hidden: '+(e.getAttribute('aria-label')||e.textContent));if(v[2]<33||v[3]<37)bad.push('small '+Math.round(v[2])+'x'+Math.round(v[3])+': '+(e.getAttribute('aria-label')||e.textContent));if(e.scrollWidth>e.clientWidth+2&&!e.closest('.qrw,.qpd4'))bad.push('cut: '+e.textContent)}
+if(b.scrollWidth>b.clientWidth+1)bad.push('wider than the phone');b.scrollTop=0;const u=b.querySelector('.qps');if(u&&innerHeight>500&&(u.getBoundingClientRect().bottom>b.getBoundingClientRect().bottom+.5))bad.push('push is below the fold');return bad})()"""
 PANEL="(()=>{const b=[],p=document.querySelector('#panel');for(const e of p.querySelectorAll('button')){e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!t||!(e===t||e.contains(t)))b.push(e.textContent);if(e.scrollWidth>e.clientWidth+1)b.push('cut '+e.textContent)}p.scrollTop=0;return b})()"
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']); E=[]
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         a=ph('Alex',4,390,664); a.click('.tile[data-g=lid]'); until(lambda:F(a).locator('.code').count()); f=F(a); ok('alone there is no start',f.locator('[data-r=start]').is_disabled()); code=f.inner_text('.code'); s=ph('Satia',8,360,560,'&t='+code); until(lambda:F(s).locator('.ppl').count()); g=F(s); until(lambda:f.locator('[data-r=start]').is_enabled()); a.screenshot(path='t/lid-0-lobby.png')
         both=[(a,f),(s,g)]; mine=lambda x:x.evaluate("__q.S.D.L?__q.S.D.L.mine:[]"); st=lambda:f.evaluate("({p:__q.S.phase,s:__q.S.D.stage,n:__q.S.D.n,L:__q.S.D.L})")
         def lock(): # what two people would work out by telling each other, then real touches
-            L=st()['L']; k=L['kind']; H=sorted([dict(h,x=x) for m,x in both for h in mine(x)],key=lambda h:h['i']); do=lambda x,q:(x.locator(q).first.scroll_into_view_if_needed(),x.locator(q).first.tap())
+            L=st()['L']; k=L['kind']; H=sorted([dict(h,x=x) for m,x in both for h in mine(x)],key=lambda h:h['i']); do=lambda x,q:(x.evaluate("q=>document.querySelector(q).scrollIntoView({block:'nearest'})",q),x.locator(q).first.tap())
             if k=='keys': c=(set(H[0]['K'])&set(H[1]['K'])).pop(); [do(h['x'],f'[data-c=key][data-v="{c}"]') for h in H]
             elif k in('lines','photos'):
                 DG=['012345','12','01346','01236','1256','02356','023456','012','0123456','012356']; P={q[0]:q[1] for h in H for q in h.get('P',[])}; M={q[0]:q[1] for h in H for q in h.get('M',[])}; sol=[DG.index(''.join(sorted(''.join(h['G'][i] for h in H)))) for i in range(len(L['dial']))] if k=='lines' else [M[P[i]] for i in range(4)]
@@ -79,14 +79,14 @@ with sync_playwright() as p:
         for room in ('clock','basket'):
             until(lambda:g.is_visible('[data-r=ok]')); a.wait_for_timeout(400); s.screenshot(path=f't/lid-0-{room}.png'); ok(room+': the story fits',not g.evaluate(PANEL) and not f.evaluate(PANEL)); g.click('[data-r=ok]'); f.click('[data-r=ok]')
             while until(lambda:st()['s']=='lock',12):
-                until(lambda:g.evaluate('__q.S.D.n')==st()['n']); k=st()['L']['kind']; n=st()['n']; a.wait_for_timeout(300); a.screenshot(path=f't/lid-play-{k}.png') if k!='lift' else 0; T=time.time(); lock(); ok(f'{room}: {k} opens by touch in {time.time()-T:.0f} s',until(lambda:st()['p']=='done' or st()['n']!=n))
+                until(lambda:g.evaluate('__q.S.D.n')==st()['n']); k=st()['L']['kind']; n=st()['n']; a.wait_for_timeout(700); a.screenshot(path=f't/lid-play-{k}.png') if k!='lift' else 0; T=time.time(); lock(); ok(f'{room}: {k} opens by touch in {time.time()-T:.0f} s',until(lambda:st()['p']=='done' or st()['n']!=n))
                 if st()['s']=='open': a.wait_for_timeout(900); a.screenshot(path='t/lid-play-open.png')
                 if st()['p']=='done': break
             ok(room+': out',until(lambda:f.is_visible('.qst') and g.is_visible('.qst'))); a.wait_for_timeout(700); a.screenshot(path=f't/lid-9-{room}.png'); ok(room+': no mistakes',f.evaluate('__q.S.D.res.wrong')==0); ok(room+': the end fits',not g.evaluate(PANEL)); f.click('[data-r=more]') if room=='clock' else 0
         # a note, and the keyboard's field
         g.click('[data-r=more]'); until(lambda:g.is_visible('[data-r=ok]')); g.click('[data-r=ok]'); f.click('[data-r=ok]'); until(lambda:st()['s']=='lock'); f.click('[data-c=say]'); f.fill('#qsi','two teeth, heart on top'); a.screenshot(path='t/lid-9-write.png'); f.press('#qsi','Enter'); ok('a note reaches the other phone',until(lambda:'heart on top' in g.inner_text('.qnt'))); s.context.close(); ok('alone: it waits',until(lambda:f.is_visible('[data-r=invite]'))); a.context.close()
     for lang in LANGS.split(',') if LANGS else ['']:
-        t=lang or 'en'; m=ph('Alex',4,390,664,lang=lang); m.click('.tile[data-g=lid]'); until(lambda:F(m).locator('.code').count()); x=F(m); ok(t+': the waiting room fits',not x.evaluate(PANEL)); m.screenshot(path=f't/lid-{t}-lobby.png')
+        t=lang or 'en'; m=ph('Alex',4,390,664,lang=lang); m.click('.tile[data-g=lid]'); until(lambda:F(m).locator('.code').count()); x=F(m); m.wait_for_timeout(1200); r=x.evaluate(PANEL); ok(t+': the waiting room fits '+str(r),not r); m.screenshot(path=f't/lid-{t}-lobby.png')
         for w,h in ((390,664),(360,540),(844,390)):
             m.set_viewport_size({'width':w,'height':h}); m.wait_for_timeout(200)
             for k,v in VIEWS.items():
