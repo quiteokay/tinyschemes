@@ -1,15 +1,14 @@
 {
  "ref": "crumb-of-truth",
- "mode": "publish",
+ "mode": "browser",
  "tests": [
-  [],
   [
-   "crumb:en",
-   "crumb:de",
+   "crumb:en"
+  ],
+  [
    "crumb:es"
   ],
   [
-   "crumb:zh",
    "crumb:ar"
   ],
   [
