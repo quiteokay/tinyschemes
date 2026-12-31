@@ -75,8 +75,11 @@ private struct PrivacyPage: UIViewRepresentable {
         v.isOpaque = false
         v.backgroundColor = .clear
         v.accessibilityIdentifier = "privacy page"
-        let lang = String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2))
-        if let u = URL(string: "tiny://app/app/privacy/" + (lang == "en" ? "" : "#" + lang)) { v.load(URLRequest(url: u)) }
+        let wait = context.coordinator.wait
+        wait.translatesAutoresizingMaskIntoConstraints = false
+        v.addSubview(wait)
+        NSLayoutConstraint.activate([wait.centerXAnchor.constraint(equalTo: v.centerXAnchor), wait.centerYAnchor.constraint(equalTo: v.centerYAnchor)])
+        context.coordinator.load(v)
         return v
     }
 
@@ -84,11 +87,44 @@ private struct PrivacyPage: UIViewRepresentable {
     func makeCoordinator() -> Links { Links() }
 
     final class Links: NSObject, WKNavigationDelegate {
+        /// Turns until the page is there, so that it's never just empty
+        let wait = UIActivityIndicatorView(style: .large)
+        private var there = false, tries = 0
+
+        func load(_ v: WKWebView) {
+            tries += 1
+            there = false
+            wait.startAnimating()
+            let lang = String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2)), now = tries
+            if let u = URL(string: "tiny://app/app/privacy/" + (lang == "en" ? "" : "#" + lang)) { v.load(URLRequest(url: u)) }
+            Task { [weak self, weak v] in
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                if let self, let v, !there, tries == now { again(v) }
+            }
+        }
+
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
             guard let u = action.request.url else { return .cancel }
             if u.scheme == "tiny" { return u.path.hasSuffix("/privacy") ? .allow : .cancel }
             if action.navigationType == .linkActivated, ["http", "https", "mailto"].contains(u.scheme) { _ = await UIApplication.shared.open(u) }
             return .cancel
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            there = true
+            wait.stopAnimating()
+        }
+
+        // iOS can end the page's process when memory is short: then it starts again
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { again(webView) }
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
+            if !there, (error as NSError).code != NSURLErrorCancelled { again(webView) }  // cancelled: that was us, starting again
+        }
+
+        private func again(_ v: WKWebView) {
+            guard tries < 5 else { return wait.stopAnimating() }
+            print("TinySchemes: the privacy page starts again")
+            load(v)
         }
     }
 }
