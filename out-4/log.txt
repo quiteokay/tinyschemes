@@ -1,0 +1,3 @@
+3f12a63 v0.61, mode publish
+ok   4-1-party (229 s)
+RESULT: all ok

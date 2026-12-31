@@ -1,0 +1,7 @@
+3f12a63 v0.61, mode publish
+tests ok: engine shanghai lang smoke round multi (184 s)
+published v0.61
+d662fa6 v0.61: Hatch Night, a story for two
+3f12a63 v0.61
+f885b32 Merge remote-tracking branch 'origin/main' into hatch-night
+RESULT: all ok

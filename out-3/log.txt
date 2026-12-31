@@ -1,0 +1,4 @@
+3f12a63 v0.61, mode publish
+ok   3-1-tabs (24 s)
+ok   3-2-public (97 s)
+RESULT: all ok

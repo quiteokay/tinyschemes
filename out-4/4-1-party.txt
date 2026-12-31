@@ -1,0 +1,48 @@
+ok   mom sees it on the home screen
+ok   all at the table
+ok   both phones have both words, in their own color
+ok   typing over each other ends the same: ['Y', 'mom', 1, 0] ['Y', 'mom', 1, 0]
+ok   nothing left unsent
+ok   not there yet
+ok   typed offline, arrives later
+ok   check finds the wrong letter
+ok   color changed for both
+ok   waits on the home screen
+   Garden Party Crossword, just started with Mom Continue ✕
+ok   and carries on where it was
+ok   solved together
+ok   back to choosing
+ok   mom sees it on the home screen
+ok   heidi sees it on the home screen
+ok   all at the table
+ok   someone wins
+   ['anthony', 38, ['anthony', 17, 2], ['mom', 15, 0], ['heidi', 6, 0]]
+ok   all agree
+ok   all at the table
+ok   alone, nobody taps: the layers fall by themselves and it ends
+ok   mom sees it on the home screen
+ok   heidi sees it on the home screen
+ok   all at the table
+ok   the parade starts
+ok   taps are seen on the other phones
+ok   someone wins
+   ['anthony', 9, ['anthony', 4, 2], ['mom', 2, 0], ['heidi', 2, 0]]
+ok   mom sees it on the home screen
+ok   all at the table
+ok   same changes on both phones
+ok   finds counted {'0': 'anthony', '1': 'mom', '2': 'mom'}
+ok   a hint for everyone
+ok   all found
+ok   mom sees it on the home screen
+ok   heidi sees it on the home screen
+ok   all at the table
+ok   everybody flies the same course
+ok   Heidi never taps and comes down
+ok   Anthony and Mom are flying: [388.9992714223653, 272.3437797939777]
+ok   Mom sees Anthony’s flaps
+ok   Mom stops flapping and crashes
+ok   the computer crashes at gate 4
+ok   Anthony comes down last and wins
+   [['anthony', 4], ['mom', 2], ['heidi', 0], ['cpu1', 4]]
+ok   all agree
+page errors []

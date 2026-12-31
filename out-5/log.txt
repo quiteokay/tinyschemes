@@ -1,0 +1,4 @@
+3f12a63 v0.61, mode publish
+ok   5-1-people (41 s)
+ok   5-2-server (75 s)
+RESULT: all ok

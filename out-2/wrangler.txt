@@ -1,0 +1,71 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Your Worker has access to the following bindings:
+Binding                                                 Resource                  Mode
+env.ACCOUNT (Account)                                   Durable Object            local
+env.GROUP (Group)                                       Durable Object            local
+env.CODE (Code)                                         Durable Object            local
+env.RACE (Race)                                         Durable Object            local
+env.PARTY (Party)                                       Durable Object            local
+env.ORIGINS ("https://tinyschemes.com,tiny://app")      Environment Variable      local
+env.DEV ("(hidden)")                                    Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8799
+[wrangler:info] GET / 200 OK (267ms)
+[wrangler:info] POST /api/guest 200 OK (23ms)
+[wrangler:info] GET / 200 OK (239ms)
+[wrangler:info] GET /ws 101 Switching Protocols (10ms)
+[wrangler:info] GET /party 101 Switching Protocols (22ms)
+[wrangler:info] GET / 200 OK (28ms)
+[wrangler:info] POST /api/guest 200 OK (65ms)
+[wrangler:info] GET /ws 101 Switching Protocols (5ms)
+[wrangler:info] GET /party 101 Switching Protocols (165ms)
+[wrangler:info] GET / 200 OK (49ms)
+[wrangler:info] GET /ws 101 Switching Protocols (51ms)
+[wrangler:info] GET / 200 OK (460ms)
+[wrangler:info] GET /ws 101 Switching Protocols (673ms)
+[wrangler:info] GET /party 101 Switching Protocols (21ms)
+[wrangler:info] POST /api/guest 200 OK (18ms)
+[wrangler:info] GET / 200 OK (21ms)
+[wrangler:info] GET /ws 101 Switching Protocols (7ms)
+[wrangler:info] GET /party 101 Switching Protocols (10ms)
+[wrangler:info] GET / 200 OK (31ms)
+[wrangler:info] POST /api/guest 200 OK (42ms)
+[wrangler:info] GET /ws 101 Switching Protocols (5ms)
+[wrangler:info] GET /party 101 Switching Protocols (189ms)
+[wrangler:info] GET / 200 OK (358ms)
+[wrangler:info] POST /api/guest 200 OK (363ms)
+[wrangler:info] GET /ws 101 Switching Protocols (4ms)
+[wrangler:info] GET /party 101 Switching Protocols (23ms)
+[wrangler:info] GET /ws 101 Switching Protocols (19ms)
+[wrangler:info] GET / 200 OK (22ms)
+[wrangler:info] GET / 200 OK (9ms)
+[wrangler:info] GET /ws 101 Switching Protocols (12ms)
+[wrangler:info] GET /party 101 Switching Protocols (12ms)
+[wrangler:info] GET / 200 OK (104ms)
+[wrangler:info] POST /api/guest 200 OK (118ms)
+[wrangler:info] GET /ws 101 Switching Protocols (4ms)
+[wrangler:info] GET /party 101 Switching Protocols (101ms)
+[wrangler:info] POST /api/guest 200 OK (22ms)
+[wrangler:info] GET / 200 OK (22ms)
+[wrangler:info] GET /ws 101 Switching Protocols (5ms)
+[wrangler:info] GET /party 101 Switching Protocols (11ms)
+[wrangler:info] POST /api/guest 200 OK (17ms)
+[wrangler:info] GET / 200 OK (16ms)
+[wrangler:info] GET /ws 101 Switching Protocols (7ms)
+[wrangler:info] GET /party 101 Switching Protocols (7ms)
+[wrangler:info] GET /ws 101 Switching Protocols (8ms)
+[wrangler:info] GET / 200 OK (12ms)
+[wrangler:info] GET /ws 101 Switching Protocols (203ms)
+[wrangler:info] GET / 200 OK (205ms)
+[wrangler:info] GET /party 101 Switching Protocols (9ms)
+[wrangler:info] POST /api/guest 200 OK (13ms)
+[wrangler:info] GET / 200 OK (16ms)
+[wrangler:info] GET /ws 101 Switching Protocols (5ms)
+[wrangler:info] GET /party 101 Switching Protocols (198ms)
+[wrangler:info] POST /api/guest 200 OK (19ms)
+[wrangler:info] GET / 200 OK (23ms)
+[wrangler:info] GET /ws 101 Switching Protocols (4ms)
+[wrangler:info] GET /party 101 Switching Protocols (10ms)

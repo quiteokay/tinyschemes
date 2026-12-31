@@ -1,0 +1,15 @@
+ok   en: alone there is no start
+ok   en: invite link opens the table
+ok   en: both read the story
+ok   en: they can swap
+ok   en: the night begins
+ok   en: fits
+ok   en: fits
+ok   en: the first scene, by touch, in 17 s
+ok   en: the other phone goes on too
+ok   the other phone is gone: it waits
+ok   and back again
+ok   en: it offers to carry on
+ok   en: the first kitchen scene, by touch, in 20 s
+errors ["Satia: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."]
+PROBLEMS

@@ -1,0 +1,3 @@
+3f12a63 v0.61, mode publish
+ok   2-1-hatch-es,zh,ar (156 s)
+RESULT: all ok
