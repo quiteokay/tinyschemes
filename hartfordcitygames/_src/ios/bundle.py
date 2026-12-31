@@ -22,6 +22,7 @@ for p in glob.glob(W+'/**/*.html',recursive=True):
     for x in re.findall(r'Hartford City|HC Games|For Mom',s): miss.add(p+': '+x)
 OK={'/app/version.json'}|{u for u in miss if re.search(r'/app/icon-',u)} # only for the website
 if miss-OK: sys.exit('bundle.py: missing '+str(sorted(miss-OK)))
+if '--web' in sys.argv: sys.exit() # enough for tests/people.py: only the pages, no fonts for Xcode
 # the app's own screens use the same letters
 from fontTools.ttLib import TTFont
 os.makedirs('ios/Fonts',exist_ok=True)
