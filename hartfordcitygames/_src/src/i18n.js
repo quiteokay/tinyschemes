@@ -6,7 +6,7 @@
 // An element with translate="no" is left alone.
 var I18N = (function () {
   'use strict';
-  var PACKS = window.PACKS || (function () { try { return parent.PACKS; } catch (e) {} })() || {}, NAMES = /^(Grandma|Grandpa|Dog|Cat|Bear|Rabbit|Raccoon|Owl|Fox|Moose|Penguin|Panda|Koala|Frog)( \d+)?$/;
+  var PACKS = window.PACKS || (function () { try { return parent.PACKS; } catch (e) {} })() || {}, NAMES = /^(Grandma|Grandpa|Dog|Cat|Bear|Rabbit|Raccoon|Owl|Fox|Moose|Penguin|Panda|Koala|Frog|Pepper|Diva|Grumps|Zippy|Bandit|Prof|Rusty|Lucky|Frosty|Domino|Drizzle|Hopper)( \d+)?$/;
   var KIND = { n: '(.+?)', l: '(.+?)', d: '([-−]?\\d+)', c: '(\\S+?)', k: '(\\S+?)', j: '(.+?)', q: '(\\d (?:sets?|runs?)(?: \\+ \\d runs?)?)', w: '([\\wé& ]+?)', t: '(.+?)', r: '(.+?)' };
   var lang = 'en', D = {}, P = [], B = {}, plural = null, miss = {}, mo = null, A = ['aria-label', 'alt', 'placeholder'];
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }

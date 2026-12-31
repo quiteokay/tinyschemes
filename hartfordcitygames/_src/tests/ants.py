@@ -59,5 +59,16 @@ with sync_playwright() as p:
         if g in ('flap','moth','cake','splash','stack'): ok('  a finished picture for the canvas',fr(x).evaluate(f"(()=>{{const i=im('ants{B if g=="splash" else A}');return i.complete&&i.naturalWidth>0&&i.src.startsWith('data:image/png')}})()"))
         shut(y); shut(x)
     x.click('#tabs [data-k=play]'); x.click('#tramt'); x.wait_for_timeout(1500); x.screenshot(path='t/ant-tram-lobby.png'); shut(x)
+    # computer players are ants too, also beside somebody who is still the fox
+    z=ph('z',init=ME); z.click('.tile[data-g=golf]'); z.wait_for_timeout(700); z.screenshot(path='t/bot-golf-0.png'); z.click('#adda'); z.wait_for_timeout(500); z.screenshot(path='t/bot-pick.png'); ok('8 ants to add, no animals',z.locator('.pets [data-a=addp]').count()==8 and not z.locator('.pets img[src*="av-"]').count()); z.click('.pets [data-k=fox]'); z.wait_for_timeout(300)
+    for k in ('owl','moose','cat'):
+        if z.is_enabled('#adda'): z.click('#adda'); z.wait_for_timeout(300); z.click(f'.pets [data-k={k}]'); z.wait_for_timeout(300)
+    z.screenshot(path='t/bot-golf-1.png'); ANI="()=>[...document.querySelectorAll('%s img')].map(i=>(i.src.match(/av-[a-z]+/)||['ant'])[0]+(i.naturalWidth?'':' broken'))"; q=z.evaluate(ANI%'#seats'); ok('one fox at the table, the person '+str(q),[i for i in q if i not in ('ant','av-tiny','av-schemer')]==['av-fox']); z.click('#go'); z.wait_for_timeout(2500); z.screenshot(path='t/bot-golf-2.png'); ok('Rusty plays',"Rusty" in z.inner_text('#table')); z.click('#bar [data-a=set]'); z.wait_for_timeout(300); z.click('[data-a=home]'); z.wait_for_timeout(500)
+    for g in ('tram','flap','xw','heist','sol','lane','spot','stack','says'):
+        z.click('#tabs [data-k=play]'); z.wait_for_timeout(300); z.click('#tramt' if g=='tram' else f'.tile[data-g={g}]'); z.wait_for_timeout(1500); f=fr(z); g=='tram' and (f.click('#race'),z.wait_for_timeout(900)); f.locator('[data-r=bot]').first.wait_for(timeout=9000)
+        for i in range(6):
+            q=f.locator('[data-r=bot]'); q.count() and q.nth(1).click(); z.wait_for_timeout(350)
+        z.screenshot(path=f't/bot-{g}-1.png'); q=f.evaluate(ANI%('body' if g=='tram' else '#panel')); t=f.inner_text('body'); ok(g+': computers are ants '+str(q),q.count('ant')>=2 and not [i for i in q if i not in ('ant','av-fox','av-tiny','av-schemer')] and 'Rusty' in t and not re.search(r'\b(Fox|Bear|Owl|Penguin|Moose|Panda|Raccoon|Koala|Frog|Cat)\b',t))
+        s=f.locator('[data-r=start]').first; s.click(); z.wait_for_timeout(1800); q=f.locator('[data-r=ok],[data-r=ready]'); q.count() and q.first.is_visible() and q.first.click(); z.wait_for_timeout(3500); z.screenshot(path=f't/bot-{g}-2.png'); shut(z)
     ok('no errors',not E); print(E); b.close()
 sys.exit(bad)
