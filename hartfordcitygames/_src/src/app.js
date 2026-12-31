@@ -423,7 +423,7 @@
   }
   function rates() { sheet('rates', head('Your ratings') + '<p>Tap the stars to change them. Only we see them.</p>' + rateMine().map(function (g) { return '<div class="rrow">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b></span>' + stars(g, rt[g].s || 0) + '</div>'; }).join('')); }
   // for one person, so only in English
-  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Round', nertz: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
+  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Day', lane1: 'Round', nertz: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
   function rSum(o) { return o.s[0] + o.s[1] + o.s[2]; }
   function rAvg(o) { return (o.s[0] + 2 * o.s[1] + 3 * o.s[2]) / rSum(o); }
   function rQuit(o) { return o.n - o.fin - o.still; }
