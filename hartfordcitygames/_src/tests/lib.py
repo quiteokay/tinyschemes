@@ -5,7 +5,8 @@ from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 def serve():
-    s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=SRC+'/dist')); threading.Thread(target=s.serve_forever,daemon=True).start(); return s.server_port
+    s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=SRC+'/dist')); s.handle_error=lambda *a:None; # a page that closes while a file is on its way is no error
+    threading.Thread(target=s.serve_forever,daemon=True).start(); return s.server_port
 def broker():
     p=subprocess.Popen(['node','broker.js'],cwd=SRC+'/tests',stdout=subprocess.DEVNULL); time.sleep(1.2); return p
 UA='Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1'
