@@ -1,1 +1,32 @@
-{"ref":"your-ant","mode":"publish","message":"v0.59: make your own ant","tests":[]}
+{
+ "ref": "hatch-night",
+ "mode": "browser",
+ "tests": [
+  [
+   "hatch:"
+  ],
+  [
+   "hatch:de",
+   "hatch:es"
+  ],
+  [
+   "hatch:zh",
+   "hatch:ar"
+  ],
+  [
+   "tabs"
+  ],
+  [
+   "public"
+  ],
+  [
+   "party"
+  ]
+ ],
+ "pics": [
+  "h-*.png",
+  "p-first.png",
+  "p-home.png"
+ ],
+ "message": ""
+}
