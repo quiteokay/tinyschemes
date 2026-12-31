@@ -1,1 +1,1 @@
-{"n":3,"ref":"your-ant","mode":"browser","tests":[["ants"],["public"],["names","mixed"]],"pics":["ant-*.png","p-*.png"]}
+{"ref":"your-ant","mode":"publish","message":"v0.59: make your own ant","tests":[]}
