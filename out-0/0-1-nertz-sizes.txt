@@ -1,0 +1,41 @@
+ok   6 at most: 6
+ok   iphone, 6 players: my cards 73 wide, the middle 45 []
+ok   iphone, 2 players, long piles: my cards 73 wide, the middle 58 []
+ok   iphone, 4 players, long piles: my cards 67 wide, the middle 58 []
+ok   iphone, 6 players, long piles: my cards 73 wide, the middle 45 []
+ok   6 at most: 6
+ok   max, 6 players: my cards 80 wide, the middle 50 []
+ok   max, 2 players, long piles: my cards 80 wide, the middle 58 []
+ok   max, 4 players, long piles: my cards 80 wide, the middle 58 []
+ok   max, 6 players, long piles: my cards 80 wide, the middle 50 []
+ok   6 at most: 6
+ok   se, 6 players: my cards 67 wide, the middle 41 []
+ok   se, 2 players, long piles: my cards 67 wide, the middle 58 []
+ok   se, 4 players, long piles: my cards 67 wide, the middle 41 []
+ok   se, 6 players, long piles: my cards 67 wide, the middle 41 []
+ok   6 at most: 6
+ok   safari-se, 6 players: my cards 48 wide, the middle 41 []
+ok   safari-se, 2 players, long piles: my cards 67 wide, the middle 41 []
+ok   safari-se, 4 players, long piles: my cards 62 wide, the middle 41 []
+ok   safari-se, 6 players, long piles: my cards 48 wide, the middle 41 []
+ok   6 at most: 6
+ok   small, 6 players: my cards 47 wide, the middle 40 []
+ok   small, 2 players, long piles: my cards 64 wide, the middle 40 []
+ok   small, 4 players, long piles: my cards 61 wide, the middle 40 []
+ok   small, 6 players, long piles: my cards 47 wide, the middle 40 []
+ok   6 at most: 6
+ok   tiny, 6 players: my cards 56 wide, the middle 35 []
+ok   tiny, 2 players, long piles: my cards 56 wide, the middle 56 []
+ok   tiny, 4 players, long piles: my cards 56 wide, the middle 35 []
+ok   tiny, 6 players, long piles: my cards 56 wide, the middle 35 []
+ok   6 at most: 6
+ok   flat, 6 players: my cards 63 wide, the middle 45 []
+ok   flat, 2 players, long piles: my cards 63 wide, the middle 45 []
+ok   flat, 4 players, long piles: my cards 63 wide, the middle 45 []
+ok   flat, 6 players, long piles: my cards 63 wide, the middle 45 []
+ok   6 at most: 6
+ok   ipad, 6 players: my cards 88 wide, the middle 58 []
+ok   ipad, 2 players, long piles: my cards 88 wide, the middle 58 []
+ok   ipad, 4 players, long piles: my cards 88 wide, the middle 58 []
+ok   ipad, 6 players, long piles: my cards 88 wide, the middle 58 []
+ok   no errors []

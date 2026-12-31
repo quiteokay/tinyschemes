@@ -1,0 +1,2 @@
+16719ee Nertz browser test: waits until each computer is seated, mode browser
+RESULT: all ok
