@@ -171,7 +171,7 @@ export const GAMES = {
 };
 
 export class Party extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; this.S = this.kv.get('S') || null; this.rate = new WeakMap(); this.run(); }
+  constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; this.S = this.kv.get('S') || null; this.rate = new WeakMap(); const G = this.S && GAMES[this.S.g]; if (G && G.mend && G.mend(this.S)) this.save(); this.run(); } // mend: a game whose rules are new since then
   run() { // a game in which things move by themselves: ten times a second, as long as it says so
     const S = this.S, G = S && GAMES[S.g]; if (this.timer || !G || !G.tick || S.phase !== 'play' || !G.busy(S)) return;
     this.timer = setTimeout(() => { this.timer = null; if (this.S === S && S.phase === 'play' && G.tick(S, this.api()) === true) this.push(); else this.run(); }, 100);
@@ -210,6 +210,7 @@ export class Party extends DurableObject {
     const k = req.headers.get('x-player'), u = new URL(req.url), code = u.searchParams.get('c'), g = u.searchParams.get('g'), [client, server] = Object.values(new WebSocketPair()), res = () => new Response(null, { status: 101, webSocket: client, headers: { 'sec-websocket-protocol': 'hc' } });
     const no = (c, why) => { server.accept(); server.close(c, why); return res(); };
     if (!this.S && (u.searchParams.get('new') !== '1' || !Object.hasOwn(GAMES, g))) return no(4004, 'gone');
+    if (((GAMES[this.S ? this.S.g : g] || {}).rev || 0) > (+u.searchParams.get('r') || 0)) return no(4004, 'old'); // a page from before the rules of this game changed
     if (!(await this.env.GROUP.get(this.env.GROUP.idFromName('main')).sits(k, this.S ? this.S.P.filter(human).map(p => p.k).filter(x => x !== k) : []))) return no(4004, 'gone'); // locked out, or somebody here has hidden them
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone'); // closed while we were asking
     if (!this.S) this.S = { code, g, phase: 'lobby', due: Date.now() + EMPTY, P: [], D: {}, win: '' };

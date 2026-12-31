@@ -354,7 +354,7 @@
   function addBot(S, k, lv) { if (PUB && /^g[mp]a$/.test(k)) k = FPET[k]; if (!AI[k] || S.seats.length >= 6 || S.seats.some(function (s) { return s.k === k; })) return false; S.seats.push({ k: k, name: nm(S, AI[k][0]), ai: AI[k][1] || (lv === 'hard' ? 'hard' : 'easy') }); }
   // ---------------------------------------------------------------- the public app's three tabs: Home, Play and Friends
   // how many can play, whether one person can (alone or with computers), and whether the game waits, so nobody has to be there at the same time
-  var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], lane: [2, 4, 1, 1], crumb: [2, 8, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
+  var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], lane: [2, 6, 1, 1], crumb: [2, 8, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
   var tab = 'home', many = 0, slow = false, frs = null, peek = {}, CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7.500V12.500L15 14.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg>';
   function setTab(t) {
     var was = tab; tab = t; $('home').dataset.tab = t; [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { var on = b.dataset.k === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -365,7 +365,7 @@
   function opened(g) { if (!PUB) return; var o = get('opened', {}); if (!o[g]) { o[g] = 1; put('opened', o); } }
   function tileOf(g) { return document.querySelector('#betat .tile' + (g === 'tram' ? '[data-a=tram]' : '[data-g="' + g + '"]')); }
   function newRow() { // games this player hasn't tried yet
-    var L = ['crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'lane', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
+    var L = ['lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
     $('newr').innerHTML = L.map(function (g) { return TILE[g]; }).join('');
   }
   function filter() {
@@ -376,6 +376,9 @@
   if (PUB) { Object.keys(GM).forEach(function (g) { var m = GM[g], h = '<i class="gm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="4.500" fill="currentColor"/><path d="M3.500 21C3.500 10.500 20.500 10.500 20.500 21Z" fill="currentColor"/></svg><span translate="no">' + (m[0] == m[1] ? m[0] : m[0] + '–' + m[1]) + '</span>' + (m[3] ? CLOCK : '') + '</i>'; tileOf(g).insertAdjacentHTML('beforeend', h); TILE[g] = TILE[g].replace('</button>', h + '</button>'); }); }
   // ---- ratings. After a decent try a quiet card on Home asks for one to three stars, and a note if they like. Only Anthony sees them (server/src/plays.js)
   // rt: one entry per game. m: seconds played, at: how far, f: finished once, t: when it could first be asked, s: stars, x: asked and closed, q: the server doesn't know yet
+  if (!get('lane2', 0)) { // Lemonade Lane was made anew in v0.70: on this phone it counts as a new game, with nothing asked or learned about the old one
+    put('lane2', 1); ['p.lane.how', 'p.opt.lane', 'p.learn.lane'].forEach(function (k) { put(k, null); }); var oldR = get('rate', {}), oldO = get('opened', {}); if (oldR.lane) { delete oldR.lane; put('rate', oldR); } if (oldO.lane) { delete oldO.lane; put('opened', oldO); }
+  }
   var rt = PUB ? get('rate', {}) : {}, play = null, rc = null, rest = false, rAll = null, MUTE = navigator.webdriver && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname), WEEK = 7 * 864e5; // MUTE: our own tests on the live site don't count
   function nameG(g) { return CFG[g] ? CFG[g].name : g === 'tram' ? 'Tram Dash' : PN[g] || ''; }
   function rtPut(g) { rt[g].q = 1; put('rate', rt); }
@@ -420,13 +423,13 @@
   }
   function rates() { sheet('rates', head('Your ratings') + '<p>Tap the stars to change them. Only we see them.</p>' + rateMine().map(function (g) { return '<div class="rrow">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b></span>' + stars(g, rt[g].s || 0) + '</div>'; }).join('')); }
   // for one person, so only in English
-  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
+  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Day', lane1: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
   function rSum(o) { return o.s[0] + o.s[1] + o.s[2]; }
   function rAvg(o) { return (o.s[0] + 2 * o.s[1] + 3 * o.s[2]) / rSum(o); }
   function rQuit(o) { return o.n - o.fin - o.still; }
   function rLine(o) { var q = rQuit(o); return '<small>' + o.n + ' tried, ' + o.fin + ' finished</small>' + (q > 1 && q * 2 >= o.n ? '<small class="stp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H5V20H14M10 12H21M17 8L21 12 17 16"/></svg>' + q + ' stopped early</small>' : ''); }
   function rateAll() {
-    var G = rAll.G, ks = Object.keys(G).filter(function (g) { return GM[g]; }), big = ks.filter(function (g) { return rSum(G[g]) >= 5; }).sort(function (a, b) { return rAvg(G[b]) - rAvg(G[a]) || rSum(G[b]) - rSum(G[a]); }), few = ks.filter(function (g) { return big.indexOf(g) < 0; }).sort(function (a, b) { return rSum(G[b]) - rSum(G[a]) || G[b].n - G[a].n; }), un = Object.keys(GM).filter(function (g) { return !G[g]; });
+    var G = rAll.G, ks = Object.keys(G).filter(function (g) { return GM[g] || g === 'lane1'; }), big = ks.filter(function (g) { return rSum(G[g]) >= 5; }).sort(function (a, b) { return rAvg(G[b]) - rAvg(G[a]) || rSum(G[b]) - rSum(G[a]); }), few = ks.filter(function (g) { return big.indexOf(g) < 0; }).sort(function (a, b) { return rSum(G[b]) - rSum(G[a]) || G[b].n - G[a].n; }), un = Object.keys(GM).filter(function (g) { return !G[g]; });
     var row = function (g, x, y) { return '<button class="rrow" data-a="rone" data-k="' + g + '">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b>' + x + '</span>' + (y || '') + '</button>'; };
     sheet('rall', '<div translate="no" lang="en" dir="ltr">' + head('Everyone’s ratings') + '<p>' + (rAll.since ? 'Since ' + new Date(rAll.since).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + '. Your own plays don’t count.' : 'Nobody has played since this was added. Your own plays don’t count.') + '</p>' +
       (big.length ? '<h3 class="rhd">At least 5 ratings</h3><div class="lgn"><span><i class="s3"></i>3 stars</span><span><i class="s2"></i>2 stars</span><span><i class="s1"></i>1 star</span></div>' + big.map(function (g) { var o = G[g]; return row(g, '<span class="dis">' + [3, 2, 1].map(function (n) { var c = o.s[n - 1]; return c ? '<i class="s' + n + '" style="flex:' + c + '">' + c + '</i>' : ''; }).join('') + '</span>' + rLine(o), '<span class="avg">' + rAvg(o).toFixed(1) + STAR(1) + '</span>'); }).join('') : '') +
@@ -1018,7 +1021,7 @@
       '<div class="row"><span>Version</span><em>v' + VERSION + '</em></div>' + (APP ? '' : '<button class="btn sec" data-a="upd" id="upd">Check for updates</button>'));
   }
   // Tram Dash (beta): its own page, shown over the app. It races over our own server only, which is the referee
-  var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Wing by Wing', harbor: 'Harbor & Hearth', lane: 'Lemonade Lane', doodle: 'Doodle Post', sol: 'Double Solitaire' }, PZ = __PUZ__;
+  var races = {}, parties = {}, PN = { xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Wing by Wing', harbor: 'Harbor & Hearth', lane: 'Lemonade Lane', lane1: 'Lemonade Lane (the old one)', doodle: 'Doodle Post', sol: 'Double Solitaire' }, PZ = __PUZ__;
   function betaOpen(g, code) { if (g === 'tram') return tramOpen(code); tramOpen(code, g); }
   PN.splash = 'Splash Brigade';
   function warm() { var c = navigator.connection; if (!PUB || APP || !navigator.serviceWorker || !navigator.serviceWorker.controller || c && c.saveData) return; ['party', 'tram'].forEach(function (d) { fetch('/app/' + d + '/?embed=1&v=' + VERSION).catch(function () {}); }); }

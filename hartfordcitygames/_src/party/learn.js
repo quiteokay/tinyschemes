@@ -66,7 +66,9 @@
   function place(A) { return function () { for (var i = 0; i < A.length; i++) if (ants(i) < A[i]) return '.hds[data-i="' + i + '"]'; return '#hft [data-h=send]'; }; } // the dishes one after the other, then the button
   function calm(n) { return function () { return D().n === n && !local().ph; }; }
   // ---- Lemonade Lane
-  function sheet() { return local().menu === 'trade' && local().tr; }
+  function dawn(d, sky) { d.sky = sky; d.fun = { s: -1, t: '' }; for (var i in d.more) d.more[i] = 0; } // a morning made for the lesson
+  function shown() { return local().ph === 3; }
+  function stall(s, p, x) { return function () { var l = local(); return l.spot !== s ? '#lbd [data-i="' + s + '"]' : l.price !== p ? '#lft [data-h=p][data-i="' + p + '"]' : x && l.help !== x ? '#lft [data-h=x][data-i="' + x + '"]' : '#lft [data-h=open]'; }; }
   // ---- Moth Ahoy. She steers or shines herself: there's no computer player in this game
   var POND = [{ s: [180], d: 226, R: [[180, 440, 24], [262, 330, 20], [96, 214, 20], [212, 176, 20]], A: [[108, 330]], G: [], Q: [], len: 700 }, { s: [130], d: 210, R: [[130, 446, 24], [250, 400, 20], [120, 250, 22], [282, 180, 20]], A: [[214, 320]], G: [], Q: [], len: 700 }];
   var WAY = [[176, 484], [186, 420], [214, 322], [204, 200], [210, 60]], sea = 0, w = null, simT = 0, sent = 0, lamp = null, wp = 0, lit = {};
@@ -99,14 +101,13 @@
   // ---- how each practice game begins
   var SETUP = {
     heist: function () { RL.heist.start(T, 'short'); D().dish = [5, 3, 2]; },
-    lane: function () { RL.lane.start(T, 'short'); D().order = [ME, CO]; D().turn = ME; },
+    lane: function () { RL.lane.start(T, 'short'); },
     cafe: function () {
       RL.cafe.start(T, 'mid'); var d = D(), K = function (c, x) { return d.W.map(function (_, i) { return c.indexOf(i) >= 0 ? 'c' : x.indexOf(i) >= 0 ? 'x' : 'n'; }); }; d.W = 'Snow Lion Piano Bridge Lemon Castle Spoon Sled Clock Garden Robot Candle Tiger Violin Pizza Pirate Balloon Moon Ticket Pickle Train Guitar Pumpkin Key Map'.split(' ');
       d.K[ME] = K([1, 12, 2, 13, 21, 4, 14, 20, 24], [5, 10, 17]); d.K[CO] = K([0, 7, 8, 15, 16, 18, 4, 14, 20], [3, 10, 22]); d.giver = d.turn = CO;
     },
     moth: function () { RL.moth.start(T, '1'); launch(0); LES.op = function (o) { if (o.op === 'hit') { bump(ME); toast('Bump! Follow my light around the rock', 2600); return true; } play(ME, o); return true; }; }
   };
-  function mine(i) { return D().own[i] === ME; }
   function flips() { // the words she thinks of, whatever the clue was
     var c = D().clue, A = c && /^(MUSI|BAND|ORCH|CONC|INSTR|MELOD|SONG)/.test(c.w) ? [2, 13, 21] : [1, 12]; return A.slice(0, c ? c.c : 2).filter(function (i) { return !D().R[i]; });
   }
@@ -128,20 +129,19 @@
       { t: 'Now you have 4 ants! After the last picnic, whoever has the <b>most sugar at home</b> wins. You’re ready!', last: 1 }
     ],
     lane: [
-      { t: 'Welcome to the lane! You buy little shops, and whoever lands on them pays you <b>rent</b>. You start with 15 coins.', next: 1 },
-      { t: 'It’s your turn. Tap <b>Roll the die</b>.', rand: 0, glow: '#lft [data-h=roll]', until: function () { return D().pos[ME] === 1; } },
-      { t: 'Nobody owns <b>Cupcake Corner</b> yet. Tap <b>Buy it</b>.', glow: '#lft [data-h=buy]', until: function () { return mine(1); } },
-      { t: 'Your first shop! Tap <b>Finish turn</b>, and then it’s my turn.', glow: '#lft [data-h=end]', until: function () { return D().turn === CO; } },
-      { t: 'My turn… Oh dear, I landed on your shop! That’s 1 coin of rent for you.', rand: 0, wait: 1300, pace: 2600, hold: 900, bots: [{ op: 'roll' }, { op: 'end' }] },
-      { t: 'Your turn again. Roll the die, buy the <b>Jam Jar</b> and finish your turn.', rand: 0, glow: function () { return D().stage === 'roll' ? '#lft [data-h=roll]' : mine(2) ? '#lft [data-h=end]' : '#lft [data-h=buy]'; }, until: function () { return mine(2) && D().turn === CO; } },
-      { t: 'I’ll take the <b>Pie Palace</b> next door.', rand: .2, wait: 1300, pace: 1500, hold: 900, bots: [{ op: 'roll' }, { op: 'buy' }, { op: 'end' }] },
-      { t: 'Own <b>all 3 shops of a color</b>, and their rent goes up. You need mine! Tap <b>Trade</b>.', glow: '#lft [data-h=trade]', until: sheet },
-      { t: 'Pick the <b>Pie Palace</b>, and tap the <b>+</b> until you give me 5 coins for it.', glow: function () { var r = sheet(); return !r ? '#lft [data-h=trade]' : r.ws.indexOf(3) < 0 ? '#panel [data-r=tws][data-i="3"]' : '#panel [data-r=ngc][data-i="1"]'; }, until: function () { var r = sheet(); return r && r.ws.indexOf(3) >= 0 && r.gc >= 5; } },
-      { t: 'That’s a fair price. Tap <b>Offer this trade</b>.', glow: function () { return sheet() ? '#panel [data-r=offer]' : '#lft [data-h=trade]'; }, until: function () { return !!D().offer; } },
-      { t: 'Let me think… It’s a deal!', wait: 1700, hold: 1200, bots: [function () { return D().offer && { op: 'yes', id: D().offer.id }; }] },
-      { t: 'All 3 are yours, so now you can <b>upgrade</b> them. Tap <b>Cupcake Corner</b> on the lane.', glow: '#lbd [data-i="1"]', until: function () { return local().menu === 'info' && local().sel === 1; } },
-      { t: 'An upgrade costs 3 coins, and the rent goes from 2 to 5. Tap <b>Upgrade</b>.', glow: function () { return local().menu === 'info' ? '#panel [data-r=up]' : '#lbd [data-i="1"]'; }, until: function () { return !!D().up[1]; } },
-      { t: 'You get 3 coins every time you pass <b>Sunrise</b>. After the last round, your coins and your shops count together, and the most wins. You’re ready!', last: 1 }
+      { t: 'Welcome to the lane! We each run a lemonade stand. At the top is the <b>forecast</b>: today it will probably be sunny.', run: function () { dawn(D(), [80, 15, 5]); feed(); }, next: 1 },
+      { t: 'The numbers show how many ants come in each weather. In the sun, 8 come to the <b>Pond</b>. Tap it!', glow: '#lbd [data-i="0"]', until: function () { return local().spot === 0; } },
+      { t: 'Now your price. The more you ask, the fewer ants buy. In the sun they pay up to 9 coins, so try <b>6</b>.', glow: '#lft [data-h=p][data-i="6"]', until: function () { return local().price === 6; } },
+      { t: 'You can’t see what I pick, and I can’t see yours. Tap <b>Open my stand</b>.', rand: .5, bots: [{ op: 'open', s: 4, p: 2 }], glow: '#lft [data-h=open]', until: function () { return D().n === 2; }, after: function (d) { if (d.n === 2) dawn(d, [20, 60, 20]); } },
+      { t: 'And now the weather, and the ants…', until: shown },
+      { t: 'Sunshine! You sold all 6 cups. I picked the Tram Stop, and hardly anyone came. Tap <b>Next day</b>.', glow: '#lft [data-h=next]', until: function () { return !local().ph; } },
+      { t: 'It will probably be cloudy, so the ants pay up to 6. Pick the <b>Market</b>, and ask for <b>5</b>.', rand: .5, bots: [{ op: 'open', s: 2, p: 4 }], glow: stall(2, 5), until: function () { return D().n === 3; }, after: function (d) { if (d.n === 3) dawn(d, [5, 15, 80]); } },
+      { t: 'Oh, I picked the Market too…', until: shown },
+      { t: 'At the same spot, <b>the cheapest sells first</b>. I asked for 4, so they all came to me. Guess what the others do!', glow: '#lft [data-h=next]', until: function () { return !local().ph; } },
+      { t: 'Rain! The ants wait under a roof and pay up to 3. Pick the <b>Tram Stop</b> for <b>3</b>, and take the <b>Big sign</b> along.', rand: .5, bots: [{ op: 'open', s: 4, p: 2 }], glow: stall(4, 3, 'sign'), until: function () { return D().n === 4; } },
+      { t: 'I’m at the Tram Stop too, and I’m cheaper…', until: shown },
+      { t: 'But with the sign, <b>you</b> sold first! You have three helpers, and each works <b>once a game</b>.', glow: '#lft [data-h=next]', until: function () { return !local().ph; } },
+      { t: 'A spot without a stand gets 2 more ants the next day. On the last day everything counts <b>three times</b>, and the most coins win. You’re ready!', last: 1 }
     ],
     cafe: [
       { t: '<b>15 contacts</b> are hiding behind these words, and we look for them together. I know some of the secret words, and you know others.', next: 1 },

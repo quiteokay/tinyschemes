@@ -1,11 +1,13 @@
 // Which games people try, how far they get, whether they finish, and how many stars they give. Only for the public app, and only one person ever sees it (RATINGS_EMAIL, see index.js).
 // One row per player and game: no names and no notes. days are whole days, not times. After half a year without playing the player's number is replaced by a random one.
 const DAY = 864e5, day = t => Math.floor(t / DAY), int = (x, max) => Number.isFinite(x) && x > 0 ? Math.min(max, Math.floor(x)) : 0;
-export const NAMES = { golf: 'Golf', shanghai: 'Shanghai', tram: 'Tram Dash', xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Wing by Wing', harbor: 'Harbor & Hearth', lane: 'Lemonade Lane', doodle: 'Doodle Post', sol: 'Double Solitaire', splash: 'Splash Brigade', cake: 'Cake Parade', lid: 'Lidlocked', hatch: 'Hatch Night', crumb: 'Crumb of Truth', moth: 'Moth Ahoy', heist: 'Picnic Heist' };
+export const NAMES = { golf: 'Golf', shanghai: 'Shanghai', tram: 'Tram Dash', xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Wing by Wing', harbor: 'Harbor & Hearth', lane: 'Lemonade Lane', lane1: 'Lemonade Lane (the old one)', doodle: 'Doodle Post', sol: 'Double Solitaire', splash: 'Splash Brigade', cake: 'Cake Parade', lid: 'Lidlocked', hatch: 'Hatch Night', crumb: 'Crumb of Truth', moth: 'Moth Ahoy', heist: 'Picnic Heist' };
 export const BACK = 3, KEEP = 183; // so many days they may come back before it counts as stopped, and so many a player's number is kept
 export const part = m => m < 1 ? 0 : m < 3 ? 1 : m < 6 ? 3 : m < 11 ? 6 : 11; // minutes, in a few steps
 export class Plays {
-  constructor(sql) { this.sql = sql; sql.exec('CREATE TABLE IF NOT EXISTS plays (k TEXT, g TEXT, a INTEGER, z INTEGER, fin INTEGER, at INTEGER, m INTEGER, s INTEGER, PRIMARY KEY (k, g))'); } // a: first day, z: last day, at: the furthest level, lock, round…, m: minutes, s: stars
+  constructor(sql) { this.sql = sql; sql.exec('CREATE TABLE IF NOT EXISTS plays (k TEXT, g TEXT, a INTEGER, z INTEGER, fin INTEGER, at INTEGER, m INTEGER, s INTEGER, PRIMARY KEY (k, g))'); this.once('lane', 'lane1'); } // a: first day, z: last day, at: the furthest level, lock, round…, m: minutes, s: stars
+  // a game that was made anew under the same name: what people thought of the old one stays apart. Happens once
+  once(g, old) { this.sql.exec('CREATE TABLE IF NOT EXISTS plays_anew (g TEXT PRIMARY KEY)'); if (this.rows('SELECT g FROM plays_anew WHERE g=?', g).length) return; this.sql.exec('UPDATE plays SET g=? WHERE g=?', old, g); this.sql.exec('INSERT INTO plays_anew VALUES (?)', g); }
   rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   // what a phone says about its player. It may say the same thing again
   saw(k, o, now = Date.now()) {

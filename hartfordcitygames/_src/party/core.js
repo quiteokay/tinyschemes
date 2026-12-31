@@ -37,7 +37,7 @@ function ping() { send({ op: 'time', c: performance.now() }); }
 function connect() {
   clearTimeout(N.timer); var A = null, ws; try { A = JSON.parse(localStorage.getItem('golf.acct.' + ME) || 'null'); } catch (e) {}
   if (!A || !TR.srv) { N.tries++; panel(); N.timer = setTimeout(connect, 700); return; }
-  try { ws = N.ws = new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' : '') + (TR.f ? '&f=1' : ''), ['hc', A.token]); } catch (e) { return again(); }
+  try { ws = N.ws = new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' : '') + '&r=1' + (TR.f ? '&f=1' : ''), ['hc', A.token]); } catch (e) { return again(); }
   ws.onopen = function () { send({ op: 'hi', n: TR.name, a: TR.a }); N.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(ping, d); }); };
   ws.onmessage = function (e) { var m; if (N.ws !== ws) return; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
   ws.onclose = function (e) { if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { if (LES) LES.stop(true); N.end = e.code; S = null; panel(); } else again(); };
@@ -58,7 +58,7 @@ function heard(m) {
   chips(); panel();
 }
 // for the ratings (app.js): whether this player is playing, how far they are, and whether it's over for them. Said again only when it changes
-var AT = { moth: 'lv', splash: 'lv', cake: 'lv', hatch: 'sc', doodle: 'rd', lane: 'round', heist: 'day' }, wasIn = false;
+var AT = { moth: 'lv', splash: 'lv', cake: 'lv', hatch: 'sc', doodle: 'rd', lane: 'day', heist: 'day' }, wasIn = false;
 function going(prev) {
   var D = S.D, me = !!of(ME).in, on = st === 'play' && me && !D.solved && !D.hold, at = st === 'lobby' ? 0 : S.g === 'lid' ? Math.min(D.len, D.at + 1) : S.g === 'crumb' ? Math.min(D.of, (D.past || []).length + 1) : D[AT[S.g]] || 0; if (on || st === 'lobby') wasIn = on;
   var fin = st === 'done' ? me || wasIn : D.solved ? !!prev && !prev.D.solved || wasIn : st === 'play' && !me && wasIn && !G.stay, o = { g: S.g, on: on, at: at, f: fin }, j = JSON.stringify(o); if (j !== N.go) { N.go = j; parent.postMessage({ go: o }, location.origin); }
