@@ -1,4 +1,4 @@
-# Builds the iPhone app and tries it on simulated iPhones, on four Macs side by side, for every pull request that touches it. It publishes nothing.
+# Builds the iPhone app and tries it on simulated iPhones, in four parts, for every pull request that touches it. It publishes nothing.
 # Pictures of every screen go to the branch ios-pictures (only the newest set), in the two sizes the App Store wants.
 name: iPhone app
 on:
@@ -16,6 +16,7 @@ jobs:
   app:
     strategy:
       fail-fast: false
+      max-parallel: 2 # GitHub gives up on a job that waits 15 minutes for a Mac
       matrix:
         include:
           - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4Languages }

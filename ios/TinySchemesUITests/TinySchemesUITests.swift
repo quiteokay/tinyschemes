@@ -262,9 +262,11 @@ final class TinySchemesUITests: XCTestCase {
         sleep(1)
         picture("3a your player")
         tap(app.buttons["make"])
-        XCTAssert(web("Hat").waitForExistence(timeout: 10), "the page to build your ant")
-        tap(web("Hat"))
-        tap(web("Wizard"))
+        // its tabs and parts aren't plain buttons to the iPhone
+        func part(_ t: String) -> XCUIElement { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", t)).firstMatch }
+        XCTAssert(part("Hat").waitForExistence(timeout: 10), "the page to build your ant")
+        tap(part("Hat"))
+        tap(part("Wizard"))
         sleep(1)
         picture("3b your own ant")
         tap(web("Save"))
