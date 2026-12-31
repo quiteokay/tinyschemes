@@ -17,7 +17,7 @@ with sync_playwright() as p:
             try:
                 if f(): return True
             except Exception: pass
-            time.sleep(.1)
+            time.sleep(.1); [m.evaluate("1") for m in b.contexts[-1].pages[:1]]
         return False
     P=lambda f:f.evaluate('__q.dbg().shown.map(p=>p.slice())'); mid=lambda m,y:m.mouse.move(m.viewport_size['width']/2,m.viewport_size['height']*y,steps=6)
     for lang in ('','de','es','zh','ar'):

@@ -815,7 +815,6 @@
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); var d = e.origin === location.origin && PUB && e.data; if (d && d.met) meet(d.met); if (d && d.who) whoSheet(d.who); if (d && d.turns) tell({ kind: 'turns' }); if (d && d.done) tell(Object.assign({ kind: 'result' }, d.done)); });
   PN.moth = 'Moth Ahoy';
   function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (view === 'home') drawHome(); else native(); }
-  PN.moth = 'Moth Ahoy';
   var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' }; if (PUB) BACKS = { tiny: 'Ants', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
     var b = curBack(), ph = get('photo', ''); sheet('backs', head('Card design') + '<div class="bk">' + Object.keys(BACKS).map(function (k) { return k === 'photo' && !ph ? '<button data-a="pick"><span class="plus">+</span>Your photo</button>' : '<button data-a="back" data-k="' + k + '" class="' + (k === b ? 'on' : '') + '"><img alt="" src="' + backUrl(k) + '">' + BACKS[k] + '</button>'; }).join('') + '</div>' +

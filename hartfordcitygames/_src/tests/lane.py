@@ -16,7 +16,7 @@ with sync_playwright() as p:
             try:
                 if f(): return True
             except Exception: pass
-            time.sleep(.1)
+            a.wait_for_timeout(100)
         return False
     a=ph('Alex','fox',390,844); ok('tile on the home page',a.is_visible('.tile[data-g=lane]'))
     a.click('.tile[data-g=lane]'); until(lambda:F(a).locator('.code').count()); f=F(a); ok('alone: has to wait','Add a computer' in f.inner_text('[data-r=start]')); f.click('[data-o=short]'); a.screenshot(path='t/l-lobby.png'); code=f.inner_text('.code')
