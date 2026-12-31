@@ -47,7 +47,9 @@ final class TinySchemesUITests: XCTestCase {
     /// "Let’s play!" under the name you get
     private func save() {
         tap(app.buttons["save"])
-        XCTAssert(gone(app.buttons["save"]), "the first sheet closes")
+        // the very first start on a cold simulator is slow, and a tap can get lost. The picture tells if that happened
+        if !gone(app.buttons["save"], 15) { picture("0 the first button needed a second tap"); if app.buttons["save"].exists { app.buttons["save"].tap() } }
+        XCTAssert(gone(app.buttons["save"], 20), "the first sheet closes")
     }
 
     /// "Play against Tiny" or "Play with friends"

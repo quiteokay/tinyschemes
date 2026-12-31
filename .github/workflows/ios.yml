@@ -20,9 +20,9 @@ jobs:
       matrix:
         include:
           - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4Languages }
-          - { part: games, phone: iPhone 17 Pro, tests: test1AloneWithoutInternet test5MoreGamesWithoutInternet }
-          - { part: friends, phone: iPhone 17 Pro, tests: test6Tutorials test7TogetherWithAFriend }
           - { part: big, phone: iPhone 17 Pro Max, tests: test1AloneWithoutInternet test7TogetherWithAFriend }
+          - { part: friends, phone: iPhone 17 Pro, tests: test6Tutorials test7TogetherWithAFriend }
+          - { part: games, phone: iPhone 17 Pro, tests: test1AloneWithoutInternet test5MoreGamesWithoutInternet }
     name: ${{ matrix.part }}
     env:
       PHONE: ${{ matrix.phone }}
@@ -40,6 +40,7 @@ jobs:
           node-version: 24
       - name: Build
         run: |
+          for i in $(seq 30); do xcrun simctl list devices available | grep -q "$PHONE (" && break; echo 'no simulators yet'; sleep 5; done # a fresh Mac needs a moment
           cd ios
           (xcrun simctl boot "$PHONE" || true) &
           xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || bad=1
