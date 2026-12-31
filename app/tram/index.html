@@ -56,7 +56,7 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 #lives svg { width: 20px; height: 22px; margin-right: 3px; vertical-align: -4px; }
 #lives svg.gone { opacity: .25; }
 </style>
-<meta name="ver" content="0.64"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
+<meta name="ver" content="0.65"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
 html:root{--bg:#17707a}
 .btn,.over .btn{display:block;width:100%;min-width:0;min-height:56px;padding:6px 14px;border:0;border-radius:18px;background:#d62e67;color:#fff;font:800 19px/1.2 Nun,system-ui,sans-serif;box-shadow:0 4px 0 #a3204c;margin-top:12px;cursor:pointer}
 .btn:active,.over .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3204c}
@@ -126,7 +126,7 @@ button:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}.room button:f
 // An element with translate="no" is left alone.
 var I18N = (function () {
   'use strict';
-  var PACKS = window.PACKS || (function () { try { return parent.PACKS; } catch (e) {} })() || {}, NAMES = /^(Grandma|Grandpa|Dog|Cat|Bear|Rabbit|Raccoon|Owl|Fox|Moose|Penguin|Panda|Koala|Frog)( \d+)?$/;
+  var PACKS = window.PACKS || (function () { try { return parent.PACKS; } catch (e) {} })() || {}, NAMES = /^(Grandma|Grandpa|Dog|Cat|Bear|Rabbit|Raccoon|Owl|Fox|Moose|Penguin|Panda|Koala|Frog|Pepper|Diva|Grumps|Zippy|Bandit|Prof|Rusty|Lucky|Frosty|Domino|Drizzle|Hopper)( \d+)?$/;
   var KIND = { n: '(.+?)', l: '(.+?)', d: '([-−]?\\d+)', c: '(\\S+?)', k: '(\\S+?)', j: '(.+?)', q: '(\\d (?:sets?|runs?)(?: \\+ \\d runs?)?)', w: '([\\wé& ]+?)', t: '(.+?)', r: '(.+?)' };
   var lang = 'en', D = {}, P = [], B = {}, plural = null, miss = {}, mo = null, A = ['aria-label', 'alt', 'placeholder'];
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -301,7 +301,17 @@ var Ants = (function () {
     do q = [r(BODY.length), r(BACK.length), r(8) ? 1 + r(HAT.length - 1) : 0, r(FACE.length), r(5) < 3 ? 1 + r(HOLD.length - 1) : 0]; while (BODY[q[0]][0] === BACK[q[1]][0] || BODY[q[0]][0] === 'Blue' && q[1] === 7 || BODY[q[0]][0] === 'Green' && q[1] === 9);
     return key(q);
   }
-  return { is: is, parts: parts, key: key, svg: svg, url: url, image: image, some: some, PARTS: PARTS, READY: READY };
+  // the computer players of the public app. Their keys at a table are still the animals they were until v0.64, so older games go on. Each has its own body color, so no two look alike. New names also go into NAMES in i18n.js and lang/
+  var BOTS = { dog: ['Pepper', 'dhbgl'], cat: ['Diva', 'eeoka'], bear: ['Grumps', 'fbrok'], rabbit: ['Zippy', 'igeba'], raccoon: ['Bandit', 'jlfba'], owl: ['Prof', 'kaunp'], fox: ['Rusty', 'cilch'], moose: ['Lucky', 'bkkdg'], penguin: ['Frosty', 'ahwfd'], panda: ['Domino', 'ljqac'], koala: ['Drizzle', 'glnem'], frog: ['Hopper', 'hdjgo'] };
+  // its picture. L: the pictures of the people at the table. Should one have made the very same ant, the computer takes another background
+  function bot(k, L) { if (!BOTS.hasOwnProperty(k)) return ''; var a = 'ants' + BOTS[k][1], q; while (L && L.indexOf(a) >= 0) { q = parts(a); q[1] = (q[1] + 1) % BACK.length; a = key(q); } return a; }
+  var SERVER = { gma: 'Tiny', gpa: 'Schemer' }; // no quotes around these keys: public/build.py would change them
+  // the players of a party game as the server sends them: the computers get their ants and names
+  function cast(P) {
+    var H = P.filter(function (p) { return !p.bot; }), L = H.map(function (p) { return p.a; });
+    P.forEach(function (p) { if (!p.bot) return; var n = SERVER.hasOwnProperty(p.a) ? SERVER[p.a] : BOTS.hasOwnProperty(p.a) ? BOTS[p.a][0] : ''; if (!n) return; p.name = H.some(function (h) { return h.name === n; }) ? n + ' 2' : n; p.a = bot(p.a, L) || p.a; });
+  }
+  return { BOTS: BOTS, bot: bot, cast: cast, is: is, parts: parts, key: key, svg: svg, url: url, image: image, some: some, PARTS: PARTS, READY: READY };
 })();
 </script>
 <script>
@@ -808,7 +818,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   // Everyone sees the same trams because the traffic only depends on the server's clock. This phone moves its own character and says where it
   // hopped; the server decides who got a square, who goes on and who wins (server/src/race.js)
   var LV = ["Easy", "Medium", "Hard"], canRace = !!(TRAM && TRAM.srv), RC = null, COLORS = ["#f0447a", "#3d9bdc", "#4fc47a", "#ff9f1c", "#b48be0", "#19c3c3", "#e8e8e8", "#c98a3d"], STARTS = [4, 3, 5, 2, 6, 1, 7, 0];
-  function of(k) { return (RC.S ? RC.S.P : []).filter(function (x) { return x.k === k; })[0] || { k: k, name: "Someone", a: "dog" }; }
+  function of(k) { return (RC.S ? RC.S.P : []).filter(function (x) { return x.k === k; })[0] || { k: k, name: "Someone", a: window.TINY ? "antsahaaa" : "dog" }; }
   function idx(k) { for (var i = 0, P = RC.S ? RC.S.P : []; i < P.length; i++) if (P[i].k === k) return i; return 0; }
   function nameOf(k) { return k === RC.k ? "You" : of(k).name; }
   function colorOf(k) { return k === RC.k ? "#ffc93c" : COLORS[idx(k) % 8]; }
@@ -848,7 +858,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     var r = RC, S = r.S;
     if (m.op === "time") { var now = performance.now(), d = now - m.c; if (d < r.rtt + 5) { r.rtt = d; r.off = m.now + d / 2 - now; } return; }
     if (m.op === "s") {
-      r.down = false; r.tries = 0; r.wait = 500; r.fresh = false; if (r.rtt > 1e8) r.off = m.now - performance.now(); r.S = m.S; if (window.TINY) r.S.P.forEach(function (p) { if (p.bot && p.a === "gma") p.name = "Tiny"; if (p.bot && p.a === "gpa") p.name = "Schemer"; }); level = Math.max(1, m.S.lv); speedMul = 1 + (Math.min(level, 8) - 1) * .18; filled = {}; for (var s in m.S.sq) filled[SLOTS[s]] = m.S.sq[s];
+      r.down = false; r.tries = 0; r.wait = 500; r.fresh = false; if (r.rtt > 1e8) r.off = m.now - performance.now(); r.S = m.S; if (window.TINY) Ants.cast(r.S.P); level = Math.max(1, m.S.lv); speedMul = 1 + (Math.min(level, 8) - 1) * .18; filled = {}; for (var s in m.S.sq) filled[SLOTS[s]] = m.S.sq[s];
       if (ROOM) { var L = r.S.P.filter(function (p) { return !p.bot; }).map(function (p) { return [p.k, p.name, p.a]; }), j = JSON.stringify(L); if (j !== r.met) { r.met = j; parent.postMessage({ met: L }, location.origin); } if (S && S.phase !== "done" && r.S.phase === "done") parent.postMessage({ done: { g: "tram", win: r.S.win === r.k, n: of(r.k).w || 0, ppl: L.length } }, location.origin); }
       if (m.S.phase === "run") { if (!S || S.phase !== "run" || S.lv !== m.S.lv) begin(); }
       else { if (S && S.phase === "run") sfx(m.S.phase === "done" && m.S.win === r.k ? "level" : m.S.res && m.S.res.out.indexOf(r.k) >= 0 ? "over" : "goal"); state = m.S.phase; $("big").innerHTML = ""; }
