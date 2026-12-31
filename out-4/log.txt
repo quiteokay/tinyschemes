@@ -1,0 +1,3 @@
+2e74ced v0.71, mode publish
+ok   4-1-public (105 s)
+RESULT: all ok

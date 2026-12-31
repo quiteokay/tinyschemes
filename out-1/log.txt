@@ -1,0 +1,3 @@
+2e74ced v0.71, mode publish
+ok   1-1-crumb-en (145 s)
+RESULT: all ok

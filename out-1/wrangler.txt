@@ -1,0 +1,44 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Your Worker has access to the following bindings:
+Binding                                                 Resource                  Mode
+env.ACCOUNT (Account)                                   Durable Object            local
+env.GROUP (Group)                                       Durable Object            local
+env.CODE (Code)                                         Durable Object            local
+env.RACE (Race)                                         Durable Object            local
+env.PARTY (Party)                                       Durable Object            local
+env.ORIGINS ("https://tinyschemes.com,tiny://app")      Environment Variable      local
+env.DEV ("(hidden)")                                    Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8799
+[wrangler:info] GET / 200 OK (26ms)
+[wrangler:info] POST /api/guest 200 OK (23ms)
+[wrangler:info] GET / 200 OK (32ms)
+[wrangler:info] GET /ws 101 Switching Protocols (11ms)
+[wrangler:info] OPTIONS /api/ratings 204 No Content (251ms)
+[wrangler:info] POST /api/ratings 200 OK (12ms)
+[wrangler:info] GET /party 101 Switching Protocols (30ms)
+[wrangler:info] POST /api/guest 200 OK (20ms)
+[wrangler:info] GET / 200 OK (23ms)
+[wrangler:info] GET /ws 101 Switching Protocols (10ms)
+[wrangler:info] GET /party 101 Switching Protocols (7ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (16ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (6ms)
+[wrangler:info] POST /api/play 200 OK (12ms)
+[wrangler:info] POST /api/play 200 OK (21ms)
+[wrangler:info] POST /api/play 200 OK (44ms)
+[wrangler:info] POST /api/play 200 OK (43ms)
+[wrangler:info] GET / 200 OK (26ms)
+[wrangler:info] POST /api/guest 200 OK (38ms)
+[wrangler:info] GET /ws 101 Switching Protocols (4ms)
+[wrangler:info] GET /party 101 Switching Protocols (11ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (4ms)
+[wrangler:info] POST /api/play 200 OK (11ms)
+[wrangler:info] POST /api/guest 200 OK (17ms)
+[wrangler:info] GET / 200 OK (18ms)
+[wrangler:info] GET /ws 101 Switching Protocols (5ms)
+[wrangler:info] GET /party 101 Switching Protocols (11ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (113ms)
+[wrangler:info] POST /api/play 200 OK (9ms)

@@ -1,0 +1,50 @@
+--- en
+ok   alone: has to wait, or takes a computer
+ok   fits the waiting room
+ok   one language for the table: en
+ok   how to play first
+ok   typing on 390x844: box and Send end at [238, 238, 214], the keyboard starts at 508
+ok   or a page that shrinks
+ok   typing on 360x640: box and Send end at [219, 219, 198], the keyboard starts at 350
+ok   or a page that shrinks
+ok   an idea in the box
+ok   sent
+ok   changed my mind, the text is still there
+ok   5 answers, one is mine
+ok   capitals like all of them: MY UNCLE BOB
+ok   the button to confirm is on the screen
+ok   the button to confirm is on the screen
+ok   first what people fell for, then the real one, then the rest: fel fel tru non non
+ok   the real answer is on the screen as a whole
+ok   nothing is crossed out
+ok   fits the small phone too
+ok   a tap on who wrote it: report or hide
+ok   sent
+ok   5 answers, one is mine
+ok   capitals like all of them: HAUNTED TOASTER
+ok   the button to confirm is on the screen
+ok   the button to confirm is on the screen
+ok   first what people fell for, then the real one, then the rest: fel fel tru non non
+ok   the real answer is on the screen as a whole
+ok   nothing is crossed out
+ok   fits the small phone too
+ok   sent
+ok   5 answers, one is mine
+ok   capitals like all of them: FOURTEEN ANGRY GRANDMAS
+ok   the button to confirm is on the screen
+ok   the button to confirm is on the screen
+ok   first what people fell for, then the real one, then the rest: fel tru non non non
+ok   the real answer is on the screen as a whole
+ok   nothing is crossed out
+ok   fits the small phone too
+ok   the result on both
+ok   all the facts
+ok   again
+     not translated: [[], []]
+ok   everything is translated
+ok   eight guesses are shown: 8
+ok   fits with eight
+ok   less motion: all of it at once, nothing moves
+ok   fits with eight
+ok   no errors
+[]

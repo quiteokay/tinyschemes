@@ -1,0 +1,4 @@
+2e74ced v0.71, mode publish
+ok   5-1-tabs (23 s)
+ok   5-2-people (41 s)
+RESULT: all ok

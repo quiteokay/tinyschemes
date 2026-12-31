@@ -1,0 +1,7 @@
+2e74ced v0.71, mode publish
+tests ok: engine shanghai lang smoke round multi (187 s)
+published v0.71
+a4d2b9d v0.71: Crumb of Truth has a clearer, funnier solution and harder sentences
+2e74ced v0.71
+236e7f2 Merge v0.70
+RESULT: all ok

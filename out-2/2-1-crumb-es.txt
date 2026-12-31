@@ -1,0 +1,25 @@
+--- es
+ok   alone: has to wait, or takes a computer
+ok   fits the waiting room
+ok   one language for the table: es
+ok   how to play first
+ok   typing on 393x852: box and Send end at [238, 238, 238], the keyboard starts at 516
+ok   or a page that shrinks
+ok   typing on 375x667: box and Send end at [219, 219, 198], the keyboard starts at 377
+ok   or a page that shrinks
+ok   an idea in the box
+ok   sent
+ok   changed my mind, the text is still there
+ok   5 answers, one is mine
+ok   capitals like all of them: MI TIO BOB
+ok   the button to confirm is on the screen
+ok   the button to confirm is on the screen
+ok   first what people fell for, then the real one, then the rest: fel fel fel tru non
+ok   the real answer is on the screen as a whole
+ok   nothing is crossed out
+ok   fits the small phone too
+ok   a tap on who wrote it: report or hide
+     not translated: [[], []]
+ok   everything is translated
+ok   no errors
+[]
