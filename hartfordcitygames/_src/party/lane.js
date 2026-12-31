@@ -43,7 +43,7 @@
     return s + '</g><g transform="translate(-18 -18.500) scale(.86)">' + COIN + '</g><text class="lpr" x="' + 9 + '" y="-4.500" text-anchor="middle" translate="no">' + p + '</text>' + (x ? '<g transform="translate(9 -72) scale(.56)"><circle cx="20" cy="20" r="23" fill="#fff" ' + O + '/>' + HI[x] + '</g>' : '');
   }
   // ---- the lane: one row for every spot
-  function size() { var b = $('lbd'), n = D().spots.length, w = b && b.clientWidth || 360, h = b && b.clientHeight || 330; return [w, Math.max(40, (h - (n - 1) * 5) / n)]; }
+  function size() { var b = $('lbd'), n = D().spots.length, w = b && b.clientWidth || 360, h = b && b.clientHeight || 330; return [w, Math.max(34, (h - (n - 1) * 5) / n)]; }
   function place(s, Z) { // the stands at a spot, and where they stand
     var d = D(), P = ph ? ev.pick : {}, L = d.order.filter(function (k) { return P[k] && P[k].s === s; }); if (!ph) { var p = d.pick[ME]; if (p && p.s === s) P = { x: p }; else if (mine() && spot === s) P = { x: { s: s, p: price, x: help } }; else return []; P[ME] = P.x; L = [ME]; }
     var x0 = 128, w = Z[0] - x0 - 6, g = Math.min(66, w / L.length), k = Math.min(1.25, (Z[1] - 9) / 66, g / 51); return L.map(function (q, i) { return { k: q, p: P[q].p, h: P[q].x, x: x0 + w / 2 + (i - (L.length - 1) / 2) * g, z: k }; });
