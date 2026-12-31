@@ -1720,5 +1720,12 @@
 "You get a <b>strange but true</b> sentence with a bite taken out. Everybody makes up something that could fit.": "بتطلعلك جملة <b>غريبة بس حقيقية</b> ناقصها لقمة. كل واحد بيخترع شي ممكن يزبط مكانها.",
 "Then all the answers are shown, <b>with the real one among them</b>. Pick the one you believe.": "بعدين بتظهر كل الأجوبة، <b>والجواب الحقيقي بيناتهم</b>. اختار اللي بتصدّقه.",
 "Finding the real one is <b>2 points</b>. Everyone who falls for yours gives you <b>1 point</b>.": "إذا لقيت الحقيقي إلك <b>نقطتين</b>. وكل واحد بيصدّق جوابك بيعطيك <b>نقطة</b>.",
-"There’s no clock. Play together right now, or answer whenever you have a minute.": "ما في وقت محدد. العبوا سوا هلأ، أو جاوب وقت ما يكون عندك دقيقة."
+"There’s no clock. Play together right now, or answer whenever you have a minute.": "ما في وقت محدد. العبوا سوا هلأ، أو جاوب وقت ما يكون عندك دقيقة.",
+"How was {w}?": "كيف كانت {w}؟",
+"Want to add anything? (optional)": "بدك تضيف شي؟ (اختياري)",
+"Only we see this. The other players don’t.": "هالشي بس نحنا منشوفه، مو باقي اللاعبين.",
+"Your ratings": "تقييماتك",
+"Change the stars you gave": "غيّر النجوم اللي عطيتها",
+"Tap the stars to change them. Only we see them.": "اضغط على النجوم لتغيّرها. بس نحنا منشوفها.",
+"Thank you!": "شكراً!"
 }

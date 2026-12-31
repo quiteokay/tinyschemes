@@ -51,10 +51,17 @@ function heard(m) {
   var prev = S; if (N.rtt > 1e8) N.off = m.now - performance.now(); var back = N.down; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; S = m.S; if (window.TINY) Ants.cast(S.P); if (!G) { G = Games[S.g]; $('ttl').textContent = G.name; gear(); }
   st = S.phase; if (st !== 'lobby' && (!prev || prev.phase === 'lobby' || (prev.phase === 'done' && st === 'play'))) G.begin(); if (st !== 'lobby') G.state(prev, back);
   if (TINY && parent !== window) { var L = S.P.filter(function (p) { return !p.bot; }).map(function (p) { return [p.k, p.name, p.a]; }), j = JSON.stringify(L); if (j !== N.met) { N.met = j; parent.postMessage({ met: L }, location.origin); } if (G.stay && st === 'play' && prev && prev.phase === 'lobby' && L.length > 1) parent.postMessage({ turns: 1 }, location.origin); }
+  if (TINY && parent !== window) going(prev);
   if (TINY && parent !== window && prev && prev.phase === 'play' && (st === 'done' || S.D.solved && !prev.D.solved)) parent.postMessage({ done: { g: S.g, win: G.won ? !!G.won() : S.win ? S.win === ME : !!S.D.solved || S.P.length === 1, n: of(ME).w || 0, ppl: S.P.filter(function (p) { return !p.bot; }).length } }, location.origin);
   if (prev && prev.phase === 'play' && st === 'done' && !(G.later && G.later())) { // later: this phone still has something to show first
     if (G.won ? G.won() : S.win === ME || (!S.win && S.P.length === 1)) { sfx('win'); confetti(); } else sfx('got'); N.showAt = Date.now() + (G.linger || 0); setTimeout(panel, G.linger || 0); }
   chips(); panel();
+}
+// for the ratings (app.js): whether this player is playing, how far they are, and whether it's over for them. Said again only when it changes
+var AT = { moth: 'lv', splash: 'lv', cake: 'lv', hatch: 'sc', doodle: 'rd', lane: 'round', heist: 'day' }, wasIn = false;
+function going(prev) {
+  var D = S.D, me = !!of(ME).in, on = st === 'play' && me && !D.solved && !D.hold, at = st === 'lobby' ? 0 : S.g === 'lid' ? Math.min(D.len, D.at + 1) : S.g === 'crumb' ? Math.min(D.of, (D.past || []).length + 1) : D[AT[S.g]] || 0; if (on || st === 'lobby') wasIn = on;
+  var fin = st === 'done' ? me || wasIn : D.solved ? !!prev && !prev.D.solved || wasIn : st === 'play' && !me && wasIn && !G.stay, o = { g: S.g, on: on, at: at, f: fin }, j = JSON.stringify(o); if (j !== N.go) { N.go = j; parent.postMessage({ go: o }, location.origin); }
 }
 function gear() { if (!G.gear) return; $('snd').setAttribute('aria-label', 'Settings'); $('snd').innerHTML = GEAR; }
 var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M10.300 3h3.400l.6 2.500 1.900 1.100 2.500-.7 1.700 2.900-1.800 1.800v2.800l1.800 1.800-1.700 2.900-2.500-.7-1.900 1.100-.6 2.500h-3.400l-.6-2.500-1.900-1.100-2.500.7-1.700-2.900 1.800-1.800v-2.800L3.600 8.800l1.700-2.900 2.500.7 1.900-1.100z"/></svg>';

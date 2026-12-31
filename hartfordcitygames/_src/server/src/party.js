@@ -185,8 +185,13 @@ export class Party extends DurableObject {
     await this.env.GROUP.get(this.env.GROUP.idFromName('main')).together(L.map(p => [p.k, p.name, p.a]), now, !!sat);
   }
   did(p) { const S = this.S, now = Date.now(); if (S.phase !== 'play') return; S.act = S.act || {}; S.act[p.k] = now; return this.mates(S.P.filter(x => now - (S.act[x.k] || 0) < 12 * 36e5)); }
+  // a game that waits for days, or a crossword, is over: that also counts for those who aren't here (plays.js)
+  ended() {
+    const S = this.S, G = GAMES[S.g], end = S.phase === 'done' && G.stay || G.keep && !!S.D.solved; if (!end) return void (this.fin = false); if (this.fin) return; this.fin = true;
+    this.ctx.waitUntil(this.env.GROUP.get(this.env.GROUP.idFromName('main')).over(S.g, S.P.filter(p => human(p) && (G.keep ? wrote(S, p.k) : p.in)).map(p => p.k)));
+  }
   push() {
-    this.save(); this.run(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
+    this.ended(); this.save(); this.run(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
     else for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) try { ws.send(JSON.stringify({ op: 's', S: V(this.S, a.k), now: Date.now() })); } catch (e) {} } // a game with secrets: everyone gets their own view
     this.call(); return this.list();
   }
