@@ -200,7 +200,7 @@
   function setBack() { if (curBack() !== 'photo') new Image().src = backUrl(curBack()); document.documentElement.style.setProperty('--back', 'url(' + backUrl(curBack()) + ')'); }
   // a new screen comes in from the right, going back from the left. Tables only fade in: the cards measure their places
   var DEEP = { home: 0, lobby: 1, table: 2 };
-  function comeIn(id, c) { var e = $(id); e.classList.remove('fwd', 'bwd', 'fad', 'rise'); if (calm) return; void e.offsetWidth; e.classList.add(c); clearTimeout(e._en); e._en = setTimeout(function () { e.classList.remove(c); }, 420); }
+  function comeIn(id, c) { var e = $(id); e.classList.remove('fwd', 'bwd', 'fad', 'rise'); if (calm || Date.now() - landed < 600) return; void e.offsetWidth; e.classList.add(c); clearTimeout(e._en); e._en = setTimeout(function () { e.classList.remove(c); }, 420); }
   function show(v) { var was = view; view = v; if (was !== v) setTimeout(function () { if (view === v) comeIn(v, v === 'table' ? 'fad' : DEEP[v] > DEEP[was] ? 'fwd' : 'bwd'); }, 0); if (PUB) colors(); ['home', 'lobby', 'table'].forEach(function (x) { $(x).classList.toggle('hid', x !== v); }); native(); if (v !== 'table') $('coach').classList.add('hid'); }
   // change only what is different, so pictures and pop-ups never blink
   function paint(el, html) { if (el._h === html && el.firstChild) return; el._h = html; var t = document.createElement('template'); t.innerHTML = html; blend(el, t.content); }
@@ -234,34 +234,79 @@
     next(); next(); next(); next();
   }
   function sheet(id, html, lock) {
-    var o = $('ov'), old = o.firstChild, fresh = o.classList.contains('hid') && Date.now() - shut > 80; if (sheetId === 'inst' && id !== 'inst') carry(false);
-    if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
+    var o = $('ov'), old = o.lastChild, was = sheetId, fresh = o.classList.contains('hid') && Date.now() - shut > 80, page = FULL[id] && (fresh || FULL[was]) && Date.now() - landed > 600; if (sheetId === 'inst' && id !== 'inst') carry(false);
+    if (!was || id === 'set') under = null; else if (was === 'set' && FULL[id]) under = { el: old, y: old.scrollTop };
+    if (old && sheetId === id) { var y = old.scrollTop; old._h = null; paint(old, html); old.scrollTop = y; } else o.innerHTML = '<div class="sheet' + (page ? id === 'set' && was ? ' bwd' : ' fwd' : fresh ? ' pop' : '') + '" id="sh-' + id + '">' + html + '</div>';
     puttStop();
-    sheetId = id; native(); locked = !!lock; o.classList.toggle('pop', fresh); o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) leave(); };
+    sheetId = id; locked = !!lock; native(); o.classList.toggle('pop', fresh); o.classList.toggle('full', !!FULL[id]); o.classList.remove('hid'); o.onclick = function (e) { if (!lock && e.target === o) leave(); };
   }
-  var shut = 0, locked = false;
-  // the ✕, a tap next to the window or Android's Back: a new ant or name is not thrown away without asking
+  var shut = 0, locked = false, under = null; // under: Settings, when a page was opened from there. Back goes there first
+  function dirty() { var i = $('gname'); return sheetId === 'name' && !!i && (nameSheet.a !== nameSheet.was || i.value.trim() !== me.name); }
+  // the ✕ or the arrow, a tap next to the window or Android's Back: a new ant or name is not thrown away without asking
   function leave(then) {
-    var go = function () { closeSheet(); if (then) then(); }, i = $('gname'); if (sheetId !== 'name' || !i || (nameSheet.a === nameSheet.was && i.value.trim() === me.name)) return go();
+    var go = function () { closeSheet(); if (then) then(); }, y; if (under && FULL[sheetId]) { y = under.y; settings(); $('ov').lastChild.scrollTop = y; return; } if (!dirty()) return go();
     ask(I18N.t('Save your changes?'), 'Save', nameGo, 'Don’t save', go);
   }
   function nameGo() { if (Names.rude($('gname').value)) { toast('Please pick another name', 3000); return $('gname').focus(); } rename($('gname').value.trim().slice(0, 12) || any(CUTE)); }
   // Android's Back button or gesture closes what is open, like the button on the screen would. Without this it closes the whole app
   var pushed = !!(history.state && history.state.away), popped = 0;
   function backKey() {
-    if (!ANDR || APP) return; var busy = sheetId || view !== 'home' || tab !== 'home' || !$('tram').classList.contains('hid');
+    edgeOn(); if (!ANDR || APP) return; var busy = sheetId || view !== 'home' || tab !== 'home' || !$('tram').classList.contains('hid');
     if (busy && !pushed) { pushed = true; try { history.pushState({ away: 1 }, ''); } catch (e) {} } else if (!busy && pushed) setTimeout(function () { if (pushed && !sheetId && view === 'home' && tab === 'home' && $('tram').classList.contains('hid')) { pushed = false; popped = Date.now(); history.back(); } }, 60);
   }
   addEventListener('popstate', function () { if (!ANDR || APP) return; if (Date.now() - popped < 700) { popped = 0; return; } pushed = false; stepBack(); backKey(); });
   function stepBack() {
     var q = $('ask'), t = $('tram'), d, x; if (q) return q.click();
-    if (sheetId === 'pause') return goHome(); if (sheetId) { if (!locked) leave(); return; }
+    if (sheetId === 'pause') return goHome(); if (sheetId) { x = $('ov').lastChild.querySelector('[data-a=close]'); if (!locked) x ? x.click() : leave(); return; }
     if (!t.classList.contains('hid')) { try { d = t.querySelector('iframe').contentDocument; q = d.getElementById('ask'); x = q ? q.querySelector('.n') : t.querySelector('.opn:not(.gone)') ? null : d.querySelector('#x,#back'); } catch (e) {} return x ? x.click() : closeGame(); }
     if (view === 'home') { if (tab !== 'home') setTab('home'); return; } if (view === 'lobby') { leaveLobby(); return goHome(); } if (view === 'table') { if (tut) goHome(); else setPause(true); }
   }
-  function closeSheet() { if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); native(); }
-  function head(t, x) { return '<div class="top"><h2>' + t + '</h2>' + (x ? '<button class="cl" data-a="close" aria-label="Close">✕</button>' : '<button class="dnb" data-a="close">Done</button>') + '</div>'; }
-  var FULL = { set: 1, rules: 1, log: 1, card: 1, wins: 1, backs: 1, inst: 1, surf: 1 };
+  // Opened from the Home Screen of an iPhone or iPad there is no browser around the app, and iOS has no swipe of its own to go back: it only has one where the address changed, and here it never does.
+  // So a strip along the edge takes the finger: left, in Arabic right. The page follows it, and stepBack() does what the button does. The strip is only there while canBack() says so, never over a game that is played by dragging
+  var SWIPE = SA && (IPHONE || IPAD) && !APP, edge = null, tramE = 0, landed = 0, sw = null;
+  // 0: nowhere to go. 1: the page goes with the finger. 2: it only gives a little, because a question comes first or it isn't a page of its own. The games say it themselves (edge() in party/core.js and Tram Dash)
+  function canBack() {
+    if ($('ask') || !$('gift').classList.contains('hid')) return 0;
+    if (sheetId) return sheetId === 'pause' || dirty() ? 2 : locked || !$('ov').lastChild.querySelector('[data-a=close]') ? 0 : 1;
+    return !$('tram').classList.contains('hid') ? tramE : view === 'lobby' ? 1 : 0;
+  }
+  function edgeOn() { if (edge) edge.classList.toggle('hid', !canBack()); }
+  function swBegin() {
+    var k = canBack(), o = $('ov'), e, u; if (!k) return false; e = sheetId ? o.lastChild : view === 'lobby' && $('tram').classList.contains('hid') ? $('lobby') : $('tram'); sw.k = k; sw.e = e; e.classList.remove('fwd', 'bwd', 'pop', 'rise');
+    if (k === 1 && e === $('lobby')) { e.style.background = 'var(--bg)'; $('home').classList.remove('hid'); }
+    if (k === 1 && sheetId && under && FULL[sheetId]) { u = sw.u = under.el; u.classList.remove('fwd', 'bwd', 'pop'); u.classList.add('und'); o.insertBefore(u, e); u.scrollTop = under.y; }
+    if (k === 1) e.classList.add('drag'); return true;
+  }
+  function swMove(d) { var p; if (sw.k === 2) d = 60 * (1 - Math.exp(-d / 150)); sw.e.style.transform = 'translateX(' + d * sw.r + 'px)'; if (sheetId && sw.k === 1 && !sw.u) { p = Math.min(1, d / innerWidth); $('ov').style.backgroundColor = 'rgba(12,20,18,' + (.62 * (1 - p)).toFixed(3) + ')'; } }
+  function swClean(z) { z.e.style.transform = z.e.style.transition = z.e.style.background = ''; z.e.classList.remove('drag'); $('ov').style.backgroundColor = ''; if (z.u && z.u.classList.contains('und')) { z.u.classList.remove('und'); if (z.u !== $('ov').lastChild) z.u.remove(); } $('home').classList.toggle('hid', view !== 'home'); edgeOn(); }
+  function swEnd(yes) {
+    var z = sw, ms = calm ? 0 : 230; sw = null; if (!z || !z.e) return; yes = yes && z.e.isConnected && canBack() === z.k; z.e.style.transition = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.3,1)'; sw = { busy: 1 };
+    var to = yes && z.k === 1 ? innerWidth + 20 : 0; z.e.style.transform = 'translateX(' + to * z.r + 'px)'; if (sheetId && z.k === 1 && !z.u) { $('ov').style.transition = 'background-color ' + ms + 'ms'; $('ov').style.backgroundColor = yes ? 'rgba(12,20,18,0)' : ''; }
+    setTimeout(function () {
+      var n = 0; $('ov').style.transition = ''; if (!yes || canBack() !== z.k) { sw = null; return swClean(z); } if (z.k === 1) landed = Date.now(); stepBack();
+      (function wait() { if (z.e === $('tram') && z.k === 1 && !z.e.classList.contains('hid') && n++ < 15) return setTimeout(wait, 30); sw = null; swClean(z); })(); // a game says goodbye to its table first
+    }, ms);
+  }
+  // a tap on the strip is meant for what lies under it
+  function through(x, y, f) { edge.style.pointerEvents = 'none'; var e = document.elementFromPoint(x, y), w = window, r; edge.style.pointerEvents = ''; try { if (e && e.nodeName === 'IFRAME') { r = e.getBoundingClientRect(); w = e.contentWindow; x -= r.left; y -= r.top; e = w.document.elementFromPoint(x, y); } } catch (q) { e = null; } if (e) f(e, w, x, y); }
+  if (SWIPE) {
+    edge = document.createElement('div'); edge.id = 'edge'; edge.className = 'hid'; edge.setAttribute('aria-hidden', 'true'); document.body.appendChild(edge);
+    edge.addEventListener('touchstart', function (e) { e.preventDefault(); if (sw || e.touches.length > 1) return; var t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, l: 0, r: document.documentElement.dir === 'rtl' ? -1 : 1, id: t.identifier, H: [] }; }, { passive: false });
+    edge.addEventListener('touchmove', function (e) {
+      e.preventDefault(); if (!sw || sw.busy) return; var t = [].filter.call(e.touches, function (q) { return q.identifier === sw.id; })[0], d, v; if (!t) return; d = (t.clientX - sw.x) * sw.r; v = t.clientY - sw.y;
+      if (!sw.m) { if (Math.abs(d) < 8 && Math.abs(v) < 8) return; if (d > Math.abs(v)) sw.m = swBegin() ? 1 : 3; else { sw.m = 2; through(sw.x, sw.y, function (q, w) { while (q && q.nodeType === 1 && !(q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(w.getComputedStyle(q).overflowY))) q = q.parentNode; sw.s = q && q.nodeType === 1 ? q : null; }); } }
+      if (sw.m === 1) { d = Math.max(0, d - 8); sw.H.push([e.timeStamp, d]); if (sw.H.length > 6) sw.H.shift(); sw.d = d; swMove(d); } else if (sw.m === 2 && sw.s) { sw.s.scrollTop -= v - sw.l; sw.l = v; }
+    }, { passive: false });
+    edge.addEventListener('touchend', function (e) {
+      if (!sw || sw.busy || [].some.call(e.touches, function (q) { return q.identifier === sw.id; })) return; var z = sw, h = z.H[0], v;
+      if (z.m === 1) { v = (z.d - h[1]) / Math.max(1, e.timeStamp - h[0]); return swEnd(z.d > innerWidth * .36 || (z.d > 28 && v > .3)); } sw = null;
+      if (!z.m) through(z.x, z.y, function (q, w, x, y) { if (/^(INPUT|TEXTAREA)$/.test(q.nodeName)) q.focus(); q.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, view: w, clientX: x, clientY: y })); });
+    });
+    edge.addEventListener('touchcancel', function () { if (sw && sw.m === 1) swEnd(false); else if (sw && !sw.busy) sw = null; });
+  }
+  function closeSheet() { under = null; if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); native(); }
+  function head(t, x) { return '<div class="top">' + (x ? '' : BKB) + '<h2>' + t + '</h2>' + (x ? '<button class="cl" data-a="close" aria-label="Close">✕</button>' : '') + '</div>'; }
+  var BKB = '<button class="bkb" data-a="close" aria-label="Back">' + BACK_I + '</button>', FULL = { people: 1, acct: 1, set: 1, rules: 1, log: 1, card: 1, wins: 1, backs: 1, inst: 1, surf: 1 };
 
   // ---------------------------------------------------------------- game state
   function mySeat() { return T ? T.seats.findIndex(function (s) { return s.k === me.k; }) : -1; }
@@ -908,10 +953,10 @@
   setTimeout(warm, 5000);
   function gameArt(g) { var i = document.querySelector('#betat .tile' + (g ? '[data-g="' + g + '"]' : '[data-a=tram]') + ' img'); return i ? '<img alt="" src="' + i.getAttribute('src') + '">' : ''; }
   function tramOpen(code, g, make) { // make: a new table with this code
-    window.TRAM = { g: g || '', k: me.k, name: me.name, a: look(me.k), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', make: make ? 1 : 0, v: ART, lang: I18N.lang };
-    opened(g || 'tram'); var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn">' + gameArt(g) + '<b>Connecting…</b><button class="btn sec" data-a="closeg">Back</button></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
+    window.TRAM = { g: g || '', k: me.k, name: me.name, a: look(me.k), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', make: make ? 1 : 0, v: ART, lang: I18N.lang, edge: function (v) { tramE = v; tramOpen.said = 1; edgeOn(); } }; tramE = 1; tramOpen.said = 0;
+    opened(g || 'tram'); var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn"><button class="bkb" data-a="closeg" aria-label="Back">' + BACK_I + '</button>' + gameArt(g) + '<b>Connecting…</b></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
-    var f = o.lastChild; f.onload = function () { var d = null, w = o.querySelector('.opn'); if (w) { w.classList.add('gone'); setTimeout(function () { w.remove(); }, 200); } try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
+    var f = o.lastChild; f.onload = function () { if (!tramOpen.said) { tramE = 0; edgeOn(); } var d = null, w = o.querySelector('.opn'); if (w) { w.classList.add('gone'); setTimeout(function () { w.remove(); }, 200); } try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
   }
   PN.cake = 'Cake Parade';
   PN.hatch = 'Hatch Night';
@@ -1002,7 +1047,7 @@
       else h = intro + st('<span class="vd">' + I.dots + '</span>', 'Tap the <b>three dots</b> next to the address bar.') + st(I.plus, 'Tap <b>Add to Home screen</b> or <b>Install</b>.') + st(I.down, 'If it asks, choose <b>Install</b>, not <b>Create shortcut</b>.') + last();
     }
     else h = '<p>On an iPhone, open this page in Safari, tap the three lines at the left of the address bar, then <b>Share</b>, then <b>Add to Home Screen</b>.</p><p>On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install</b>.</p>';
-    put('instSeen', 1); carry(true); sheet('inst', '<div class="top"><img alt="" src="/hartfordcitygames/img/icon-180.png?v=' + ART + '" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Hartford City Games on your Home Screen</h2><button class="dnb" data-a="close">' + (first ? 'Later' : 'Done') + '</button></div>' + h, first);
+    put('instSeen', 1); carry(true); sheet('inst', '<div class="top">' + (first ? '' : BKB) + '<img alt="" src="/hartfordcitygames/img/icon-180.png?v=' + ART + '" style="width:62px;height:62px;border-radius:15px"><h2 style="font-size:26px">Put Hartford City Games on your Home Screen</h2>' + (first ? '<button class="dnb" data-a="close">Later</button>' : '') + '</div>' + h, first);
   }
   // Home Screen apps start with empty storage, so while the install steps are open the address carries a guest's name and animal
   function carry(on) { if (FAM[me.k] || SA || ANDR) return; // on Android the app shares the browser's storage, and needs the manifest

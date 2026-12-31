@@ -81,7 +81,7 @@
   }
   var HOW = '<p>Everybody gets <b>three secret words</b> and picks one to draw. You all draw at the same time, then guess each other’s drawings.</p><p>Type what you think it is. You get <b>three guesses</b> for each drawing: right the first time is 3 points, then 2, then 1. The artist gets 1 point for everyone who gets it.</p><p>No hurry: play together right now, or draw today and guess tomorrow. The next round starts when everyone is done.</p>';
   Games.doodle = {
-    name: 'Doodle Post', stay: true, linger: 1800, first: '2', how: 'Everyone draws a secret word, then guesses the others’ drawings. 2 to 8 players. Play live, or draw today and guess tomorrow.',
+    name: 'Doodle Post', stay: true, calm: function () { return !$('dcv') || mode() !== 'draw'; }, linger: 1800, first: '2', how: 'Everyone draws a secret word, then guesses the others’ drawings. 2 to 8 players. Play live, or draw today and guess tomorrow.',
     wait: function (on) { return on.length < 2 ? 'Waiting for one more' : ''; },
     lobby: function () { var o = opt || '2'; return '<div class="lvs">' + [['1', 'Quick', '1 drawing each'], ['2', 'Normal', '2 drawings each'], ['3', 'Long', '3 drawings each']].map(function (a) { return '<button data-o="' + a[0] + '" class="' + (a[0] === o ? 'on' : '') + '">' + a[1] + '<small>' + a[2] + '</small></button>'; }).join('') + '</div>'; },
     begin: function () {

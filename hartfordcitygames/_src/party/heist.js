@@ -104,7 +104,7 @@
   }
   var HOW = '<p>A bear is napping, and his picnic is all yours. Everybody sends their ants to the dishes <b>in secret</b>.</p><p><b>Most ants</b> on a dish take the treat. If it’s a tie, you each get just 1 sugar.</p><p>What you carry isn’t safe until you <b>run home</b>. If the bear wakes up first, you drop it all!</p><p>Between picnics, spend sugar on rooms for your anthill. Most sugar at home wins.</p>';
   Games.heist = {
-    name: 'Picnic Heist', stay: true, bots: true, max: 6, linger: 5200, first: 'mid', how: 'Send your ants to steal the picnic, and run home before the bear wakes up. For 2 to 6 players. No hurry: the game waits for you.',
+    name: 'Picnic Heist', stay: true, calm: true, bots: true, max: 6, linger: 5200, first: 'mid', how: 'Send your ants to steal the picnic, and run home before the bear wakes up. For 2 to 6 players. No hurry: the game waits for you.',
     wait: function (on) { return on.length < 2 ? 'Add a computer or a friend' : on.length > 6 ? 'At most 6 can play' : ''; },
     lobby: function () { var o = opt || 'mid'; return '<div class="lvs">' + [['short', 'Quick', 2], ['mid', 'Normal', 3], ['long', 'Long', 4]].map(function (a) { return '<button data-o="' + a[0] + '" class="' + (a[0] === o ? 'on' : '') + '">' + a[1] + '<small>' + a[2] + ' picnics</small></button>'; }).join('') + '</div>'; },
     begin: function () {
