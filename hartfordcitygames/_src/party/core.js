@@ -52,7 +52,8 @@ function heard(m) {
   st = S.phase; if (st !== 'lobby' && (!prev || prev.phase === 'lobby' || (prev.phase === 'done' && st === 'play'))) G.begin(); if (st !== 'lobby') G.state(prev, back);
   if (TINY && parent !== window) { var L = S.P.filter(function (p) { return !p.bot; }).map(function (p) { return [p.k, p.name, p.a]; }), j = JSON.stringify(L); if (j !== N.met) { N.met = j; parent.postMessage({ met: L }, location.origin); } if (G.stay && st === 'play' && prev && prev.phase === 'lobby' && L.length > 1) parent.postMessage({ turns: 1 }, location.origin); }
   if (TINY && parent !== window && prev && prev.phase === 'play' && (st === 'done' || S.D.solved && !prev.D.solved)) parent.postMessage({ done: { g: S.g, win: G.won ? !!G.won() : S.win ? S.win === ME : !!S.D.solved || S.P.length === 1, n: of(ME).w || 0, ppl: S.P.filter(function (p) { return !p.bot; }).length } }, location.origin);
-  if (prev && prev.phase === 'play' && st === 'done') { if (G.won ? G.won() : S.win === ME || (!S.win && S.P.length === 1)) { sfx('win'); confetti(); } else sfx('got'); N.showAt = Date.now() + (G.linger || 0); setTimeout(panel, G.linger || 0); }
+  if (prev && prev.phase === 'play' && st === 'done' && !(G.later && G.later())) { // later: this phone still has something to show first
+    if (G.won ? G.won() : S.win === ME || (!S.win && S.P.length === 1)) { sfx('win'); confetti(); } else sfx('got'); N.showAt = Date.now() + (G.linger || 0); setTimeout(panel, G.linger || 0); }
   chips(); panel();
 }
 function gear() { if (!G.gear) return; $('snd').setAttribute('aria-label', 'Settings'); $('snd').innerHTML = GEAR; }
