@@ -56,7 +56,7 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 #lives svg { width: 20px; height: 22px; margin-right: 3px; vertical-align: -4px; }
 #lives svg.gone { opacity: .25; }
 </style>
-<meta name="ver" content="0.66"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
+<meta name="ver" content="0.67"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
 html:root{--bg:#17707a}
 .btn,.over .btn{display:block;width:100%;min-width:0;min-height:56px;padding:6px 14px;border:0;border-radius:18px;background:#d62e67;color:#fff;font:800 19px/1.2 Nun,system-ui,sans-serif;box-shadow:0 4px 0 #a3204c;margin-top:12px;cursor:pointer}
 .btn:active,.over .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3204c}
@@ -808,6 +808,11 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     $("play").textContent = "Resume"; $("share").classList.add("hidden"); $("race").classList.add("hidden"); $("over").classList.remove("hidden"); pauseIcon(true);
   }
   function resume() { state = pausedFrom || "play"; pausedFrom = null; $("over").classList.add("hidden"); pauseIcon(); last = performance.now(); sfx("pause"); }
+  // for the ratings (app.js): playing or not, which level, and whether it's over for this player
+  var goWas = "", ran = false; if (window.TINY && parent !== window) setInterval(function () {
+    var S = RC && RC.S, p = S && of(RC.k), run = S ? (S.phase === "run" || S.phase === "gap") && !!p.in : !RC && (state === "play" || state === "dead"); if (run) ran = true; else if (S ? S.phase === "lobby" : state === "menu") ran = false;
+    var o = { g: "tram", on: run, at: run || ran ? level : 0, f: !run && ran }, j = JSON.stringify(o); if (j !== goWas) { goWas = j; parent.postMessage({ go: o }, location.origin); }
+  }, 700);
   $("closeg").onclick = function () { parent.postMessage("closeGame", location.origin); };
   $("pause").onclick = function () { if (state === "paused") resume(); else pause(); };
   document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") pause(); });
