@@ -59,7 +59,7 @@
   }
   function row(s, Z) {
     var d = D(), e = ph ? ev : null, f = e ? e.fun : d.fun, on = !ph && (mine() ? spot === s : d.pick[ME] && d.pick[ME].s === s), m = e ? e.more[s] : d.more[s], n = [0, 1, 2].map(function (w) { return base(s, w) + m + (f.s === s && f.t === 'fair' ? LN.FAIR : 0); });
-    return '<button class="lrw' + (on ? ' on' : '') + (e && ph > 1 ? ' w' + e.w : '') + '" data-i="' + s + '"' + (ph ? ' tabindex="-1"' : ' aria-pressed="' + !!on + '"') + ' style="height:' + Z[1].toFixed(1) + 'px">' + view(s) + '<span class="ltx"><b>' + NAME[s] + '</b><span class="lnn" translate="no">' + (e && ph > 1 ? '<i>' + ANT + n[e.w] + '</i>' : n.map(function (c, w) { return '<i>' + wx(w) + c + '</i>'; }).join('')) + '</span>' + (f.s === s ? '<em class="' + f.t + '">' + (f.t === 'fair' ? 'Fair: 6 more ants' : 'They pay 4 more') + '</em>' : '') + '</span>' + over(s, Z) + (e && ph > 1 && e.w === 2 ? '<span class="lrn2"></span>' : '') + '</button>';
+    return '<button class="lrw' + (on ? ' on' : '') + (e && ph > 1 ? ' w' + e.w : '') + '" data-i="' + s + '"' + (ph ? ' tabindex="-1"' : ' aria-pressed="' + !!on + '"') + ' style="height:' + Z[1].toFixed(1) + 'px">' + view(s) + '<span class="ltx"><b>' + NAME[s] + '</b><span class="lnn" translate="no">' + (e && ph > 1 ? '<i>' + ANT + e.at[s].length + '</i>' : n.map(function (c, w) { return '<i>' + wx(w) + c + '</i>'; }).join('')) + '</span>' + (f.s === s ? '<em class="' + f.t + '">' + (f.t === 'fair' ? 'Fair: 6 more ants' : 'They pay 4 more') + '</em>' : '') + '</span>' + over(s, Z) + (e && ph > 1 && e.w === 2 ? '<span class="lrn2"></span>' : '') + '</button>';
   }
   var ANT = '<svg viewBox="-15 -10 33 20" aria-hidden="true">' + bug('#8a5a3c') + '</svg>';
   function sky() {

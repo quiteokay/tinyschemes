@@ -58,7 +58,7 @@ export function sense(D, m, rounds) {
 export function choose(S, k, lv = who(S, k).bot - 1) {
   const D = S.D, T = lv ? sense(D, D.order.length - 1, lv === 1 ? 2 : 6) : table(D, 1.5); if (!lv) { const o = guess(T), h = D.help[k]; return { s: o.s, p: o.p, x: h.length && Math.random() < .25 ? h[rnd(h.length)] : '' }; }
   const LAST = D.log[D.log.length - 1], O = D.order.filter(q => q !== k), N = lv === 1 ? 12 : 90, W = Array.from({ length: N }, () => ({ w: drawn(D.sky), L: O.map(q => { let o = guess(T); const h = LAST && LAST.pick[q]; if (h && Math.random() < .35) o = { s: h.s, p: Math.max(1, h.p + rnd(3) - 1) }; return { k: q, s: o.s, p: o.p, x: D.help[q].length && Math.random() < .12 ? 'sign' : '' }; }) })), left = D.days - D.day, C = [], good = T.slice().sort((a, b) => b.v - a.v).slice(0, 18);
-  for (const x of ['', ...D.help[k]]) for (const { s, p } of good) { let v = 0; for (const g of W) { const L = g.L.filter(a => a.s === s).concat({ k, p, x }), n = crowd(D, s, g.w) + (x === 'band' ? LN.BAND : 0); v += sell(L, blend(n, pays(D, s, g.w))).sold[k] * p; } C.push({ s, p, x, v: v / N }); }
+  for (const x of Math.random() < 1.2 * D.help[k].length / (left + 1) ? ['', ...D.help[k]] : ['']) for (const { s, p } of good) { let v = 0; for (const g of W) { const L = g.L.filter(a => a.s === s).concat({ k, p, x }), n = crowd(D, s, g.w) + (x === 'band' ? LN.BAND : 0); v += sell(L, blend(n, pays(D, s, g.w))).sold[k] * p; } C.push({ s, p, x, v: v / N }); }
   for (const c of C) if (c.x) c.v -= Math.min(9, left * (lv === 1 ? 1 : 2.5)); // a helper is worth keeping while there are days left
   C.sort((a, b) => b.v - a.v); const top = C.filter(c => c.v >= C[0].v * (lv === 1 ? .8 : .94)); return (({ s, p, x }) => ({ s, p, x }))(top[rnd(top.length)] || C[0]);
 }
