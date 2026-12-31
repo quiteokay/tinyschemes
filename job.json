@@ -1,1 +1,1 @@
-{"n":7,"ref":"save-on-top","mode":"browser","tests":[["ants"],["public","tabs"],["people","names","mixed"]],"pics":["ant-*.png"]}
+{"ref":"save-on-top","mode":"publish","message":"v0.62: Save at the top of the ant window","tests":[]}
