@@ -1,6 +1,6 @@
 // Your own ant: the short word it travels as, the drawings, the builder in the public app, and that the others see it. No browser needed, but jsdom, see learn.test.mjs.
 // Run from _src after python3 build.py --dev:   NODE_PATH=…/node_modules node tests/ants.test.mjs
-import A from 'node:assert'; import fs from 'node:fs'; import { createRequire } from 'node:module'; import { table, phone } from './learn.test.mjs';
+import A from 'node:assert'; import fs from 'node:fs'; import { createRequire } from 'node:module'; globalThis.Real = Response; const { table, phone } = await import('./learn.test.mjs'); // it puts a pretend Response in place
 const { JSDOM, VirtualConsole } = createRequire(import.meta.url)('jsdom'), sleep = ms => new Promise(r => setTimeout(r, ms)), ok = s => console.log('ok   ' + s);
 const Ants = (0, eval)('(function(){' + fs.readFileSync('src/ants.js', 'utf8') + ';return Ants})()');
 
@@ -43,5 +43,12 @@ const pic = a => Ants.url(a), open = async p => { await p.tap('#home [data-a=set
 }
 { // through the real table to the other phones
   await Promise.all(['heist', 'lane', 'cafe', 'moth'].map(async g => { const tb = table(g), P = await phone(g, tb), a = Ants.READY[11][1], c = await tb.join('p2', () => {}); c.send(JSON.stringify({ op: 'hi', n: 'Ben', a })); await sleep(120); A.equal(P.S().P[1].a, a); A([...P.x.document.querySelectorAll('#panel img')].some(i => i.getAttribute('src') === pic(a)), g + ': in the waiting room'); c.send('{"op":"start","o":"short"}'); await sleep(200); A.equal(P.S().phase, 'play'); P.errors(); P.close(); })); ok('seen in the waiting room and at the table of four games');
+}
+{ // a page from before v0.59 asks for somebody's ant as if it were a file: the new service worker gives it Tiny
+  for (const f of ['dist/sw.js', 'dist/hartfordcitygames/sw.js']) {
+    const on = {}, asked = [], none = { match: async () => undefined, put: async () => {}, keys: async () => [], delete: async () => {} }, Rq = class { constructor(u) { this.url = String(u); this.method = 'GET'; this.mode = 'no-cors'; } };
+    new Function('self', 'caches', 'fetch', 'Request', 'location', fs.readFileSync(f, 'utf8'))({ addEventListener: (k, h) => { on[k] = h; }, skipWaiting() {}, clients: {} }, { open: async () => none, match: async () => undefined }, async q => { asked.push(q.url || q); return new globalThis.Real('x', { status: 200 }); }, Rq, { origin: 'https://tinyschemes.com' });
+    for (const [a, b] of [['antsabcde', 'tiny'], ['fox', 'fox']]) { let r; asked.length = 0; on.fetch({ request: new Rq('https://tinyschemes.com/hartfordcitygames/img/av-' + a + '.webp?v=12'), respondWith: x => { r = x; }, waitUntil() {} }); A((await r).ok); A.deepEqual(asked, ['https://tinyschemes.com/hartfordcitygames/img/av-' + b + '.webp?v=12']); }
+  } ok('older pages get Tiny');
 }
 process.exit(0);

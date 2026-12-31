@@ -35,7 +35,5 @@ with sync_playwright() as p:
         if g in ('flap','moth','cake','splash','stack'): ok('  a finished picture for the canvas',fr(x).evaluate(f"(()=>{{const i=im('ants{A}');return i.complete&&i.naturalWidth>0&&i.src.startsWith('data:image/png')}})()"))
         shut(y); shut(x)
     x.click('#tabs [data-k=play]'); x.click('#tramt'); x.wait_for_timeout(1500); x.screenshot(path='t/ant-tram-lobby.png'); shut(x)
-    # an old page asks for a file: the service worker answers with Tiny
-    ok('an ant asked for as a file is Tiny',x.evaluate("navigator.serviceWorker?navigator.serviceWorker.ready.then(()=>fetch('/hartfordcitygames/img/av-antsabcde.webp?v=1')).then(r=>r.ok&&/webp/.test(r.headers.get('content-type')||'webp')):'none'") is True)
     ok('no errors',not E); print(E); b.close()
 sys.exit(bad)
