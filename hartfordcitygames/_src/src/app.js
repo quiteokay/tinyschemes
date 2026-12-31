@@ -354,7 +354,7 @@
   function addBot(S, k, lv) { if (PUB && /^g[mp]a$/.test(k)) k = FPET[k]; if (!AI[k] || S.seats.length >= 6 || S.seats.some(function (s) { return s.k === k; })) return false; S.seats.push({ k: k, name: nm(S, AI[k][0]), ai: AI[k][1] || (lv === 'hard' ? 'hard' : 'easy') }); }
   // ---------------------------------------------------------------- the public app's three tabs: Home, Play and Friends
   // how many can play, whether one person can (alone or with computers), and whether the game waits, so nobody has to be there at the same time
-  var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], lane: [2, 6, 1, 1], crumb: [2, 8, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
+  var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], nertz: [2, 6, 1, 0], lane: [2, 6, 1, 1], crumb: [2, 8, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
   var tab = 'home', many = 0, slow = false, frs = null, peek = {}, CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7.500V12.500L15 14.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg>';
   function setTab(t) {
     var was = tab; tab = t; $('home').dataset.tab = t; [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { var on = b.dataset.k === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -365,7 +365,7 @@
   function opened(g) { if (!PUB) return; var o = get('opened', {}); if (!o[g]) { o[g] = 1; put('opened', o); } }
   function tileOf(g) { return document.querySelector('#betat .tile' + (g === 'tram' ? '[data-a=tram]' : '[data-g="' + g + '"]')); }
   function newRow() { // games this player hasn't tried yet
-    var L = ['lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
+    var L = ['nertz', 'lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
     $('newr').innerHTML = L.map(function (g) { return TILE[g]; }).join('');
   }
   function filter() {
@@ -376,7 +376,7 @@
   if (PUB) { Object.keys(GM).forEach(function (g) { var m = GM[g], h = '<i class="gm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="4.500" fill="currentColor"/><path d="M3.500 21C3.500 10.500 20.500 10.500 20.500 21Z" fill="currentColor"/></svg><span translate="no">' + (m[0] == m[1] ? m[0] : m[0] + '–' + m[1]) + '</span>' + (m[3] ? CLOCK : '') + '</i>'; tileOf(g).insertAdjacentHTML('beforeend', h); TILE[g] = TILE[g].replace('</button>', h + '</button>'); }); }
   // ---- ratings. After a decent try a quiet card on Home asks for one to three stars, and a note if they like. Only Anthony sees them (server/src/plays.js)
   // rt: one entry per game. m: seconds played, at: how far, f: finished once, t: when it could first be asked, s: stars, x: asked and closed, q: the server doesn't know yet
-  if (!get('lane2', 0)) { // Lemonade Lane was made anew in v0.72: on this phone it counts as a new game, with nothing asked or learned about the old one
+  if (!get('lane2', 0)) { // Lemonade Lane was made anew in v0.73: on this phone it counts as a new game, with nothing asked or learned about the old one
     put('lane2', 1); ['p.lane.how', 'p.opt.lane', 'p.learn.lane'].forEach(function (k) { put(k, null); }); var oldR = get('rate', {}), oldO = get('opened', {}); if (oldR.lane) { delete oldR.lane; put('rate', oldR); } if (oldO.lane) { delete oldO.lane; put('opened', oldO); }
   }
   var rt = PUB ? get('rate', {}) : {}, play = null, rc = null, rest = false, rAll = null, MUTE = navigator.webdriver && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname), WEEK = 7 * 864e5; // MUTE: our own tests on the live site don't count
@@ -423,7 +423,7 @@
   }
   function rates() { sheet('rates', head('Your ratings') + '<p>Tap the stars to change them. Only we see them.</p>' + rateMine().map(function (g) { return '<div class="rrow">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b></span>' + stars(g, rt[g].s || 0) + '</div>'; }).join('')); }
   // for one person, so only in English
-  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Day', lane1: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
+  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Round', nertz: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
   function rSum(o) { return o.s[0] + o.s[1] + o.s[2]; }
   function rAvg(o) { return (o.s[0] + 2 * o.s[1] + 3 * o.s[2]) / rSum(o); }
   function rQuit(o) { return o.n - o.fin - o.still; }
@@ -1053,6 +1053,7 @@
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'player' && PUB) nameSheet(); if (e.origin === location.origin && e.data === 'closeGame') closeGame(); var d = e.origin === location.origin && PUB && e.data; if (d && d.met) meet(d.met); if (d && d.who) whoSheet(d.who); if (d && d.go) going(d.go); if (d && d.turns) tell({ kind: 'turns' }); if (d && d.done) tell(Object.assign({ kind: 'result' }, d.done)); });
   PN.moth = 'Moth Ahoy';
   PN.heist = 'Picnic Heist';
+  PN.nertz = 'Nertz';
   function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (PUB) { rateLeft(); setTimeout(getPals, 1500); } if (view === 'home') { drawHome(); comeIn('home', 'bwd'); } else native(); }
   var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' }; if (PUB) BACKS = { tiny: 'Ants', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
