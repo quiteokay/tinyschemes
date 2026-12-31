@@ -14,7 +14,7 @@ fi
 if [ "$M" = browser ] || { [ "$M" = publish ] && [ "$SHARD" != 0 ]; }; then
   python3 build.py --dev || exit 1; mkdir -p t; (cd server && exec npx wrangler dev --port 8799 --var DEV:1 >"$O/wrangler.txt" 2>&1) & for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8799/ && break; sleep 1; done
   n=0; for x in $(jq -r ".tests[$SHARD][]?" "$T/job.json"); do n=$((n+1)); if [[ $x = *:* ]]; then t "$SHARD-$n-${x/:/-}" env LANGS="${x#*:}" python3 tests/${x%%:*}.py; else t "$SHARD-$n-$x" env OLD="$PWD/../.." python3 tests/$x.py; fi; done
-  mkdir -p "$O/t"; cp t/learn-*.png "$O/t/" 2>/dev/null; (cd t && cp $(jq -r '.pics[]?' "$T/job.json") "$O/t/") 2>/dev/null; pkill -f "wrangler dev"
+  mkdir -p "$O/t"; cp t/learn-*.png "$O/t/" 2>/dev/null; (cd t && cp $(jq -r ".pics[]?" "$T/job.json") "$O/t/") 2>/dev/null; pkill -f "wrangler dev"
 fi
 if [ "$M" = publish ] && [ "$SHARD" = 0 ]; then
   cd "$T/.."; git clone -q --bare site copy.git; git -C copy.git update-ref refs/heads/main "$(git -C site rev-parse origin/main)"; cd site; git checkout -q -B main; git remote set-url origin "$PWD/../copy.git"; git config user.name Claude; git config user.email noreply@anthropic.com

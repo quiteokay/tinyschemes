@@ -1,14 +1,17 @@
 {
- "ref": "hatch-night",
- "mode": "publish",
+ "ref": "crumb-of-truth",
+ "mode": "browser",
  "tests": [
-  [],
   [
-   "hatch:",
-   "hatch:de"
+   "crumb:"
   ],
   [
-   "hatch:es,zh,ar"
+   "crumb:de",
+   "crumb:es"
+  ],
+  [
+   "crumb:zh",
+   "crumb:ar"
   ],
   [
    "tabs",
@@ -23,7 +26,7 @@
   ]
  ],
  "pics": [
-  "h-homew.png"
+  "crumb-*.png"
  ],
- "message": "v0.61: Hatch Night, a story for two\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "message": ""
 }
