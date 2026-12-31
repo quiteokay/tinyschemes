@@ -4,7 +4,7 @@ import os,sys,re,json,subprocess,time; sys.path.insert(0,'tests')
 from lib import *
 port=serve(); U=f'http://127.0.0.1:{port}/?srv=http://127.0.0.1:8799'; bad=0
 LONG=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {FACTS,LANGS} from './server/src/crumbfacts.js';const o={};for(const l of LANGS)o[l]=Object.values(FACTS).map(f=>f[l]).sort((a,b)=>b.q.length-a.q.length).slice(0,3).map(e=>[e.q,e.a,e.more]);console.log(JSON.stringify(o))"],cwd=SRC))
-TXT={'en':['My uncle Bob','a haunted toaster','fourteen angry geese'],'de':['mein Onkel Bob','ein Toaster, in dem es spukt','vierzehn wütende Gänse'],'es':['mi tío Bob','una tostadora encantada','catorce gansos enfadados'],'zh':['我的叔叔','闹鬼的烤面包机','十四只生气的鹅'],'ar':['عمي بوب','محمصة خبز مسكونة','أربعتعشر وزة معصبة']}
+TXT={'en':['My uncle Bob','a haunted toaster','fourteen angry grandmas'],'de':['mein Onkel Bob','ein Toaster, in dem es spukt','vierzehn wütende Omas'],'es':['mi tío Bob','una tostadora encantada','catorce abuelas enfadadas'],'zh':['我的叔叔','闹鬼的烤面包机','十四个生气的奶奶'],'ar':['عمي بوب','محمصة خبز مسكونة','أربعتعشر جدّة معصبة']}
 def ok(n,c):
     global bad; bad+=not c; print('ok  ' if c else 'FAIL',n,flush=True)
 with sync_playwright() as p:
