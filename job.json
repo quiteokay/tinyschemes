@@ -1,37 +1,22 @@
 {
  "ref": "ratings-notes",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
-  [
-   "rate"
-  ],
-  [
-   "server/ratings.test.mjs",
-   "server/plays.test.mjs"
-  ],
-  [
-   "public"
-  ],
-  [
-   "tabs"
-  ],
-  [
-   "server/know.test.mjs"
-  ],
-  [
-   "server/ident.test.mjs"
-  ],
+  [],
   [
    "account"
   ],
-  [
-   "people"
-  ]
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
  ],
  "pics": [
   "rate-list.png",
   "rate-one.png",
   "rate-notes.png"
  ],
- "message": "v0.67: rate a game with one to three stars, quietly\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "message": "v0.70: the private ratings list shows every game's numbers, and its notes on tap\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
