@@ -1669,9 +1669,6 @@
 "Which one is real?": "Welche ist echt?",
 "I believe this one": "Die glaube ich",
 "The real answer": "Die echte Antwort",
-"Made up by": "Erfunden von",
-"Just a stray crumb": "Nur ein loser Krümel",
-"Fell for it": "Reingefallen",
 "See the results": "Zum Ergebnis",
 "See all the facts": "Alle Sätze ansehen",
 "All the facts": "Alle Sätze",
@@ -1695,5 +1692,12 @@
 "Your ratings": "Deine Bewertungen",
 "Change the stars you gave": "Ändere die Sterne, die du vergeben hast",
 "Tap the stars to change them. Only we see them.": "Tippe auf die Sterne, um sie zu ändern. Nur wir sehen sie.",
-"Thank you!": "Danke!"
+"Thank you!": "Danke!",
+"Written by": "Idee von",
+"Guessed by": "Getippt von",
+"the game": "dem Spiel",
+"nobody": "niemandem",
+"Who fell for what?": "Wer ist worauf reingefallen?",
+"Nobody was fooled!": "Niemand ist reingefallen!",
+"Nobody picked these": "Das hat niemand gewählt"
 }

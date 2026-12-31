@@ -1669,9 +1669,6 @@
 "Which one is real?": "أي واحد الحقيقي؟",
 "I believe this one": "بصدّق هاد",
 "The real answer": "الجواب الحقيقي",
-"Made up by": "اخترعه",
-"Just a stray crumb": "بس فتفوتة ضايعة",
-"Fell for it": "صدّقوه",
 "See the results": "شوف النتيجة",
 "See all the facts": "شوف كل الجمل",
 "All the facts": "كل الجمل",
@@ -1695,5 +1692,12 @@
 "Your ratings": "تقييماتك",
 "Change the stars you gave": "غيّر النجوم اللي عطيتها",
 "Tap the stars to change them. Only we see them.": "اضغط على النجوم لتغيّرها. بس نحنا منشوفها.",
-"Thank you!": "شكراً!"
+"Thank you!": "شكراً!",
+"Written by": "كتبه",
+"Guessed by": "اختاره",
+"the game": "اللعبة",
+"nobody": "ولا حدا",
+"Who fell for what?": "مين صدّق شو؟",
+"Nobody was fooled!": "ما حدا انخدع!",
+"Nobody picked these": "هدول ما حدا اختارهم"
 }

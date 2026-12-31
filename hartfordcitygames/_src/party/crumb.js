@@ -15,8 +15,8 @@
   function met(i) { var o = keep('crumb.met', []); if (o.indexOf(i) < 0) { o.push(i); put('crumb.met', o); } }
   function pts(k) { var n = of(k).w || 0, d = D(); if (d && d.past) for (var i = seen + (rv && rv.done ? 1 : 0); i < d.past.length; i++) n -= d.past[i].got[k] || 0; return n; } // no score may tell how it went before the phone has shown it
   // the biscuit with the sentence. w: what stands in the gap, c: how it looks there
-  function card(t, w, c, more) {
-    var a = t.split('___'), l = t.length; return '<div class="cbi ' + (l > 105 ? 's' : l > 75 ? 'm' : '') + '" lang="' + D().lang + '" dir="' + (D().lang === 'ar' ? 'rtl' : 'ltr') + '" translate="no"><p>' + esc(a[0]) + '<span class="cgp ' + (c || '') + '">' + (w ? esc(w) : '?') + '</span>' + esc(a[1] || '') + '</p>' + (more ? '<p class="cmo">' + esc(more) + '</p>' : '') + '</div>';
+  function card(t, w, c) {
+    var a = t.split('___'), l = t.length; return '<div class="cbi ' + (l > 105 ? 's' : l > 75 ? 'm' : '') + '" lang="' + D().lang + '" dir="' + (D().lang === 'ar' ? 'rtl' : 'ltr') + '" translate="no"><p>' + esc(a[0]) + '<span class="cgp ' + (c || '') + '">' + (w ? esc(w) : '?') + '</span>' + esc(a[1] || '') + '</p>' + '</div>';
   }
   function ticks() { var d = D(); return '<div class="crw">' + S.P.filter(function (p) { return p.in; }).map(function (p) { var ok = d.stage === 'write' ? d.W[p.k] && (p.k !== ME || d.W[ME].t) : d.V[p.k] !== undefined; return '<span class="' + (ok ? 'on' : '') + '">' + face(p) + '<i>✓</i></span>'; }).join('') + '</div>'; }
   function waiting() {
@@ -24,28 +24,33 @@
     return ticks() + (K.length ? '<p class="chi">Waiting for ' + esc(names(K)) + '</p>' : '') + (gone ? '<button class="btn" data-c="pass">Go on without them</button>' : '');
   }
   function row(o, i, cls, sub, end) { return '<button class="cop ' + cls + '" data-i="' + i + '"><span><b lang="' + D().lang + '" dir="auto" translate="no">' + esc(o.t) + '</b>' + (sub || '') + '</span>' + (end || '') + '</button>'; }
-  // ---- the solution of sentence r, one answer after the other, the real one last
+  // ---- the solution of a sentence: first what people fell for, the answer that fooled the most last, then the real one, then what nobody picked
   function reveal() {
-    var i = seen, R = D().past[i], O = R.O.map(function (o, n) { return n; }), order = O.filter(function (n) { var o = R.O[n]; return !o.real && (o.by.length || o.v.length); }).sort(function (a, b) { return R.O[a].v.length - R.O[b].v.length || a - b; });
-    order.push(O.filter(function (n) { return R.O[n].real; })[0]); rv = { i: i, R: R, order: order, n: 0, done: false, tm: 0 }; met(R.i);
-    if (LESS()) return finish(); rv.tm = setTimeout(step, 1100);
+    var i = seen, R = D().past[i], A = R.O.map(function (o, n) { return n; }), v = function (n) { return R.O[n].v.length; };
+    rv = { i: i, R: R, n: 0, done: false, tm: 0, real: A.filter(function (n) { return R.O[n].real; })[0], fell: A.filter(function (n) { return !R.O[n].real && v(n); }).sort(function (a, b) { return v(a) - v(b) || a - b; }), rest: A.filter(function (n) { return !R.O[n].real && !v(n); }).sort(function (a, b) { return R.O[b].by.length - R.O[a].by.length || a - b; }) }; met(R.i);
+    if (LESS()) return finish(); rv.tm = setTimeout(step, 900);
   }
   function LESS() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function giggle() { [660, 784, 660, 784, 988].forEach(function (f, i) { tone(f, i * .11, .09, .07); }); }
   function step() {
-    if (!rv || rv.done) return; clearTimeout(rv.tm); rv.n++; var o = rv.R.O[rv.order[rv.n - 1]]; if (rv.n >= rv.order.length) return finish(true);
-    sfx(o.v.indexOf(ME) >= 0 ? 'oops' : 'them'); draw(); show1(rv.order[rv.n - 1]); rv.tm = setTimeout(step, o.v.length ? 1900 : 1200);
+    if (!rv) return; clearTimeout(rv.tm); var f = rv.fell.length; if (rv.n > f + 1) return; rv.n++;
+    if (rv.n <= f) { giggle(); rv.tm = setTimeout(step, Math.max(1500, 2500 - f * 150)); } else if (rv.n === f + 1) { rv.done = true; sfx('got'); chips(); rv.tm = setTimeout(step, 1500); }
+    draw(); show1(rv.n <= f ? rv.fell[rv.n - 1] : rv.real);
   }
-  function finish(loud) { clearTimeout(rv.tm); rv.n = rv.order.length; rv.done = true; var i = rv.order[rv.n - 1]; if (loud) sfx('got'); draw(); chips(); show1(i); }
-  function show1(i) { var e = $('cbd') && $('cbd').querySelector && $('cbd').querySelector('[data-i="' + i + '"]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', behavior: LESS() ? 'auto' : 'smooth' }); }
-  function people(K) { return '<span class="cby">' + K.map(function (k) { var p = of(k); return '<i' + (TINY && k !== ME && !p.bot ? ' data-w="' + esc(k) + '"' : '') + '>' + face(p) + '<bdi>' + esc(p.name) + '</bdi></i>'; }).join('') + '</span>'; }
+  function finish(loud) { clearTimeout(rv.tm); if (loud && !rv.done) sfx('got'); rv.n = rv.fell.length + 2; rv.done = true; draw(); chips(); show1(rv.real); }
+  function show1(i) { var e = $('cbd') && $('cbd').querySelector && $('cbd').querySelector('[data-i="' + i + '"]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center', behavior: LESS() ? 'auto' : 'smooth' }); }
+  // the people who wrote or guessed an answer, each with the points they got for it
+  function people(K, n, laugh) { return '<span class="cby">' + K.map(function (k) { var p = of(k); return '<i class="' + (k === ME ? 'me' : '') + (laugh ? ' lol' : '') + '"' + (TINY && k !== ME && !p.bot ? ' data-w="' + esc(k) + '"' : '') + '>' + face(p) + '<bdi>' + esc(p.name) + '</bdi>' + (n ? '<em>+' + n + '</em>' : '') + '</i>'; }).join('') + '</span>'; }
+  function line(t, h) { return '<div class="cln"><small>' + t + '</small>' + h + '</div>'; }
+  function told1(n, kind, now) { // one answer: what it says, who wrote it, who guessed it
+    var o = rv.R.O[n], ha = { zh: '哈', ar: 'هه', es: 'ja' }[I18N.lang] || 'ha', w = kind === 'tru' ? '' : line('Written by', o.by.length ? people(o.by, o.v.length, now) : '<span class="cgm">the game</span>');
+    return '<div class="cav ' + kind + (now ? ' now' : '') + '" data-i="' + n + '"><b class="cat" lang="' + D().lang + '" dir="auto" translate="no">' + esc(o.t) + '</b>' + (kind === 'tru' ? '<p class="cmo" lang="' + D().lang + '" dir="auto" translate="no">' + esc(rv.R.more) + '</p>' : '') + w + (kind === 'non' ? '' : line('Guessed by', o.v.length ? people(o.v, kind === 'tru' ? 2 : 0) : '<span class="cgm">nobody</span>')) + (now && kind === 'fel' ? '<span class="cha" aria-hidden="true" translate="no"><u>' + ha + '</u><u>' + ha + '</u><u>' + ha + '!</u></span>' : '') + '</div>';
+  }
   function solved() {
-    var R = rv.R, on = rv.order.slice(0, rv.n), done = rv.done, me = R.got[ME] || 0, last = rv.i + 1 >= D().of && st === 'done';
-    var h = R.O.map(function (o, i) {
-      var y = on.indexOf(i) >= 0, f = !o.real && !o.by.length && !o.v.length && rv.n > 0, own = R.O[i].v.indexOf(ME) >= 0 ? ' mypk' : '', n = o.v.length;
-      if (!y && !f) return row(o, i, own); if (o.real) return row(o, i, 'tru' + own, '<small>The real answer</small>' + (n ? people(o.v) : ''), n ? '<em>+2</em>' : '');
-      return row(o, i, 'fak' + own + (f ? ' dim' : ''), o.by.length ? '<small class="cwb"><span>Made up by</span>' + people(o.by) + '</small>' : '<small>Just a stray crumb</small>', o.by.length && n ? '<em>+' + n + '</em>' : '') + (n ? '<div class="cfo"><span>Fell for it</span>' + people(o.v) + '</div>' : '');
-    }).join('');
-    return { top: card(R.t, done ? R.O[rv.order[rv.order.length - 1]].t : '', done ? 'tru' : '', done ? R.more : ''), body: '<div class="cls1">' + h + '</div>', foot: done ? '<p class="chi big">' + (!mine() ? '' : me ? me === 1 ? '+1 point' : '+' + me + ' points' : 'No points this time') + '</p><button class="btn" data-c="next">' + (last ? 'See the results' : 'Next') + '</button>' : '<button class="btn sec" data-c="fast">Skip</button>' };
+    var R = rv.R, f = rv.fell.length, done = rv.done, me = R.got[ME] || 0, last = rv.i + 1 >= D().of && st === 'done';
+    var h = '<h3 class="csc">' + (f ? 'Who fell for what?' : 'Nobody was fooled!') + '</h3>' + rv.fell.slice(0, rv.n).map(function (n, i) { return told1(n, 'fel', i === rv.n - 1); }).join('')
+      + (rv.n > f ? '<h3 class="csc go">The real answer</h3>' + told1(rv.real, 'tru', rv.n === f + 1) : '') + (rv.n > f + 1 && rv.rest.length ? '<h3 class="csc">Nobody picked these</h3>' + rv.rest.map(function (n) { return told1(n, 'non'); }).join('') : '');
+    return { top: card(R.t, done ? R.O[rv.real].t : '', done ? 'tru' : ''), body: '<div class="cls1">' + h + '</div>', foot: done ? '<p class="chi big">' + (!mine() ? '' : me ? me === 1 ? '+1 point' : '+' + me + ' points' : 'No points this time') + '</p><button class="btn" data-c="next">' + (last ? 'See the results' : 'Next') + '</button>' : '<button class="btn sec" data-c="fast">Skip</button>' };
   }
   function stage() {
     var d = D(), q = d.q, w = d.W[ME] || {}, v = d.V[ME], own;
