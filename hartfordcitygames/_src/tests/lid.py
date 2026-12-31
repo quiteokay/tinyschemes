@@ -43,6 +43,7 @@ with sync_playwright() as p:
             elif k in('lines','photos'):
                 DG=['012345','12','01346','01236','1256','02356','023456','012','0123456','012356']; P={q[0]:q[1] for h in H for q in h.get('P',[])}; M={q[0]:q[1] for h in H for q in h.get('M',[])}; sol=[DG.index(''.join(sorted(''.join(h['G'][i] for h in H)))) for i in range(len(L['dial']))] if k=='lines' else [M[P[i]] for i in range(4)]
                 for i,v in enumerate(sol):
+                    v=(v-f.evaluate('__q.S.D.L.dial')[i])%10
                     for _ in range(min(v,10-v)): do(both[i%2][1],f'[data-c=dial][data-i="{i}"][data-d="{1 if v<=5 else 9}"]'); time.sleep(.04)
                 until(lambda:f.evaluate('__q.S.D.L.dial')==sol); do(g,'[data-c=try]')
             elif k=='scale': u=[(i,j) for i,x in enumerate(H[0]['W']) for j,y in enumerate(H[1]['W']) if x+y==L['goal']]; assert len(u)==1; [do(H[z]['x'],f'[data-c=put][data-v="{u[0][z]}"]') for z in (0,1)]; until(lambda:f.locator('[data-c=try]').is_enabled()); do(f,'[data-c=try]')
@@ -81,7 +82,7 @@ with sync_playwright() as p:
             while until(lambda:st()['s']=='lock',12):
                 until(lambda:g.evaluate('__q.S.D.n')==st()['n']); k=st()['L']['kind']; n=st()['n']; a.wait_for_timeout(700); a.screenshot(path=f't/lid-play-{k}.png') if k!='lift' else 0; T=time.time(); lock(); ok(f'{room}: {k} opens by touch in {time.time()-T:.0f} s',until(lambda:st()['p']=='done' or st()['n']!=n))
                 if st()['s']=='open': a.wait_for_timeout(900); a.screenshot(path='t/lid-play-open.png')
-                if st()['p']=='done': break
+                if st()['p']=='done' or bad>3: break
             ok(room+': out',until(lambda:f.is_visible('.qst') and g.is_visible('.qst'))); a.wait_for_timeout(700); a.screenshot(path=f't/lid-9-{room}.png'); ok(room+': no mistakes',f.evaluate('__q.S.D.res.wrong')==0); ok(room+': the end fits',not g.evaluate(PANEL)); f.click('[data-r=more]') if room=='clock' else 0
         # a note, and the keyboard's field
         g.click('[data-r=more]'); until(lambda:g.is_visible('[data-r=ok]')); g.click('[data-r=ok]'); f.click('[data-r=ok]'); until(lambda:st()['s']=='lock'); f.click('[data-c=say]'); f.fill('#qsi','two teeth, heart on top'); a.screenshot(path='t/lid-9-write.png'); f.press('#qsi','Enter'); ok('a note reaches the other phone',until(lambda:'heart on top' in g.inner_text('.qnt'))); s.context.close(); ok('alone: it waits',until(lambda:f.is_visible('[data-r=invite]'))); a.context.close()
