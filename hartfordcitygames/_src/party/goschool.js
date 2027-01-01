@@ -106,6 +106,6 @@
   function stop(quiet) { // back to where they came from
     if (!LES) return; clearTimeout(t); list = false; S = LES.S; st = S.phase; LES = null; var e = $('coach'); if (e) e.remove(); $('app').classList.remove('les'); $('panel').style.top = ''; $('toast').classList.remove('on'); $('game').innerHTML = ''; G.shut(); show(''); if (st !== 'lobby') { G.begin(); G.state(null, true); } if (quiet) return; chips(); panel();
   }
-  Learn.more.go = { go: begin, sub: 'Seven tiny lessons, one minute each' };
+  Learn.more.go = { go: begin, sub: 'Seven tiny lessons' };
   /*T*/Learn.more.go.dbg = function () { return { L: L, cur: cur, at: at, solved: solved, list: list, open: open }; };/*ET*/
 })();
