@@ -2,6 +2,10 @@
 // One row per player and game, no names. What people write is kept too, for a year. days are whole days, not times. After half a year without playing the player's number is replaced by a random one.
 const DAY = 864e5, day = t => Math.floor(t / DAY), int = (x, max) => Number.isFinite(x) && x > 0 ? Math.min(max, Math.floor(x)) : 0;
 export const NAMES = { golf: 'Golf', shanghai: 'Shanghai', tram: 'Tram Dash', xw: 'Crossword', stack: 'Sachertorte Stack', says: 'Ankeruhr Says', spot: 'Spot the Difference', cafe: 'Café Spies', flap: 'Wing by Wing', harbor: 'Harbor & Hearth', lane: 'Lemonade Lane', lane1: 'Lemonade Lane (the old one)', doodle: 'Doodle Post', sol: 'Double Solitaire', nertz: 'Nertz', crawl: 'Crawly Sixes', splash: 'Splash Brigade', cake: 'Cake Parade', lid: 'Lidlocked', hatch: 'Hatch Night', crumb: 'Crumb of Truth', moth: 'Moth Ahoy', heist: 'Picnic Heist' };
+// what at counts in each game: everything else is measured in minutes
+const UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Day', lane1: 'Round', nertz: 'Round', crawl: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, GONE = { lane1: 1, harbor: 1 };
+// for Teeny: [key, name, unit, 1 if it can't be played any more]
+export const LIST = Object.entries(NAMES).map(([g, n]) => [g, n, UNIT[g] || '', GONE[g] || 0]);
 export const BACK = 3, KEEP = 183, YEAR = 365; // so many days they may come back before it counts as stopped, and so many a player's number is kept
 export const part = m => m < 1 ? 0 : m < 3 ? 1 : m < 6 ? 3 : m < 11 ? 6 : 11; // minutes, in a few steps
 export class Plays {
