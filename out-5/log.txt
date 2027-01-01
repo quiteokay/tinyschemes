@@ -1,0 +1,3 @@
+1fbcd262 v0.87 after Go, mode publish
+ok   5-1-cafe (28 s)
+RESULT: all ok

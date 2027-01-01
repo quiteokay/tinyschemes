@@ -1,0 +1,4 @@
+1fbcd262 v0.87 after Go, mode publish
+ok   2-1-people (40 s)
+ok   2-2-delete (33 s)
+RESULT: all ok

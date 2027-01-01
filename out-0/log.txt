@@ -1,0 +1,7 @@
+1fbcd262 v0.87 after Go, mode publish
+tests ok: engine shanghai lang smoke round multi (180 s)
+published v0.87
+615c584c v0.87: Terms, a page of their own and a line where players pick a nickname
+1fbcd262 v0.87 after Go
+795a50ba Merge remote-tracking branch 'origin/main' into store-pages
+RESULT: all ok

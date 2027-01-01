@@ -1,0 +1,14 @@
+ok   fits the phone
+ok   names the app
+ok   no player in this browser
+ok   an account to delete
+ok   not an email address
+ok   unknown address: nothing happens
+ok   a wrong code deletes nothing
+ok   deleted
+ok   finds the player of this browser
+ok   asks first
+ok   gone, here and on the server
+ok   never for a family link
+errors []
+ALL OK

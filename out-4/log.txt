@@ -1,0 +1,4 @@
+1fbcd262 v0.87 after Go, mode publish
+ok   4-1-server (75 s)
+ok   4-2-start (142 s)
+RESULT: all ok
