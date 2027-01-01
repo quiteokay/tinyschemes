@@ -3,25 +3,22 @@
  "mode": "browser",
  "tests": [
   [
-   "go:nine",
    "go:later"
   ],
   [
    "go:thirteen"
   ],
   [
-   "go:nineteen"
-  ],
-  [
-   "go:tiny",
-   "public"
-  ],
-  [
    "go:sizes"
   ],
   [
-   "learn",
-   "back"
+   "public"
+  ],
+  [
+   "rate"
+  ],
+  [
+   "party"
   ]
  ],
  "pics": [
