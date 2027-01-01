@@ -31,9 +31,9 @@ with sync_playwright() as p:
     def put(m,f,i): aim(m,f,i); g=f.evaluate('Games.go.dbg().ghost'); g==i or ok(f'aimed at {i}, got {g}',False); tap(m,f,'#gft [data-h=put]')
     def passes(m,f): tap(m,f,'#gft [data-h=pass]') # lib.py says yes to the question
     def table(z,size1='iphone',size2='small',head=0):
-        a=ph('Ann',size1); a.click('.tile[data-g=go]'); f=F(a); f.wait_for_selector('.code'); code=f.inner_text('.code'); c=ph('Ben',size2,'&t='+code); g=F(c); g.wait_for_selector('.code'); wait(f,'S.P.length==2'); tap(a,f,f'[data-r=gz][data-i="{z}"]')
-        for _ in range(max(0,head-1)): tap(a,f,'.ghd [data-r=gh][data-i="1"]'); a.wait_for_timeout(60)
-        a.wait_for_timeout(250); a.screenshot(path=f't/go-{z}-0room.png'); ok('the waiting room fits',f.evaluate('document.documentElement.scrollWidth<=innerWidth')); tap(a,f,'[data-r=start]'); wait(f,"st==='play'"); wait(g,"st==='play'"); return [(a,f),(c,g)]
+        a=ph('Ann',size1); a.click('.tile[data-g=go]'); f=F(a); f.wait_for_selector('.code'); code=f.inner_text('.code'); c=ph('Ben',size2,'&t='+code); g=F(c); g.wait_for_selector('.code'); wait(f,'S.P.length==2'); f.click(f'[data-r=gz][data-i="{z}"]')
+        for _ in range(max(0,head-1)): f.click('.ghd [data-r=gh][data-i="1"]'); a.wait_for_timeout(60)
+        a.wait_for_timeout(250); a.screenshot(path=f't/go-{z}-0room.png'); ok('the waiting room fits',f.evaluate('document.documentElement.scrollWidth<=innerWidth')); f.click('[data-r=start]'); wait(f,"st==='play'"); wait(g,"st==='play'"); return [(a,f),(c,g)]
     me="S.D.turn===ME"
     def play(T,M,pics={},each=None):
         for n,i in enumerate(M):
@@ -71,7 +71,7 @@ with sync_playwright() as p:
         for t in T: wait(t[1],'!!S.D.dead')
         ok('one pass more each, and they count again',f.evaluate('S.D.stage')=='count'); x=agree(T,'t/go-odd'); ok('  '+x.replace('\n',' ')[:80],'points' in x or 'point' in x)
         # give up
-        f.click('[data-r=again]'); wait(f,"st==='lobby'"); T[0][0].wait_for_timeout(300); tap(*T[0],'[data-r=start]'); wait(g,"st==='play'"); g.click('#snd'); T[1][0].wait_for_timeout(200); T[1][0].screenshot(path='t/go-9-menu.png'); g.click('#panel [data-r=resign]'); wait(f,"st==='done'"); T[0][0].wait_for_timeout(300); ok('giving up: '+f.inner_text('#panel p'),'gave up' in f.inner_text('#panel')); T[0][0].screenshot(path='t/go-9-gaveup.png'); [t[0].context.close() for t in T]
+        f.click('[data-r=again]'); wait(f,"st==='lobby'"); T[0][0].wait_for_timeout(300); f.click('[data-r=start]'); wait(g,"st==='play'"); g.click('#snd'); T[1][0].wait_for_timeout(200); T[1][0].screenshot(path='t/go-9-menu.png'); g.click('#panel [data-r=resign]'); wait(f,"st==='done'"); T[0][0].wait_for_timeout(300); ok('giving up: '+f.inner_text('#panel p'),'gave up' in f.inner_text('#panel')); T[0][0].screenshot(path='t/go-9-gaveup.png'); [t[0].context.close() for t in T]
     if PART in ('','thirteen'):
         T=table(13,'se','iphone'); M=mv(G13,13)[:-2]; play(T,M,{40:'t/go-13-1.png',120:'t/go-13-2.png'}); ok('13 x 13: the same board',same(T)); fits(*T[0],'13 x 13'); finish(T,M,'t/go-13'); x=agree(T,'t/go-13'); ok('13 x 13, a whole game: '+x.replace('\n',' ')[:110],'48½' in x); [t[0].context.close() for t in T]
     if PART in ('','nineteen'):
@@ -86,7 +86,7 @@ with sync_playwright() as p:
         play(T,M,{120:'t/go-19-1.png',250:'t/go-19-2.png'},each); ok('19 x 19: 293 moves, the same board',same(T)); fits(*T[0],'19 x 19',380); finish(T,M,'t/go-19'); x=agree(T,'t/go-19'); ok('19 x 19, a real game from 2015, White by ½ on record: '+x.replace('\n',' ')[:110],'By ½ point' in x); [t[0].context.close() for t in T]
     if PART in ('','later'): # friends who are never there at the same time
         T=table(9); (a,f),(c,g)=T; k=0
-        play(T,[40,20,24,56,60]); c.close(); a.wait_for_timeout(500); f.click('#x'); a.wait_for_timeout(900); t=a.inner_text('#cards'); ok('Home: '+t.replace('\n',' '),'Go' in t and 'with Ben' in t); a.screenshot(path='t/go-later-home.png')
+        play(T,[40,20,24,56,60]); c.close(); a.wait_for_timeout(500); f.click('#x'); a.wait_for_timeout(900); a.click('#tabs [data-k=home]'); a.wait_for_timeout(300); t=a.inner_text('#cards'); ok('Home: '+t.replace('\n',' '),'Go' in t and 'with Ben' in t); a.screenshot(path='t/go-later-home.png')
         def page(ctx,n,size): m=ctx.new_page(); m.cdp=ctx.new_cdp_session(m); m.on('pageerror',lambda e:E.append(n+': '+str(e))); yes(m); m.w,m.h,m.bot=SIZES[size][0],SIZES[size][1],0; m.add_init_script("localStorage.setItem('golf.srvkeep','1')"); m.goto(U); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(1200); return m
         c=page(c.context,'Ben','small'); turn=lambda m:'It’s your turn' in m.inner_text('#cards'); ok('one of them has the turn, not both',turn(a)!=turn(c)); m=a if turn(a) else c; m.click('#cards .note .btn'); f=F(m); wait(f,"st==='play'"); m.wait_for_timeout(400); ok('the board is as it was',f.evaluate('S.D.M.length')==5); put(m,f,30); wait(f,'S.D.M.length===6'); f.click('#x'); m.wait_for_timeout(900); ok('now it’s the other one’s turn',turn(a)!=turn(c) and not turn(m)); o=c if m is a else a; o.wait_for_timeout(500); o.click('#cards .note .btn'); f=F(o); wait(f,"st==='play'"); o.wait_for_timeout(300); f.click('#snd'); f.click('#panel [data-r=resign]'); wait(f,"st==='done'"); o.wait_for_timeout(400); ok('the other one isn’t there: '+f.inner_text('.gus'),f.locator('[data-r=again]').count()==0); o.screenshot(path='t/go-later-alone.png'); f.click('#panel [data-r=quit]'); o.wait_for_timeout(900); ok('gone from this Home',not o.inner_text('#cards').strip()); t=m.inner_text('#cards'); ok('on the other: '+t.replace('\n',' '),'See who won' in t); m.screenshot(path='t/go-later-over.png'); m.click('#cards .note .btn'); f=F(m); f.wait_for_selector('#panel h2'); m.wait_for_timeout(500); ok('  '+f.inner_text('#panel h2'),'You win' in f.inner_text('#panel')); m.screenshot(path='t/go-later-won.png'); f.click('#panel [data-r=quit]'); m.wait_for_timeout(1200); ok('and then it’s gone here too',not m.inner_text('#cards').strip()); a.context.close(); c.context.close()
     if PART in ('','school'):
@@ -109,7 +109,7 @@ with sync_playwright() as p:
             f.wait_for_selector('.gls'); a.wait_for_timeout(300); a.screenshot(path=f't/go-school-{size}-list.png'); ok(f'{size}: {n} steps, all seven ticked',f.locator('.gls .on').count()==7); f.click('[data-r=les][data-i="2"]'); a.wait_for_timeout(300); ok('any lesson again',f.evaluate(DB+'.cur')==2); f.click('#coach [data-l=list]'); f.click('[data-r=tiny]'); wait(f,"st==='play'&&!LES"); ok('straight into a game against Tiny',f.evaluate('S.P.some(p=>p.bot===1)&&S.D.z===9')); a.context.close()
     if PART in ('','tiny'):
         for lv in (0,2):
-            a=ph('Ann'); a.click('.tile[data-g=go]'); f=F(a); f.wait_for_selector('.code'); tap(a,f,f'[data-r=bot][data-i="{lv}"]'); wait(f,'S.P.length==2'); tap(a,f,'[data-r=gz][data-i="19"]'); a.wait_for_timeout(200); ok('computers only on 9 x 9',f.is_disabled('[data-r=start]')); tap(a,f,'[data-r=gz][data-i="9"]'); a.wait_for_timeout(200); tap(a,f,'[data-r=start]'); wait(f,"st==='play'"); slow=0; tips=set()
+            a=ph('Ann'); a.click('.tile[data-g=go]'); f=F(a); f.wait_for_selector('.code'); f.click(f'[data-r=bot][data-i="{lv}"]'); wait(f,'S.P.length==2'); f.click('[data-r=gz][data-i="19"]'); a.wait_for_timeout(200); ok('computers only on 9 x 9',f.is_disabled('[data-r=start]')); f.click('[data-r=gz][data-i="9"]'); a.wait_for_timeout(200); f.click('[data-r=start]'); wait(f,"st==='play'"); slow=0; tips=set()
             for n in range(60):
                 wait(f,"S.D.stage==='count'||"+me,t=20000)
                 if f.evaluate("S.D.stage==='count'"): break
@@ -118,7 +118,7 @@ with sync_playwright() as p:
     if PART in ('','sizes'):
         for s in SIZES:
             for z in (9,19):
-                a=ph('Ann',s); a.click('.tile[data-g=go]'); f=F(a); f.wait_for_selector('.code'); tap(a,f,'[data-r=bot][data-i="0"]'); wait(f,'S.P.length==2'); a.wait_for_timeout(200); ok(s+': the waiting room fits',f.evaluate('document.documentElement.scrollWidth<=innerWidth')); z==9 and a.screenshot(path=f't/go-{s}-room.png'); f.evaluate("send({op:'start',o:'9-0-'})"); wait(f,"st==='play'"); f.evaluate("z=>{const D=S.D;D.z=z;D.turn=ME;D.b=ME;D.w=S.P[1].k;D.M=[0,z+1];D.B=Array(z*z).fill(0);for(let y=0;y<z;y++){D.B[y*z+(z>>1)-1]=1;D.B[y*z+(z>>1)]=2}D.took[ME]=12;Games.go.resize();Games.go.draw()}",z); a.wait_for_timeout(150); aim(a,f,z*3+1); fits(a,f,f'{s}, {z} x {z}',190 if s=='flat' else 250); a.screenshot(path=f't/go-{s}-{z}.png')
+                a=ph('Ann',s); a.click('.tile[data-g=go]'); f=F(a); f.wait_for_selector('.code'); f.click('[data-r=bot][data-i="0"]'); wait(f,'S.P.length==2'); a.wait_for_timeout(200); ok(s+': the waiting room fits',f.evaluate('document.documentElement.scrollWidth<=innerWidth')); z==9 and a.screenshot(path=f't/go-{s}-room.png'); f.evaluate("send({op:'start',o:'9-0-'})"); wait(f,"st==='play'"); f.evaluate("z=>{const D=S.D;D.z=z;D.turn=ME;D.b=ME;D.w=S.P[1].k;D.M=[0,z+1];D.B=Array(z*z).fill(0);for(let y=0;y<z;y++){D.B[y*z+(z>>1)-1]=1;D.B[y*z+(z>>1)]=2}D.took[ME]=12;Games.go.resize();Games.go.draw()}",z); a.wait_for_timeout(150); aim(a,f,z*3+1); fits(a,f,f'{s}, {z} x {z}',190 if s=='flat' else 250); a.screenshot(path=f't/go-{s}-{z}.png')
                 f.evaluate("()=>{S.D.stage='count';S.D.turn='';S.D.dead=[];S.D.guess=[];S.D.ok={};Games.go.draw()}"); a.wait_for_timeout(100); fits(a,f,f'{s}, {z} x {z}, counting',170 if s=='flat' else 230); z==19 and a.screenshot(path=f't/go-{s}-count.png'); a.context.close()
     ok('no errors '+str(E),not E); b.close()
 sys.exit(bad)
