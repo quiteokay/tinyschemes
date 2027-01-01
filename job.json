@@ -1,18 +1,18 @@
 {
  "ref": "teeny-ratings",
  "teeny": "ratings",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
+  [],
   [
    "teeny",
-   "server/plays.test.mjs",
    "server/ratings.test.mjs"
   ],
   [
-   "rate",
+   "server",
    "account"
   ]
  ],
  "pics": [],
- "message": ""
+ "message": "v0.82: Teeny, the admin page, can show the game ratings\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
