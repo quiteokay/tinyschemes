@@ -1,0 +1,7 @@
+b7088a4 v0.77, mode publish
+tests ok: engine shanghai lang smoke round multi (193 s)
+published v0.77
+fba0087 v0.77: TinySchemes says Nickname, and Save account or log in
+b7088a4 v0.77
+29d0542 Merge v0.76
+RESULT: all ok

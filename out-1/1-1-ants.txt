@@ -1,0 +1,114 @@
+ok   home17: {'id': 'sh-set', 'cut': [], 'end': True}
+ok     under the clock
+ok   home17: ants fit
+ok   home17: faces fit
+ok     asks before it is lost
+ok     saved
+ok   home17, fb: {'id': 'sh-fb', 'cut': [], 'end': True}
+ok   home17, save: {'id': 'sh-save', 'cut': [], 'end': True}
+ok   home17, animals: {'id': 'sh-animals', 'cut': [], 'end': True}
+ok   home17: joining fits
+ok   home17, a group of many: {'id': 'sh-group', 'cut': [], 'end': True}
+ok   home-max: {'id': 'sh-set', 'cut': [], 'end': True}
+ok     under the clock
+ok   home-max: ants fit
+ok   home-max: faces fit
+ok     asks before it is lost
+ok     saved
+ok   home-max, fb: {'id': 'sh-fb', 'cut': [], 'end': True}
+ok   home-max, save: {'id': 'sh-save', 'cut': [], 'end': True}
+ok   home-max, animals: {'id': 'sh-animals', 'cut': [], 'end': True}
+ok   home-max: joining fits
+ok   home-max, a group of many: {'id': 'sh-group', 'cut': [], 'end': True}
+ok   home-se: {'id': 'sh-set', 'cut': [], 'end': True}
+ok     under the clock
+ok   home-se: ants fit
+ok   home-se: faces fit
+ok     asks before it is lost
+ok     saved
+ok   home-se, fb: {'id': 'sh-fb', 'cut': [], 'end': True}
+ok   home-se, save: {'id': 'sh-save', 'cut': [], 'end': True}
+ok   home-se, animals: {'id': 'sh-animals', 'cut': [], 'end': True}
+ok   home-se: joining fits
+ok   home-se, a group of many: {'id': 'sh-group', 'cut': [], 'end': True}
+ok   safari17: {'id': 'sh-set', 'cut': [], 'end': True}
+ok     under the clock
+ok   safari17: ants fit
+ok   safari17: faces fit
+ok     asks before it is lost
+ok     saved
+ok   safari17, fb: {'id': 'sh-fb', 'cut': [], 'end': True}
+ok   safari17, save: {'id': 'sh-save', 'cut': [], 'end': True}
+ok   safari17, animals: {'id': 'sh-animals', 'cut': [], 'end': True}
+ok   safari17: joining fits
+ok   safari17, a group of many: {'id': 'sh-group', 'cut': [], 'end': True}
+ok   safari-se: {'id': 'sh-set', 'cut': [], 'end': True}
+ok     under the clock
+ok   safari-se: ants fit
+ok   safari-se: faces fit
+ok     asks before it is lost
+ok     saved
+ok   safari-se, fb: {'id': 'sh-fb', 'cut': [], 'end': True}
+ok   safari-se, save: {'id': 'sh-save', 'cut': [], 'end': True}
+ok   safari-se, animals: {'id': 'sh-animals', 'cut': [], 'end': True}
+ok   safari-se: joining fits
+ok   safari-se, a group of many: {'id': 'sh-group', 'cut': [], 'end': True}
+ok   home17: a code fits
+ok     and the old height would not
+ok   small 360x640, part 0 fits
+ok   small 360x640, part 1 fits
+ok   small 360x640, part 2 fits
+ok   small 360x640, part 3 fits
+ok   small 360x640, part 4 fits
+ok   small 360x640, part 5 fits
+ok     the dice
+ok   phone 390x844, part 0 fits
+ok   phone 390x844, part 1 fits
+ok   phone 390x844, part 2 fits
+ok   phone 390x844, part 3 fits
+ok   phone 390x844, part 4 fits
+ok   phone 390x844, part 5 fits
+ok     the dice
+ok   wide 1280x800, part 0 fits
+ok   wide 1280x800, part 1 fits
+ok   wide 1280x800, part 2 fits
+ok   wide 1280x800, part 3 fits
+ok   wide 1280x800, part 4 fits
+ok   wide 1280x800, part 5 fits
+ok     the dice
+ok   the friend is asked first
+ok   both see both ants
+ok   flap: the table knows both
+ok     drawn in the waiting room
+ok     a finished picture for the canvas
+ok   moth: the table knows both
+ok     drawn in the waiting room
+ok     a finished picture for the canvas
+ok   cake: the table knows both
+ok     drawn in the waiting room
+ok     a finished picture for the canvas
+ok   splash: the table knows both
+ok     drawn in the waiting room
+ok     a finished picture for the canvas
+ok   stack: the table knows both
+ok     drawn in the waiting room
+ok     a finished picture for the canvas
+ok   heist: the table knows both
+ok     drawn in the waiting room
+ok   lane: the table knows both
+ok     drawn in the waiting room
+ok   8 ants to add, no animals
+ok   one fox at the table, the person ['av-fox', 'av-tiny', 'ant', 'ant', 'ant', 'ant']
+ok   Rusty plays
+ok   tram: computers are ants ['ant', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   flap: computers are ants ['ant', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   heist: computers are ants ['ant', 'av-tiny', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   sol: computers are ants ['ant', 'av-fox', 'ant', 'ant', 'ant']
+ok   nertz: computers are ants ['ant', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   lane: computers are ants ['ant', 'av-tiny', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   spot: computers are ants ['ant', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   stack: computers are ants ['ant', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   says: computers are ants ['ant', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   crumb: computers are ants ['ant', 'av-fox', 'ant', 'ant', 'ant', 'ant', 'ant', 'ant']
+ok   no errors
+[]

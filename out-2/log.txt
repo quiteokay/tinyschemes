@@ -1,0 +1,4 @@
+b7088a4 v0.77, mode publish
+ok   2-1-account (97 s)
+ok   2-2-public (94 s)
+RESULT: all ok

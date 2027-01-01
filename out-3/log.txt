@@ -1,0 +1,4 @@
+b7088a4 v0.77, mode publish
+ok   3-1-tabs (25 s)
+ok   3-2-rate (69 s)
+RESULT: all ok

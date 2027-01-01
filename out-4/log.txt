@@ -1,0 +1,4 @@
+b7088a4 v0.77, mode publish
+ok   4-1-back (214 s)
+ok   4-2-smoke (32 s)
+RESULT: all ok
