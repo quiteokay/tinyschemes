@@ -50,3 +50,12 @@ The game server sends them through Apple (`server/src/push.js`), only to people 
 ## Reports
 
 Every report arrives by email at games@tinyschemes.com. The link in it locks that player out for everybody, and lets them back in.
+
+## Xcode Cloud
+
+It can build the app and send it to TestFlight without a Mac. The project is ready for it: the scheme `TinySchemes` is shared, signing is automatic, and nothing has to be installed first (the games are already in `_web`).
+
+- **Start condition:** Branch Changes on `ios-app` only. `main` has no `ios/` folder, so a build there fails.
+- **Action:** one Archive for iOS with the scheme `TinySchemes`, prepared for TestFlight. No Test action: the tests need the game server on the same Mac, and GitHub runs them already (`.github/workflows/ios.yml`).
+- **Post-action:** TestFlight Internal Testing, with your group of testers.
+- **Build number:** Xcode Cloud counts by itself, from 1, and ignores `CURRENT_PROJECT_VERSION`. Every upload of a version needs a number of its own, so if an upload from your Mac already has one, raise the next number in App Store Connect > Xcode Cloud > Settings > Build Number.
