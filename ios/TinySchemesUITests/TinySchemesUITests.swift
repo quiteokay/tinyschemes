@@ -102,7 +102,7 @@ final class TinySchemesUITests: XCTestCase {
 
     func test1AloneWithoutInternet() {
         start(offline: true)
-        XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 60))
+        XCTAssert(app.buttons["new.crawl"].waitForExistence(timeout: 60), "the newest game is new to you")
         sleep(1)
         picture("1 first start")
         XCTAssert(app.descendants(matching: .any)["offline"].firstMatch.waitForExistence(timeout: 60), "says that there is no internet")
@@ -139,7 +139,7 @@ final class TinySchemesUITests: XCTestCase {
 
     func test5MoreGamesWithoutInternet() {
         start(offline: true)
-        games(["lane", "nertz", "crumb", "sol", "shanghai", "stack", "says", "spot"])
+        games(["crawl", "lane", "nertz", "crumb", "sol", "shanghai", "stack", "says", "spot"])
     }
 
     /// Opens each of them, looks at it and goes home
@@ -148,7 +148,7 @@ final class TinySchemesUITests: XCTestCase {
             open(g)
             play("alone")
             sleep(1)
-            if ["heist", "lane", "nertz", "flap", "sol"].contains(g) {
+            if ["heist", "crawl", "lane", "nertz", "flap", "sol"].contains(g) {
                 tap(app.webViews.buttons["Easy"].firstMatch)
                 sleep(1)
                 tap(web("Start"))
@@ -164,7 +164,7 @@ final class TinySchemesUITests: XCTestCase {
     /// The tutorials, from the app's own button
     func test6Tutorials() {
         start(offline: true)
-        for g in ["moth", "heist", "golf", "cafe"] {
+        for g in ["moth", "heist", "golf", "cafe", "crawl"] {
             open(g)
             tap(app.buttons["learn"])
             tap(app.webViews.buttons["Next"].firstMatch)
