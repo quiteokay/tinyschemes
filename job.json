@@ -1,13 +1,13 @@
 {
  "ref": "teeny-reports",
  "teeny": "reports",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
-  ["teeny"],
   [],
-  [],
-  []
+  ["teeny", "server/reports.test.mjs", "server/app.test.mjs", "delete"],
+  ["public", "server/ratings.test.mjs", "tabs"],
+  ["server", "account", "people"]
  ],
  "pics": ["de-page.png"],
- "message": ""
+ "message": "v0.88: Reports about players are in Teeny, where somebody can be locked out\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
