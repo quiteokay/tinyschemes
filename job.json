@@ -1,1 +1,1 @@
-{"ref":"quick-start","mode":"publish","tests":[[],["start"],["public"],["tabs","learn"],["back"],["rate","people","names"]],"pics":["start-*.png"],"message":"v0.78: Play Tiny and Play with a friend, for somebody new\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"}
+{"ref": "crazy-six", "mode": "browser", "tests": [["crawl:play"], ["crawl:two"], ["crawl:sizes"], ["learn:crawl", "ants"], ["public", "tabs"], ["start", "back"]], "pics": ["crawl-*.png", "start-games-*.png"], "message": ""}
