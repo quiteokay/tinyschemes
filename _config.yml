@@ -1,0 +1,2 @@
+# GitHub Pages leaves out folders that start with a dot. This one has to be online: it tells iPhones that links to tinyschemes.com open the app
+include: [".well-known"]
