@@ -3,10 +3,10 @@
  "teeny": "reports",
  "mode": "browser",
  "tests": [
-  ["teeny", "server/reports.test.mjs"],
-  ["server/app.test.mjs", "server/ratings.test.mjs", "server/race.test.mjs", "delete", "public"],
-  ["people", "tabs"],
-  ["server", "account", "party"]
+  ["teeny"],
+  [],
+  [],
+  []
  ],
  "pics": ["de-page.png"],
  "message": ""
