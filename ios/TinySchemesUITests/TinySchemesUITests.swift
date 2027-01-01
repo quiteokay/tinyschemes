@@ -105,6 +105,7 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 60))
         sleep(1)
         picture("1 first start")
+        XCTAssert(app.descendants(matching: .any)["offline"].firstMatch.waitForExistence(timeout: 60), "says that there is no internet")
         XCTAssertFalse(app.buttons["quick.friend"].isEnabled, "no friends without internet")
         XCTAssertFalse(app.buttons["new.lid"].exists, "games you can play alone come first")
         tab("Play")
