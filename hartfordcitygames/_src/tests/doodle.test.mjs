@@ -12,7 +12,7 @@ const page = (me) => {
   Object.assign(g, {
     Games: {}, $: id => E[me + id] ||= el(id), ME: me, S: null, st: 'lobby', opt: '', sound: true, G: null,
     document: { activeElement: null, createElement: () => el('canvas') },
-    esc: s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), list: a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1),
+    esc: s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), list: a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a.at(-1),
     keep: () => 1, put() {}, toast: m => toasts.push(me + ': ' + m), sfx() {}, tone() {}, flip() {}, T: s => s, panel() {}, ant: () => '<img class="ant">', champ: p => '<img class="win" data-k="' + p.k + '">',
     send: o => (sent.push([me, o]), true)
   });
