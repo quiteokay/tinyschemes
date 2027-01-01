@@ -45,7 +45,7 @@ struct FriendsView: View {
         VStack(spacing: 16) {
             Image("Ant").resizable().scaledToFit().frame(height: 120).accessibilityHidden(true)
             Text(tr("Play with someone, and you find them here again.")).font(.round(.title3, .heavy)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
-            Button(tr("Pick a game")) { shelf.tab = .play }.buttonStyle(Chunky()).accessibilityIdentifier("pick")
+            Button(tr("Play with a friend")) { shelf.sheet = .invite([]) }.buttonStyle(Chunky()).disabled(shelf.offline).accessibilityIdentifier("pick")
         }
         .frame(maxWidth: 340).frame(maxWidth: .infinity).padding(.top, 70)
     }
@@ -110,23 +110,37 @@ struct InviteSheet: View {
         let faces = who.compactMap { shelf.friend($0)?.face }
         ScrollView {
             VStack(spacing: 16) {
-                Text(tr("What do you want to play?")).font(.round(.title, .heavy)).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding(.top, 30)
+                Text(tr(who.isEmpty ? "Play with a friend" : "What do you want to play?")).font(.round(.title, .heavy)).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding(.top, 30)
                 if !faces.isEmpty { HStack(spacing: 10) { Pile(faces: faces); Text(tr("With %@", faces.map(\.name).spoken)).font(.round(.headline)).foregroundStyle(Color.soft) } }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100, maximum: 150), spacing: 12, alignment: .top)], spacing: 16) {
-                    ForEach(Game.all.filter { who.isEmpty || $0.fits(who.count + 1) }) { g in
-                        Button { shelf.invite(to: g) } label: {
-                            VStack(spacing: 6) {
-                                Tile(game: g.id).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                                Text(g.name).font(.round(.footnote, .heavy)).foregroundStyle(Color.ink).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
-                            }
-                        }
-                        .buttonStyle(Squish()).accessibilityIdentifier("with.\(g.id)")
-                    }
-                }
+                if who.isEmpty {
+                    Text(tr("Pick a game. Then you send your friend the link.")).font(.round(.body, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
+                    part(tr("Take turns, even days apart"), "clock.fill")
+                    grid(Game.pair.filter(\.waits))
+                    part(tr("Play at the same time"), "person.2.fill")
+                    grid(Game.pair.filter { !$0.waits })
+                } else { grid(Game.all.filter { $0.fits(who.count + 1) }) }
             }
             .padding(.horizontal, 20).padding(.bottom, 24).frame(maxWidth: 560).frame(maxWidth: .infinity)
         }
         .background(Color.cream).presentationBackground(Color.cream).presentationDragIndicator(.visible)
+    }
+
+    private func part(_ t: String, _ icon: String) -> some View {
+        Label(t, systemImage: icon).font(.round(.headline, .heavy)).foregroundStyle(Color.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4).accessibilityAddTraits(.isHeader)
+    }
+
+    private func grid(_ games: [Game]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100, maximum: 150), spacing: 12, alignment: .top)], spacing: 16) {
+            ForEach(games) { g in
+                Button { shelf.invite(to: g, empty: who.isEmpty) } label: {
+                    VStack(spacing: 6) {
+                        Tile(game: g.id).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        Text(g.name).font(.round(.footnote, .heavy)).foregroundStyle(Color.ink).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                    }
+                }
+                .buttonStyle(Squish()).accessibilityIdentifier("with.\(g.id)")
+            }
+        }
     }
 }
 

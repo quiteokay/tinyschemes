@@ -102,7 +102,7 @@ final class TinySchemesUITests: XCTestCase {
 
     func test1AloneWithoutInternet() {
         start(offline: true)
-        XCTAssert(app.buttons["new.nertz"].waitForExistence(timeout: 60))
+        XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 60))
         sleep(1)
         picture("1 first start")
         XCTAssertFalse(app.buttons["quick.friend"].isEnabled, "no friends without internet")
@@ -401,6 +401,24 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(app.buttons["home"].waitForExistence(timeout: 60), "the table for the friend")
         sleep(5)
         picture("2 the invitation")
+    }
+
+    /// Works without internet: the lesson, or past it, and then three holes against Tiny
+    func test10PlayTiny() {
+        start(offline: true)
+        tap(app.buttons["quick.tiny"])
+        XCTAssert(app.webViews.buttons["Skip"].firstMatch.waitForExistence(timeout: 60), "the lesson opens at once")
+        sleep(1)
+        picture("1 the lesson")
+        tap(app.webViews.buttons["Skip"].firstMatch)
+        XCTAssert(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'of 3'")).firstMatch.waitForExistence(timeout: 60), "three holes, and no waiting room")
+        sleep(1)
+        picture("2 three holes")
+        home(from: "golf")
+        XCTAssert(app.buttons["card.golf"].waitForExistence(timeout: 60), "the game waits")
+        XCTAssert(gone(app.buttons["quick.tiny"]), "the two buttons have done their job")
+        sleep(1)
+        picture("3 after that")
     }
 
     /// The one Back at the top left of a page behind the profile

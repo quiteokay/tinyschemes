@@ -1,7 +1,7 @@
 // Pure game rules. Every phone runs the same code, so the same state always gives the same result.
 var Golf = (function () {
   'use strict';
-  var HOLES = 9;
+  var HOLES = 9; // a state with len has that many instead: somebody's first game against Tiny. Only ever on one phone, because versions before v0.78 don't know it
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h | 0; }
   function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -57,7 +57,7 @@ var Golf = (function () {
     if (S.turn === S.out) {
       S.up = S.up.map(function () { return 255; });
       S.hands.forEach(function (h, i) { S.scores[i].push(score(h).total); });
-      S.phase = S.hole >= HOLES ? 'done' : 'holeend'; S.n = 0; S.ready = {}; 
+      S.phase = S.hole >= (S.len || HOLES) ? 'done' : 'holeend'; S.n = 0; S.ready = {}; 
     }
     return S;
   }
@@ -111,6 +111,7 @@ var Golf = (function () {
   function valid(S) {
     try {
       if (!S || typeof S.code !== 'string' || !(S.phase in RANK) || !Array.isArray(S.seats) || S.seats.length < 1 || S.seats.length > 6 || !S.meta || !S.meta.pause || !S.meta.cover) return false;
+      if (S.len !== undefined && !(Number.isInteger(S.len) && S.len > 0 && S.len <= HOLES)) return false;
       if (!S.seats.every(function (s) { return typeof s.k === 'string' && typeof s.name === 'string' && s.name.length <= 20 && /^[\w-]{1,24}$/.test(s.k); })) return false;
       if (S.phase === 'lobby') return true;
       var N = S.seats.length, card = function (v) { return Number.isInteger(v) && v >= -5 && v <= 12; };

@@ -61,10 +61,10 @@ struct HomeView: View {
         .background(Color.cream.ignoresSafeArea())
     }
 
-    /// Up to six games you haven't tried yet. Until you've played with a friend, those you can play alone come first
+    /// Up to six games you haven't tried yet. Until you've met a friend here, those you can play alone come first
     private var new: [Game] {
-        let done = shelf.now?.played ?? [], left = Game.first.filter { !done.contains($0.id) }
-        return Array((shelf.friends.isEmpty ? left.filter(\.alone) + left.filter { !$0.alone } : left).prefix(6))
+        let n = shelf.now, done = n?.played ?? [], alone = shelf.friends.isEmpty && n?.met.isEmpty != false
+        return Array((alone ? Game.solo : Game.first).filter { !done.contains($0.id) && !(n?.fresh == true && $0.id == "golf") }.prefix(6))
     }
 
     private var header: some View {
@@ -83,30 +83,43 @@ struct HomeView: View {
     }
 }
 
-/// For somebody new: straight into a first game, alone or with a friend. It goes away once a game has begun
+/// For somebody new: straight into a first game, alone or with a friend. The same as on the website (startCard in src/app.js), and it goes away once a game has begun
 private struct QuickStart: View {
     @EnvironmentObject private var shelf: Shelf
 
     var body: some View {
-        VStack(spacing: 14) {
-            Button { shelf.quick() } label: { face(tr("Play Tiny"), tr("Learn Golf, then play three holes"), "play.fill") }
-                .buttonStyle(Chunky()).accessibilityIdentifier("quick.tiny")
-            Button { shelf.sheet = .invite([]) } label: { face(tr("Play with a friend"), tr("Pick a game and send the link"), "person.badge.plus") }
-                .buttonStyle(Chunky(plain: true)).disabled(shelf.offline).accessibilityIdentifier("quick.friend")
+        VStack(spacing: 16) {
+            Button { shelf.quick() } label: {
+                face(tr("Play Tiny"), tr(shelf.now?.taught == true ? "Three quick holes of Golf" : "Learn Golf in 2 minutes, then play three quick holes")) {
+                    Image("Ant").resizable().scaledToFit().padding(9).frame(width: 74, height: 74).background(.white, in: Circle())
+                }
+            }
+            .buttonStyle(Chunky()).accessibilityIdentifier("quick.tiny")
+            Button { shelf.sheet = .invite([]) } label: {
+                face(tr("Play with a friend"), tr("Pick a game and send a link")) {
+                    let me = shelf.now?.me.a ?? "", other = shelf.now?.ready.dropFirst(3).first { $0 != me } ?? ""
+                    ZStack {
+                        FacePic(a: me, size: 50).offset(x: -12, y: -9)
+                        FacePic(a: other, size: 50).overlay(Circle().stroke(.white, lineWidth: 3)).offset(x: 12, y: 9)
+                    }
+                    .frame(width: 74, height: 70)
+                }
+            }
+            .buttonStyle(Chunky(plain: true)).disabled(shelf.offline).accessibilityIdentifier("quick.friend")
         }
         .frame(maxWidth: 460).frame(maxWidth: .infinity)
     }
 
-    private func face(_ t: String, _ line: String, _ icon: String) -> some View {
+    private func face<P: View>(_ t: String, _ line: String, @ViewBuilder _ pic: () -> P) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: icon).font(.title2).frame(width: 34).accessibilityHidden(true)
+            pic().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(t).font(.round(.title2, .heavy))
-                Text(line).font(.round(.footnote, .semibold)).opacity(0.85)
+                Text(line).font(.round(.subheadline, .semibold)).opacity(0.9)
             }
             Spacer(minLength: 0)
         }
-        .multilineTextAlignment(.leading).padding(.vertical, 8).accessibilityElement(children: .combine)
+        .multilineTextAlignment(.leading).accessibilityElement(children: .combine)
     }
 }
 
@@ -336,7 +349,7 @@ struct PlayerSheet: View {
                 }
                 Button { save(then: "player") } label: { Label(tr("Make your own: color, hat, face, and more"), systemImage: "paintbrush.pointed.fill").font(.round(.callout)).frame(minHeight: 44) }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("make")
-                Button(tr(first ? "Let’s play!" : "Save")) { save() }.buttonStyle(Chunky()).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("save")
+                Button(tr(first ? shelf.label : "Save")) { save() }.buttonStyle(Chunky()).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("save")
                 Text(tr("Players at your table see your nickname and picture. You don’t need an account.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
                 if first { NavigationLink(tr("Privacy policy")) { PrivacyView() }.font(.round(.footnote)) }
             }
