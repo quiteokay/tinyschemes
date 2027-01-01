@@ -1,5 +1,5 @@
 import json,os,re,shutil,sys
-V='0.77'; import hashlib,glob
+V='0.78'; import hashlib,glob
 # pictures and fonts: a local working copy if there is one, otherwise the published ones next door, so a fresh clone builds
 IMG='img' if os.path.isdir('img') else '../img'; FNT=(('out/b.woff2','out/n.woff2') if os.path.isdir('out') else ('../fonts/baloo-800.woff2','../fonts/nunito.woff2'))
 ART=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('avatars/snd/*'))+sorted(glob.glob(IMG+'/*')))).hexdigest()[:8]; DEV='--dev' in sys.argv
