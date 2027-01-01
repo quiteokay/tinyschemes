@@ -93,6 +93,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -182,7 +183,7 @@ private fun ColumnScope.Profile() {
     }
     Group {
         val c = LocalContext.current
-        if (n?.canMail == true) Item("Send feedback", Ic.help, "feedback", "A problem, an idea, a question") { shelf.open(Shelf.Page.Feedback) } else Item("Write to us", Ic.help, "write", MAIL) { Games.away(c, Uri.parse("mailto:$MAIL")) }
+        if (n?.canMail == true) Item("Send feedback", Ic.help, "feedback", "A problem, an idea, a question") { shelf.open(Shelf.Page.Feedback) } else Item("Write to us", Ic.help, "write", MAIL) { Games.away(c, "mailto:$MAIL".toUri()) }
         Between()
         Item("Privacy policy", Ic.shield, "privacy") { shelf.open(Shelf.Page.Privacy) }
         if (shelf.hasTerms) {
@@ -378,7 +379,7 @@ private fun Paper(title: String, p: Shelf.Page, which: String) = Full(title, p, 
                             "app/$which" -> return false
                             "app/privacy" -> shelf.open(Shelf.Page.Privacy)
                             "app/terms" -> if (shelf.hasTerms) shelf.open(Shelf.Page.Terms)
-                            else -> Games.away(c, Uri.parse("https://tinyschemes.com" + u.path)) // the page for deleting an account, for example
+                            else -> Games.away(c, ("https://tinyschemes.com" + u.path).toUri()) // the page for deleting an account, for example
                         }
                         return true
                     }

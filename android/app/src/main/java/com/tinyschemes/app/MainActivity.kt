@@ -17,15 +17,15 @@ class MainActivity : ComponentActivity() {
     private val shelf get() = (application as TinyApp).shelf
 
     @OptIn(ExperimentalComposeUiApi::class)
-    override fun onCreate(saved: Bundle?) {
-        super.onCreate(saved)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         val clear = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(clear, clear)
         volumeControlStream = AudioManager.STREAM_MUSIC // the volume buttons are for the games' sounds
         if (BuildConfig.DEBUG) intent.getStringExtra("srv")?.let { Games.server = it } // only the tests use another game server
         shelf.games.comeTo(this)
         setContent { Look { Root(shelf, Modifier.semantics { testTagsAsResourceId = true }) } }
-        if (saved == null) follow(intent)
+        if (savedInstanceState == null) follow(intent)
     }
 
     override fun onNewIntent(intent: Intent) {

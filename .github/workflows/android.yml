@@ -89,13 +89,16 @@ jobs:
         env:
           IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
           KIND: ${{ matrix.kind }}
+          ANDROID_AVD_HOME: /home/runner/avd
         run: |
+          mkdir -p $ANDROID_AVD_HOME; touch /tmp/{sdk,avd,emu}.log
+          trap 'echo "::error::line $LINENO: $(tail -qc 900 /tmp/sdk.log /tmp/avd.log /tmp/emu.log | tr "\n\r" "  ")"' ERR
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           T=$ANDROID_HOME/cmdline-tools/latest/bin
           $T/sdkmanager --install emulator "$IMAGE" < /dev/null > /tmp/sdk.log 2>&1 || { echo "::error::$(tail -c 1500 /tmp/sdk.log | tr '\n' ' ')"; exit 1; } # its licenses are accepted on GitHub's machines already; a new one would stop here
           [ $KIND = small ] && D=small_phone || D=$KIND
           echo no | $T/avdmanager create avd -n phone -k "$IMAGE" -d $D > /tmp/avd.log 2>&1 || echo no | $T/avdmanager create avd -n phone -k "$IMAGE" -d pixel_5 >> /tmp/avd.log 2>&1
-          echo 'hw.keyboard=no' >> ~/.android/avd/phone.avd/config.ini
+          echo 'hw.keyboard=no' >> $ANDROID_AVD_HOME/phone.avd/config.ini
           nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
           A=$ANDROID_HOME/platform-tools; echo "$A" >> $GITHUB_PATH
           for i in $(seq 90); do [ "$($A/adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done

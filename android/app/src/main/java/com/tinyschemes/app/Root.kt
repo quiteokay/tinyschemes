@@ -23,10 +23,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.displayCutoutPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -63,6 +61,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 
 @Composable
@@ -181,6 +180,6 @@ private fun TooOld() {
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ant_mark), null)
         Text("One update first", Modifier.padding(top = 20.dp, bottom = 8.dp), style = Say.title)
         Text("The games need a newer version of Android System WebView. It’s free, and part of Android.", Modifier.padding(bottom = 20.dp).widthIn(max = 360.dp), Soft, style = Say.calm, textAlign = TextAlign.Center)
-        Chunky("Open the Play Store", "update", Modifier.widthIn(max = 360.dp)) { a?.let { Games.away(it, android.net.Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")) } }
+        Chunky("Open the Play Store", "update", Modifier.widthIn(max = 360.dp)) { a?.let { Games.away(it, "https://play.google.com/store/apps/details?id=com.google.android.webview".toUri()) } }
     }
 }
