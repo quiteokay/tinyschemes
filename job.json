@@ -23,6 +23,7 @@
   [
    "go:sizes",
    "public",
+   "delete",
    "tabs"
   ]
  ],
@@ -31,5 +32,5 @@
   "p-go.png",
   "start-games-393.png"
  ],
- "message": "v0.83: Go, for two, on small and full boards, with lessons\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "message": "v0.84: Go, for two, on small and full boards, with lessons\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
