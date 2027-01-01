@@ -30,10 +30,11 @@ Written for a company account, and for somebody who does this for the first time
 ## 5. Play Console
 
 1. **Create app**: TinySchemes, English (United States), **Game**, Free.
-2. Fill in everything under **Set up your app**. The answers are ready, the ones about your company and the declarations are yours to confirm.
-3. Test and release > **Internal testing** > Create new release. Say yes to signing by Google Play, and upload the `.aab`.
-4. Testers: make a list with your own Google address, save, and open the link on your phone. Play a few games.
-5. Then **Production** > Create new release > Add from library > pick the same file, and send it to review.
+2. **Store listing**: the icon and the wide picture are in `android/store`, the phone pictures in `android/store/phone`. Pick four to eight of them, games first.
+3. Fill in everything under **Set up your app**. The answers are ready, the ones about your company and the declarations are yours to confirm.
+4. Test and release > **Internal testing** > Create new release. Say yes to signing by Google Play, and upload the `.aab`.
+5. Testers: make a list with your own Google address, save, and open the link on your phone. Play a few games.
+6. Then **Production** > Create new release > Add from library > pick the same file, and send it to review.
 
 ## 6. Links that open the app
 
@@ -43,7 +44,7 @@ If the website moves, this one file has to stay at tinyschemes.com, and so does 
 
 ## Every new version
 
-Raise `versionCode` in `app/build.gradle.kts` by one, then steps 4 and 5.3 again.
+Raise `versionCode` in `app/build.gradle.kts` by one, then steps 4 and 5.4 again.
 
 ## Try these on a real phone
 
