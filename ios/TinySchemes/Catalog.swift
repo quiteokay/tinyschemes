@@ -34,6 +34,7 @@ struct Game: Identifiable, Hashable {
             Game(id: "heist", name: tr("Picnic Heist"), line: tr("Send your ants to the picnic, and get home before the bear wakes up."), seats: 2...6, waits: true, lesson: true),
             Game(id: "golf", name: tr("Golf"), line: tr("Nine holes with cards. The lowest score wins."), seats: 2...6, waits: true, lesson: true, best: .low, bestName: tr("Fewest points")),
             Game(id: "shanghai", name: tr("Shanghai"), line: tr("Collect sets and runs for seven rounds."), seats: 2...6, waits: true, lesson: true, best: .low, bestName: tr("Fewest points")),
+            Game(id: "crawl", name: tr("Crawly Sixes"), line: tr("Crazy Eights for ants. Lay trails of cards, and be the first with none left."), seats: 2...6, waits: true, lesson: true),
             Game(id: "nertz", name: tr("Nertz"), line: tr("Everybody at once, no turns. Be the first to lose 13 cards."), seats: 2...6),
             Game(id: "sol", name: tr("Double Solitaire"), line: tr("Everybody at once, with the piles in the middle shared."), seats: 2...4),
             Game(id: "lane", name: tr("Lemonade Lane"), line: tr("Pick a spot, name your price, and hope for sunshine."), seats: 2...6, waits: true, lesson: true),
@@ -50,12 +51,12 @@ struct Game: Identifiable, Hashable {
     ]
     static let all = rows.flatMap { $0.games }
     /// In this order the start screen offers those you haven't tried
-    static let first = ["nertz", "lane", "crumb", "lid", "hatch", "heist", "splash", "golf", "doodle", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says"].map { Game.named($0) }
+    static let first = ["crawl", "nertz", "lane", "crumb", "lid", "hatch", "heist", "splash", "golf", "doodle", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says"].map { Game.named($0) }
 
     /// And in this one until you've met a friend: first what works alone, and calm games before the fast ones (newRow in src/app.js)
-    static let solo = ["lane", "heist", "crumb", "golf", "flap", "tram", "xw", "sol", "stack", "spot", "says", "nertz", "shanghai", "lid", "hatch", "splash", "doodle", "moth", "cake", "cafe"].map { Game.named($0) }
+    static let solo = ["crawl", "lane", "heist", "crumb", "golf", "flap", "tram", "xw", "sol", "stack", "spot", "says", "nertz", "shanghai", "lid", "hatch", "splash", "doodle", "moth", "cake", "cafe"].map { Game.named($0) }
     /// To play with a friend (friendSheet in src/app.js)
-    static let pair = ["golf", "crumb", "heist", "lane", "doodle", "shanghai", "xw", "cafe", "flap", "lid", "splash", "tram", "moth", "cake", "sol", "spot", "hatch", "nertz", "stack", "says"].map { Game.named($0) }
+    static let pair = ["golf", "crumb", "heist", "crawl", "lane", "doodle", "shanghai", "xw", "cafe", "flap", "lid", "splash", "tram", "moth", "cake", "sol", "spot", "hatch", "nertz", "stack", "says"].map { Game.named($0) }
 
     static func named(_ id: String) -> Game { all.first { $0.id == id } ?? Game(id: id, name: id, line: "") }
 }

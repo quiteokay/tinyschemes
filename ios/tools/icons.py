@@ -36,11 +36,12 @@ def app(path):
     bad = []; I = plistlib.load(open(path + '/Info.plist', 'rb')); A = I.get('CFBundleIcons', {}).get('CFBundleAlternateIcons', {})
     if sorted(A) != sorted(NAMES): bad.append(f'the app’s Info.plist has {sorted(A)}')
     if not I.get('CFBundleIcons', {}).get('CFBundlePrimaryIcon', {}).get('CFBundleIconFiles'): bad.append('no usual icon')
-    for n, a in A.items():
-        if a.get('CFBundleIconName') != n: bad.append(f'{n}: name {a}')
-        files = [f'{path}/{f}@2x.png' for f in a.get('CFBundleIconFiles', [])]
-        if not files or not all(map(os.path.exists, files)): bad.append(f'{n}: no picture in the app, {files}')  # the App Store looks for it (ITMS-90895)
-        for f in filter(os.path.exists, files): print(n, os.path.basename(f), os.path.getsize(f))
+    # the App Store looks for every one of them in the finished catalog (ITMS-90895 and 90890)
+    car = json.loads(subprocess.run(['xcrun', 'assetutil', '--info', path + '/Assets.car'], capture_output=True, text=True, check=True).stdout)
+    for n in NAMES:
+        if A.get(n, {}).get('CFBundleIconName') != n: bad.append(f'{n}: the Info.plist says {A.get(n)}')
+        sizes = {x.get('PixelWidth') for x in car if x.get('Name') == n}
+        if not {120, 180} <= sizes: bad.append(f'{n}: in the sizes {sizes} only')
     return bad
 
 

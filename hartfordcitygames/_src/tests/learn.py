@@ -1,4 +1,4 @@
-# The tutorials of Picnic Heist, Lemonade Lane, Café Spies and Moth Ahoy in a real browser: tap what glows until the end, on a big and a small phone. Pictures of every step land in t/learn-*.png
+# The tutorials of Picnic Heist, Lemonade Lane, Café Spies, Moth Ahoy and Crawly Sixes in a real browser: tap what glows until the end, on a big and a small phone. Pictures of every step land in t/learn-*.png
 # Needs the server: cd server; npx wrangler dev --port 8799 --var DEV:1. The rules and languages are checked without a browser in tests/learn.test.mjs
 import sys; sys.path.insert(0,'tests')
 from lib import *
@@ -10,7 +10,7 @@ AIM="""()=>{const d=Learn.dbg().T.D,g=Games.moth.dbg(),b=d.B,W=d.got[0]?[[118,26
  const p=g.at(...t);return[p[0]+r.left,p[1]+r.top]}"""
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']); E=[]
-    for g in sys.argv[1:] or ('heist','lane','cafe','moth'):
+    for g in sys.argv[1:] or ('heist','lane','cafe','moth','crawl'):
         for w,h in ((390,844),(360,640)):
             c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,has_touch=True,is_mobile=True); m=c.new_page(); m.on('pageerror',lambda e:E.append(g+': '+str(e))); m.add_init_script("localStorage.setItem('golf.srvkeep','1')"); m.goto(U); m.wait_for_function('__g.Srv.up()==1'); m.wait_for_timeout(500); m.is_visible('#gname') or (m.click('#home [data-a=set]'),m.click('#ov [data-a=name]'),m.wait_for_timeout(300)); m.fill('#gname','Ann'); m.click('.pets [data-k^=ants] >> nth=3'); m.click('[data-a=namego]'); m.wait_for_timeout(500)
             m.click(f'.tile[data-g={g}]'); f=m.frame_locator('#tram iframe'); f.locator('.lrn').wait_for(timeout=9000); m.screenshot(path=f't/learn-{g}-{w}-00.png'); f.locator('[data-r=learn]').click(); m.wait_for_timeout(300); x=next(q for q in m.frames if '/app/party' in q.url); step=-1; held=False; fits=True; end=time.time()+240

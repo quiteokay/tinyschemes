@@ -1,8 +1,8 @@
 // The tutorials (party/learn.js) played through on the finished page of the public app, by a learner who does only what glows, and taps next to it on the way. The table behind it is the real one
 // (server/src/party.js) with pretend sockets. No browser needed, but jsdom: npm i --no-save jsdom somewhere, and NODE_PATH to its node_modules. Run from _src after python3 build.py --dev:
-//   NODE_PATH=…/node_modules node tests/learn.test.mjs [heist lane cafe moth] [en de es zh ar]
+//   NODE_PATH=…/node_modules node tests/learn.test.mjs [heist lane cafe moth crawl] [en de es zh ar]
 import A from 'node:assert'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
-const { JSDOM, VirtualConsole } = createRequire(import.meta.url)('jsdom'), arg = process.argv.slice(2), ALL = ['heist', 'lane', 'cafe', 'moth'], games = ALL.filter(g => arg.includes(g)), langs = ['en', 'de', 'es', 'zh', 'ar'].filter(l => arg.includes(l)), FAM = arg.includes('family');
+const { JSDOM, VirtualConsole } = createRequire(import.meta.url)('jsdom'), arg = process.argv.slice(2), ALL = ['heist', 'lane', 'cafe', 'moth', 'crawl'], games = ALL.filter(g => arg.includes(g)), langs = ['en', 'de', 'es', 'zh', 'ar'].filter(l => arg.includes(l)), FAM = arg.includes('family');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'learn-')); for (const f of fs.readdirSync('server/src')) fs.writeFileSync(path.join(tmp, f), fs.readFileSync('server/src/' + f, 'utf8').replace("import { DurableObject } from 'cloudflare:workers';", 'class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }')); fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
 globalThis.WebSocketPair = class { constructor() { this[0] = {}; this[1] = {}; } }; globalThis.Response = class { constructor(b, o) { Object.assign(this, o); } }; const { Party } = await import(pathToFileURL(path.join(tmp, 'party.js'))); fs.rmSync(tmp, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms)), ok = s => console.log('ok   ' + s);
