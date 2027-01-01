@@ -1,28 +1,21 @@
 {
- "ref": "go-game",
- "mode": "publish",
+ "ref": "main",
+ "mode": "browser",
  "tests": [
+  [
+   "crawl"
+  ],
+  [
+   "crawl"
+  ],
+  [
+   "crawl"
+  ],
+  [
+   "crawl"
+  ],
   [],
-  [
-   "crawl",
-   "start"
-  ],
-  [
-   "crawl",
-   "crawl"
-  ],
-  [
-   "crawl",
-   "crawl"
-  ],
-  [
-   "crawl",
-   "go:later"
-  ],
-  [
-   "crawl",
-   "go:tiny"
-  ]
+  []
  ],
  "pics": [
   "go-*.png",
