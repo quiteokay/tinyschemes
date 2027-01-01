@@ -10,7 +10,7 @@
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['spades', 'hearts', 'diamonds', 'clubs'], SU = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
   var COURT = window.TINY ? { 10: ['jacka', 'jackb', 'jackc', 'jackd'], 11: ['queena', 'queenb', 'queenc', 'queend'], 12: ['kinga', 'kingb', 'kingc', 'kingd'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'gpa'] };
   var GIFT = '<svg class="sxg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="#ffc93c"/><rect x="2.500" y="7" width="19" height="5" rx="1.500" fill="#ffdd80"/><path d="M12 7V21M12 7C8 7 6 2 9 2S12 5 12 7C12 5 12 2 15 2S16 7 12 7" fill="none" stroke="#d62e67" stroke-width="2.200" stroke-linecap="round"/></svg>';
-  var sel = [], crumb = -1, pres = -1, fresh = -1, menu = '', seen = 0, old = null, sum = 0, last = null, tm = 0; // sel: my trail, crumb: the one I want to take, pres: the card to give away. old: the table as it was at the end of a round, sum: the points are up, last: what they are
+  var sel = [], crumb = -1, pres = -1, fresh = -1, menu = '', seen = 0, old = null, sum = 0, last = null, tm = 0, sent = -1; // sent: the move that is on its way to the table. sel: my trail, crumb: the one I want to take, pres: the card to give away. old: the table as it was at the end of a round, sum: the points are up, last: what they are
   function D() { return old || S.D; }
   function still() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function name(c) { return RK[rank(c)] + ' of ' + SN[suit(c)]; }
@@ -43,7 +43,7 @@
   var Z = { m: 54, h: 60, per: 7, step: 48, row: 60 };
   function size() { // how big the cards are: my hand in as few rows as it takes for every card to be easy to tap
     var e = $('sx'), d; if (!e || !(d = D()) || !d.len) return; var W = e.clientWidth - 16, H = e.clientHeight, n = Math.max(1, (d.my || []).length), b = null, low = H < 470; Z.tall = H > 640; e.classList.toggle('tall', Z.tall); // tall: the crumbs above the pile, and everything bigger
-    Z.m = Z.tall ? Math.max(60, Math.min(100, Math.floor((H - 440) / 2.7))) : Math.max(42, Math.min(84, Math.floor((W - 24) / 6.1), Math.floor((H - 240) / 4.6))); var room = Z.tall ? H - Z.m * 1.4 * 1.76 - 312 : H - Z.m * 1.4 - (low ? 198 : 231);
+    Z.m = Z.tall ? Math.max(60, Math.min(100, Math.floor((H - 440) / 2.7))) : Math.max(42, Math.min(84, Math.floor((W - 24) / 6.1), Math.floor((H - 240) / 4.6))); var room = Z.tall ? H - Z.m * 1.4 * 1.76 - 312 : H - Z.m * 1.4 - (low ? 222 : 260);
     for (var r = 1; r < 5; r++) { var per = Math.ceil(n / r), w = Math.min(92, W / 4.2, room / 1.4 / (1 + (r - 1) * .6)), s = per > 1 ? Math.min(w + 5, (W - w) / (per - 1)) : 0; if (per > 1 && s < Math.max(31, w * .44)) { w = Math.min(w, s / .44); if (s < 31) continue; } if (!b || w > b.h * 1.06) b = { h: Math.floor(w), per: per, step: s, r: r }; }
     b = b || { h: 44, per: Math.ceil(n / 4), step: (W - 44) / Math.max(1, Math.ceil(n / 4) - 1), r: 4 }; Z.h = b.h; Z.per = b.per; Z.step = b.step; Z.r = b.r; Z.row = Math.floor(b.h * 1.4 * .6); e.style.setProperty('--mw', Z.m + 'px'); e.style.setProperty('--cw', Z.h + 'px'); draw();
   }
@@ -59,7 +59,8 @@
     return [c + (any() ? 'Your turn!' : gone() ? 'Nothing fits.' : 'Nothing fits. Take a crumb.'), 1];
   }
   function foot() {
-    var d = D(), t = d.turn, n = sel.length, B = function (h, l, off) { return '<button class="btn" data-h="' + h + '"' + (off ? ' disabled' : '') + '>' + l + '</button>'; }; if (old || st !== 'play') return st === 'done' && !old ? B('res', 'Results') : ''; if (!d.my && t !== ME && !away()) return '';
+    var d = D(), t = d.turn, n = sel.length, wait = sent === S.D.n, B = function (h, l, off) { return '<button class="btn" data-h="' + h + '"' + (off || wait ? ' disabled' : '') + '>' + l + '</button>'; }; if (old || st !== 'play') return st === 'done' && !old ? B('res', 'Results') : ''; if (!d.my && t !== ME && !away()) return '';
+    if (wait && (giving() || n && six(sel[n - 1]))) return B('', 'Just a moment…', 1);
     if (giving()) { var O = others(); return pres < 0 ? B('', 'Tap a card to give away', 1) : O.length < 2 ? B('give', 'Give it to ' + esc(of(O[0]).name)).replace('data-h', 'data-k="' + esc(O[0]) + '" data-h') : '<div class="sxb"><small>Who gets it?</small>' + O.map(function (k) { return '<button data-h="give" data-k="' + esc(k) + '">' + face(of(k)) + '<span>' + esc(of(k).name) + '</span></button>'; }).join('') + '</div>'; }
     if (!mine()) return away() ? '<button class="btn sec" data-h="for">Play this turn for ' + esc(of(t).name) + '</button>' : B('', n ? 'Ready when it’s your turn' : 'You can plan ahead', 1);
     if (n && six(sel[n - 1])) return '<div class="sxb su4">' + [0, 1, 3, 2].map(function (s) { return '<button data-h="lay" data-i="' + s + '" ><i class="su c' + s + '"></i><span>' + SU[s] + '</span></button>'; }).join('') + '</div>';
@@ -122,7 +123,7 @@
       if (!keep('crawl.how', 0)) { put('crawl.how', 1); menu = 'how'; } size(); setTimeout(size, 60); if (st === 'play' && d.ev && d.ev.t === 'deal' && !this.missed) dealt();
     },
     state: function (prev, back) {
-      var d = S.D, e = d.ev; if (!d.len) return; if (this.missed) { this.missed = false; menu = ''; sum = 1; if (st === 'done') N.showAt = Date.now() + 1e9; return draw(); } // they weren't here at the end of a round
+      var d = S.D, e = d.ev; if (!d.len) return; if (back || d.n !== sent) sent = -1; if (this.missed) { this.missed = false; menu = ''; sum = 1; if (st === 'done') N.showAt = Date.now() + 1e9; return draw(); } // they weren't here at the end of a round
       if (old || sum) return; var o = prev && prev.D, M = spots(), my0 = o && o.turn === ME && !o.give;
       if (d.last && o && o.round && (!o.last || o.last.round !== d.last.round)) { if (back || !e || !o.len) { last = d.last; if (st === 'done') N.showAt = Date.now() + 1e9; clean(); size(); return tally(); } return ending(prev, d.last.ev); }
       valid(); size(); if (e && e.id > seen) { var far = e.id > seen + 1; seen = e.id; if (!far && o && o.len) { [].forEach.call(document.querySelectorAll('#sx .cd[data-c]'), function (q) { if (M[q.dataset.c]) from(q, M[q.dataset.c], 200); }); show1(e, M); } }
@@ -145,9 +146,9 @@
     },
     gear: function () { if (st === 'lobby' || sum) return; menu = 'set'; panel(); }, shut: function () { menu = ''; panel(); },
     act: function (a, b) {
-      var n = S.D.n; if (a === 'lay') { if (!mine() || !sel.length) return; send({ op: 'lay', cs: sel.slice(), s: b.dataset.i === undefined ? -1 : +b.dataset.i, n: n }); tone(620, 0, .1, .09); tone(780, .07, .1, .07); } else if (a === 'take') send({ op: 'take', i: Math.max(0, crumb), n: n }); else if (a === 'give') send({ op: 'give', c: pres, to: b.dataset.k, n: n });
-      else if (a === 'for') send({ op: 'for', n: n }); else if (a === 'cwnext') onward(); else if (a === 'res') { N.showAt = 0; panel(); } else if (a === 'how') { menu = a; panel(); } else if (a === 'snd') { flip(); panel(); } else if (a === 'shut') this.shut();
+      var n = S.D.n, go = a === 'lay' || a === 'take' || a === 'give' || a === 'for'; if (go && sent === n) return; if (go && N.ws && N.ws.readyState === 1 && !LES) sent = n; if (a === 'lay') { if (!mine() || !sel.length) return void (sent = -1); send({ op: 'lay', cs: sel.slice(), s: b.dataset.i === undefined ? -1 : +b.dataset.i, n: n }); tone(620, 0, .1, .09); tone(780, .07, .1, .07); } else if (a === 'take') send({ op: 'take', i: Math.max(0, crumb), n: n }); else if (a === 'give') send({ op: 'give', c: pres, to: b.dataset.k, n: n });
+      else if (a === 'for') send({ op: 'for', n: n }); else if (a === 'cwnext') onward(); else if (a === 'res') { N.showAt = 0; panel(); } else if (a === 'how') { menu = a; panel(); } else if (a === 'snd') { flip(); panel(); } else if (a === 'shut') this.shut(); if (go) draw();
     },
-    dbg: function () { return { sel: sel, crumb: crumb, pres: pres, old: old, sum: sum, last: last, can: can, mine: mine, giving: giving, Z: Z, rules: { starts: starts, follows: follows, points: points } }; }
+    dbg: function () { return { sel: sel, crumb: crumb, pres: pres, old: old, sum: sum, sent: sent, last: last, can: can, mine: mine, giving: giving, Z: Z, rules: { starts: starts, follows: follows, points: points } }; }
   };
 })();

@@ -31,7 +31,7 @@ with sync_playwright() as p:
     def fits(m,f,n): z=f.evaluate(FITS,m.bot); ok(f'{n}: my cards {z["card"]} wide, {z["step"]} to tap, the pile {z["pile"]} {z["bad"][:4]}',not z['bad'] and z['card']>=44 and z['pile']>=40)
     # what to play: the longest trail there is, [cards], or null
     BEST="""()=>{const g=Games.crawl.dbg(),R=g.rules,d=S.D;let b=[];const go=c=>{if(c.length>b.length)b=c;for(const x of d.my)if(c.indexOf(x)<0&&R.follows(c[c.length-1],x))go(c.concat(x))};for(const x of d.my)if(R.starts(d.top,d.call,x))go([x]);return b}"""
-    mine=lambda f:f.evaluate("st==='play'&&Games.crawl.dbg().mine()")
+    mine=lambda f:f.evaluate("st==='play'&&Games.crawl.dbg().mine()&&Games.crawl.dbg().sent<0")
     def T(m,f,q): # a tap where nothing lies on top
         x,y=f.evaluate("q=>{const e=document.querySelector(q),r=e.getBoundingClientRect(),o=%s;return [r.left+o[0]+Math.min(14,r.width/2),r.top+o[1]+Math.min(18,r.height/2)]}"%OFF,q); touch(m,'Start',x,y); touch(m,'End'); m.wait_for_timeout(60)
     def turn(m,f,pic=''):
@@ -70,7 +70,7 @@ with sync_playwright() as p:
         x=f.evaluate("S.D.my.find(c=>!Games.crawl.dbg().can(c))")
         if x is not None: T(a,f,f'#sxh .cd[data-c="{x}"]'); ok('a card that doesn’t fit stays, and the phone says why',f.evaluate('Games.crawl.dbg().sel.length')==0 and f.locator('#toast.on').count()==1)
         best=f.evaluate(BEST)
-        if best: T(a,f,f'#sxh .cd[data-c="{best[0]}"]'); ok('a card in the trail',f.evaluate('Games.crawl.dbg().sel')==best[:1] and f.locator('#sxl .my').count()==1); T(a,f,'#sxh .slot'); ok('and back',f.evaluate('Games.crawl.dbg().sel.length')==0)
+        if best: T(a,f,f'#sxh .cd[data-c="{best[0]}"]'); ok('a card in the trail',f.evaluate('Games.crawl.dbg().sel')==best[:1] and f.locator('#sxl .my').count()==1); a.wait_for_timeout(300); T(a,f,'#sxh .slot'); ok('and back',f.evaluate('Games.crawl.dbg().sel.length')==0)
         f.click('#snd'); ok('settings',f.is_visible('[data-r=how]')); f.click('[data-r=shut]')
         K=whole([(a,f)],'alone'); print(K); ok('three rounds, every tap did what it should',K.get('sum')==3 and not any('WRONG' in k for k in K)); a.wait_for_timeout(700); a.screenshot(path='t/crawl-9over.png'); ok('the fewest points first',f.evaluate("(()=>{const w=[...document.querySelectorAll('.rk b')].map(e=>+e.textContent);return w.length===4&&w.every((x,i)=>!i||x>=w[i-1])})()")); f.click('[data-r=again]'); a.wait_for_timeout(400); ok('play again',f.is_visible('[data-r=start]')); a.context.close()
     if PART in ('','two'): # two phones, and one leaves in the middle
