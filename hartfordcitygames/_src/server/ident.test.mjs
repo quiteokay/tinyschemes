@@ -20,7 +20,7 @@ const p2 = await api('pass', {}, a.token), q = await api('guest', { k: Q, pass: 
 A.equal((await api('delete', {}, q.token)).s, 200); A.equal((await api('guest', { k: Q })).s, 200); ok('after deleting, the player is free again');
 
 // what lies around
-const w = await live(a.token), X = C(), v = await live((await api('guest', { k: 'g-cat-' + R() })).token); v.say('sub', 'open/+'); await wait(100);
+const w = await live(a.token), X = C(), vk = 'g-cat-' + R(), vt = (await api('guest', { k: vk })).token, v = await live(vt); await api('friends', { met: [vk] }, a.token); await api('friends', { met: [K] }, vt); v.say('sub', 'open/+'); await wait(100);
 v.say('sub', 't/+'); v.say('sub', 'live/+');
 const T = { code: X + '.ab1', phase: 'lobby', n: 1, seats: [{ k: K, name: 'Owl' }] }, inv = x => ({ code: X + '.ab1', game: 'golf', phase: 'lobby', hole: 0, seats: [[K, 'Owl', 'owl']], ts: Date.now(), ...x });
 w.say('pub', 't/' + X, T, 1); w.say('pub', 'open/' + X, inv({ ts: Date.now() + 9e8, evil: '<b>', seats: [[K, '<img src=x>'.repeat(9), 'owl', 'more']] }), 1); await wait(150);

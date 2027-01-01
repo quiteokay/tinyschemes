@@ -123,8 +123,8 @@ export class Group extends DurableObject {
     const ks = (a, n) => [...new Set(Array.isArray(a) ? a : [])].filter(x => okPlayer(x) && x !== k).slice(0, n), b = { fav: ks(v && v.fav, 100), groups: (Array.isArray(v && v.groups) ? v.groups : []).slice(0, 20).map(g => ({ n: clean(g && g.n, 20) || 'Group', m: ks(g && g.m, 7) })).filter(g => g.m.length) };
     this.sql.exec('INSERT OR REPLACE INTO book VALUES (?,?)', k, JSON.stringify(b)); return b;
   }
-  // the public app only gets to hear of tables where somebody sits whom this player knows. A code still opens any table
-  near(a, t, o) { if (!a.tiny || !/^(open|race|party)\//.test(t)) return true; const w = o && Array.isArray(o.seats) ? o.seats.map(s => s && s[0]) : []; return w.includes(a.k) || w.some(x => this.knows(a.k, x)); }
+  // everybody only gets to hear of tables where somebody sits whom this player knows, and the family's app also of those with one of the family. Nobody sees strangers' tables: the privacy page and the stores' reviewers are told so. A code still opens any table
+  near(a, t, o) { if (!/^(open|race|party)\//.test(t)) return true; const w = o && Array.isArray(o.seats) ? o.seats.map(s => s && s[0]) : []; return w.includes(a.k) || w.some(x => this.knows(a.k, x) || !a.tiny && FAM.includes(x)); }
   acted(t, o, k) { // a card table: whoever moved there in the last hours is playing together
     if (!o.seats.some(s => s.k === k)) return; const now = Date.now(), sat = o.phase === 'lobby', key = t + ' ' + k + ' ' + sat; this.A = this.A || new Map(); if (now - (this.A.get(key) || 0) < 6e5) return; if (this.A.size > 5000) this.A.clear(); this.A.set(key, now);
     this.sql.exec('INSERT OR REPLACE INTO acts VALUES (?,?,?)', t, k, now); const on = this.rows('SELECT k FROM acts WHERE t=? AND ts>?', t, now - 12 * 36e5).map(r => r.k); this.together(o.seats.filter(s => !s.ai && on.includes(s.k)).map(s => [s.k, s.name, s.a]), now, sat);
@@ -269,12 +269,15 @@ const MINE = {
   async ratings(env, b, p) {
     const g = at(env.GROUP, 'main'), boss = String(env.RATINGS_EMAIL || '').trim().toLowerCase(), own = [p.k, 'anthony'], o = { mine: await g.rated(p.k) }; if (boss && p.email && p.email === boss) { if (b.g === undefined) o.all = await g.ratings(own); else if (Object.hasOwn(GAME, b.g)) o.notes = await g.notes(b.g, own); } return o;
   },
-  // a report goes to games@ by email, with a link to lock that player out
-  async report(env, b, p) {
-    if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); if (!(await at(env.CODE, 'reports:' + p.id).allow(10, DAY))) throw new Bad(429, 'Too many reports. Try again tomorrow.'); await at(env.GROUP, 'main').hide(p.k, b.k, true);
-    const link = 'https://hc-games.quiteokay.workers.dev/ban?k=' + encodeURIComponent(b.k) + '&s=' + await seal(env, b.k), t = [['Player', clean(b.name, 20) + ' (' + b.k + ')'], ['Because of', clean(b.why, 40)], ['Game', clean(b.where, 60)], ['What they wrote', clean(b.words, 400) || 'nothing sent along'], ['Reported by', clean(b.me, 20) + ' (' + p.k + ')']].map(x => x[0] + ': ' + x[1]).join('\n');
-    if (await at(env.CODE, 'reports').allow(30, DAY)) await send(env, { from: titled(b, 'HC Games') + ' reports <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: 'Report: ' + clean(b.name, 20) + ', ' + clean(b.why, 40), text: t + '\n\nThe one who reported doesn’t see this player any more. To lock the player out for everybody, open:\n' + link + '\n' });
-    return { ok: true };
+  // a report goes to games@ by email, with what that player wrote and drew at the table, and a link to lock them out. The player is hidden in any case. If the email can't go out, say so: nobody should think we have read it
+  async report(env, b, p, req) {
+    if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); const sorry = 'You won’t see this player any more, but the report didn’t reach us. Please write to games@tinyschemes.com'; await at(env.GROUP, 'main').hide(p.k, b.k, true);
+    const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!(await at(env.CODE, 'reports:' + p.id).allow(10, DAY)) || !env.DEV && !(await at(env.CODE, 'repip:' + await sha(ip)).allow(15, DAY)) || !(await at(env.CODE, 'reports').allow(30, DAY))) throw new Bad(429, sorry);
+    const m = /^([a-z0-9]{1,12}) ([A-Z]{4})$/.exec(String(b.where || '')), saw = m && !['golf', 'shanghai', 'tram'].includes(m[1]) ? await at(env.PARTY, m[2]).saidBy(b.k, p.k).catch(() => null) : null;
+    const link = 'https://hc-games.quiteokay.workers.dev/ban?k=' + encodeURIComponent(b.k) + '&s=' + await seal(env, b.k), t = [['Player', clean(b.name, 20) + ' (' + b.k + ')'], ['Because of', clean(b.why, 40)], ['Game', clean(b.where, 60)], ['Note from the one who reported', clean(b.words, 400) || 'none'], ['What the player wrote at this table', saw && saw.words.length ? '\n  ' + saw.words.join('\n  ') : 'nothing'], ['Drawings', saw && saw.art.length ? saw.art.length + ', attached' : 'none'], ['Reported by', clean(b.me, 20) + ' (' + p.k + ')']].map(x => x[0] + ': ' + x[1]).join('\n');
+    const o = { from: titled(b, 'HC Games') + ' reports <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: 'Report: ' + clean(b.name, 20) + ', ' + clean(b.why, 40), text: t + '\n\nThe one who reported doesn’t see this player any more. To lock the player out for everybody, open:\n' + link + '\n' };
+    if (saw && saw.art.length) o.attachments = saw.art.map((x, i) => ({ filename: 'drawing-' + (i + 1) + '.svg', content: btoa(x) }));
+    try { await send(env, o); } catch (e) { throw new Bad(503, sorry); } return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
   },
   async delete(env, b, p) { await at(env.GROUP, 'main').forget(p.k); await at(env.CODE, 'player:' + p.k).drop(p.id); if (p.email) { await (await mailRec(env, p.email)).drop(); await at(env.GROUP, 'main').forgetWins(p.k); } await at(env.ACCOUNT, p.id).wipe(); return { ok: true }; }
 };

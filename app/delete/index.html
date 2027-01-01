@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delete your account · TinySchemes</title><style>body{margin:0;background:#fff8e9;color:#27343b;font:18px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:620px;margin:0 auto;padding:28px 20px 60px}h1{font-size:32px;line-height:1.15;margin:0 0 6px}h2{font-size:22px;margin:30px 0 6px}p,ul{margin:0 0 12px}ul{padding-left:22px}a{color:#1c7b49}hr{border:0;border-top:2px solid #e6dcc4;margin:44px 0}small{color:#5c6a71}label{font-weight:600}input{font:inherit;font-size:20px;width:100%;max-width:340px;box-sizing:border-box;padding:10px 12px;margin-top:4px;border:2px solid #d8ccae;border-radius:12px;background:#fff;color:inherit}button{font:inherit;font-weight:700;padding:12px 22px;border:0;border-radius:14px;background:#1c7b49;color:#fff;cursor:pointer}button.red{background:#c2255c}button:disabled{opacity:.5}#say{font-weight:600;min-height:1.5em}[hidden]{display:none}</style></head><body><main>
+<h1>Delete your TinySchemes account</h1>
+<p>You can delete your account and everything that belongs to it here, without the app. If you still have the app, it’s quicker there: open <b>Profile</b>, then <b>Delete everything about me</b>.</p>
+<h2>With your email address</h2>
+<div id="one"><p>Type the email address you saved your account with. We’ll send you a code, so that nobody else can delete it.</p><p><label for="mail">Your email</label><br><input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99"></p><p><button id="send">Send me a code</button></p></div>
+<div id="two" hidden><p>We sent a code to <b id="to"></b>. Nothing there? Look in the spam folder.</p><p><label for="code">6-digit code</label><br><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></p><p><button id="del" class="red">Delete my account for good</button></p></div>
+<p id="say" role="status"></p>
+<div id="here" hidden><h2>The player in this browser</h2><p>This browser has a player called <b id="who"></b>. Delete that player here, with the games and scores saved in this browser.</p><p><button id="gone" class="red">Delete this player</button></p></div>
+<h2>You never saved an account?</h2>
+<p>Then we don’t have your email address, and only the app on your phone knows which player you are. Delete it there, in <b>Profile</b>. You don’t have the app any more? Write to us with your nickname and the nicknames of the people you played with, and we’ll look for it.</p>
+<h2>What is deleted</h2>
+<ul><li><b>Right away:</b> your email address, nickname, picture, saved wins, friends, favorites, groups, hidden players, ratings, and the address for notifications.</li><li><b>Later:</b> your nickname can stay at tables you shared with others, until those are deleted after about a month without play at the latest. Sign-in counts are gone after a day.</li><li><b>Not deleted:</b> scores of games you played with others, on their phones, and emails you sent us. Ask us, and we delete those emails too.</li></ul>
+<h2>Questions</h2>
+<p><a href="mailto:games@tinyschemes.com?subject=Delete%20my%20TinySchemes%20account">games@tinyschemes.com</a></p>
+<p><a href="/app/privacy/">What we store</a></p>
+<script>
+(function () {
+  'use strict';
+  var L = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), SRV = L && new URLSearchParams(location.search).get('srv') || 'https://hc-games.quiteokay.workers.dev', $ = function (i) { return document.getElementById(i); }, guest = null, acct = null, email = '', busy = false;
+  function api(p, b, t) { return fetch(SRV + '/api/' + p, { method: 'POST', headers: t ? { authorization: 'Bearer ' + t } : {}, body: JSON.stringify(Object.assign({ app: 'tiny' }, b)) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw { say: j.error }; return j; }); }, function () { throw { say: 'No connection. Try again.' }; }); }
+  function say(t) { $('say').textContent = t; }
+  function run(f) { if (busy) return; busy = true; say(''); document.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); f().catch(function (e) { say(e && e.say || 'Something went wrong. Try again.'); }).then(function () { busy = false; document.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); }); }
+  // the server only talks to players, so this page is one for a moment
+  function me() { if (guest) return Promise.resolve(guest); var s = ''; while (s.length < 6) s += 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random() * 36 | 0]; return api('guest', { k: 'g-ant-' + s }).then(function (j) { return guest = j.token; }); }
+  function last() { return api('delete', {}, acct).then(function () { acct = null; $('two').hidden = true; say('Done. Your account and everything that belongs to it is deleted.'); }); }
+  function leave() { var g = guest; guest = null; return g ? api('delete', {}, g).catch(function () {}) : Promise.resolve(); }
+  $('send').onclick = function () { var e = $('mail').value.trim(); if (!/^\S+@\S+\.\S+$/.test(e)) return say('That email address doesn’t look right'); run(function () { return me().then(function (t) { return api('mail', { email: e, lang: 'en' }, t); }).then(function (r) { email = e; window.__code = r.code; $('to').textContent = e; $('one').hidden = true; $('two').hidden = false; $('code').focus(); }); }); };
+  $('del').onclick = function () {
+    var c = $('code').value.replace(/\D/g, ''); if (!acct && c.length !== 6) return say('The code has 6 digits'); run(function () {
+      return acct ? last() : me().then(function (t) { return api('verify', { email: email, code: c, login: true }, t); }).then(function (r) {
+        if (r.none) return leave().then(function () { $('two').hidden = true; $('one').hidden = false; $('code').value = ''; say('There is no account with ' + email + '. Nothing was deleted.'); });
+        guest = null; acct = r.token; return last(); // the code works only once: if deleting fails, the button tries just that again
+      });
+    });
+  };
+  // somebody who played on the website in this browser. Never one of the family's links
+  function read(k) { try { return JSON.parse(localStorage.getItem('golf.' + k) || 'null'); } catch (e) { return null; } }
+  var m = read('me'), a = m && /^g-/.test(m.k) && !read('fam') && read('acct.' + m.k);
+  if (a && a.token) { $('who').textContent = m.name || 'Player'; $('here').hidden = false; $('gone').onclick = function () { var b = this; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, delete everything'; return; } run(function () { return api('delete', {}, a.token).then(function () { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('golf.') === 0) localStorage.removeItem(k); }); $('here').hidden = true; say('Done. The player in this browser is deleted.'); }); }); }; }
+})();
+</script>
+</main></body></html>
