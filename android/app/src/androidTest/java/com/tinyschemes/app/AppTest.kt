@@ -86,6 +86,13 @@ class AppTest {
         throw AssertionError("$s never stood still")
     }
 
+    /** In a game's page, further down if the phone is small */
+    private fun press(text: String) {
+        wait(By.clazz("android.webkit.WebView"))
+        if (!there(web(text), 5)) find(web(text))
+        tap(web(text))
+    }
+
     private fun tab(name: String) = tap(id("tab.$name"))
 
     private fun look(ms: Long = 1000) = Thread.sleep(ms)
@@ -136,9 +143,9 @@ class AppTest {
         play("alone")
         look()
         if (g in listOf("heist", "lane", "nertz", "flap", "sol", "crumb", "crawl", "go")) {
-            tap(web("Easy"))
+            press("Easy")
             look()
-            tap(web("Start"))
+            press("Start")
             look(2000)
             listOf("Close", "Got it").forEach { t -> phone.findObject(web(t))?.click() }
             look(2000)
@@ -168,8 +175,7 @@ class AppTest {
         look()
         picture("4 one game")
         play("alone")
-        find(web("Tee off"))
-        tap(web("Tee off"))
+        press("Tee off")
         look(3000)
         picture("5 golf")
         assertFalse(there(id("players")))
@@ -229,7 +235,7 @@ class AppTest {
             wait(id("players"), 60)
             look()
             if (g == "splash") picture("1 waiting room")
-            tap(web("Start"))
+            press("Start")
             look(3000)
             if (g != "crumb" && g != "doodle") {
                 picture("2 $g, how to play")
@@ -397,17 +403,17 @@ class AppTest {
         start()
         open("heist")
         play("alone")
-        tap(web("Easy"))
-        tap(web("Start"))
+        press("Easy")
+        press("Start")
         look(5000)
         picture("heist")
         home()
         for (g in listOf("lane", "crawl", "go", "crumb", "flap")) {
             open(g)
             play("alone")
-            tap(web("Easy"))
+            press("Easy")
             look(500)
-            tap(web("Start"))
+            press("Start")
             look(if (g == "flap") 4500 else 6000)
             listOf("Close", "Got it").forEach { t -> phone.findObject(web(t))?.click() }
             if (g == "go") for ((x, y) in listOf(0.5 to 0.5, 0.35 to 0.4, 0.65 to 0.6)) {
@@ -421,15 +427,14 @@ class AppTest {
         }
         open("golf")
         play("alone")
-        find(web("Tee off"))
-        tap(web("Tee off"))
+        press("Tee off")
         look(6000)
         picture("golf")
         home()
         open("hatch")
         play("friends", first = true)
         wait(id("players"), 60)
-        tap(web("Start"))
+        press("Start")
         tap(web("I’m ready"))
         look(5000)
         picture("hatch")
@@ -448,8 +453,7 @@ class AppTest {
         start(offline = true)
         open("golf")
         play("alone")
-        find(web("Tee off"))
-        tap(web("Tee off"))
+        press("Tee off")
         look(2000)
         phone.setOrientationLandscape()
         look(3000)
