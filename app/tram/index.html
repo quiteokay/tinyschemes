@@ -56,7 +56,7 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 #lives svg { width: 20px; height: 22px; margin-right: 3px; vertical-align: -4px; }
 #lives svg.gone { opacity: .25; }
 </style>
-<meta name="ver" content="0.73"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
+<meta name="ver" content="0.74"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
 html:root{--bg:#17707a}
 .btn,.over .btn{display:block;width:100%;min-width:0;min-height:56px;padding:6px 14px;border:0;border-radius:18px;background:#d62e67;color:#fff;font:800 19px/1.2 Nun,system-ui,sans-serif;box-shadow:0 4px 0 #a3204c;margin-top:12px;cursor:pointer}
 .btn:active,.over .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3204c}
@@ -125,6 +125,7 @@ button:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}.room button:f
 //   {w} a game  {t} another text that is translated too  {r} left as it is. A second one of the same kind: {n2}. Keys with <b> are whole sentences with bold words.
 //   A translation can depend on the number: {"one": "…", "few": "…", "other": "…"}, by the language's own plural rules, for the first {d}.
 // An element with translate="no" is left alone.
+// Paused in the public app since v0.74: it is English only, see public/langs.json and CLAUDE.md. A page without packs speaks English, whatever the phone or an earlier setting says.
 var I18N = (function () {
   'use strict';
   var PACKS = window.PACKS || (function () { try { return parent.PACKS; } catch (e) {} })() || {}, NAMES = /^(Grandma|Grandpa|Dog|Cat|Bear|Rabbit|Raccoon|Owl|Fox|Moose|Penguin|Panda|Koala|Frog|Pepper|Diva|Grumps|Zippy|Bandit|Prof|Rusty|Lucky|Frosty|Domino|Drizzle|Hopper)( \d+)?$/;
@@ -179,7 +180,7 @@ var I18N = (function () {
   }
   // the phone's own language, if it is one of ours
   function own1() { var l = String(navigator.language || '').slice(0, 2).toLowerCase(); return PACKS[l] ? l : 'en'; }
-  return { set: set, t: t, names: names, flush: flush, phone: own1, ALL: { en: 'English', de: 'Deutsch', es: 'Español', zh: '简体中文', ar: 'العربية' }, get lang() { return lang; }, miss: miss };
+  return { set: set, t: t, names: names, flush: flush, phone: own1, ALL: { en: 'English', de: 'Deutsch', es: 'Español', zh: '简体中文', ar: 'العربية' }, HAS: ['en'].concat(Object.keys(PACKS)), get lang() { return lang; }, miss: miss };
 })();
 // the way back, at the top left of every page (top right in Arabic)
 var BACK_I = '<svg class="bki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.800 4.800L7.600 12l7.200 7.200"/><\/svg>';
