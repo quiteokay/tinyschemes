@@ -1,0 +1,17 @@
+ok   phones say what was played, the family’s app is left out
+ok   no player gets the list, not even the one with that address
+ok   the list in Teeny, without the owner’s own plays and without players
+ok   everybody gets their own stars back
+ok   notes go out as an email without the player, a few an hour, and only Teeny shows them, the newest first
+ok   twenty emails a day at most, the rest is only in the list, and feedback has its own count
+ok   what a guest played moves to the account
+ok   a crossword the others solved later counts as finished, only for who is counted at all
+ok   so does a card game
+ok   deleting the account deletes it here too
+ok   Teeny is shut without its key, also for the player who owns the address
+ok   another address gets the same answer, but no code
+ok   the right address gets in with its code, once, and the code doesn’t open a player’s account
+ok   numbers and notes, names and units, and no players
+ok   the key opens nothing else, and only Teeny’s own page gets an answer
+ok   signed out means signed out
+ok   without the secret there is no list for anybody, and Teeny stays shut

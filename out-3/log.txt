@@ -1,0 +1,4 @@
+983f57ed Merge v0.83; the list of everybody's ratings is only in Teeny now, mode publish
+ok   3-1-server (73 s)
+ok   3-2-account (95 s)
+RESULT: all ok

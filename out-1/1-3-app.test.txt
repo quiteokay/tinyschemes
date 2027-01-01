@@ -1,0 +1,15 @@
+ok   knows who a table waits for
+ok   the app may use the server
+ok   hidden players don’t see your tables any more, others do
+ok   and can’t sit down with you, not even with the code
+ok   the same for the party games
+ok   and back
+ok   no rude clues in Café Spies
+ok   no notification while they are here
+ok   their turn while they are away: one notification, in their language, properly signed
+ok   not again until they have been here
+ok   a phone without the app is forgotten
+ok   a report shows what was drawn, but only to somebody from that table
+ok   reports, at most 10 a day, and hidden at once
+ok   the link in the email locks a player out, and lets them back in
+ok   deleting an account

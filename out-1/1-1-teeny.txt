@@ -1,0 +1,24 @@
+ok   the dashboard still loads
+ok   and asks the game server nothing
+ok   the ratings want their own sign-in
+ok   another address: no code, no way in
+ok   the list, best average first: ['hatch', 'golf', 'lid', 'spot']
+ok   numbers and notes
+ok   its notes, newest first, as plain text
+ok   nobody counts as stopped on the first day
+ok   nothing cut off []
+ok   back to the list
+ok   and to Teeny
+ok   still signed in later, straight to one game
+ok   the GitHub token never goes to the game server
+ok   signed out here
+ok   and on the server
+ok   also offered without a GitHub token
+ok   sign-in fits a small phone []
+ok   the list fits []
+ok   one game fits []
+ok   many stopped early, your own stars, an old game, and who nobody tried
+ok   where they stopped, by lock
+ok   and by minutes
+ok   no connection: says so, and stays signed in
+ok   no errors []

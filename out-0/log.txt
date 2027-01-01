@@ -1,0 +1,7 @@
+983f57ed Merge v0.83; the list of everybody's ratings is only in Teeny now, mode publish
+tests ok: engine shanghai lang smoke round multi (198 s)
+published v0.85
+5d73166f v0.85: Everybody's ratings are only in Teeny, no longer in the app
+983f57ed Merge v0.83; the list of everybody's ratings is only in Teeny now
+92db3c38 v0.83: New privacy page, a page for deleting your account, better reports, and nobody sees strangers' tables
+RESULT: all ok
