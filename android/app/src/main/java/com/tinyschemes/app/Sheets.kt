@@ -124,7 +124,7 @@ private fun ColumnScope.Join() {
     Text("Type the 4 letters from your friend’s phone.", color = Soft, style = Say.calm, textAlign = TextAlign.Center)
     val big = Say.huge.copy(fontSize = 44.sp, lineHeight = 52.sp, letterSpacing = 10.sp, textAlign = TextAlign.Center, color = Pink)
     Field(code, { c -> code = c.filter { it in 'a'..'z' || it in 'A'..'Z' }.take(4).uppercase(java.util.Locale.ROOT) }, "ABCD", "code", Modifier.focusRequester(typing).semantics { contentDescription = "Code" }, style = big,
-        keys = KeyboardOptions(KeyboardCapitalization.Characters, false, KeyboardType.Ascii, ImeAction.Go)) { shelf.join(code) }
+        keys = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Go)) { shelf.join(code) }
     Chunky("Join", "go", enabled = code.length == 4) { shelf.join(code) }
     LaunchedEffect(Unit) { typing.requestFocus() }
 }
@@ -152,7 +152,7 @@ fun ColumnScope.Player(first: Boolean) {
     if (first) Heading("Hello! Who’s playing?", style = Say.title)
     Column(Modifier.fillMaxWidth()) {
         Text("Nickname", Modifier.padding(start = 6.dp, bottom = 6.dp), Soft, style = Say.small)
-        Field(name, { name = it.take(12); wrong = "" }, "Nickname", "name", style = Say.part.copy(textAlign = TextAlign.Center), keys = KeyboardOptions(KeyboardCapitalization.Words, false, imeAction = ImeAction.Done)) { save() }
+        Field(name, { name = it.take(12); wrong = "" }, "Nickname", "name", style = Say.part.copy(textAlign = TextAlign.Center), keys = KeyboardOptions(KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Done)) { save() }
     }
     if (wrong.isNotEmpty()) Text(wrong, Modifier.testTag("wrong"), Pink, style = Say.sub)
     Grid(faces, 62.dp, 10.dp, 10.dp) { f, m ->
@@ -165,9 +165,9 @@ fun ColumnScope.Player(first: Boolean) {
     Chunky(if (first) shelf.label else "Save", "save", enabled = name.isNotBlank()) { save() }
     Quiet("Players at your table see your nickname and picture. You don’t need an account.", center = true)
     if (first) {
-        if (shelf.hasTerms) Quiet("By going on you accept our terms of use: be kind, and nothing rude in names, words, or drawings.", center = true)
+        if (shelf.hasTerms) Quiet("By playing with others, you agree to our terms.", center = true)
         Row {
-            if (shelf.hasTerms) TextButton({ shelf.read(Shelf.Page.Terms) }, Modifier.testTag("terms")) { Text("Terms of use") }
+            if (shelf.hasTerms) TextButton({ shelf.read(Shelf.Page.Terms) }, Modifier.testTag("terms")) { Text("Terms") }
             TextButton({ shelf.read(Shelf.Page.Privacy) }, Modifier.testTag("privacy")) { Text("Privacy policy") }
         }
     }

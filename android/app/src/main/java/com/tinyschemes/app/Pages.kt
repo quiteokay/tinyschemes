@@ -111,7 +111,7 @@ fun PageOf(p: Shelf.Page) = when (p) {
     Shelf.Page.Players -> Full("Players", p) { Players() }
     Shelf.Page.Feedback -> Full("Send feedback", p) { Feedback() }
     Shelf.Page.Privacy -> Paper("Privacy policy", p, "privacy")
-    Shelf.Page.Terms -> Paper("Terms of use", p, "terms")
+    Shelf.Page.Terms -> Paper("Terms", p, "terms")
     is Shelf.Page.Group -> Group(p)
 }
 
@@ -187,7 +187,7 @@ private fun ColumnScope.Profile() {
         Item("Privacy policy", Ic.shield, "privacy") { shelf.open(Shelf.Page.Privacy) }
         if (shelf.hasTerms) {
             Between()
-            Item("Terms of use", Ic.paper, "terms") { shelf.open(Shelf.Page.Terms) }
+            Item("Terms", Ic.paper, "terms") { shelf.open(Shelf.Page.Terms) }
         }
     }
     Group { Item("Delete everything about me", Ic.trash, "delete", color = Pink) { sure = true } }
@@ -251,7 +251,7 @@ private fun ColumnScope.Feedback() {
     }
 }
 
-private val mailKeys = KeyboardOptions(KeyboardCapitalization.None, false, KeyboardType.Email)
+private val mailKeys = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Email)
 
 /** Save this player with an email address, or log in with one. A code comes by email, there's no password */
 @Composable
@@ -364,6 +364,7 @@ private fun Group(p: Shelf.Page.Group) {
 /** They are inside the app, so they're there without internet too */
 @Composable
 private fun Paper(title: String, p: Shelf.Page, which: String) = Full(title, p, scrolls = false) {
+    val shelf = LocalShelf.current
     var there by remember { mutableStateOf(false) }
     Box(Modifier.weight(1f).fillMaxWidth()) {
         AndroidView({ c ->
@@ -371,19 +372,23 @@ private fun Paper(title: String, p: Shelf.Page, which: String) = Full(title, p, 
                 Games.setUp(this)
                 webViewClient = object : Pages(c.applicationContext) {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        if (request.url.host == Games.HOST) return false
-                        Games.away(c, request.url)
+                        val u = request.url
+                        if (u.host != Games.HOST) Games.away(c, u)
+                        else when (u.path.orEmpty().trim('/')) {
+                            "app/$which" -> return false
+                            "app/privacy" -> shelf.open(Shelf.Page.Privacy)
+                            "app/terms" -> if (shelf.hasTerms) shelf.open(Shelf.Page.Terms)
+                            else -> Games.away(c, Uri.parse("https://tinyschemes.com" + u.path)) // the page for deleting an account, for example
+                        }
                         return true
                     }
 
                     override fun onPageFinished(view: WebView, url: String?) { there = true }
 
                     override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
-                        shut()
+                        shelf.close(p)
                         return true
                     }
-
-                    private fun shut() { (c.applicationContext as TinyApp).shelf.close(p) }
                 }
                 loadUrl("${Games.ORIGIN}/app/$which/")
             }

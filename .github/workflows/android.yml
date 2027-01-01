@@ -40,6 +40,21 @@ jobs:
           python3 tests/ci.py build /tmp/build.log
           test -z "$bad"
           ls -l app/build/outputs/apk/*/*.apk app/build/outputs/bundle/release/*.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: android/app/build/outputs/apk/**/*.apk
+          retention-days: 7
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: gradle-lint-${{ hashFiles('android/**/*.kts') }}
+          restore-keys: gradle-
       - name: Google's own checks
         run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
@@ -48,11 +63,6 @@ jobs:
           cat app/build/reports/lint-results-release.txt >> /tmp/lint.log || true
           python3 tests/ci.py build /tmp/lint.log
           test -z "$bad"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apks
-          path: android/app/build/outputs/apk/**/*.apk
-          retention-days: 7
   phone:
     needs: build
     strategy:
