@@ -29,6 +29,9 @@ for t, f in want.items():
 for f in os.listdir(SRC):
     if f.endswith(('.xcstrings', '.lproj', '.strings')): fail('the app has another language:', f)
 if re.search(r'knownRegions = \(\s*en,\s*Base,\s*\);', open(IOS + '/TinySchemes.xcodeproj/project.pbxproj', encoding='utf-8').read()) is None: fail('the project knows another language than English')
+import plistlib  # the version for tests may also reach the test server on this Mac. Nothing else is different
+one, two = (plistlib.load(open(IOS + '/Support/' + f, 'rb')) for f in ('Info.plist', 'Info-Debug.plist'))
+if two.pop('NSAppTransportSecurity', 0) != {'NSAllowsLocalNetworking': True} or one != two: fail('Info.plist and Info-Debug.plist differ')
 pages = open(IOS + '/_web/index.html', encoding='utf-8').read(), open(IOS + '/_web/app/party/index.html', encoding='utf-8').read()
 for n in re.findall(r'Game\(id: "\w+", name: tr\("([^"]+)"\)', open(SRC + '/Catalog.swift', encoding='utf-8').read()):  # the same names as in the games themselves
     if n not in pages[0]: fail('another name than in the game:', n)

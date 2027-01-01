@@ -1,4 +1,4 @@
-# Builds the iPhone app and tries it on simulated iPhones, in four parts, for every pull request that touches it. It publishes nothing.
+# Builds the iPhone app and tries it on simulated iPhones, in five parts, for every pull request that touches it. It publishes nothing.
 # Pictures of every screen go to the branch ios-pictures (only the newest set), in the two sizes the App Store wants.
 name: iPhone app
 on:
@@ -22,6 +22,7 @@ jobs:
           - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4GermanPhone test8StarsAndSwipe test11AppIcon }
           - { part: big, phone: iPhone 17 Pro Max, tests: test9QuickStart test1AloneWithoutInternet test7TogetherWithAFriend }
           - { part: friends, phone: iPhone 17 Pro, tests: test6Tutorials test7TogetherWithAFriend test9QuickStart test10PlayTiny }
+          - { part: ipad, phone: iPad (A16), tests: test1AloneWithoutInternet test2ReportAndHide test3Settings test4GermanPhone } # an iPhone app in a window, the way reviewers may see it
           - { part: games, phone: iPhone 17 Pro, tests: test1AloneWithoutInternet test5MoreGamesWithoutInternet }
     name: ${{ matrix.part }}
     env:

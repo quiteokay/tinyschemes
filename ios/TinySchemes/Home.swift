@@ -278,7 +278,7 @@ struct GameSheet: View {
                 Button(tr("Play with friends")) { shelf.play(game, alone: false) }.buttonStyle(Chunky(plain: game.alone)).disabled(shelf.offline).accessibilityIdentifier("friends")
                 Text(shelf.offline ? tr("You need internet to play with friends.") : tr("Friends you’ve played with see your table. Everyone else needs your invite or the code.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center).padding(.top, 4)
                 if game.lesson {
-                    Button { shelf.learn(game) } label: { Label(tr("Tiny teaches you in 2 minutes"), systemImage: "graduationcap.fill").font(.round(.callout)).frame(minHeight: 44) }.accessibilityIdentifier("learn")
+                    Button { shelf.learn(game) } label: { Label(tr(game.id == "go" ? "Seven tiny lessons" : "Tiny teaches you in 2 minutes"), systemImage: "graduationcap.fill").font(.round(.callout)).frame(minHeight: 44) }.accessibilityIdentifier("learn")
                 }
             }
             .padding(.horizontal, 24).padding(.bottom, 24).frame(maxWidth: 460).frame(maxWidth: .infinity)

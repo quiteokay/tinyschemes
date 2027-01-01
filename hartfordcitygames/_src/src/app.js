@@ -1459,7 +1459,7 @@
       else if (a === 'wake') { Srv.wake(); }
       else if (a === 'push') return say(Srv.ask('push', { tok: o.token, env: o.dev ? 'dev' : 'live', lang: I18N.lang, off: o.on === false ? 1 : undefined }));
       else if (a === 'hide') return say(Srv.ask('hide', { k: o.k, off: o.on === false ? 1 : undefined })).then(function (r) { if (r === 'ok') { hideP(o.k, o.on !== false, true); appTell(); } return r; });
-      else if (a === 'report') return say(Srv.ask('report', { k: o.k, name: o.name, why: o.why, words: o.text, where: [o.g, o.code].filter(Boolean).join(' '), me: me.name })).then(function (r) { if (r === 'ok') { hideP(o.k, true, true); appTell(); } return r; });
+      else if (a === 'report') return say(Srv.ask('report', { k: o.k, name: o.name, why: o.why, words: o.text, where: [o.g, o.code].filter(Boolean).join(' '), me: me.name })).then(function (r) { if (r === 'ok' || /won’t see this player/.test(r)) { /* hidden in any case, even if the report got lost */ hideP(o.k, true, true); appTell(); } return r; });
       else if (a === 'erase') return say(Srv.ask('delete')).then(function (r) { if (r === 'ok') { try { localStorage.clear(); } catch (e) {} IOS.post({ t: 'erased' }); location.reload(); } return r; });
       return 'ok';
     };

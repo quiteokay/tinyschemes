@@ -51,6 +51,12 @@ def build(web):
         for f in sorted(os.listdir(img)):
             if not fam.match(f): shutil.copy(os.path.join(img, f), os.path.join(web, 'hartfordcitygames', 'img', f))
         assert not re.search(r'lang="(de|es|zh|ar)|Deutsch', pages['app/privacy/index.html']), 'the app is in English only for now, and its privacy policy has other languages'
+        # nor the family's names: the maps lose them, and the picture cards of the family's pack become cats (the public one has its own)
+        MEN = 'mom|anthony|heidi|satia|ayman|lena|kim'
+        for f in ('index.html', 'app/party/index.html', 'app/tram/index.html'):
+            s = re.sub(r'FAM = \{ mom: [^}]*\}', 'FAM = {}', pages[f]); s = re.sub(r'''\{ (?:(?:%s): (['"])\w+\1, )+''' % MEN, '{ ', s)
+            if 'party' in f: s = re.sub("'(?:%s)'" % MEN, "'cat'", s)
+            pages[f] = s; bad = re.findall(r'(?i).{30}\b(?:heidi|satia|ayman|lena)\b', s); assert not bad, (f, bad[:3])
         for f, s in pages.items():
             for a, b in NAMES.items():
                 s = s.replace(a, b['en'])

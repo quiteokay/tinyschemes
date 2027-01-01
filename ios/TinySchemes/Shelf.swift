@@ -203,7 +203,7 @@ final class Shelf: ObservableObject {
     /// Sends us an email, and hides them too. Answers "ok" or what went wrong
     func report(_ p: Face, why: String, text: String) async -> String {
         let r = await games.go("report", ["k": p.id, "name": p.name, "why": why, "text": String(text.prefix(400)), "code": now?.game?.code ?? "", "g": now?.game?.g ?? ""])
-        if r == "ok" { await leave(p) }
+        if r == "ok" || r.contains("won’t see this player") { await leave(p) }  // the server hides them in any case, even if the report didn't reach us
         return r
     }
 
