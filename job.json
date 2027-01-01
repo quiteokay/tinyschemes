@@ -1,1 +1,1 @@
-{"ref":"quick-start","mode":"publish","tests":[[],["start"],["public"],["tabs","learn"],["back"],["rate","people","names"]],"pics":["start-*.png"],"message":"v0.78: Play Tiny and Play with a friend, for somebody new\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"}
+{"ref":"code-email","mode":"publish","tests":[[],["server/mail.test.mjs","server/ratings.test.mjs","account"],["public","server"]],"pics":["s_ac.png"],"message":"v0.79: The email with the sign-in code says it the way most services do\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"}
