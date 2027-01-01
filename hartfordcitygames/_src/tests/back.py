@@ -35,12 +35,13 @@ with sync_playwright() as p:
     SPOT="(q)=>{const e=[...document.querySelectorAll(q)].find(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed');if(!e)return 'none';const r=e.getBoundingClientRect(),i=e.querySelector('svg').getBoundingClientRect(),rtl=document.documentElement.dir==='rtl',s=rtl?innerWidth-r.right:r.left,h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return s>=0&&s<30&&r.top<100&&r.width>=44&&r.height>=40&&e.contains(h)&&Math.abs(i.left+i.width/2-r.left-r.width/2)<1.5?'ok':JSON.stringify([s,r.top,r.width,r.height,i.left-r.left,e.contains(h)])}"
     if PART in('','pages'):
         for n,lang in (('home17',''),('home-se','ar'),('safari17','de')):
+            if lang not in OTHER: lang=''
             m=ph(n,lang); t=n+' '+lang; m.click('#home [data-a=set]'); m.wait_for_timeout(400); r=m.evaluate(SPOT,'#ov .bkb'); ok(f'{t}: profile {r}',r=='ok'); m.click('#ov .bkb'); m.wait_for_timeout(200); ok('  closes it',not m.is_visible('#ov'))
             for g in ('golf','shanghai'):
                 open_(m,g); r=m.evaluate(SPOT,'#lobby .bck'); ok(f'{t}: {g} {r}',r=='ok' and m.locator('#lobby [data-a=leave]').count()==1); m.screenshot(path=f't/back-{n}{lang}-{g}.png')
                 if g=='golf': m.click('#lobby [data-a=set]'); m.wait_for_timeout(400); m.locator('#ov [data-a=rules]').first.click(); m.wait_for_timeout(450); r=m.evaluate(SPOT,'#ov .bkb'); ok(f'  rules {r}',r=='ok' and m.is_visible('#sh-rules')); m.click('#ov .bkb'); m.wait_for_timeout(350); ok('  back to the settings first',m.is_visible('#sh-set')); m.click('#ov .bkb'); m.wait_for_timeout(200); ok('  then to the waiting room',not m.is_visible('#ov') and m.is_visible('#lobby'))
                 m.click('#lobby .bck'); m.wait_for_timeout(500); ok('  home',m.is_visible('#home') and not m.is_visible('#lobby'))
-            for g in (('hatch','cafe','xw','tram') if lang else ('hatch','lid','crumb','splash','moth','cake','flap','xw','heist','sol','lane','doodle','cafe','spot','stack','says','tram')):
+            for g in (('hatch','cafe','xw','tram') if n!='home17' else ('hatch','lid','crumb','splash','moth','cake','flap','xw','heist','sol','lane','doodle','cafe','spot','stack','says','tram')):
                 open_(m,g); z=f(m); r=z.evaluate(SPOT,'.topline #back' if g=='tram' else '#panel .bck'); ok(f'{t}: {g} {r}',r=='ok')
                 if g=='tram': z.click('#race'); m.wait_for_timeout(700); r=z.evaluate(SPOT,'#rc .bck'); ok(f'  its waiting room {r}',r=='ok'); m.screenshot(path=f't/back-{n}{lang}-race.png'); z.click('#rc .bck'); m.wait_for_timeout(300); ok('  first to the menu',game(m) and z.is_visible('#race')); z.click('#back')
                 else: m.screenshot(path=f't/back-{n}{lang}-{g}.png'); z.click('#panel [data-r=quit]')
@@ -59,7 +60,8 @@ with sync_playwright() as p:
         # cards on the table: only the button. Paused, a swipe goes home
         open_(m,'golf'); m.click('#go'); m.wait_for_timeout(1200); ok('golf: no strip while playing',not strip(m)); swipe(m); ok('  still at the table',m.is_visible('#table') and not m.is_visible('#ov')); m.click('#bar [data-a=pause]'); m.wait_for_timeout(400); swipe(m); ok('paused: home, and the game is saved',m.is_visible('#home') and not m.is_visible('#ov') and m.evaluate("Object.keys(localStorage).some(k=>k.startsWith('golf.g.'))")); clean(m,'pause')
         open_(m,'shanghai'); m.click('#go'); m.wait_for_timeout(1500); ok('shanghai: no strip while playing',not strip(m)); m.locator('#table [data-a=set]:visible').first.click(); m.wait_for_timeout(400); swipe(m); m.screenshot(path='t/back-sh-table.png'); ok('  but its settings go back to the table',m.is_visible('#table') and not m.is_visible('#ov')); clean(m,'table'); m.context.close()
-        m=ph(lang='ar'); open_(m,'golf'); swipe(m); ok('Arabic: not from the left',m.is_visible('#lobby')); swipe(m,rtl=True,hold=lambda:(got.append(m.evaluate(X%'#lobby')),m.screenshot(path='t/back-swipe-ar.png'))); ok(f'  from the right {got[-1]:.0f}',got[-1]<-200 and m.is_visible('#home') and not m.is_visible('#lobby')); clean(m,'ar'); open_(m,'xw'); swipe(m,rtl=True); ok('  a game too',not game(m)); m.context.close()
+        if 'ar' in OTHER:
+            m=ph(lang='ar'); open_(m,'golf'); swipe(m); ok('Arabic: not from the left',m.is_visible('#lobby')); swipe(m,rtl=True,hold=lambda:(got.append(m.evaluate(X%'#lobby')),m.screenshot(path='t/back-swipe-ar.png'))); ok(f'  from the right {got[-1]:.0f}',got[-1]<-200 and m.is_visible('#home') and not m.is_visible('#lobby')); clean(m,'ar'); open_(m,'xw'); swipe(m,rtl=True); ok('  a game too',not game(m)); m.context.close()
     if PART in('','games'):
         m=ph(); FR={}
         def friend(code):

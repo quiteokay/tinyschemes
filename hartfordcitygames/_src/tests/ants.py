@@ -36,10 +36,11 @@ with sync_playwright() as p:
         m.evaluate("(()=>{const d=document.createElement('div');d.innerHTML='<div class=\"sheet\" id=\"sh-group\"><div class=\"pickp\">'+'<button class=\"seat\"><span class=\"nm\">Pal</span></button>'.repeat(20)+'</div><button class=\"btn\" data-a=\"gsave\">Save</button></div>';document.querySelector('#ov').replaceChildren(d.firstChild)})()"); z=m.evaluate(SEEN); ok(f'{n}, a group of many: {z}',z['end'] and not z['cut']); m.context.close()
     # the check itself: the fixed height that cut Save off on a real iPhone (v0.59) has to be noticed
     m=iphone('home17',True); m.evaluate('localStorage.removeItem("golf.picked")'); m.fill('#hcode','QQQQ'); m.click('#joinp .btn'); m.wait_for_timeout(500); fits('home17: a code fits',m); m.evaluate("document.head.appendChild(document.createElement('style')).textContent='#sh-name #antg{flex:none;height:344px}'"); ok('  and the old height would not',not all(m.evaluate(FITS).values())); m.context.close()
-    for lang in ('de','es','zh','ar'):
+    for lang in OTHER:
         m=iphone('safari-se',lang=lang); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500); fits(f'safari-se {lang}',m); m.screenshot(path=f't/ant-se-{lang}.png'); m.context.close()
     # other sizes
     for n,w,h,lang,mob in (('small',360,640,'',True),('phone',390,844,'',True),('de',360,740,'de',True),('es',390,664,'es',True),('zh',390,664,'zh',True),('ar',390,664,'ar',True),('wide',1280,800,'',False)):
+        if lang and lang not in OTHER: continue
         m=ph(n,w,h,init=(f"localStorage.setItem('golf.lang','\"{lang}\"');" if lang else '')+"localStorage.getItem('golf.me')||(localStorage.setItem('golf.me',JSON.stringify({k:'g-fox-'+Math.random().toString(36).slice(2,8).padEnd(6,'0'),name:'Finn',a:'fox'})),localStorage.setItem('golf.picked','1'));",mob=mob); m.click('#home [data-a=set]'); m.click('#ov [data-a=name]'); m.wait_for_timeout(500)
         for t in range(6):
             m.click(f'#antt [data-k="{t}"]'); m.wait_for_timeout(350); fits(f'{n} {w}x{h}, part {t} fits',m); m.screenshot(path=f't/ant-{n}-{t}.png')

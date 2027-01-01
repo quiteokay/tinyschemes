@@ -50,7 +50,7 @@ with sync_playwright() as p:
     f.click('[data-r=again]'); ok('back to the table',until(lambda:f.is_visible('.code')))
     fit=lambda x:x.evaluate("[document.documentElement.scrollWidth<=innerWidth, ...['hft','hcg','hst'].map(i=>{const e=document.getElementById(i);if(!e)return true;const r=e.getBoundingClientRect();return r.bottom<=innerHeight+1&&e.scrollWidth<=e.clientWidth+1})]")
     # other languages, small phone, and a computer screen
-    for l in ('de','es','zh','ar'):
+    for l in OTHER:
         m=ph('Ida','owl',360,600,lang=l); m.click('.tile[data-g=harbor]'); until(lambda:F(m).locator('.code').count()); x=F(m); x.click('[data-r=bot][data-i="1"]'); x.wait_for_timeout(300); x.click('[data-r=start]'); until(lambda:x.is_visible('.hw')); x.wait_for_timeout(200); m.screenshot(path=f't/h-{l}-how.png'); x.click('[data-r=shut]'); seen=set()
         for _ in range(60):
             if len(seen)>2: break

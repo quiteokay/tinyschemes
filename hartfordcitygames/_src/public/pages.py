@@ -14,11 +14,17 @@ MORE={ # hiding and reporting, and the iPhone app
 'ar':'<h2>الناس اللي بتلعب معهم</h2><p>السيرفر تبعنا بيتذكّر مع مين لعبت وكم يوم، مع الأسماء والحيوانات اللي استعملتوها. من هالشي بتتعبّى صفحة الأصحاب، وبس اللي لعبوا معك بيشوفوا طاولاتك المفتوحة. وكمان المفضّلين والمجموعات محفوظين هونيك، بس إلك. إذا حذفت حسابك، بينحذف هالشي كمان.</p>\n<h2>لما تخفي حدا أو تبلّغ عنه</h2><p>السيرفر تبعنا بيتذكّر مين أخفيت، لحتى ما تشوفوا طاولات بعض. التبليغ بيوصلنا بالإيميل، ومعه أسماء اللاعبين الاتنين وأرقامهم العشوائية والسبب واللعبة.</p>\n<h2>بتطبيق الآيفون</h2><ul><li>إذا سمحت بالإشعارات، السيرفر تبعنا بيحفظ عنوان الآيفون تبعك كرمالها. لما يجي دورك، بيبعت هالعنوان واسم اللعبة لشركة Apple، وهي بتوصّل الرسالة. إذا طفّيت الإشعارات بالتطبيق، بينحذف العنوان.</li><li>إذا بتستعمل Game Center، نقاطك بتروح لـ Apple، وهونيك بتمشي قواعد Apple.</li></ul>\n<h2>اللعبات اللي بتجرّبها وبتقيّمها</h2><p>لكل لعبة، السيرفر تبعنا بيحفظ إذا جرّبتها وإذا خلّصتها، ولوين وصلت، وقديش لعبت، والنجوم اللي عطيتها واليوم، مع الرقم العشوائي تبع لاعبك وبدون اسمك. منستعمل هالشي بس لنحسّن اللعبات، وباقي اللاعبين ما بيشوفوه أبداً. إذا كتبت ملاحظة، بتوصلنا بالإيميل، والسيرفر تبعنا بيحفظها سنة، مع اللعبة والنجوم والوقت ونسخة التطبيق ولغتك. بعد نص سنة من آخر مرة لعبت فيها اللعبة، منشيل رقمك. وإذا حذفت حسابك، بينحذف هالشي كمان.</p>',
 }
 ASK={'en':'Questions','de':'Fragen','es':'Preguntas','zh':'有问题？','ar':'أسئلة'}
+def langs(s,on): # only the languages that are on. Without a link row when it's just English. An old address like #de then opens the English page
+    a=s.index('<p><small><a href="#'); z=s.index('</p>',a)+4; row=s[a:z]
+    for l in ('de','es','zh','ar'):
+        if l in on: continue
+        i=s.index('<hr><div lang="%s"'%{'zh':'zh-Hans'}.get(l,l)); e=min([n for n in (s.find('<hr><div lang=',i+5),s.find('</main>',i)) if n>0]); s=s[:i]+s[e:]; row=re.sub(r'( · )?<a href="#%s".*?</a>'%l,'',row).replace('<small> · ','<small>')
+    return s[:a]+(row if on else '')+s[z:]
 def privacy(s):
     for l,L in PRIV.items():
         for a,b in L: assert s.count(a)==1,(l,s.count(a),a); s=s.replace(a,b)
     for l,t in MORE.items(): q='<h2>'+ASK[l]+'</h2>'; assert s.count(q)==1,(l,q); s=s.replace(q,t+'\n'+q)
-    return s
+    return langs(s,ON)
 HELP={
 'en':('Help','Something doesn’t work, or you have an idea? Write to us. A person reads every email.','Playing together','Start a game and tap <b>Send an invite</b>. The others open your link, or type the 4 letters of your table under <b>Join with a code</b>.','Playing alone','Add a computer player: Tiny plays easy, Schemer plays hard. Golf and Shanghai also work without internet.','Someone is rude','Open <b>Friends</b> and tap the person. There you can hide or report them.','Deleting your account','Tap your picture at the top, then <b>Your account</b>, then <b>Delete my account</b>.','Changing a rating','Tap your picture at the top, then <b>Your ratings</b>. Tap the stars to change them. The other players never see them.','What we store'),
 'de':('Hilfe','Etwas klappt nicht, oder du hast eine Idee? Schreib uns. Jede E-Mail wird von einem Menschen gelesen.','Zusammen spielen','Starte ein Spiel und tippe auf <b>Einladung senden</b>. Die anderen öffnen deinen Link oder geben die 4 Buchstaben deines Tisches bei <b>Mit Code mitspielen</b> ein.','Alleine spielen','Füge einen Computer hinzu: Tiny spielt leicht, Schemer schwer. Golf und Shanghai gehen auch ohne Internet.','Jemand ist unverschämt','Öffne <b>Freunde</b> und tippe auf die Person. Dort kannst du sie ausblenden oder melden.','Konto löschen','Tippe oben auf dein Bild, dann auf <b>Dein Konto</b>, dann <b>Mein Konto löschen</b>.','Eine Bewertung ändern','Tippe oben auf dein Bild, dann auf <b>Deine Bewertungen</b>. Tippe auf die Sterne, um sie zu ändern. Die anderen Spieler sehen sie nie.','Was wir speichern'),
@@ -31,4 +37,4 @@ def support(css):
     s='<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Help · TinySchemes</title>'+css+'</head><body><main>\n<p><small>'+' · '.join('<a href="#%s" lang="%s">%s</a>'%(l,tag.get(l,l),x) for l,x in n.items())+'</small></p>\n'
     for l,h in HELP.items():
         s+=('' if l=='en' else '<hr>')+'<div lang="%s"%s%s>'%(tag.get(l,l),'' if l=='en' else ' id="%s"'%l,' dir="rtl"' if l=='ar' else '')+'<h1>'+h[0]+'</h1><p>'+h[1]+'<br><a href="mailto:games@tinyschemes.com">games@tinyschemes.com</a></p>'+''.join('<h2>%s</h2><p>%s</p>'%(h[i],h[i+1]) for i in (2,4,6,8,10))+'<p><a href="/app/privacy/%s">%s</a></p></div>\n'%('' if l=='en' else '#'+l,h[12])
-    return s+'</main></body></html>\n'
+    return langs(s+'</main></body></html>\n',ON)

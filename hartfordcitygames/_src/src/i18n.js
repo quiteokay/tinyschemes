@@ -4,6 +4,7 @@
 //   {w} a game  {t} another text that is translated too  {r} left as it is. A second one of the same kind: {n2}. Keys with <b> are whole sentences with bold words.
 //   A translation can depend on the number: {"one": "…", "few": "…", "other": "…"}, by the language's own plural rules, for the first {d}.
 // An element with translate="no" is left alone.
+// Paused in the public app since v0.74: it is English only, see public/langs.json and CLAUDE.md. A page without packs speaks English, whatever the phone or an earlier setting says.
 var I18N = (function () {
   'use strict';
   var PACKS = window.PACKS || (function () { try { return parent.PACKS; } catch (e) {} })() || {}, NAMES = /^(Grandma|Grandpa|Dog|Cat|Bear|Rabbit|Raccoon|Owl|Fox|Moose|Penguin|Panda|Koala|Frog|Pepper|Diva|Grumps|Zippy|Bandit|Prof|Rusty|Lucky|Frosty|Domino|Drizzle|Hopper)( \d+)?$/;
@@ -58,7 +59,7 @@ var I18N = (function () {
   }
   // the phone's own language, if it is one of ours
   function own1() { var l = String(navigator.language || '').slice(0, 2).toLowerCase(); return PACKS[l] ? l : 'en'; }
-  return { set: set, t: t, names: names, flush: flush, phone: own1, ALL: { en: 'English', de: 'Deutsch', es: 'Español', zh: '简体中文', ar: 'العربية' }, get lang() { return lang; }, miss: miss };
+  return { set: set, t: t, names: names, flush: flush, phone: own1, ALL: { en: 'English', de: 'Deutsch', es: 'Español', zh: '简体中文', ar: 'العربية' }, HAS: ['en'].concat(Object.keys(PACKS)), get lang() { return lang; }, miss: miss };
 })();
 // the way back, at the top left of every page (top right in Arabic)
 var BACK_I = '<svg class="bki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.800 4.800L7.600 12l7.200 7.200"/></svg>';

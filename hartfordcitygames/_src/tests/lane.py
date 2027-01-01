@@ -44,6 +44,7 @@ with sync_playwright() as p:
     ok(f'played to the end ({time.time()-t0:.0f} s)',f.evaluate("__q.st")=='done'); a.wait_for_timeout(900); a.screenshot(path='t/l-end.png'); ok('both agree',f.evaluate('__q.S.win')==g.evaluate('__q.S.win')); ok('the result is on both screens',f.is_visible('.rk') and g.is_visible('.rk'))
     f.click('[data-r=again]'); ok('back to the table',until(lambda:f.is_visible('.code')))
     for l,w,h,n in (('',360,600,6),('de',360,600,3),('es',375,600,6),('zh',390,664,4),('ar',360,640,5),('de',320,568,6)):
+        if l and l not in OTHER: l=''
         m=ph('Ida','owl',w,h,lang=l); m.click('.tile[data-g=lane]'); until(lambda:F(m).locator('.code').count()); x=F(m); l=l or 'en'; k=f'{l}-{w}-{n}'
         for i in range(n-1): x.click(f'[data-r=bot][data-i="{i%3}"]'); m.wait_for_timeout(150)
         x.click('[data-o=mid]'); x.click('[data-r=start]'); until(lambda:x.is_visible('.hw')); m.screenshot(path=f't/l-{k}-how.png'); x.click('[data-r=shut]'); m.wait_for_timeout(300); L=x.evaluate(FIT); x.click('#lbd [data-i] >> nth=1'); x.click('[data-h=x] >> nth=1'); m.wait_for_timeout(200); L+=x.evaluate(FIT); m.screenshot(path=f't/l-{k}.png')

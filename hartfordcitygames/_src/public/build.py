@@ -7,7 +7,9 @@ def pub(s):
     for a,b in (('https://tinyschemes.com/hartfordcitygames/?t=','https://tinyschemes.com/?t='),("/hartfordcitygames/' + (g ?","/app/' + (g ?"),('/hartfordcitygames/version.json','/app/version.json'),('/hartfordcitygames/privacy/','/app/privacy/'),('/hartfordcitygames/img/icon-','/app/icon-'),("'/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }","'/sw.js', { scope: '/' }"),('/hartfordcitygames/?p=','/?p='),("'/hartfordcitygames/'","'/'"),('href="/hartfordcitygames/"','href="/"'),('/hartfordcitygames/img/tile-golf.webp','/app/tiles/golf.webp'),('/hartfordcitygames/img/tile-shanghai.webp','/app/tiles/shanghai.webp'),('/hartfordcitygames/tram/tile.webp','/app/tiles/tram.webp'),('/hartfordcitygames/party/tiles/','/app/tiles/'),
         ('img/back-family.webp','img/back-tiny.webp'),("'gma'","'tiny'"),("'gpa'","'schemer'"),("name: 'Grandma'","name: 'Tiny'"),("name: 'Grandpa'","name: 'Schemer'"),('Hartford City Games','TinySchemes'),('HC Games','TinySchemes')): s=s.replace(a,b)
     return s
-packs={l:json.load(open('src/lang/%s.json'%l,encoding='utf-8')) for l in ('de','es','zh','ar')}
+# The languages besides English, see CLAUDE.md. Paused since v0.74 (Dec 31, 2026): langs.json is empty, the translations stay in src/lang, texts.json, pages.py and privacy.html. ALL_LANGS=yes with --dev builds a page with all of them, to look at
+ON=['de','es','zh','ar'] if DEV and os.environ.get('ALL_LANGS') else json.load(open('public/langs.json'))
+packs={l:json.load(open('src/lang/%s.json'%l,encoding='utf-8')) for l in ON}
 for l,J in packs.items():
     for t in TXT:
         hit=[k for k in J if t['old'] and t['old'] in k]; assert hit or not t['old'],t['old']
@@ -60,7 +62,7 @@ json.dump({'version':V},open(A+'/version.json','w'))
 for d in ('party','tram'):
     os.makedirs(A+'/'+d); s=pub(open(O+'/%s/index.html'%d,encoding='utf-8').read()).replace(':root{--bg:#2b7d50','html{--bg:#17707a'); assert s.count('<script>')>=1; s=s.replace('</head>','<meta name="ver" content="'+V+'"><style>'+open('public/games.css').read()+'</style>\n</head>',1).replace('<body>','<body class="tiny">',1); open(A+'/%s/index.html'%d,'w',encoding='utf-8').write(s.replace('<script>','<script>window.TINY=1;</script>\n<script>',1))
 # what we store: the same page without the part about family links, plus a line about open tables
-os.makedirs(A+'/privacy'); s=pub(open('src/pages/privacy.html',encoding='utf-8').read()); P2=re.split(r'(?=<h2>)',s); FL=[x for x in P2 if re.search('Family links|Familien-Links|Enlaces de la familia|家庭链接|روابط العيلة',x)]; assert len(FL)==5,len(FL)
+os.makedirs(A+'/privacy'); s=pub(open('src/pages/privacy.html',encoding='utf-8').read()); P2=re.split(r'(?=<h2>)',s); FL=[x for x in P2 if re.search('Family links|Familien-Links|Enlaces de la familia|家庭链接|روابط العيلة',x)]; assert len(FL)==5,len(FL) # the page has all languages until pages.py keeps the ones in ON
 s=''.join(x for x in P2 if x not in FL)
 SEE=['Everyone who uses TinySchemes can see open tables, with the names and pictures of the players, and join them.','Alle, die TinySchemes benutzen, sehen offene Tische mit den Namen und Bildern der Spieler und können mitspielen.','Todos los que usan TinySchemes pueden ver las mesas abiertas, con los nombres e imágenes de los jugadores, y unirse.','所有使用 TinySchemes 的人都能看到开放的牌桌（包括玩家的名字和头像），并可以加入。','كل مين بيستعمل TinySchemes بيشوف الطاولات المفتوحة مع أسماء اللاعبين وصورهم، وفيه ينضم.']
 parts=s.split('</ul>'); assert len(parts)==11,len(parts)
