@@ -369,7 +369,7 @@ final class TinySchemesUITests: XCTestCase {
         tap(app.buttons["done"])  // the profile is there again
         XCTAssert(me.waitForExistence(timeout: 60), "the swipe closes the page")
         tap(app.buttons["invite"])
-        XCTAssert(app.buttons["with.cake"].waitForExistence(timeout: 60), "a game to invite somebody to")
+        XCTAssert(app.buttons["with.golf"].waitForExistence(timeout: 60), "a game to invite somebody to")
         sleep(1)
         picture("3 invite a friend")
         app.swipeDown(velocity: .fast)

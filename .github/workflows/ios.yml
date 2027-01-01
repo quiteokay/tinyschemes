@@ -53,6 +53,8 @@ jobs:
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
           cd ios
           xcrun simctl bootstatus "$PHONE" -b > /dev/null || true # not before the iPhone has fully started
+          # the very first start on a fresh simulated iPhone can take so long that the first test gives up
+          xcrun simctl install "$PHONE" /tmp/dd/Build/Products/Debug-iphonesimulator/TinySchemes.app && xcrun simctl launch "$PHONE" com.tinyschemes.app -fresh && sleep 45 && xcrun simctl terminate "$PHONE" com.tinyschemes.app || true
           only=(); for t in $TESTS; do only+=("-only-testing:TinySchemesUITests/TinySchemesUITests/$t"); done
           xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
       - name: Build it for a real iPhone, and look at the icons in it
