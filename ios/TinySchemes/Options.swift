@@ -24,7 +24,10 @@ struct LookView: View {
         }
     }
 
-    struct Photo: Identifiable, Hashable { let id = UUID(), image: UIImage }
+    struct Photo: Identifiable, Hashable {
+        let id = UUID()
+        let image: UIImage
+    }
 
     var body: some View {
         List {
