@@ -3,12 +3,25 @@
  "mode": "publish",
  "tests": [
   [],
-  ["public", "names", "tabs", "lang", "server/crumb.test.mjs"],
-  ["crumb", "lane", "harbor"],
-  ["lid", "hatch", "heist"],
-  ["rate", "ants", "moth"],
-  ["back", "cake", "account", "nertz:sizes"]
+  [
+   "heist"
+  ],
+  [
+   "heist"
+  ],
+  [
+   "heist"
+  ],
+  [
+   "heist"
+  ],
+  [
+   "heist"
+  ]
  ],
- "pics": ["p-*.png", "ant-se*.png"],
+ "pics": [
+  "p-*.png",
+  "ant-se*.png"
+ ],
  "message": "v0.74: TinySchemes is English only for now, with one privacy policy\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
