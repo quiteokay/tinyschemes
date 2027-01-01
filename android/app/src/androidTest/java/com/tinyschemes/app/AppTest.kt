@@ -43,10 +43,10 @@ class AppTest {
 
     private fun folder() = inst.targetContext.getExternalFilesDir(null)!!
 
-    private fun start(offline: Boolean = false, link: String? = null) {
+    private fun start(offline: Boolean = false, link: String? = null, real: Boolean = false) {
         val c = inst.context as Context
         val i = if (link == null) c.packageManager.getLaunchIntentForPackage("com.tinyschemes.app")!! else Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage("com.tinyschemes.app")
-        c.startActivity(i.putExtra("srv", if (offline) "http://127.0.0.1:1" else "http://127.0.0.1:8799").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        c.startActivity(i.putExtra("srv", if (real) "" else if (offline) "http://127.0.0.1:1" else "http://127.0.0.1:8799").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         wait(if (link == null) id("me") else By.pkg("com.tinyschemes.app"), 90)
     }
 
@@ -371,6 +371,15 @@ class AppTest {
         look(4000)
         picture("2 no such table")
         assertEquals("com.tinyschemes.app", phone.currentPackageName)
+    }
+
+    /** The real game server lets the app in: the row for an account only shows once it has answered. Nothing is played there */
+    @Test
+    fun realServer() {
+        start(real = true)
+        tap(id("me"))
+        wait(id("account"), 60)
+        assertFalse(there(id("offline")))
     }
 
     /** Turning the phone goes on with the game, upright */

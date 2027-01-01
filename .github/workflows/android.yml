@@ -70,7 +70,7 @@ jobs:
       matrix:
         include:
           - { part: alone, api: 36, kind: pixel_9, tests: aloneWithoutInternet moreGamesWithoutInternet playTiny }
-          - { part: friends, api: 36, kind: pixel_9, tests: withAFriend invite turned }
+          - { part: friends, api: 36, kind: pixel_9, tests: withAFriend invite turned realServer }
           - { part: settings, api: 36, kind: pixel_9, tests: settings reportAndHide tutorials }
           - { part: older, api: 34, kind: small, tests: aloneWithoutInternet settings invite }
     name: ${{ matrix.part }}
