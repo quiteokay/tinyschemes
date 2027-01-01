@@ -1,30 +1,40 @@
 {
  "ref": "go-game",
- "mode": "browser",
+ "mode": "publish",
  "tests": [
+  [],
   [
-   "go:later"
-  ],
-  [
-   "go:thirteen"
-  ],
-  [
-   "go:sizes"
-  ],
-  [
+   "go:nine",
+   "go:later",
+   "go:thirteen",
+   "go:tiny",
+   "go:sizes",
    "public"
   ],
   [
+   "go:nineteen",
+   "go:school",
+   "tabs",
+   "start"
+  ],
+  [
+   "ants",
+   "server"
+  ],
+  [
+   "crawl",
+   "people",
    "rate"
   ],
   [
+   "account",
    "party"
   ]
  ],
  "pics": [
   "go-*.png",
   "p-go.png",
-  "start-home-393.png"
+  "start-games-393.png"
  ],
- "message": ""
+ "message": "v0.81: Go, for two, on small and full boards, with lessons\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
