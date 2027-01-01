@@ -118,13 +118,13 @@ fun PageOf(p: Shelf.Page) = when (p) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Full(title: String, p: Shelf.Page, scrolls: Boolean = true, back: (() -> Unit)? = null, end: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+private fun Full(title: String, p: Shelf.Page, scrolls: Boolean = true, edge: Boolean = false, back: (() -> Unit)? = null, end: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     val shelf = LocalShelf.current
     Scaffold(containerColor = Cream, contentColor = Ink, topBar = {
         CenterAlignedTopAppBar({ Text(title, style = Say.part.copy(fontSize = Say.head.fontSize * 1.18f), maxLines = 1) }, navigationIcon = { IconButton(back ?: { shelf.close(p) }, Modifier.testTag("back")) { Icon(Ic.back, "Back") } }, actions = { end() }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Cream))
     }) { room ->
         Box(Modifier.fillMaxSize().padding(room).imePadding().let { if (scrolls) it.verticalScroll(rememberScrollState()) else it }, Alignment.TopCenter) {
-            Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 32.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally, content)
+            Column(if (edge) Modifier.fillMaxSize() else Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 32.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally, content)
         }
     }
 }
@@ -364,7 +364,7 @@ private fun Group(p: Shelf.Page.Group) {
 
 /** They are inside the app, so they're there without internet too */
 @Composable
-private fun Paper(title: String, p: Shelf.Page, which: String) = Full(title, p, scrolls = false) {
+private fun Paper(title: String, p: Shelf.Page, which: String) = Full(title, p, scrolls = false, edge = true) {
     val shelf = LocalShelf.current
     var there by remember { mutableStateOf(false) }
     Box(Modifier.weight(1f).fillMaxWidth()) {

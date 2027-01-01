@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +59,11 @@ class Shelf(private val app: Application) {
         private set
     val pages = mutableStateListOf<Page>()
     var tab by mutableStateOf(Tab.HOME)
+        private set
+
+    /** How often somebody tapped the tab they were on: then it scrolls up */
+    var ups by mutableIntStateOf(0)
+        private set
     var note by mutableStateOf<String?>(null)
         private set
     var busy by mutableStateOf(false)
@@ -136,6 +142,8 @@ class Shelf(private val app: Application) {
     }
 
     // ---- sheets and pages
+
+    fun go(t: Tab) { if (t == tab) ups++ else tab = t }
 
     fun show(s: Sheet?) {
         if (s != Sheet.Hello) next = null // closed without a nickname: nothing happens

@@ -103,8 +103,9 @@ class AppTest {
     }
 
     private fun open(g: String) {
-        tab("Home")
-        tab("Play") // at the top again
+        tab("Play")
+        look(300)
+        tab("Play") // once more: up to the top
         wait(id("many.1"))
         find(id("game.$g"))
         tap(id("game.$g"))
@@ -152,6 +153,7 @@ class AppTest {
         wait(id("new.heist"))
         look()
         picture("1 first start")
+        wait(id("offline"), 90)
         assertFalse("no friends without internet", wait(id("quick.friend")).isEnabled)
         assertFalse("games you can play alone come first", there(id("new.lid")))
         tab("Play")
@@ -283,6 +285,9 @@ class AppTest {
         picture("2 report")
         tap(id("send"))
         wait(id("note"))
+        wait(id("tab.Home"), 60)
+        look(1000)
+        tab("Home")
         tap(id("me"), 60)
         tap(id("people"))
         wait(id("unhide"))
@@ -296,6 +301,7 @@ class AppTest {
     fun settings() {
         start()
         tap(id("me"))
+        wait(id("player"))
         look()
         picture("1 profile")
         tap(id("player"))
@@ -303,6 +309,7 @@ class AppTest {
         n.text = "Mira"
         look()
         picture("2 your player")
+        find(id("save"))
         tap(id("save"))
         wait(By.desc("Nickname and picture, Mira"))
         tap(id("look"))
@@ -366,7 +373,7 @@ class AppTest {
         assertEquals("com.tinyschemes.app", phone.currentPackageName)
     }
 
-    /** Turning the phone goes on with the game */
+    /** Turning the phone goes on with the game, upright */
     @Test
     fun turned() {
         start(offline = true)
@@ -378,6 +385,7 @@ class AppTest {
         look(3000)
         picture("golf, turned")
         assertTrue(there(id("home")))
+        assertTrue("upright", phone.displayHeight > phone.displayWidth)
         phone.setOrientationPortrait()
         phone.unfreezeRotation()
     }

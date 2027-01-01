@@ -61,7 +61,16 @@ import kotlinx.coroutines.launch
 
 /** A tab that scrolls, not too wide on tablets */
 @Composable
-private fun Scroll(room: PaddingValues, wide: Dp = 760.dp, gap: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize().background(Cream).padding(room).verticalScroll(rememberScrollState()), Alignment.TopCenter) {
+private fun Scroll(room: PaddingValues, wide: Dp = 760.dp, gap: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) = Box(Modifier.fillMaxSize().background(Cream).padding(room)) {
+    val shelf = LocalShelf.current
+    val at = rememberScrollState()
+    val came = remember { shelf.ups }
+    LaunchedEffect(shelf.ups) { if (shelf.ups != came) at.animateScrollTo(0) } // the tab you're on already, tapped once more
+    Box(Modifier.fillMaxSize().verticalScroll(at), Alignment.TopCenter) { Body(wide, gap, content) }
+}
+
+@Composable
+private fun Body(wide: Dp, gap: Dp, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.widthIn(max = wide).fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 32.dp), Arrangement.spacedBy(gap), content = content)
 }
 
@@ -100,8 +109,7 @@ fun HomeTab(room: PaddingValues) = Scroll(room, gap = 20.dp) {
     val n = shelf.now
     Row(verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(R.drawable.ant_mark), null, Modifier.height(46.dp))
-        Image(painterResource(R.drawable.splash_logo), "TinySchemes", Modifier.padding(horizontal = 10.dp).height(36.dp).weight(1f, false))
-        Spacer(Modifier.weight(0.01f))
+        Box(Modifier.weight(1f).padding(horizontal = 10.dp)) { Image(painterResource(R.drawable.splash_logo), "TinySchemes", Modifier.height(40.dp), Alignment.CenterStart) }
         Corner()
     }
     if (shelf.offline) Row(Modifier.testTag("offline"), verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +140,7 @@ fun HomeTab(room: PaddingValues) = Scroll(room, gap = 20.dp) {
     if (new.isNotEmpty()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Heading("New to you", Modifier.weight(1f))
-            TextButton({ shelf.tab = Shelf.Tab.PLAY }, Modifier.testTag("all")) { Text("All games", style = Say.sub.copy(fontWeight = Say.body.fontWeight)) }
+            TextButton({ shelf.go(Shelf.Tab.PLAY) }, Modifier.testTag("all")) { Text("All games", style = Say.sub.copy(fontWeight = Say.body.fontWeight)) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(14.dp)) { new.forEach { g -> GameTile(g, "new.${g.id}", Modifier.width(146.dp)) } }
     }

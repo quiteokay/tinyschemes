@@ -53,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -72,7 +73,7 @@ fun Root(shelf: Shelf, modifier: Modifier = Modifier) = CompositionLocalProvider
         val bg = hex(shelf.now?.bg ?: "#fbf1dd")
         val dark = !home && bg.isDark()
         val window = LocalActivity.current?.window
-        LaunchedEffect(window, dark) { window?.let { w -> WindowCompat.getInsetsController(w, w.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } } }
+        LaunchedEffect(window, dark, LocalConfiguration.current.orientation) { window?.let { w -> WindowCompat.getInsetsController(w, w.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } } }
         val kept = rememberSaveableStateHolder()
         Box(Modifier.fillMaxSize()) {
             // The games stay in the window behind the start screen, so that they are there at once
@@ -129,7 +130,7 @@ fun BoxScope.Note() {
 private fun Tabs() {
     val shelf = LocalShelf.current
     val kept = rememberSaveableStateHolder()
-    if (shelf.tab != Shelf.Tab.HOME) BackHandler { shelf.tab = Shelf.Tab.HOME }
+    if (shelf.tab != Shelf.Tab.HOME) BackHandler { shelf.go(Shelf.Tab.HOME) }
     Scaffold(containerColor = Cream, bottomBar = {
         NavigationBar(containerColor = Color.White) {
             item(Shelf.Tab.HOME, "Home", Ic.home, shelf.open.size)
@@ -153,7 +154,7 @@ private fun Tabs() {
 private fun androidx.compose.foundation.layout.RowScope.item(t: Shelf.Tab, name: String, icon: ImageVector, n: Int = 0) {
     val shelf = LocalShelf.current
     NavigationBarItem(
-        shelf.tab == t, { shelf.tab = t }, { BadgedBox({ if (n > 0) Badge { Text("$n") } }) { Icon(icon, null) } }, Modifier.testTag("tab.$name"), label = { Text(name) },
+        shelf.tab == t, { shelf.go(t) }, { BadgedBox({ if (n > 0) Badge { Text("$n") } }) { Icon(icon, null) } }, Modifier.testTag("tab.$name"), label = { Text(name) },
         colors = NavigationBarItemDefaults.colors(selectedIconColor = Ink, selectedTextColor = Ink, indicatorColor = Gold, unselectedIconColor = Soft, unselectedTextColor = Soft),
     )
 }

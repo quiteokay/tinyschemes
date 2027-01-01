@@ -1,6 +1,7 @@
 package com.tinyschemes.app
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -155,9 +156,11 @@ fun ColumnScope.Player(first: Boolean) {
         Field(name, { name = it.take(12); wrong = "" }, "Nickname", "name", style = Say.part.copy(textAlign = TextAlign.Center), keys = KeyboardOptions(KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Done)) { save() }
     }
     if (wrong.isNotEmpty()) Text(wrong, Modifier.testTag("wrong"), Pink, style = Say.sub)
-    Grid(faces, 62.dp, 10.dp, 10.dp) { f, m ->
+    val one: @Composable (String, Modifier) -> Unit = { f, m ->
         Box(m, Alignment.Center) { FacePic(f, 66.dp, Modifier.clickable(role = Role.Button) { a = f }.semantics { contentDescription = "Picture ${faces.indexOf(f) + 1}"; selected = a == f }, if (a == f) Pink else Cream) }
     }
+    if (first) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(10.dp)) { faces.forEach { one(it, Modifier) } } // in one line: then the button below is on the screen on small phones too
+    else Grid(faces, 62.dp, 10.dp, 10.dp, one)
     TextButton({ save(true) }, Modifier.testTag("make"), name.isNotBlank()) {
         Icon(Ic.palette, null, Modifier.padding(end = 8.dp))
         Text("Make your own: color, hat, face, and more")

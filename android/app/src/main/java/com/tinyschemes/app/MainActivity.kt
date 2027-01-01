@@ -4,6 +4,9 @@ import android.content.Intent
 import android.graphics.Color
 import android.media.AudioManager
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -24,6 +27,16 @@ class MainActivity : ComponentActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC // the volume buttons are for the games' sounds
         if (BuildConfig.DEBUG) intent.getStringExtra("srv")?.let { Games.server = it } // only the tests use another game server
         shelf.games.comeTo(this)
+        // The start picture stays until the games are there, usually half a second, and never longer than four
+        val since = SystemClock.uptimeMillis()
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                val go = shelf.now != null || !shelf.games.works || SystemClock.uptimeMillis() - since > 4000
+                if (go) content.viewTreeObserver.removeOnPreDrawListener(this) else content.postInvalidateDelayed(50)
+                return go
+            }
+        })
         setContent { Look { Root(shelf, Modifier.semantics { testTagsAsResourceId = true }) } }
         if (savedInstanceState == null) follow(intent)
     }

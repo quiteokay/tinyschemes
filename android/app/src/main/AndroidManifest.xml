@@ -22,12 +22,14 @@
         <!-- We don't measure anything, not even through Android's web view -->
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
 
-        <!-- configChanges: turning the phone or another font size goes on with the game instead of starting over -->
+        <!-- configChanges: turning the phone or another font size goes on with the game instead of starting over.
+             Upright on phones, like the iPhone app: lying down, the card tables have no room. Android ignores that on tablets -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
             android:exported="true"
             android:launchMode="singleTask"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
 
             <intent-filter>

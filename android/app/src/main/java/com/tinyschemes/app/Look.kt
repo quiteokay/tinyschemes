@@ -130,7 +130,7 @@ fun Chunky(tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, plai
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier.alpha(if (enabled) 1f else 0.45f).fillMaxWidth()
-            .drawBehind { if (!plain) drawRoundRect(Berry, Offset(0f, 4.dp.toPx()), Size(size.width, size.height), CornerRadius(18.dp.toPx())) }
+            .drawBehind { if (!plain) drawRoundRect(Berry, Offset(0f, 4.dp.toPx()), Size(size.width, size.height - 4.dp.toPx()), CornerRadius(18.dp.toPx())) }.padding(bottom = if (plain) 0.dp else 4.dp)
             .offset(y = if (down && !plain) 3.dp else 0.dp)
             .clip(shape).background(if (plain) Color.White else Pink)
             .clickable(touch, ripple(), enabled, role = Role.Button, onClick = onClick).testTag(tag)
