@@ -8,7 +8,7 @@
   window.IOSAPP = main || { platform: 'ios', srv: '__SRV__', lang: '__LANG__', post: post, tell: function () {}, go: null, local: null };
 
   // the share sheet, and a little buzz
-  set(navigator, 'share', function (d) { if (!d || (d.text == null && d.url == null)) return Promise.reject(new TypeError('Nothing to share')); post({ t: 'share', text: [d.text, d.url].filter(Boolean).join('\n') }); return Promise.resolve(); });
+  set(navigator, 'share', function (d) { if (!d || (d.text == null && d.url == null)) return Promise.reject(new TypeError('Nothing to share')); post({ t: 'share', text: [d.text, d.url].filter(Boolean).join('\n').replace('Already have TinySchemes on your Home Screen?', 'Already have TinySchemes?').replace('Don’t have the web app yet?', 'Don’t have it yet?') }); return Promise.resolve(); });
   set(navigator, 'canShare', function (d) { return !!d && !(d.files && d.files.length); });
   set(navigator, 'vibrate', function () { post({ t: 'buzz' }); return true; });
 
