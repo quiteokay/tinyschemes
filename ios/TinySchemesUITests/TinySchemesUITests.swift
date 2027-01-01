@@ -239,6 +239,11 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(app.textFields["name"].waitForExistence(timeout: 60))
         sleep(1)
         picture("0 nickname before friends see you")
+        tap(app.buttons["agree"].firstMatch)
+        XCTAssert(app.webViews["terms page"].staticTexts["Be kind"].firstMatch.waitForExistence(timeout: 60), "the terms")
+        sleep(1)
+        picture("0a terms")
+        tap(app.navigationBars.buttons.element(boundBy: 0))
         save()
         XCTAssert(app.buttons["home"].waitForExistence(timeout: 60), "a table opens")
         tap(app.buttons["players"])  // Rosa has sat down

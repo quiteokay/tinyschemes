@@ -39,12 +39,12 @@ def build(web):
         r = subprocess.run([sys.executable, 'build.py'] + (['--dev'] if '--dev' in sys.argv else []), cwd=src, capture_output=True, text=True)
         if r.returncode: sys.exit('The games could not be built:\n' + r.stdout + r.stderr)
         dist = os.path.join(src, 'dist'); shutil.rmtree(web, ignore_errors=True); os.makedirs(web)
-        for f in ('app/ants', 'app/tiles', 'app/party', 'app/tram', 'app/privacy', 'hartfordcitygames/fonts', 'hartfordcitygames/snd', 'hartfordcitygames/party/img'): shutil.copytree(os.path.join(dist, f), os.path.join(web, f))
+        for f in ('app/ants', 'app/tiles', 'app/party', 'app/tram', 'app/privacy', 'app/terms', 'hartfordcitygames/fonts', 'hartfordcitygames/snd', 'hartfordcitygames/party/img'): shutil.copytree(os.path.join(dist, f), os.path.join(web, f))
         for f in ('index.html', 'app/ant.svg', 'app/version.json', 'app/icon-180.png', 'app/icon-192.png'): shutil.copy(os.path.join(dist, f), os.path.join(web, f))
         for g in WITHOUT:
             for f in ('ants/%s.svg', 'tiles/%s.webp'): os.remove(os.path.join(web, 'app', f % g))
         css = read(HERE, 'app.css'); pages = {}
-        for f in ('index.html', 'app/party/index.html', 'app/tram/index.html', 'app/privacy/index.html'): pages[f] = read(web, f)
+        for f in ('index.html', 'app/party/index.html', 'app/tram/index.html', 'app/privacy/index.html', 'app/terms/index.html'): pages[f] = read(web, f)
         text = ''.join(pages.values())
         # pictures: only those the public app uses, never the family's
         img = os.path.join(dist, 'hartfordcitygames', 'img'); os.makedirs(os.path.join(web, 'hartfordcitygames', 'img')); fam = re.compile(r'^(av-(anthony|ayman|heidi|kim|lena|mom|satia|gma|gpa|guest)|back-(egypt|family|mom|petra|throwback)|icon-|og|preview|tile-)')
@@ -57,11 +57,12 @@ def build(web):
             s = re.sub(r'FAM = \{ mom: [^}]*\}', 'FAM = {}', pages[f]); s = re.sub(r'''\{ (?:(?:%s): (['"])\w+\1, )+''' % MEN, '{ ', s)
             if 'party' in f: s = re.sub("'(?:%s)'" % MEN, "'cat'", s)
             pages[f] = s; bad = re.findall(r'(?i).{30}\b(?:heidi|satia|ayman|lena)\b', s); assert not bad, (f, bad[:3])
+        pages['app/terms/index.html'] = pages['app/terms/index.html'].replace('href="/app/delete/"', 'href="https://tinyschemes.com/app/delete/"')
         for f, s in pages.items():
             for a, b in NAMES.items():
                 s = s.replace(a, b['en'])
                 for l in ('de', 'es', 'zh', 'ar'): s = s.replace('"%s":"%s"' % (b['en'], b['was'][l]), '"%s":"%s"' % (b['en'], b[l]))
-            if f != 'app/privacy/index.html': assert s.count('</style>') >= 1; i = s.rindex('</head>'); s = s[:i] + '<style>' + css + '</style>\n' + s[i:]
+            if f not in ('app/privacy/index.html', 'app/terms/index.html'): assert s.count('</style>') >= 1; i = s.rindex('</head>'); s = s[:i] + '<style>' + css + '</style>\n' + s[i:]
             if f == 'index.html':
                 s = re.sub(r'<link rel="(manifest|apple-touch-icon)"[^>]*>|<meta (property="og:|name="twitter:|name="apple-mobile|name="mobile-web)[^>]*>', '', s)
                 local = read(HERE, 'local.js').replace('/*SERVER*/', server())

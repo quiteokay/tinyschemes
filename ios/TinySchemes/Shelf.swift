@@ -8,7 +8,7 @@ final class Shelf: ObservableObject {
     nonisolated static let fresh = ProcessInfo.processInfo.arguments.contains("-fresh")
 
     enum Sheet: Hashable, Identifiable {
-        case player(first: Bool), game(String), join, people, alerts, privacy, profile, friend(String), crew(Int?), invite([String])
+        case player(first: Bool), game(String), join, people, alerts, paper(Paper), profile, friend(String), crew(Int?), invite([String])
         var id: Self { self }
     }
 

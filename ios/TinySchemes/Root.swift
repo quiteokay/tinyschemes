@@ -31,7 +31,7 @@ struct Root: View {
                 case .join: JoinSheet()
                 case .people: PeopleSheet()
                 case .alerts: AlertsSheet()
-                case .privacy: PrivacySheet()
+                case .paper(let p): PaperSheet(paper: p)
                 case .profile: ProfileSheet()
                 case .friend(let id): FriendSheet(id: id)
                 case .crew(let id): CrewSheet(id: id)

@@ -349,9 +349,12 @@ struct PlayerSheet: View {
                 }
                 Button { save(then: "player") } label: { Label(tr("Make your own: color, hat, face, and more"), systemImage: "paintbrush.pointed.fill").font(.round(.callout)).frame(minHeight: 44) }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("make")
+                if first {
+                    NavigationLink { PaperView(paper: .terms) } label: { (Text(tr("By playing with others, you agree to our") + " ") + Text(tr("Terms")).underline()).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).frame(minHeight: 32) }.accessibilityIdentifier("agree")
+                }
                 Button(tr(first ? shelf.label : "Save")) { save() }.buttonStyle(Chunky()).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("save")
                 Text(tr("Players at your table see your nickname and picture. You don’t need an account.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
-                if first { NavigationLink(tr("Privacy policy")) { PrivacyView() }.font(.round(.footnote)) }
+                if first { NavigationLink(tr("Privacy policy")) { PaperView(paper: .privacy) }.font(.round(.footnote)) }
             }
             .padding(.horizontal, 24).padding(.bottom, 28).frame(maxWidth: 460).frame(maxWidth: .infinity)
         }
