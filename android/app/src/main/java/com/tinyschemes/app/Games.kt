@@ -36,7 +36,7 @@ import org.json.JSONObject
  * The games. They are pages inside the app (ios/_web, the same as in the iPhone app), so they also work without internet. This class shows them and talks to them:
  * [go] asks the page for something, [heard] is called with what the page tells the app. The other half is ios/tools/bridge.js and assets/app/android.js.
  */
-class Games(private val app: Context, private val heard: (String, JSONObject) -> Unit, private val ask: (Question) -> Unit, private val privacy: () -> Unit) {
+class Games(private val app: Context, private val heard: (String, JSONObject) -> Unit, private val ask: (Question) -> Unit, private val paper: (terms: Boolean) -> Unit) {
     /** Is Android's web view new enough for the games? It updates itself through the Play Store, so this is rare */
     val works = try {
         WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && version(app) >= OLDEST
@@ -107,7 +107,8 @@ class Games(private val app: Context, private val heard: (String, JSONObject) ->
         w.webViewClient = object : Pages(app) {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
-                if (u.host == HOST && u.path.orEmpty().trimEnd('/').endsWith("/privacy")) privacy() else if (u.host == HOST || !request.isForMainFrame) return false else away(around, u)
+                val p = u.path.orEmpty().trimEnd('/')
+                if (u.host == HOST && (p.endsWith("/privacy") || p.endsWith("/terms"))) paper(p.endsWith("/terms")) else if (u.host == HOST || !request.isForMainFrame) return false else away(around, u)
                 return true
             }
 

@@ -50,11 +50,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -165,16 +169,22 @@ fun ColumnScope.Player(first: Boolean) {
         Icon(Ic.palette, null, Modifier.padding(end = 8.dp))
         Text("Make your own: color, hat, face, and more")
     }
+    if (shelf.hasTerms) Agree { if (first) shelf.read(Shelf.Page.Terms) else shelf.open(Shelf.Page.Terms) }
     Chunky(if (first) shelf.label else "Save", "save", enabled = name.isNotBlank()) { save() }
     Quiet("Players at your table see your nickname and picture. You don’t need an account.", center = true)
-    if (first) {
-        if (shelf.hasTerms) Quiet("By playing with others, you agree to our terms.", center = true)
-        Row {
-            if (shelf.hasTerms) TextButton({ shelf.read(Shelf.Page.Terms) }, Modifier.testTag("terms")) { Text("Terms") }
-            TextButton({ shelf.read(Shelf.Page.Privacy) }, Modifier.testTag("privacy")) { Text("Privacy policy") }
-        }
-    }
+    if (first) TextButton({ shelf.read(Shelf.Page.Privacy) }, Modifier.testTag("privacy")) { Text("Privacy policy") }
 }
+
+/** Above the button, so it's read before the first table with others. The same words as on the website */
+@Composable
+private fun Agree(read: () -> Unit) = Text(
+    buildAnnotatedString {
+        append("By playing with others, you agree to our ")
+        withStyle(SpanStyle(Pink, fontWeight = FontWeight.Bold)) { append("Terms") }
+        append(".")
+    },
+    Modifier.clickable(role = Role.Button, onClick = read).testTag("agree").padding(6.dp, 8.dp), Soft, style = Say.small, textAlign = TextAlign.Center,
+)
 
 /** Who's at this table, with "Report" and "Hide player" for each of them */
 @Composable

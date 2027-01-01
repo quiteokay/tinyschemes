@@ -90,7 +90,7 @@ class Shelf(private val app: Application) {
 
     /** Is the Profile open again when one of the games' own pages closes? */
     private var after = false
-    val games = Games(app, ::hear, { question = it }, { open(Page.Privacy) })
+    val games = Games(app, ::hear, { question = it }, { open(if (it && hasTerms) Page.Terms else Page.Privacy) })
 
     val home get() = now?.home ?: true
     val offline get() = now?.offline ?: false
