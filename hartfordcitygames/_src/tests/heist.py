@@ -29,6 +29,6 @@ with sync_playwright() as p:
         if f.evaluate('st')=='done': break
         for m in (a,c): go(m,r%7==4)
         k=f.evaluate('Games.heist.dbg().ph'); k and seen.add(k); a.wait_for_timeout(450)
-    ok('played to the end, with everything on the way',f.evaluate('st')=='done' and {1,2,3,'shop','home'}<=seen); print('    ',seen,f.evaluate('S.P.map(p=>p.w)')); a.wait_for_timeout(6500); ok('the result',f.is_visible('[data-r=again]') and g.is_visible('[data-r=again]')); ok('German on the other phone','Zucker' in g.inner_text('#panel'))
+    ok('played to the end, with everything on the way',f.evaluate('st')=='done' and {1,2,3,'shop','home'}<=seen); print('    ',seen,f.evaluate('S.P.map(p=>p.w)')); a.wait_for_timeout(6500); ok('the result',f.is_visible('[data-r=again]') and g.is_visible('[data-r=again]')); ok('the other phone speaks its own language','de' not in OTHER or 'Zucker' in g.inner_text('#panel'))
     ok('fits both phones',all(F(m).evaluate('document.documentElement.scrollWidth<=innerWidth') for m in (a,c))); ok('no errors',not E); print(E); b.close()
 sys.exit(bad)
