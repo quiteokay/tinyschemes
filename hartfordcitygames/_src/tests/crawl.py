@@ -55,7 +55,7 @@ with sync_playwright() as p:
                     K['sum']=K.get('sum',0)+(m is P[0][0]); f.click('[data-r=cwnext]'); m.wait_for_timeout(150)
                 elif mine(f):
                     w=turn(m,f,f't/crawl-{name}-' if m is P[0][0] and K.get('n',0)<40 else ''); K[w]=K.get(w,0)+1; K['n']=K.get('n',0)+1
-                    if K['n']==5: fits(m,f,name+', in the middle of it')
+                    if K['n']==5: m.wait_for_timeout(700); fits(m,f,name+', in the middle of it')
             if stop and stop(P,K): return K
             P[0][0].wait_for_timeout(90)
         ok(name+': it ends',False); return K
@@ -69,8 +69,8 @@ with sync_playwright() as p:
             a.wait_for_timeout(100)
         x=f.evaluate("S.D.my.find(c=>!Games.crawl.dbg().can(c))")
         if x is not None: T(a,f,f'#sxh .cd[data-c="{x}"]'); ok('a card that doesn’t fit stays, and the phone says why',f.evaluate('Games.crawl.dbg().sel.length')==0 and f.locator('#toast.on').count()==1)
-        b=f.evaluate(BEST)
-        if b: T(a,f,f'#sxh .cd[data-c="{b[0]}"]'); ok('a card in the trail',f.evaluate('Games.crawl.dbg().sel')==b[:1] and f.locator('#sxl .my').count()==1); T(a,f,'#sxh .slot'); ok('and back',f.evaluate('Games.crawl.dbg().sel.length')==0)
+        best=f.evaluate(BEST)
+        if best: T(a,f,f'#sxh .cd[data-c="{best[0]}"]'); ok('a card in the trail',f.evaluate('Games.crawl.dbg().sel')==best[:1] and f.locator('#sxl .my').count()==1); T(a,f,'#sxh .slot'); ok('and back',f.evaluate('Games.crawl.dbg().sel.length')==0)
         f.click('#snd'); ok('settings',f.is_visible('[data-r=how]')); f.click('[data-r=shut]')
         K=whole([(a,f)],'alone'); print(K); ok('three rounds, every tap did what it should',K.get('sum')==3 and not any('WRONG' in k for k in K)); a.wait_for_timeout(700); a.screenshot(path='t/crawl-9over.png'); ok('the fewest points first',f.evaluate("(()=>{const w=[...document.querySelectorAll('.rk b')].map(e=>+e.textContent);return w.length===4&&w.every((x,i)=>!i||x>=w[i-1])})()")); f.click('[data-r=again]'); a.wait_for_timeout(400); ok('play again',f.is_visible('[data-r=start]')); a.context.close()
     if PART in ('','two'): # two phones, and one leaves in the middle
@@ -85,9 +85,9 @@ with sync_playwright() as p:
         for z in ('se','safari-se','small','tiny','iphone','max','ipad'):
             a=ph('Ann',z); f=start(a)
             for i in range(5): f.click(f'[data-i="{i%3}"][data-r=bot]'); a.wait_for_timeout(150)
-            f.click('[data-r=start]'); a.wait_for_timeout(600); shut(f); a.wait_for_timeout(500); fits(a,f,z+', six players')
-            for n in (1,12,18,24): f.evaluate("n=>{S.D.turn=ME;S.D.give='';S.D.top=16;S.D.lt=[14,15,16];S.D.call=-1;S.D.my=[16,42,43,44,57,70,4,8,9,10,11,12,13,20,21,22,23,24,25,26,27,28,29,30].slice(0,n);Games.crawl.state(S,false)}",n); a.wait_for_timeout(330); fits(a,f,f'  {n} cards'); n in (12,24) and a.screenshot(path=f't/crawl-{z}-{n}.png')
-            f.evaluate("S.D.my=[42,43,44,57,5,7,8];S.D.top=16;Games.crawl.state(S,false)"); T(a,f,'#sxh [data-c="42"]'); T(a,f,'#sxh [data-c="43"]'); T(a,f,'#sxh [data-c="44"]') ; f.evaluate("S.D.n"); a.wait_for_timeout(250); fits(a,f,'  a trail'); a.screenshot(path=f't/crawl-{z}-trail.png')
-            f.evaluate("S.D.give=ME;S.D.lt=[42,43,44];S.D.top=44;S.D.my=[5,7,8];Games.crawl.state(S,false)"); T(a,f,'#sxh [data-c="7"]'); a.wait_for_timeout(200); fits(a,f,'  a present'); a.screenshot(path=f't/crawl-{z}-give.png'); a.context.close()
+            f.click('[data-r=start]'); a.wait_for_timeout(600); shut(f); f.evaluate('N.ws.onmessage=null'); a.wait_for_timeout(900); fits(a,f,z+', six players')
+            for n in (1,12,18,24): f.evaluate("n=>{S.D.turn=ME;S.D.give='';S.D.top=16;S.D.lt=[14,15,16];S.D.call=-1;S.D.my=[16,42,43,44,57,70,4,8,9,10,11,12,13,20,21,22,23,24,25,26,27,28,29,30].slice(0,n);Games.crawl.state(S,false)}",n); a.wait_for_timeout(700); fits(a,f,f'  {n} cards'); n in (12,24) and a.screenshot(path=f't/crawl-{z}-{n}.png')
+            f.evaluate("S.D.my=[42,43,44,57,5,7,8];S.D.top=16;Games.crawl.state(S,false)"); T(a,f,'#sxh [data-c="42"]'); T(a,f,'#sxh [data-c="43"]'); T(a,f,'#sxh [data-c="44"]') ; f.evaluate("S.D.n"); a.wait_for_timeout(700); fits(a,f,'  a trail'); a.screenshot(path=f't/crawl-{z}-trail.png')
+            f.evaluate("S.D.give=ME;S.D.lt=[42,43,44];S.D.top=44;S.D.my=[5,7,8];Games.crawl.state(S,false)"); T(a,f,'#sxh [data-c="7"]'); a.wait_for_timeout(700); fits(a,f,'  a present'); a.screenshot(path=f't/crawl-{z}-give.png'); a.context.close()
     ok('no errors '+str(E[:3]),not E); b.close()
 sys.exit(bad)
