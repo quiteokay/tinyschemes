@@ -36,7 +36,7 @@
   function look() { if (!LES) return; if (T.g === 'moth') moor(); mark(); if (met() && Date.now() - LES.t > 500) step(LES.i + 1); }
   // only what glows can be tapped, and the coach. The gear opens its own menu, and that works as always
   function gate(e) {
-    if (!LES || e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; var t = e.target, on = function (q) { return t.closest && t.closest(q); }; if (!t.closest || on('#coach,#ask,#x')) return; if (on('#snd')) { LES.side = true; return; }
+    if (!LES || !LES.L || e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; var t = e.target, on = function (q) { return t.closest && t.closest(q); }; if (!t.closest || on('#coach,#ask,#x')) return; if (on('#snd')) { LES.side = true; return; }
     if (LES.side && $('panel').classList.contains('hid')) LES.side = false; if (LES.side && on('#panel') || t.tagName === 'CANVAS') return; var s = LES.L[LES.i]; if (!LES.busy && !met() && (glows().some(on) || s.free && on(s.free))) return void setTimeout(mark, 0);
     e.preventDefault(); e.stopPropagation(); if (!LES.busy && glows().length && !met() && on('button,[data-i],[data-h]')) toast('Not yet. Follow Grandma’s tip above.');
   }
@@ -44,7 +44,7 @@
 
   // ---- begin and end
   function begin() {
-    if (!S || LES || !LESSON[S.g]) return; me = of(ME); var g = S.g, c = me.c === 4 ? 1 : 4, e = document.createElement('div');
+    if (S && !LES && Learn.more[S.g]) return Learn.more[S.g].go(); if (!S || LES || !LESSON[S.g]) return; me = of(ME); var g = S.g, c = me.c === 4 ? 1 : 4, e = document.createElement('div');
     T = { g: g, code: N.room, phase: 'lobby', win: '', P: [{ k: ME, name: me.name, a: me.a, c: me.c }, { k: CO, name: TINY ? 'Tiny' : 'Grandma', a: CO, c: c, bot: g === 'moth' ? 0 : 1 }].map(function (p) { p.on = true; p.in = true; p.w = 0; p.hp = 0; return p; }), D: {} };
     RL.rig.now = clock; RL.rig.rand = .99; LES = { S: S, L: LESSON[g], i: 0, h: 0, op: function (o) { play(ME, o); return true; }, real: real, stop: stop, mark: mark }; e.id = 'coach'; $('app').insertBefore(e, $('game')); $('app').classList.add('les');
     e.onclick = function (v) { var b = v.target.closest('[data-l]'); if (!b) return; if (b.dataset.l === 'skip') return stop(); if (LES.L[LES.i].last) { put('learn.' + g, 1); put(g + '.how', 1); return stop(); } if (!LES.busy) step(LES.i + 1); };
@@ -57,8 +57,8 @@
     if (!LES) return; clearInterval(tick); clearInterval(sea); S = LES.S; st = S.phase; LES = null; RL.rig.now = clock; var e = $('coach'); if (e) e.remove(); $('app').classList.remove('les'); $('panel').style.top = ''; $('toast').classList.remove('on'); $('game').innerHTML = ''; G.shut(); show('');
     if (st !== 'lobby') { G.begin(); G.state(null, true); } if (quiet) return; chips(); panel();
   }
-  Learn = { go: begin, has: function (g) { return !!RL && !!LESSON[g] && !![].at && !!Object.hasOwn; } /* the rules are written for browsers since 2022 */, note: function (g) { // in the waiting room: an offer, and later just a button
-    return !Learn.has(g) ? '' : keep('learn.' + g, 0) ? '<button class="btn pl" data-r="learn">Tutorial</button>' : '<div class="lrn"><img alt="" src="' + pic(CO) + '"><div><b>New to ' + Games[g].name + '?</b><small>Grandma teaches you in 2 minutes</small></div><button class="go" data-r="learn">Learn</button><button data-r="nolearn" aria-label="No thanks">✕</button></div>';
+  Learn = { more: {} /* games with lessons of their own (goschool.js): go, sub */, go: begin, has: function (g) { return !!Learn.more[g] || !!RL && !!LESSON[g] && !![].at && !!Object.hasOwn; } /* the rules are written for browsers since 2022 */, note: function (g) { // in the waiting room: an offer, and later just a button
+    return !Learn.has(g) ? '' : keep('learn.' + g, 0) ? '<button class="btn pl" data-r="learn">' + (Learn.more[g] ? 'Lessons' : 'Tutorial') + '</button>' : '<div class="lrn"><img alt="" src="' + pic(CO) + '"><div><b>New to ' + Games[g].name + '?</b><small>' + (Learn.more[g] ? Learn.more[g].sub : 'Grandma teaches you in 2 minutes') + '</small></div><button class="go" data-r="learn">Learn</button><button data-r="nolearn" aria-label="No thanks">✕</button></div>';
   } };
 
   // ---- Picnic Heist
