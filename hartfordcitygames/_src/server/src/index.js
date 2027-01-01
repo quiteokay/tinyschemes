@@ -4,12 +4,13 @@
 // Everybody plays in one shared space ("main"), like before: people with a family link see each other's tables, others join with a code.
 import { DurableObject } from 'cloudflare:workers';
 import { Names } from './rude.js';
-import { Plays, NAMES as GAME } from './plays.js';
+import { Plays, NAMES as GAME, LIST } from './plays.js';
 import { canPush, send as ring, waiting } from './push.js';
 export { Race } from './race.js'; // Tram Dash
 export { Party } from './party.js'; // the other beta games
 
 const DAY = 864e5, LIMITS = { message: 100000, burst: 80, tokens: 10, sockets: 5, kept: 5000, made: 60, guests: 60 }; // made: new tables per player and day, guests: new ones per network and hour
+const TEENY_DAYS = 90; // so long the admin page stays signed in without being used
 const FAM = ['mom', 'anthony', 'heidi', 'satia', 'ayman', 'lena', 'kim'], okPlayer = k => typeof k === 'string' && (FAM.includes(k) || /^g-[a-z]+-[a-z0-9]{4,8}$/.test(k));
 const rnd = (n, abc = 'abcdefghijklmnopqrstuvwxyz0123456789') => { let s = ''; while (s.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) if (b < 256 - 256 % abc.length && s.length < n) s += abc[b % abc.length]; return s; };
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -32,7 +33,7 @@ export class Code extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage.kv; }
   // no more than n in this many ms
   async allow(n, ms) { const now = Date.now(), all = (this.kv.get('at') || []).filter(t => now - t < ms); if (all.length >= n) return false; all.push(now); this.kv.put('at', all); if (!this.kv.get('acct')) await this.ctx.storage.setAlarm(now + DAY); return true; }
-  async make() { const now = Date.now(), last = this.kv.get('code'); if (last && now - last.ts < 30000) return null; if (!(await this.allow(6, 36e5))) return null; const c = rnd(6, '0123456789'); this.kv.put('code', { h: await sha(c), ts: now, tries: 0 }); return c; }
+  async make(n = 6) { const now = Date.now(), last = this.kv.get('code'); if (last && now - last.ts < 30000) return null; if (!(await this.allow(6, 36e5))) return null; const c = rnd(n, '0123456789'); this.kv.put('code', { h: await sha(c), ts: now, tries: 0 }); return c; }
   async use(c, keep) { const v = this.kv.get('code'); if (!v || Date.now() - v.ts > 6e5 || v.tries >= 5) return false; if (await sha(c) !== v.h) { v.tries++; this.kv.put('code', v); return false; } if (!keep) this.kv.delete('code'); return true; }
   done() { this.kv.delete('code'); }
   owner() { return this.kv.get('acct') || null; }
@@ -59,6 +60,7 @@ export class Group extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS says (a TEXT, b TEXT, PRIMARY KEY (a, b))'); // a's phone says it has met b, from the time before we counted. It takes both
     this.sql.exec('CREATE TABLE IF NOT EXISTS folk (k TEXT PRIMARY KEY, name TEXT, a TEXT)'); this.sql.exec('CREATE TABLE IF NOT EXISTS acts (t TEXT, k TEXT, ts INTEGER, PRIMARY KEY (t, k))'); // who moved at a card table lately
     this.sql.exec('CREATE TABLE IF NOT EXISTS book (k TEXT PRIMARY KEY, v TEXT)'); // a player's favorites and groups. Nobody else sees them
+    this.sql.exec('CREATE TABLE IF NOT EXISTS teeny (h TEXT PRIMARY KEY, who TEXT, ts INTEGER)'); // where Anthony's admin page is signed in, see TEENY below
     this.plays = new Plays(this.sql); // what people try, finish and like
     this.K = new Set(this.rows('SELECT a,b FROM days').map(r => r.a + ' ' + r.b));
     this.H = new Set(this.rows('SELECT a,b FROM hidden').map(r => r.a + ' ' + r.b)); this.out = new Set(this.rows('SELECT k FROM banned').map(r => r.k));
@@ -137,6 +139,10 @@ export class Group extends DurableObject {
   wrote(k, o) { this.plays.note(k, o); }
   notes(g, own) { return this.plays.notes(g, own); }
   became(a, b) { this.plays.move(a, b); }
+  // ---- keys of the admin page: only hashes, each good until it hasn't been used for so many days
+  teenyIn(h, who) { this.sql.exec('INSERT INTO teeny VALUES (?,?,?)', h, who, Date.now()); this.sql.exec('DELETE FROM teeny WHERE h NOT IN (SELECT h FROM teeny ORDER BY ts DESC, rowid DESC LIMIT 10)'); }
+  teenyOk(h, who) { const r = this.rows('SELECT who,ts FROM teeny WHERE h=?', h)[0], now = Date.now(); if (!r || r.who !== who || now - r.ts > TEENY_DAYS * DAY) return false; if (now - r.ts > DAY) this.sql.exec('UPDATE teeny SET ts=? WHERE h=?', now, h); return true; }
+  teenyOut(h) { this.sql.exec('DELETE FROM teeny WHERE h=?', h); }
   // ---- notifications
   device(k, tok, d) { this.sql.exec('DELETE FROM push WHERE tok=?', tok); if (!d) return; this.sql.exec('INSERT INTO push VALUES (?,?,?,?,?)', tok, k, d.env, d.lang, Date.now()); this.sql.exec('DELETE FROM push WHERE k=? AND tok NOT IN (SELECT tok FROM push WHERE k=? ORDER BY ts DESC LIMIT 5)', k, k); }
   forget(k) { this.plays.forget(k); this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const T of ['days', 'says']) this.sql.exec(`DELETE FROM ${T} WHERE a=? OR b=?`, k, k); for (const r of this.rows('SELECT k,v FROM book WHERE instr(v,?)>0', '"' + k + '"')) if (r.k !== k) { const o = JSON.parse(r.v), no = a => a.filter(x => x !== k); this.book(r.k, { fav: no(o.fav), groups: o.groups.map(g => ({ n: g.n, m: no(g.m) })) }); } for (const T of ['folk', 'acts', 'book']) this.sql.exec(`DELETE FROM ${T} WHERE k=?`, k); for (const x of [...this.K]) if (x.split(' ').includes(k)) this.K.delete(x); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
@@ -177,7 +183,7 @@ export class Group extends DurableObject {
     this.spread(t, o, was);
   }
   webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} }
-  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); this.sql.exec('DELETE FROM acts WHERE ts<?', Date.now() - DAY); this.sql.exec('DELETE FROM rung WHERE ts<?', Date.now() - 7 * DAY); this.plays.old(); await this.ctx.storage.setAlarm(Date.now() + DAY); }
+  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); this.sql.exec('DELETE FROM acts WHERE ts<?', Date.now() - DAY); this.sql.exec('DELETE FROM rung WHERE ts<?', Date.now() - 7 * DAY); this.sql.exec('DELETE FROM teeny WHERE ts<?', Date.now() - TEENY_DAYS * DAY); this.plays.old(); await this.ctx.storage.setAlarm(Date.now() + DAY); }
 }
 
 // ---------------------------------------------------------------- the front door
@@ -272,9 +278,33 @@ const MINE = {
   },
   async delete(env, b, p) { await at(env.GROUP, 'main').forget(p.k); await at(env.CODE, 'player:' + p.k).drop(p.id); if (p.email) { await (await mailRec(env, p.email)).drop(); await at(env.GROUP, 'main').forgetWins(p.k); } await at(env.ACCOUNT, p.id).wipe(); return { ok: true }; }
 };
+// ---------------------------------------------------------------- Teeny, Anthony's admin page (teeny.tinyschemes.com, repository quiteokay/teeny)
+// The page is public and holds no secret, so everything is decided here. It opens with a code sent to the address in the secret RATINGS_EMAIL, and to no other; without that secret it stays shut.
+// Signing in there gives a key of its own that opens the ratings and nothing else: it can't play, change or delete an account, and a player's sign-in doesn't open Teeny.
+const bossOf = env => String(env.RATINGS_EMAIL || '').trim().toLowerCase(), digits = c => String(c || '').replace(/\D/g, '');
+async function teenyKey(env, req) { const m = /^Bearer ([a-z0-9]{40})$/.exec(req.headers.get('authorization') || ''), boss = bossOf(env), h = m && await sha(m[1]); if (!m || !boss || !(await at(env.GROUP, 'main').teenyOk(h, await sha(boss)))) throw new Bad(401, 'Sign in again'); return h; }
+const TEENY = {
+  // the answer is the same for every address, so nobody learns here which one it is. Eight digits, because this is the one door everybody may knock on
+  async code(env, b, req, ctx) {
+    const e = address(b), ip = req.headers.get('cf-connecting-ip') || 'local'; if (!env.DEV && !(await at(env.CODE, 'teenyip:' + await sha(ip)).allow(8, 36e5))) throw new Bad(429, 'Too many codes. Try again in an hour.');
+    const c = await at(env.CODE, 'teeny:' + await sha(e)).make(8); if (!c) throw new Bad(429, 'A code was just asked for. Wait a moment, then try again.'); if (e !== bossOf(env)) return { ok: true };
+    const o = { from: 'Teeny <games@tinyschemes.com>', to: [e], subject: c + ' is your Teeny verification code', text: c + ' is your Teeny verification code.\n\nType it into teeny.tinyschemes.com. It works for 10 minutes and opens the game ratings.\n\nDidn’t ask for a code? Then somebody else typed your address. They can’t get in without the code, so just ignore this email.' };
+    if (env.DEV && !env.RESEND_KEY) return { ok: true, code: c, sent: o }; ctx.waitUntil(send(env, o).catch(x => console.error('teeny mail', x.message))); return { ok: true }; // not waited for: a slower answer would give the address away
+  },
+  async open(env, b) {
+    const e = address(b); if (!(await at(env.CODE, 'teeny:' + await sha(e)).use(digits(b.code))) || e !== bossOf(env)) throw new Bad(400, 'That code isn’t right, or it’s too old');
+    const key = rnd(40); await at(env.GROUP, 'main').teenyIn(await sha(key), await sha(e)); return { key };
+  },
+  // all games, or with g what people wrote about one. Never who it was. Anthony's own plays and stars are left out of the numbers
+  async ratings(env, b, req) {
+    await teenyKey(env, req); const g = at(env.GROUP, 'main'), id = await (await mailRec(env, bossOf(env))).owner(), me = id && await at(env.ACCOUNT, id).info(), own = [...(me ? [me.k] : []), 'anthony'];
+    if (b.g !== undefined) { if (!Object.hasOwn(GAME, b.g)) throw new Bad(400, 'Bad game'); return { notes: await g.notes(b.g, own) }; } return { all: await g.ratings(own), games: LIST };
+  },
+  async out(env, b, req) { await at(env.GROUP, 'main').teenyOut(await teenyKey(env, req)); return { ok: true }; }
+};
 export default {
-  async fetch(req, env) {
-    const url = new URL(req.url), from = req.headers.get('origin'), ok = from && ((env.ORIGINS || '').split(',').includes(from) || (env.DEV && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(from)));
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url), from = req.headers.get('origin'), teeny = url.pathname.startsWith('/teeny/'), ok = from && (((teeny ? env.TEENY : env.ORIGINS) || '').split(',').includes(from) || (env.DEV && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(from)));
     const h = { 'content-type': 'application/json', 'cache-control': 'no-store', vary: 'origin' }; if (ok) { h['access-control-allow-origin'] = from; h['access-control-allow-headers'] = 'content-type,authorization'; h['access-control-max-age'] = '86400'; }
     const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: h });
     try {
@@ -286,6 +316,10 @@ export default {
         const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id); q.set('x-saved', p.email ? '1' : '0');
         if (url.pathname !== '/ws') { const c = url.searchParams.get('c') || ''; if (!/^[A-Z]{4}$/.test(c)) throw new Bad(400, 'Bad code'); return at(url.pathname === '/race' ? env.RACE : env.PARTY, c).fetch(new Request(req, { headers: q })); }
         return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
+      }
+      if (teeny && req.method === 'POST') {
+        const what = url.pathname.slice(7), text = await req.text(); if (text.length > 500) throw new Bad(413, 'Too long'); let b; try { b = JSON.parse(text || '{}'); } catch (e) { throw new Bad(400, 'Bad request'); }
+        if (Object.hasOwn(TEENY, what)) return say(await TEENY[what](env, b || {}, req, ctx));
       }
       if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
         const what = url.pathname.slice(5), text = await req.text(); if (text.length > (what === 'feedback' ? 90000 : 2000)) throw new Bad(413, 'Too long'); let b; try { b = JSON.parse(text || '{}'); } catch (e) { throw new Bad(400, 'Bad request'); }

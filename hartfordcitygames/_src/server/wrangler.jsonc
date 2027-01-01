@@ -4,7 +4,7 @@
   "compatibility_date": "2026-10-01",
   "observability": { "enabled": true },
   // sites that may use this server, and the iPhone app (its pages are part of the app: tiny://app)
-  "vars": { "ORIGINS": "https://tinyschemes.com,tiny://app" },
+  "vars": { "ORIGINS": "https://tinyschemes.com,tiny://app", "TEENY": "https://teeny.tinyschemes.com" }, // TEENY: the admin page, which only gets to /teeny/…
   "durable_objects": { "bindings": [
     { "name": "ACCOUNT", "class_name": "Account" },
     { "name": "GROUP", "class_name": "Group" },
