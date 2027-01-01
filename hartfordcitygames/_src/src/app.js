@@ -1198,10 +1198,10 @@
   function startTut(g, quick) {
     g = CFG[g] ? g : gid(T); closeSheet(); leaveLobby(); if (T && !T.tut) { save(); unsit(); } if (g === 'shanghai') { ord = null; T = tutShState(); tut = { i: 0 }; show('table'); draw(); return tutStep(0); } if (T && !T.tut) { save(); unsit(); } var S = G.lobby('TUTR.x', me.k, me.name); S.seats.push({ k: 'gma', name: 'Grandma', ai: 'easy' }); S = G.start(S); S.tut = 1; S.first = S.turn = 0; S.phase = 'tee'; S.last = {}; S.held = null; S.need = 'src'; S.n = 0;
     S.hands = [[8, 3, 10, 6, 5, 12, 2, 7], [4, 9, 6, 11, 0, 7, 3, 5]]; S.up = [0, 9]; S.disc = [10]; S.deck = [4, 7, 2, 9, 6, 1, 12, 3, 5, 0, 11, 9, 1, 8];
-    T = S; tut = { i: 0, q: quick }; show('table'); draw(); tutStep(0);
+    if (quick) S.len = 3; T = S; tut = { i: 0, q: quick }; show('table'); draw(); tutStep(0);
   }
   function tutStep(i) {
-    if (!tut) return; tut.i = i; var s = steps()[i], my = tut; $('coach').classList.remove('hid'); $('coach').innerHTML = av('gma') + '<div><span>' + (my.q && s.q || s.t) + '</span><div class="f"><span>' + (i + 1) + ' of ' + steps().length + '</span>' + (s.last ? '' : '<button data-a="tutskip">' + (my.q ? 'Skip to the game' : 'Skip') + '</button>') + (s.next ? '<button class="go" data-a="tutnext">' + (s.last ? 'Let’s play' : 'Next') + '</button>' : '') + '</div></div>';
+    if (!tut) return; tut.i = i; var s = steps()[i], my = tut; $('coach').classList.remove('hid'); $('coach').innerHTML = av('gma') + '<div><span>' + (my.q && s.q || s.t) + '</span><div class="f"><span>' + (i + 1) + ' of ' + steps().length + '</span>' + (s.last ? '' : '<button data-a="tutskip">Skip</button>') + (s.next ? '<button class="go" data-a="tutnext">' + (s.last ? 'Let’s play' : 'Next') + '</button>' : '') + '</div></div>';
     draw();
     var bots = s.bots || (s.gma && s.gma.map(function (a) { return [1, a]; })); if (bots) bots.forEach(function (q, n) { setTimeout(function () { if (tut !== my || tut.i !== i || !T || !T.tut) return; var S = G.act(T, q[0], q[1]); if (S) { S.tut = 1; set(S, false); } if (n === bots.length - 1) setTimeout(function () { if (tut === my) tutStep(i + 1); }, s.hold || 1000); }, 1700 + n * 1100); });
   }
