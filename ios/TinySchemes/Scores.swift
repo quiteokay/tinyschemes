@@ -40,19 +40,19 @@ final class Scores: ObservableObject {
 
     /// A game has ended
     func add(_ o: [String: Any]) {
-        let id = o.text("id"), g = Game.named(o.text("g")), won = o.yes("won"), score = o.int("score"), friends = !o.yes("alone")
+        let id = o.text("id"), g = Game.named(o.text("g")), won = o.yes("won"), score = o.int("score"), friends = !o.yes("alone"), whole = !o.yes("short")  // the first game of Golf has three holes: it counts as played, not as a record
         var n = all
         guard !n.seen.contains(id) else { return }
         n.seen = Array((n.seen + [id]).suffix(40))
         var s = n.games[g.id] ?? Score()
         s.played += 1
         if won { s.won += 1 }
-        if g.best == .low { s.best = min(s.best ?? score, score) } else if g.best == .high, score > 0 { s.best = max(s.best ?? 0, score) }
+        if !whole {} else if g.best == .low { s.best = min(s.best ?? score, score) } else if g.best == .high, score > 0 { s.best = max(s.best ?? 0, score) }
         n.games[g.id] = s
         if won { n.medals.insert("first") }
         if won, o.yes("hard") { n.medals.insert("hard") }
         if friends { n.medals.insert("together") }
-        if g.id == "golf", score < 0 { n.medals.insert("under") }
+        if g.id == "golf", whole, score < 0 { n.medals.insert("under") }
         if n.games.count >= 5 { n.medals.insert("five") }
         if n.games.values.reduce(0, { $0 + $1.won }) >= 10 { n.medals.insert("ten") }
         all = n

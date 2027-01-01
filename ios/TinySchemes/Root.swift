@@ -26,7 +26,7 @@ struct Root: View {
         .sheet(item: $shelf.sheet) { s in
             Group {
                 switch s {
-                case .player(let first): PlayerSheet(first: first)
+                case .player(let first): NavigationStack { PlayerSheet(first: first) }
                 case .game(let g): GameSheet(game: .named(g))
                 case .join: JoinSheet()
                 case .people: PeopleSheet()

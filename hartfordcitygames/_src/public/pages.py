@@ -21,6 +21,7 @@ def langs(s,on): # only the languages that are on. Without a link row when it's 
         if l in on: continue
         i=s.index('<hr><div lang="%s"'%{'zh':'zh-Hans'}.get(l,l)); e=min([n for n in (s.find('<hr><div lang=',i+5),s.find('</main>',i)) if n>0]); s=s[:i]+s[e:]; row=re.sub(r'( · )?<a href="#%s".*?</a>'%l,'',row).replace('<small> · ','<small>')
     return s[:a]+(row if on else '')+s[z:]
+NICK=(('<li>Your name, picture, settings','<li>Your nickname, picture, settings'),('the table (names, pictures,','the table (nicknames, pictures,'),('your email address, name, picture','your email address, nickname, picture'),('by email, with your name, app version','by email, with your nickname, app version'),('(including the names of the others','(including the nicknames of the others'),('with the names and animals you used','with the nicknames and pictures you used'),('with the names and random numbers','with the nicknames and random numbers'),('random number and without your name','random number and without your nickname'),('with the names and pictures of the players','with the nicknames and pictures of the players'),(' Don’t use your full name if you’d rather not.',' A nickname is enough, it doesn’t have to be your real name.'))
 def privacy(s):
     for l,L in PRIV.items():
         for a,b in L: assert s.count(a)==1,(l,s.count(a),a); s=s.replace(a,b)

@@ -17,6 +17,7 @@ The same games for friends, without the family. Also built from `hartfordcitygam
 - Both apps share one server and one space. The family sees all open tables. The public app only gets tables of people you have sat or played with (`near` in `server/src/index.js`), others need the code. The family's win history only goes to the family.
 
 ### The iPhone app
+- Links to `tinyschemes.com/` and invites (`/?t=CODE`) open the app, if it's installed: `.well-known/apple-app-site-association` (Apple team ID and bundle ID) and `_config.yml`, which puts that folder online. Leave both there.
 Two chats built it at the same time. Don't start a third one.
 - The one to continue, unless Anthony says otherwise: branch `ios-app`, folder `ios/`. It is further along.
 - `hartfordcitygames/_src/ios/` is the other one. Not finished, never built on a Mac.

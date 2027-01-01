@@ -11,6 +11,7 @@ struct HomeView: View {
                 if shelf.offline {
                     Label(tr("No internet right now. You can still play alone."), systemImage: "wifi.slash").font(.round(.subheadline)).foregroundStyle(Color.soft).accessibilityIdentifier("offline")
                 }
+                if shelf.now?.fresh == true { QuickStart() }
                 if !shelf.cards.isEmpty {
                     title(tr("Keep playing"))
                     ForEach(shelf.cards) { WaitingRow(card: $0) }
@@ -49,8 +50,10 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, -18)
                 }
-                Button { shelf.sheet = .invite([]) } label: { Label(tr("Invite a friend"), systemImage: "person.badge.plus") }
-                    .buttonStyle(Chunky()).disabled(shelf.offline).frame(maxWidth: 460).frame(maxWidth: .infinity).accessibilityIdentifier("invite")
+                if shelf.now?.fresh == false {  // somebody new has "Play with a friend" at the top
+                    Button { shelf.sheet = .invite([]) } label: { Label(tr("Invite a friend"), systemImage: "person.badge.plus") }
+                        .buttonStyle(Chunky()).disabled(shelf.offline).frame(maxWidth: 460).frame(maxWidth: .infinity).accessibilityIdentifier("invite")
+                }
             }
             .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 32)
             .frame(maxWidth: 760).frame(maxWidth: .infinity)
@@ -58,10 +61,10 @@ struct HomeView: View {
         .background(Color.cream.ignoresSafeArea())
     }
 
-    /// Up to six games you haven't tried yet
+    /// Up to six games you haven't tried yet. Until you've played with a friend, those you can play alone come first
     private var new: [Game] {
-        let done = shelf.now?.played ?? []
-        return Array(Game.first.filter { !done.contains($0.id) }.prefix(6))
+        let done = shelf.now?.played ?? [], left = Game.first.filter { !done.contains($0.id) }
+        return Array((shelf.friends.isEmpty ? left.filter(\.alone) + left.filter { !$0.alone } : left).prefix(6))
     }
 
     private var header: some View {
@@ -77,6 +80,33 @@ struct HomeView: View {
 
     private func title(_ t: String) -> some View {
         Text(t).font(.round(.title2, .heavy)).foregroundStyle(Color.ink).padding(.bottom, -6).accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// For somebody new: straight into a first game, alone or with a friend. It goes away once a game has begun
+private struct QuickStart: View {
+    @EnvironmentObject private var shelf: Shelf
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Button { shelf.quick() } label: { face(tr("Play Tiny"), tr("Learn Golf, then play three holes"), "play.fill") }
+                .buttonStyle(Chunky()).accessibilityIdentifier("quick.tiny")
+            Button { shelf.sheet = .invite([]) } label: { face(tr("Play with a friend"), tr("Pick a game and send the link"), "person.badge.plus") }
+                .buttonStyle(Chunky(plain: true)).disabled(shelf.offline).accessibilityIdentifier("quick.friend")
+        }
+        .frame(maxWidth: 460).frame(maxWidth: .infinity)
+    }
+
+    private func face(_ t: String, _ line: String, _ icon: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon).font(.title2).frame(width: 34).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(t).font(.round(.title2, .heavy))
+                Text(line).font(.round(.footnote, .semibold)).opacity(0.85)
+            }
+            Spacer(minLength: 0)
+        }
+        .multilineTextAlignment(.leading).padding(.vertical, 8).accessibilityElement(children: .combine)
     }
 }
 
@@ -271,7 +301,7 @@ struct JoinSheet: View {
     }
 }
 
-/// Nickname and picture. The first thing in a new app, later a page of the profile
+/// Nickname and picture. It comes before your first table with friends, later it's a page of the profile
 struct PlayerSheet: View {
     @EnvironmentObject private var shelf: Shelf
     @Environment(\.dismiss) private var dismiss
@@ -308,21 +338,20 @@ struct PlayerSheet: View {
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("make")
                 Button(tr(first ? "Let’s play!" : "Save")) { save() }.buttonStyle(Chunky()).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("save")
                 Text(tr("Players at your table see your nickname and picture. You don’t need an account.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
-                if first { Button(tr("Privacy policy")) { shelf.sheet = .privacy }.font(.round(.footnote)) }
+                if first { NavigationLink(tr("Privacy policy")) { PrivacyView() }.font(.round(.footnote)) }
             }
             .padding(.horizontal, 24).padding(.bottom, 28).frame(maxWidth: 460).frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.cream).navigationBarTitleDisplayMode(.inline).presentationBackground(Color.cream).presentationDragIndicator(.visible)
         .onAppear { if a.isEmpty { a = shelf.now?.me.a ?? ""; name = shelf.now?.me.name ?? "" } }
-        .onDisappear { if first, shelf.now?.picked == false { Task { await shelf.games.go("me", ["name": name, "a": a]) } } }
     }
 
     /// then: a page of the games to go on with
     private func save(then page: String? = nil) {
         Task {
             let r = await shelf.games.go("me", ["name": name.trimmingCharacters(in: .whitespaces), "a": a])
-            if r == "ok" { if let page { shelf.page(page, from: first ? nil : .profile) } else if first { shelf.sheet = nil } else { dismiss() } } else { wrong = r == "rude" ? tr("Please pick a friendlier name.") : r }
+            if r == "ok" { if let page { shelf.page(page, from: first ? nil : .profile) } else if first { shelf.named() } else { dismiss() } } else { wrong = r == "rude" ? tr("Please pick a friendlier name.") : r }
         }
     }
 }

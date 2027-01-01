@@ -13,7 +13,7 @@ final class Shelf: ObservableObject {
     }
 
     @Published private(set) var now: Now?
-    @Published var sheet: Sheet?
+    @Published var sheet: Sheet? { didSet { if sheet != .player(first: true) { then = nil } } }  // closed without a nickname: nothing happens
     enum Tab: Hashable { case home, play, friends, scores }
     @Published var tab = Tab.home
     /// What opens again when one of the games' own pages closes
@@ -24,6 +24,8 @@ final class Shelf: ObservableObject {
     let games = Games(), scores = Scores(), alerts = Alerts()
     private var noteTask: Task<Void, Never>?
     private var hadFriends = false
+    /// What you wanted to do when we asked for your nickname
+    private var then: (() -> Void)?
 
     private init() {
         games.heard = { [weak self] t, o in self?.hear(t, o) }
@@ -57,10 +59,12 @@ final class Shelf: ObservableObject {
             games.view.accessibilityElementsHidden = n.home  // VoiceOver doesn't read the page behind the start screen
             if n.home != was?.home { busy = false }
             if let g = n.game, g.play, !g.people.isEmpty { hadFriends = true }
-            if n.picked { scores.start() }  // Game Center comes after your name, not on top of it
+            if n.home, !n.fresh { scores.start() }  // Game Center comes after your first game, not on top of the first screen
             if was == nil {
-                if !n.picked { sheet = .player(first: true) }
                 alerts.wake()
+                if let then { self.then = nil; friendly(then) }  // a link opened the app
+            } else if n.home, was?.home == false, n.picked, then != nil {
+                named()  // back from the page to build your ant
             } else if n.home, was?.home == false, let s = after {
                 after = nil
                 sheet = s
@@ -82,7 +86,24 @@ final class Shelf: ObservableObject {
 
     func play(_ g: Game, alone: Bool) {
         sheet = nil
-        ask("new", ["g": g.id, "alone": alone])
+        if alone { ask("new", ["g": g.id, "alone": true]) } else { friendly { [self] in ask("new", ["g": g.id, "alone": false]) } }
+    }
+
+    /// The first game for somebody new: Tiny teaches Golf, then three holes against Tiny
+    func quick() { ask("quick", [:]) }
+
+    /// Other people are about to see you: asks for your nickname first, if you haven't picked one
+    private func friendly(_ go: @escaping () -> Void) {
+        if now?.picked == true { return go() }
+        then = go
+        if now != nil { sheet = .player(first: true) }
+    }
+
+    /// You have a nickname now: on with what you wanted to do
+    func named() {
+        let go = then
+        sheet = nil
+        go?()
     }
 
     func open(_ c: Waiting) { ask("card", c.key) }
@@ -96,7 +117,7 @@ final class Shelf: ObservableObject {
     /// Opens a table, and then the share sheet with the invitation
     func invite(to g: Game) {
         sheet = nil
-        ask("invite", ["g": g.id])
+        friendly { [self] in ask("invite", ["g": g.id]) }
     }
 
     func star(_ f: Friend) { Task { await games.go("fav", ["k": f.id]) } }
@@ -115,7 +136,7 @@ final class Shelf: ObservableObject {
         let c = String(code.uppercased().filter { $0.isASCII && $0.isLetter }.prefix(4))
         guard c.count == 4 else { return }
         sheet = nil
-        ask("join", ["code": c])
+        friendly { [self] in ask("join", ["code": c]) }
     }
 
     /// A link to tinyschemes.com, tapped in Messages for example. With ?t=CODE it's an invite, without it just opens the app
@@ -127,7 +148,9 @@ final class Shelf: ObservableObject {
 
     /// The games' own pages ("player", "rates") and the button in the bar ("gear")
     func page(_ which: String, from: Sheet? = nil) {
+        let go = then
         sheet = nil
+        then = go  // building an ant on the way to a table
         after = from
         Task { await games.go(which) }
     }
@@ -197,7 +220,7 @@ final class Shelf: ObservableObject {
     }
 
     private func forgetAll() {
-        games.forget(); scores.forget(); alerts.forget()
+        games.forget(); scores.forget(); alerts.forget(); then = nil
         hadFriends = false; now = nil; after = nil; tab = .home
     }
 

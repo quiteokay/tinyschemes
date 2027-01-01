@@ -17,7 +17,7 @@ final class TinySchemesUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-srv", offline ? "http://127.0.0.1:1" : "http://127.0.0.1:8799"] + more + ["-fresh"]
         app.launch()
-        XCTAssert(app.textFields["name"].waitForExistence(timeout: 60), "asks for a name first")
+        XCTAssert(app.buttons["me"].firstMatch.waitForExistence(timeout: 60), "the start screen, with nothing in front of it")
     }
 
     // The waits are long because GitHub's Macs can be very slow. They only cost time when something is missing
@@ -45,9 +45,10 @@ final class TinySchemesUITests: XCTestCase {
         }
     }
 
-    /// "Let’s play!" under the name you get
+    /// The first time with friends we ask for a nickname. "Let’s play!" under the one you get
     private func save() {
-        away(app.buttons["save"], "the first sheet closes")
+        XCTAssert(app.textFields["name"].waitForExistence(timeout: 60), "asks for a nickname before friends see you")
+        away(app.buttons["save"], "the nickname’s sheet closes")
     }
 
     /// Taps a button that closes its own sheet. On a slow Mac a tap can get lost: then it taps once more, and a picture tells about it
@@ -61,8 +62,9 @@ final class TinySchemesUITests: XCTestCase {
     }
 
     /// "Play against Tiny" or "Play with friends"
-    private func play(_ how: String) {
+    private func play(_ how: String, first: Bool = false) {
         away(app.buttons[how], "the game’s sheet closes")
+        if first { save() }
         XCTAssert(app.buttons["home"].waitForExistence(timeout: 60), "a table opens")
     }
 
@@ -100,11 +102,11 @@ final class TinySchemesUITests: XCTestCase {
 
     func test1AloneWithoutInternet() {
         start(offline: true)
-        picture("1 first start")
-        save()
-        XCTAssert(app.buttons["new.heist"].waitForExistence(timeout: 60))
+        XCTAssert(app.buttons["new.nertz"].waitForExistence(timeout: 60))
         sleep(1)
-        picture("2 start screen")
+        picture("1 first start")
+        XCTAssertFalse(app.buttons["quick.friend"].isEnabled, "no friends without internet")
+        XCTAssertFalse(app.buttons["new.lid"].exists, "games you can play alone come first")
         tab("Play")
         sleep(1)
         picture("3 play")
@@ -136,7 +138,6 @@ final class TinySchemesUITests: XCTestCase {
 
     func test5MoreGamesWithoutInternet() {
         start(offline: true)
-        save()
         games(["lane", "nertz", "crumb", "sol", "shanghai", "stack", "says", "spot"])
     }
 
@@ -162,7 +163,6 @@ final class TinySchemesUITests: XCTestCase {
     /// The tutorials, from the app's own button
     func test6Tutorials() {
         start(offline: true)
-        save()
         for g in ["moth", "heist", "golf", "cafe"] {
             open(g)
             tap(app.buttons["learn"])
@@ -179,10 +179,9 @@ final class TinySchemesUITests: XCTestCase {
     /// Rosa sits down at every table, so the games for two can begin
     func test7TogetherWithAFriend() {
         start()
-        save()
         for g in ["lid", "hatch", "splash", "moth", "cake", "crumb", "doodle"] {
             open(g)
-            play("friends")
+            play("friends", first: g == "lid")
             XCTAssert(app.buttons["players"].waitForExistence(timeout: 60), "Rosa has sat down")
             sleep(1)
             if g == "splash" { picture("1 waiting room") }
@@ -234,9 +233,13 @@ final class TinySchemesUITests: XCTestCase {
 
     func test2ReportAndHide() {
         start()
-        save()
         open("heist")
-        play("friends")
+        away(app.buttons["friends"], "the game’s sheet closes")
+        XCTAssert(app.textFields["name"].waitForExistence(timeout: 60))
+        sleep(1)
+        picture("0 nickname before friends see you")
+        save()
+        XCTAssert(app.buttons["home"].waitForExistence(timeout: 60), "a table opens")
         tap(app.buttons["players"])  // Rosa has sat down
         XCTAssert(app.staticTexts["Rosa"].waitForExistence(timeout: 60))
         picture("1 players")
@@ -257,7 +260,6 @@ final class TinySchemesUITests: XCTestCase {
 
     func test3Settings() {
         start()
-        save()
         sleep(1)
         tab("Scores")
         sleep(1)
@@ -346,13 +348,12 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(gone(app.alerts.firstMatch), "nothing happens")
         tap(app.buttons["delete"])
         tap(app.alerts.buttons["Delete"])
-        XCTAssert(app.textFields["name"].waitForExistence(timeout: 60), "starts from the beginning")
+        XCTAssert(app.buttons["quick.tiny"].waitForExistence(timeout: 60), "starts from the beginning")
     }
 
     /// The quiet question on the start screen, and going back with a swipe
     func test8StarsAndSwipe() {
         start(offline: false, ["-stars"])
-        save()
         tap(app.buttons["star.2"])
         XCTAssert(app.buttons["rated"].waitForExistence(timeout: 60))
         sleep(1)
@@ -380,6 +381,28 @@ final class TinySchemesUITests: XCTestCase {
         XCTAssert(me.waitForExistence(timeout: 60), "and leaves a waiting room")
     }
 
+    /// Somebody new: Play Tiny goes straight into Golf, Play with a friend straight to the invitation
+    func test9QuickStart() {
+        start()
+        sleep(1)
+        picture("1 somebody new")
+        XCTAssertFalse(app.buttons["invite"].exists, "one button for that is enough")
+        tap(app.buttons["quick.friend"])
+        tap(app.buttons["with.golf"])
+        XCTAssert(app.textFields["name"].waitForExistence(timeout: 60), "asks for a nickname")
+        sleep(1)
+        app.swipeDown(velocity: .fast)
+        XCTAssert(gone(app.textFields["name"]), "closed without one")
+        sleep(2)
+        XCTAssert(me.isHittable, "then no table opens")
+        tap(app.buttons["quick.friend"])
+        tap(app.buttons["with.golf"])
+        save()
+        XCTAssert(app.buttons["home"].waitForExistence(timeout: 60), "the table for the friend")
+        sleep(5)
+        picture("2 the invitation")
+    }
+
     /// The one Back at the top left of a page behind the profile
     private func back() {
         let b = app.navigationBars.buttons.element(boundBy: 0)
@@ -395,8 +418,6 @@ final class TinySchemesUITests: XCTestCase {
     /// In English only for now, also on an iPhone in another language
     func test4GermanPhone() {
         start(offline: false, ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"])
-        XCTAssertEqual(app.buttons["save"].label, "Let’s play!")
-        save()
         XCTAssert(app.staticTexts["New to you"].waitForExistence(timeout: 60))
         sleep(1)
         picture("1 start screen")
@@ -404,7 +425,7 @@ final class TinySchemesUITests: XCTestCase {
         sleep(1)
         picture("2 further down")
         open("moth")
-        play("friends")
+        play("friends", first: true)
         XCTAssert(web("Start").waitForExistence(timeout: 60))
         picture("3 table")
     }

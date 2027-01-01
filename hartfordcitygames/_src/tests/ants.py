@@ -28,7 +28,7 @@ with sync_playwright() as p:
         top=PHONES[n][3]; m=iphone(n); m.click('#home [data-a=set]'); m.wait_for_timeout(400); z=m.evaluate(SEEN); ok(f'{n}: {z}',z['end'] and not z['cut']); ok('  under the clock',m.evaluate("parseFloat(getComputedStyle(document.querySelector('#ov')).paddingTop)")>=top)
         m.click('#ov [data-a=name]'); m.wait_for_timeout(400); fits(f'{n}: ants fit',m); m.screenshot(path=f't/ant-{n}-0.png'); m.click('#antt [data-k="4"]'); m.wait_for_timeout(300); fits(f'{n}: faces fit',m); m.click('#antg [data-k="9"]'); m.wait_for_timeout(300); m.screenshot(path=f't/ant-{n}-4.png')
         m.click('#sh-name .cl'); m.wait_for_timeout(300); ok('  asks before it is lost',m.is_visible('#ask .y')); m.screenshot(path=f't/ant-{n}-ask.png'); m.click('#ask .y'); m.wait_for_timeout(400); ok('  saved',m.evaluate("JSON.parse(localStorage['golf.me']).a").startswith('ants'))
-        for a in ('fb','login'):
+        for a in ('fb','save'):
             m.is_visible('#ov') or m.click('#home [data-a=set]'); m.wait_for_timeout(300); e=m.locator(f'#ov [data-a={a}]')
             if e.count(): e.first.click(); m.wait_for_timeout(400); z=m.evaluate(SEEN); ok(f'{n}, {a}: {z}',z['end'] and not z['cut']); m.locator('#ov [data-a=close]').first.click(); m.wait_for_timeout(300)
         m.is_visible('#ov') and m.locator('#ov [data-a=close]').first.click(); m.click('.tile[data-g=golf]'); m.wait_for_timeout(1200); gc=m.inner_text('#code').strip(); m.click('#adda'); m.wait_for_timeout(300); z=m.evaluate(SEEN); ok(f'{n}, animals: {z}',z['end'] and not z['cut'])
