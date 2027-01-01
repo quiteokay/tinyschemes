@@ -346,7 +346,6 @@
   function unsit() { puttStop(); if (T && !T.tut) { Net.off('t/' + room()); Net.off('live/' + room()); } T = null; }
   function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
   function newTable(game) {
-    opened(game);
     game = CFG[game] ? game : 'golf';
     if (tut) endTut(); unsit(); var S = (game === 'shanghai' ? Shanghai : Golf).lobby(code4() + '.' + Date.now().toString(36), me.k, me.name), mate = get(game === 'golf' ? 'mates' : 'mates.sh', game === 'golf' ? ['gma'] : ['gma', 'gpa']); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); if (APP) S.meta.f = 1; if (IOS && newTable.alone) S.alone = 1; if (game === 'shanghai') S.meta.wait = { s: get('mayi', 5), ts: Date.now() };
     mate.forEach(function (k) { k = k.split(':'); addBot(S, k[0], k[1]); }); show('lobby'); sit(S);
@@ -359,11 +358,12 @@
   var tab = 'home', many = 0, slow = false, frs = null, peek = {}, CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7.500V12.500L15 14.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg>';
   function setTab(t) {
     var was = tab; tab = t; $('home').dataset.tab = t; [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { var on = b.dataset.k === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    document.querySelector('#home .scroll').scrollTop = 0; if (t === 'friends') getPals(); if (t !== was) { drawHome(); var e = document.querySelector('#home .scroll'); e.classList.remove('fad'); void e.offsetWidth; e.classList.add('fad'); }
+    document.querySelector('#home .scroll').scrollTop = 0; if (t === 'friends') getPals(); if (was === 'play' && t !== was && (many || slow)) { many = 0; slow = false; filter(); } /* or a forgotten filter hides games */ if (t !== was) { drawHome(); var e = document.querySelector('#home .scroll'); e.classList.remove('fad'); void e.offsetWidth; e.classList.add('fad'); }
   }
   function corner() { var b = document.querySelector('#home .hero .ic'); b.classList.add('me'); b.setAttribute('aria-label', 'Profile'); paint(b, av(me.k, 46)); }
-  function played(g) { if (get('opened', {})[g]) return true; for (var i in led) if ((led[i].g || 'golf') === g) return true; try { for (var j = 0; j < localStorage.length; j++) { var k = localStorage.key(j); if (k.indexOf('golf.p.' + g + '.') === 0 || k === 'golf.p.opt.' + g) return true; } } catch (e) {} return false; }
-  function opened(g) { if (!PUB) return; var o = get('opened', {}); if (!o[g]) { o[g] = 1; put('opened', o); } }
+  // tried means it was really started once. Somebody who only looks at a waiting room and goes back still finds the game under "New to you"
+  function played(g) { if (rt[g] && (rt[g].m || rt[g].at || rt[g].f) || get('begun', {})[g]) return true; for (var i in led) if ((led[i].g || 'golf') === g) return true; return false; }
+  function tried(g) { var o = get('begun', {}); if (!o[g]) { o[g] = 1; put('begun', o); } }
   function tileOf(g) { return document.querySelector('#betat .tile' + (g === 'tram' ? '[data-a=tram]' : '[data-g="' + g + '"]')); }
   function newRow() { // games this player hasn't tried yet
     var L = ['nertz', 'lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
@@ -385,7 +385,7 @@
   function rtPut(g) { rt[g].q = 1; put('rate', rt); }
   // what a game says about itself: on (playing right now), at, f (over for this player)
   function going(o) {
-    if (!GM[o.g]) return; var r = rt[o.g], ch; if (!r) { if (!o.on) return; r = rt[o.g] = { m: 0, at: 0 }; ch = 1; } if (o.on && !play) play = {}; if (play) { play.g = o.g; play.on = o.on; }
+    if (!GM[o.g]) return; if (o.on) tried(o.g); var r = rt[o.g], ch; if (!r) { if (!o.on) return; r = rt[o.g] = { m: 0, at: 0 }; ch = 1; } if (o.on && !play) play = {}; if (play) { play.g = o.g; play.on = o.on; }
     if (o.at > r.at) { r.at = o.at; rtPut(o.g); } if (o.f && !r.f && (play || GM[o.g][3])) { r.f = 1; ch = 1; } if (ch) { rtPut(o.g); rtSend(); }
   }
   setInterval(function () { if (!play || !play.on || document.visibilityState !== 'visible') return; var r = rt[play.g]; r.m += 5; if (r.m % 120 === 0) { rtPut(play.g); rtSend(); } else put('rate', rt); }, 5000);
@@ -591,11 +591,11 @@
       var t = tables[r], c = CFG[t.game] || CFG.golf, mineSeat = t.seats.some(function (s) { return s[0] === me.k; }); if (mine[t.code] || hid.indexOf(t.code) >= 0) return;
       if (t.phase === 'lobby' ? inv.indexOf(r) < 0 : !mineSeat || now - t.ts > 30 * 864e5) return;
       var ppl = t.seats.filter(function (s) { return !AI[s[0]] && s[0] !== me.k; }); if (!ppl.length) return;
-      h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc((t.phase === 'lobby' ? String : I18N.names)(ppl.map(function (s) { return s[1]; }).join(' and '))) + (t.phase === 'lobby' ? (ppl.length > 1 ? ' want' : ' wants') + ' to play ' + c.name + '!' : '') + '</b><small>' + (t.phase === 'lobby' ? 'Tap to join the table' : 'Your ' + c.name + ' game, ' + c.unit.toLowerCase() + ' ' + (+t.hole || 1)) + '</small></div><button class="btn sm" data-a="join" data-c="' + esc(r) + '">' + (t.phase === 'lobby' ? 'Join' : 'Rejoin') + '</button><button class="x" data-a="hide" data-c="' + esc(t.code) + '" aria-label="Hide">✕</button></div>';
+      h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc((t.phase === 'lobby' ? String : I18N.names)(list(ppl.map(function (s) { return { name: s[1] }; })))) + (t.phase === 'lobby' ? (ppl.length > 1 ? ' want' : ' wants') + ' to play ' + c.name + '!' : '') + '</b><small>' + (t.phase === 'lobby' ? 'Tap to join the table' : 'Your ' + c.name + ' game, ' + c.unit.toLowerCase() + ' ' + (+t.hole || 1)) + '</small></div><button class="btn sm" data-a="join" data-c="' + esc(r) + '">' + (t.phase === 'lobby' ? 'Join' : 'Rejoin') + '</button><button class="x" data-a="hide" data-c="' + esc(t.code) + '" aria-label="Hide">✕</button></div>';
     });
     if (betaOn()) Object.keys(races).forEach(function (r) {
       var t = races[r], ppl = t.seats.filter(function (s) { return s[0] !== me.k; }); if (!ppl.length || now - t.ts > 36e5 || !sees(t)) return;
-      h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc(ppl.map(function (s) { return s[1]; }).join(' and ')) + (ppl.length > 1 ? ' want' : ' wants') + ' to play Tram Dash!</b><small>Tap to join the race</small></div><button class="btn sm" data-a="race" data-c="' + esc(r) + '">Join</button></div>';
+      h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc(list(ppl.map(function (s) { return { name: s[1] }; }))) + (ppl.length > 1 ? ' want' : ' wants') + ' to play Tram Dash!</b><small>Tap to join the race</small></div><button class="btn sm" data-a="race" data-c="' + esc(r) + '">Join</button></div>';
     });
     Object.keys(parties).forEach(function (r) { // tables of the other beta games. A crossword I'm in stays here until it's solved, like a saved game
       var t = parties[r], play = t.phase === 'play', mineSeat = t.seats.some(function (s) { return s[0] === me.k; }), oth = t.seats.filter(function (s) { return s[0] !== me.k; }), on = oth.filter(function (s) { return s[3]; }), btn; if (!PN[t.g] || !sees(t) || hid.indexOf(t.code) >= 0 || (!betaOn() && !(mineSeat && play)) || (play && t.up && !mineSeat)) return; var turn = !!t.up && t.up.indexOf(me.k) >= 0;
@@ -612,7 +612,7 @@
     native();
   }
   function ant(g) { return '/app/ants/' + g + '.svg?v=' + VERSION; } // only the public app: Tiny, dressed for a game
-  function list(a) { var n = a.map(function (s) { return s.name; }); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
+  function list(a) { var n = a.map(function (s) { return s.name; }); return n.length < 3 ? n.join(' and ') : n.slice(0, -1).join(', ') + ', and ' + n[n.length - 1]; }
 
   // ---------------------------------------------------------------- lobby
   function drawLobby() {
@@ -949,7 +949,7 @@
     { t: 'Now you can add cards to anything on the table. Tap your last <b>king</b>, then the <b>set of kings</b>.', ok: function (a) { return a.t === 'lay' && X.rank(a.c) === 12 && !X.joker(a.c); }, glow: function () { return tutLay(function (c) { return !X.joker(c) && X.rank(c) === 12; }); } },
     { t: 'A <b>joker</b> can be any card! Tap it, then tap a <b>set</b>.', ok: function (a) { return a.t === 'lay' && X.joker(a.c); }, glow: function () { return tutLay(X.joker); } },
     { t: 'Cards left in your hand count against you, so get rid of them fast. Tap <b>any card</b>, then the <b>discard pile</b>.', ok: function (a) { return a.t === 'toss'; }, glow: ['disc'] },
-    { t: 'The round ends when someone has no cards left. Everyone else adds up their hand: 2 to 9 count 5, 10 to king count 10, aces 25 and jokers 50.', next: 1 },
+    { t: 'The round ends when someone has no cards left. Everyone else adds up their hand: 2 to 9 count 5, 10 to king count 10, aces 25, and jokers 50.', next: 1 },
     { t: 'You’re ready! I play an easy game, but Grandpa has been at this for years.', next: 1, last: 1 }
   ];
   function tutLay(f) { var c = T.hands[0].filter(f)[0], o = c === undefined ? [] : ['h' + c]; T.melds.forEach(function (m, k) { if (c !== undefined && X.fits(m, c)) o.push('m' + k); }); return o; }
@@ -1042,7 +1042,7 @@
   function gameArt(g) { var i = document.querySelector('#betat .tile' + (g ? '[data-g="' + g + '"]' : '[data-a=tram]') + ' img'); return i ? '<img alt="" src="' + i.getAttribute('src') + '">' : ''; }
   function tramOpen(code, g, make) { // make: a new table with this code
     var loc = IOS && IOS.local && (tramOpen.alone || code && IOS.local.has(code)); window.TRAM = { local: loc ? IOS.local.open : null, alone: !!tramOpen.alone, friends: !!tramOpen.friends, learn: !!tramOpen.learn, g: g || '', k: me.k, name: me.name, a: look(me.k), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', make: make ? 1 : 0, v: ART, lang: I18N.lang, edge: function (v) { tramE = v; tramOpen.said = 1; edgeOn(); } }; tramE = 1; tramOpen.said = 0;
-    opened(g || 'tram'); var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn"><button class="bkb" data-a="closeg" aria-label="Back">' + BACK_I + '</button>' + gameArt(g) + '<b>Connecting…</b></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
+    var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn"><button class="bkb" data-a="closeg" aria-label="Back">' + BACK_I + '</button>' + gameArt(g) + '<b>Connecting…</b></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
     var f = o.lastChild; f.onload = function () { if (!tramOpen.said) { tramE = 0; edgeOn(); } var d = null, w = o.querySelector('.opn'); if (w) { w.classList.add('gone'); setTimeout(function () { w.remove(); }, 200); } try { d = f.contentDocument.querySelector('#panel,#closeg'); f.contentWindow.focus(); } catch (e) {} if (!d) { closeGame(); toast('No connection. Try again.', 3500); } };
   }
@@ -1334,7 +1334,7 @@
   addEventListener('error', function (e) { if (e.message) oops = oops.concat(String(e.message).slice(0, 200) + ' @' + (e.lineno || 0) + ':' + (e.colno || 0)).slice(-5); });
   addEventListener('unhandledrejection', function (e) { oops = oops.concat('promise: ' + String(e.reason && (e.reason.message || e.reason.say) || e.reason).slice(0, 200)).slice(-5); });
   function fbSheet() {
-    sheet('fb', head('Send feedback', 1) + '<label class="lab" for="fbt">What happened, or what would you like?</label><textarea id="fbt" maxlength="3000" rows="5">' + esc(fbText) + '</textarea><label class="lab" for="fbm">Your email, if you’d like an answer</label><input id="fbm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99" style="font-size:20px" value="' + esc(saved || mailTo) + '"><button class="btn" data-a="fbgo">Send</button><p style="color:var(--mut);margin:12px 0 0;font-size:calc(15px*var(--f))">' + (PUB ? 'We also get your nickname, app version, phone type and your current or last game, so we can find the problem.' : 'We also get your name, app version, phone type and your current or last game, so we can find the problem.') + '</p>');
+    sheet('fb', head('Send feedback', 1) + '<label class="lab" for="fbt">What happened, or what would you like?</label><textarea id="fbt" maxlength="3000" rows="5">' + esc(fbText) + '</textarea><label class="lab" for="fbm">Your email, if you’d like an answer</label><input id="fbm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="99" style="font-size:20px" value="' + esc(saved || mailTo) + '"><button class="btn" data-a="fbgo">Send</button><p style="color:var(--mut);margin:12px 0 0;font-size:calc(15px*var(--f))">' + (PUB ? 'We also get your nickname, app version, phone type, and your current or last game, so we can find the problem.' : 'We also get your name, app version, phone type, and your current or last game, so we can find the problem.') + '</p>');
     $('fbt').oninput = function () { fbText = this.value; };
   }
   function fbAsk(text, m) {

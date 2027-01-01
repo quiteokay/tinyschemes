@@ -118,7 +118,7 @@ final class Shelf: ObservableObject {
         ask("join", ["code": c])
     }
 
-    /// An invite: https://tinyschemes.com/?t=CODE
+    /// A link to tinyschemes.com, tapped in Messages for example. With ?t=CODE it's an invite, without it just opens the app
     func open(_ u: URL) {
         if let c = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "t" })?.value { join(c) }
     }

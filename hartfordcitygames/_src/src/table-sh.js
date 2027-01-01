@@ -113,7 +113,7 @@
     { t: 'Now you can add cards to anything on the table. Tap your last <b>king</b>, then the <b>set of kings</b>.', ok: function (a) { return a.t === 'lay' && X.rank(a.c) === 12 && !X.joker(a.c); }, glow: function () { return tutLay(function (c) { return !X.joker(c) && X.rank(c) === 12; }); } },
     { t: 'A <b>joker</b> can be any card! Tap it, then tap a <b>set</b>.', ok: function (a) { return a.t === 'lay' && X.joker(a.c); }, glow: function () { return tutLay(X.joker); } },
     { t: 'Cards left in your hand count against you, so get rid of them fast. Tap <b>any card</b>, then the <b>discard pile</b>.', ok: function (a) { return a.t === 'toss'; }, glow: ['disc'] },
-    { t: 'The round ends when someone has no cards left. Everyone else adds up their hand: 2 to 9 count 5, 10 to king count 10, aces 15 and jokers 20.', next: 1 },
+    { t: 'The round ends when someone has no cards left. Everyone else adds up their hand: 2 to 9 count 5, 10 to king count 10, aces 15, and jokers 20.', next: 1 },
     { t: 'You’re ready! I play an easy game, but Grandpa has been at this for years.', next: 1, last: 1 }
   ];
   function tutLay(f) { var c = T.hands[0].filter(f)[0], o = c === undefined ? [] : ['h' + c]; T.melds.forEach(function (m, k) { if (c !== undefined && X.fits(m, c)) o.push('m' + k); }); return o; }

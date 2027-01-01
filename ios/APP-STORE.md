@@ -30,7 +30,7 @@ These can't be tried on a simulated one, or need your accounts:
 - [ ] Friends > Invite: the table opens, and then the share sheet
 - [ ] Finish a round of Wing by Wing, and look for the score under Scores > Compare with friends
 - [ ] Sound is off when the iPhone is on silent, and your music keeps playing
-- [ ] Profile > Sound, table and cards > Card design > Your photo: drag it, pinch it, and look at it in a round of Golf
+- [ ] Profile > Sound, table, and cards > Card design > Your photo: drag it, pinch it, and look at it in a round of Golf
 - [ ] Tap an invite in Messages (after step 6)
 - [ ] Report a player, and look for the email at games@tinyschemes.com. The link in it locks a player out
 
@@ -77,17 +77,17 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 
 > No account or sign-in is needed.
 >
-> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Thirteen of the twenty games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
+> TO PLAY ALONE (also works in airplane mode): type any name, open the tab Play, tap Golf, tap "Play against Tiny", then "Tee off!". Thirteen of the twenty games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post, and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
 >
 > TO PLAY WITH SOMEBODY: tap a game, then "Play with friends". The table shows a 4-letter code. On a second iPhone tap "Join with a code" on Home, or open the invite link in a browser.
 >
 > ALL GAMES ARE IN THE APP. No game code is loaded from the internet. Our server only passes moves between players and keeps their tables. It is online during your review.
 >
-> SAFETY: There is no public lobby, no matchmaking and no public chat. Strangers' tables are never shown. Joining takes an invite or the code; only people who have already played together see each other's open tables. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Nicknames, the one-word clues in Café Spies the guesses in Doodle Post, the made-up answers in Crumb of Truth and the short notes to the team in Lidlocked go through a word filter on our server. Drawings in Doodle Post are only seen by the people at that table, and can be reported there ("A rude drawing"). Contact: Profile > Write to us.
+> SAFETY: There is no public lobby, no matchmaking and no public chat. Strangers' tables are never shown. Joining takes an invite or the code; only people who have already played together see each other's open tables. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Nicknames, the one-word clues in Café Spies, the guesses in Doodle Post, the made-up answers in Crumb of Truth, and the short notes to the team in Lidlocked go through a word filter on our server. Drawings in Doodle Post are only seen by the people at that table, and can be reported there ("A rude drawing"). Contact: Profile > Write to us.
 >
 > DELETING DATA: Profile > Delete everything about me. This works with and without a saved account.
 >
-> IPHONE FEATURES: Home, Play, Friends, scores and settings are native. Game Center leaderboards and achievements, the share sheet for invites, a photo of your own on the back of the cards, and solo games without internet.
+> IPHONE FEATURES: Home, Play, Friends, scores, and settings are native. Game Center leaderboards and achievements, the share sheet for invites, a photo of your own on the back of the cards, and solo games without internet.
 
 ## Privacy and age answers
 

@@ -11,7 +11,7 @@ var PUBA = { mom: 'rabbit', anthony: 'bear', heidi: 'fox', satia: 'cat', ayman: 
 function pic(a) { if (window.TINY && PUBA[a]) a = PUBA[a]; return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
 function face(p, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : '') + 'src="' + pic(p.a) + '" style="--c:' + col(p.k) + '">'; }
 var ims = {}; function im(a) { if (!ims[a]) { if (Ants.is(a)) ims[a] = Ants.image(a, function (o) { ims[a] = o; }); else { ims[a] = new Image(); ims[a].src = pic(a); } } return ims[a]; }
-function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function list(a) { return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]; }
 function keep(k, d) { try { var v = localStorage.getItem('golf.p.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function put(k, v) { try { localStorage.setItem('golf.p.' + k, JSON.stringify(v)); } catch (e) {} }
 var tt; function toast(m, ms) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, ms || 1900); }

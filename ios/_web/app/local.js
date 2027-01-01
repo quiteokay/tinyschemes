@@ -962,7 +962,7 @@ En 2008, unos ladrones robaron en Jamaica ___.|una playa entera|playa/arena|el a
 2008年，牙买加的小偷偷走了___。|整片沙滩|沙滩/沙子/海滩/沙|酒店的电梯;一座灯塔;一座铁路桥;一个高尔夫球场;一整片香蕉园|大约500卡车的白沙不见了。
 سنة 2008، حرامية بجامايكا سرقوا ___.|شط كامل|شط/رمل/شاطئ/بحر|مصعد أوتيل;منارة;جسر قطار;ملعب غولف;حقل موز كامل|اختفى شي 500 كميون رمل أبيض.
 #bassoon https://darwinproject.ac.uk/earthworms
-Can worms hear? Charles Darwin tested his with a whistle, a piano and ___.|a bassoon|bassoon|a drum;a violin;a gong;a hunting horn;his own singing|The worms didn't care. They only noticed the piano when their pots stood on it.
+Can worms hear? Charles Darwin tested his with a whistle, a piano, and ___.|a bassoon|bassoon|a drum;a violin;a gong;a hunting horn;his own singing|The worms didn't care. They only noticed the piano when their pots stood on it.
 Können Würmer hören? Charles Darwin prüfte das mit einer Pfeife, einem Klavier und ___.|einem Fagott|fagott|einer Trommel;einer Geige;einem Gong;einem Jagdhorn;seinem eigenen Gesang|Den Würmern war es egal. Nur wenn ihre Töpfe auf dem Klavier standen, merkten sie etwas.
 ¿Oyen las lombrices? Charles Darwin lo probó con un silbato, un piano y ___.|un fagot|fagot|un tambor;un violín;un gong;un cuerno de caza;su propio canto|A las lombrices les dio igual. Solo notaron el piano cuando sus macetas estaban encima.
 蚯蚓听得见吗？达尔文用哨子、钢琴和___做过实验。|巴松管|巴松/大管/低音管|一面鼓;小提琴;铜锣;猎号;自己的歌声|蚯蚓毫无反应，只有花盆放在钢琴上时才有感觉。
@@ -1112,7 +1112,7 @@ En una antigua fiesta de Japón, luchadores de sumo compiten para ver qué bebé
 在日本一个古老的节日上，相扑选手比赛谁能让宝宝___。|哭出来|哭|睡着;说出“相扑”;打嗝;对着鱼笑;鞠躬|哭得最响最久的宝宝获胜，据说能保佑健康。
 بمهرجان قديم باليابان، مصارعين السومو بيتنافسوا مين بيخلّي البيبي ___.|يبكي|يبكي/بكي/يعيّط/يصرّخ|ينام;يقول سومو;يتكرّع;يضحك على سمكة;ينحني|البكي الأعلى والأطول بيربح. بيقولوا إنه بيجيب الصحة للبيبي.
 #poems https://www.smithsonianmag.com/arts-culture/when-the-olympics-gave-out-medals-for-art-6878965/
-Until 1948, you could win an Olympic medal for ___.|writing poems|poem/poet/writ/literature|juggling;whistling;baking bread;gardening;dancing the waltz|There were also medals for painting, music and architecture.
+Until 1948, you could win an Olympic medal for ___.|writing poems|poem/poet/writ/literature|juggling;whistling;baking bread;gardening;dancing the waltz|There were also medals for painting, music, and architecture.
 Bis 1948 konnte man bei Olympia eine Medaille gewinnen, und zwar im ___.|Gedichteschreiben|gedicht/dicht/schreib/literatur/poesie|Jonglieren;Pfeifen;Brotbacken;Gärtnern;Walzertanzen|Es gab auch Medaillen für Malerei, Musik und Architektur.
 Hasta 1948 se podía ganar una medalla olímpica por ___.|escribir poemas|poem/poesia/escrib/literatura|hacer malabares;silbar;hornear pan;cuidar un jardín;bailar el vals|También había medallas de pintura, música y arquitectura.
 1948年以前，在奥运会上___也能赢得奖牌。|写诗|诗/写作/文学|抛球杂耍;吹口哨;烤面包;种花;跳华尔兹|当时绘画、音乐和建筑也有奖牌。
@@ -1124,7 +1124,7 @@ En una iglesia de Halberstadt, Alemania, empezó en 2001 una pieza de órgano mu
 德国哈尔伯施塔特的一座教堂里，一首超慢的管风琴曲从2001年开始演奏，将在___年结束。|2640|2640|2601;2840;2222;3001;2401|每次换音，人们都从远方赶来。有时一等就是好几年。
 بكنيسة بهالبرشتات بألمانيا، بلّشت سنة 2001 مقطوعة أورغ بطيئة كتير. رح تخلص سنة ___.|2640|2640|2601;2840;2222;3001;2401|كل ما يتغيّر الصوت، بتيجي ناس من بعيد. أوقات بتمرق سنين بين تغيير وتغيير.
 #soup https://www.smithsonianmag.com/smart-news/how-the-vienna-vegetable-orchestra-performs-music-using-carrots-turnips-radishes-and-pumpkins-180986200/
-After every concert, an orchestra in Vienna gives the audience something made from the leftovers of its instruments: ___.|soup|soup/stew/broth|bookmarks;candles;toothpicks;coasters;writing paper|They play carrots, cucumbers and pumpkins, fresh for every show.
+After every concert, an orchestra in Vienna gives the audience something made from the leftovers of its instruments: ___.|soup|soup/stew/broth|bookmarks;candles;toothpicks;coasters;writing paper|They play carrots, cucumbers, and pumpkins, fresh for every show.
 Nach jedem Konzert bekommt das Publikum eines Wiener Orchesters etwas, das aus den Resten der Instrumente gemacht ist: ___.|Suppe|suppe/eintopf/brühe|Lesezeichen;Kerzen;Zahnstocher;Untersetzer;Briefpapier|Gespielt wird auf Möhren, Gurken und Kürbissen, für jeden Auftritt frisch.
 Después de cada concierto, una orquesta de Viena da al público algo hecho con las sobras de sus instrumentos: ___.|sopa|sopa/caldo/guiso|marcapáginas;velas;palillos;posavasos;papel de carta|Tocan zanahorias, pepinos y calabazas, frescos para cada función.
 维也纳有个乐团，每次音乐会后都会用乐器剩下的边角料做成___，请观众享用。|汤|汤|书签;蜡烛;牙签;杯垫;信纸|他们演奏的是胡萝卜、黄瓜和南瓜，每场都用新鲜的。

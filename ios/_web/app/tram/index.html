@@ -56,7 +56,7 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
 #lives svg { width: 20px; height: 22px; margin-right: 3px; vertical-align: -4px; }
 #lives svg.gone { opacity: .25; }
 </style>
-<meta name="ver" content="0.74"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
+<meta name="ver" content="0.76"><style>/* the public app: one look for the waiting rooms, menus and results of all games outside the card table. Added to party/ and tram/ by build.py */
 html:root{--bg:#17707a}
 .btn,.over .btn{display:block;width:100%;min-width:0;min-height:56px;padding:6px 14px;border:0;border-radius:18px;background:#d62e67;color:#fff;font:800 19px/1.2 Nun,system-ui,sans-serif;box-shadow:0 4px 0 #a3204c;margin-top:12px;cursor:pointer}
 .btn:active,.over .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3204c}
@@ -116,7 +116,7 @@ html:has(#tram:not(.hid)),body:has(#tram:not(.hid)),.tiny #tram{background:trans
     <div class="over hidden" id="rc"></div>
     <div class="over" id="over"><div>
       <h2 id="oh">Get to the market!</h2>
-      <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
+      <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans, and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
       <p id="ob" style="opacity:.8;font-size:14px"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓</span><span class="mouseonly">Use the arrow keys or the buttons below.</span> <br>Don’t fall in the river!</p>
       <button class="btn hidden" id="race">Race</button><br>
       <button class="btn" id="play">Play</button><br>
@@ -156,7 +156,7 @@ var I18N = (function () {
     P.forEach(function (p, i) { p.n = p[0].source.replace(/\(.*?\)+/g, '').length; p.i = i; }); P.sort(function (a, b) { return b.n - a.n || a.i - b.i; }); // the more a pattern says, the sooner it's tried
   }
   function nm(s) { var m = NAMES.exec(s); return m && own(D, m[1]) ? D[m[1]] + (m[2] || '') : s; }
-  function list(s) { var a = s.replace(/ and (?=.* and )/g, ', ').split(' and '), z = a.length > 1 ? a.pop() : null, h = a.join(' and ').split(', ').map(nm).join(D['@comma']); return z === null ? h : h + D['@and'] + nm(z); }
+  function list(s) { var a = s.replace(/, and /g, ' and ').replace(/ and (?=.* and )/g, ', ').split(' and '), z = a.length > 1 ? a.pop() : null, h = a.join(' and ').split(', ').map(nm).join(D['@comma']); return z === null ? h : h + D['@and'] + nm(z); }
   function fill(k, v) {
     if (k === 'n') return v === 'You' ? tr(v) : nm(v); if (k === 'l') return list(v); if (k === 'c') return v === 'joker' ? D['@jokerA'] : v; if (k === 'k' || k === 'j') return v.replace(/joker/g, D['@joker']); if (k === 'q') return v.split(' + ').map(tr).join(' + '); return k === 't' || k === 'w' ? tr(v) : v;
   }
@@ -853,7 +853,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function count(k) { var n = 0; for (var s in RC.S.sq) if (RC.S.sq[s] === k) n++; return n; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function img(x, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : "") + 'src="' + url(x.a) + '">'; }
-  function list(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+  function list(a) { return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1]; }
   function clock() { return performance.now() + RC.off; }
   function say(o) { if (RC && RC.ws && RC.ws.readyState === 1) RC.ws.send(JSON.stringify(o)); }
   function code4() { var a = "BCDFGHJKLMNPRSTVWXZ", s = ""; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }

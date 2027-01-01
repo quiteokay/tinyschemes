@@ -36,7 +36,7 @@ struct LookView: View {
         List {
             if let l = look { sound(l); color(l); design(l); cards(l); size(l); shanghai(l) }
         }
-        .font(.round(.body, .semibold)).foregroundStyle(Color.ink).scrollContentBackground(.hidden).background(Color.cream).navigationTitle(tr("Sound, table and cards")).navigationBarTitleDisplayMode(.inline)
+        .font(.round(.body, .semibold)).foregroundStyle(Color.ink).scrollContentBackground(.hidden).background(Color.cream).navigationTitle(tr("Sound, table, and cards")).navigationBarTitleDisplayMode(.inline)
         .task { if look == nil { look = Look(await shelf.games.go("look")) } }
         .onChange(of: picked) { _, p in
             guard let p else { return }
@@ -312,7 +312,7 @@ struct FeedbackView: View {
             Section {
                 TextField(tr("Your email"), text: $email).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                 if !wrong.isEmpty { Text(wrong).font(.round(.subheadline)).foregroundStyle(Color.pink) }
-            } header: { Text(tr("Your email, if you’d like an answer")) } footer: { small(Text(tr("We also get your nickname, app version, phone type and your current or last game, so we can find the problem."))) }
+            } header: { Text(tr("Your email, if you’d like an answer")) } footer: { small(Text(tr("We also get your nickname, app version, phone type, and your current or last game, so we can find the problem."))) }
             Section {
                 Button(tr("Send")) {
                     busy = true; wrong = ""

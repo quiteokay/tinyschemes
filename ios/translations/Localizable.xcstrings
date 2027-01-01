@@ -2263,7 +2263,7 @@
         }
       }
     },
-    "Make your own: color, hat, face and more" : {
+    "Make your own: color, hat, face, and more" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -4032,7 +4032,7 @@
         }
       }
     },
-    "Sound, table and cards" : {
+    "Sound, table, and cards" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -5076,7 +5076,7 @@
         }
       }
     },
-    "Your player, your saved games, your scores and your account are gone for good, here and on our server." : {
+    "Your player, your saved games, your scores, and your account are gone for good, here and on our server." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {

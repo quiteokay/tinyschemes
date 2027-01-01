@@ -24,7 +24,7 @@ struct FriendsView: View {
                             let who = c.members.compactMap { shelf.friend($0)?.face }
                             row(tap: .crew(c.id), invite: c.members, id: "group") { Pile(faces: who) } text: {
                                 Text(c.name).font(.round(.headline, .heavy)).foregroundStyle(Color.ink)
-                                Text(who.map(\.name).formatted(.list(type: .and))).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).lineLimit(1)
+                                Text(who.map(\.name).spoken).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).lineLimit(1)
                             }
                             Divider()
                         }
@@ -111,7 +111,7 @@ struct InviteSheet: View {
         ScrollView {
             VStack(spacing: 16) {
                 Text(tr("What do you want to play?")).font(.round(.title, .heavy)).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding(.top, 30)
-                if !faces.isEmpty { HStack(spacing: 10) { Pile(faces: faces); Text(tr("With %@", faces.map(\.name).formatted(.list(type: .and)))).font(.round(.headline)).foregroundStyle(Color.soft) } }
+                if !faces.isEmpty { HStack(spacing: 10) { Pile(faces: faces); Text(tr("With %@", faces.map(\.name).spoken)).font(.round(.headline)).foregroundStyle(Color.soft) } }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100, maximum: 150), spacing: 12, alignment: .top)], spacing: 16) {
                     ForEach(Game.all.filter { who.isEmpty || $0.fits(who.count + 1) }) { g in
                         Button { shelf.invite(to: g) } label: {

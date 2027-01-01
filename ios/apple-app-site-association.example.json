@@ -3,7 +3,7 @@
     "details": [
       {
         "appIDs": ["YOURTEAMID.com.tinyschemes.app"],
-        "components": [{ "/": "/", "?": { "t": "????" }, "comment": "invites" }]
+        "components": [{ "/": "/", "comment": "tinyschemes.com itself, and invites: tinyschemes.com/?t=CODE. Not the other pages: the family's app, privacy, and help stay on the website" }]
       }
     ]
   }

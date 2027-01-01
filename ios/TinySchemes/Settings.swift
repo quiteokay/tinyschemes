@@ -25,7 +25,7 @@ struct ProfileSheet: View {
                         Toggle(isOn: Binding(get: { alerts.on }, set: { v in Task { await alerts.turn(v) } })) { Label(tr("“It’s your turn” messages"), systemImage: "bell.fill") }.accessibilityIdentifier("alerts")
                         if alerts.blocked, let u = URL(string: UIApplication.openSettingsURLString) { Link(tr("Notifications are off for this app. Open the iPhone’s Settings"), destination: u).font(.round(.footnote)) }
                     }
-                    NavigationLink { LookView() } label: { row(tr("Sound, table and cards"), "paintpalette.fill") }.accessibilityIdentifier("look")
+                    NavigationLink { LookView() } label: { row(tr("Sound, table, and cards"), "paintpalette.fill") }.accessibilityIdentifier("look")
                     NavigationLink { PlayersView() } label: { row(tr("Report or hide a player"), "person.crop.circle.badge.exclamationmark") }.accessibilityIdentifier("people")
                 }
                 if shelf.now?.rated == true || shelf.now?.allRatings == true {
@@ -53,7 +53,7 @@ struct ProfileSheet: View {
         .alert(tr("Delete everything about you?"), isPresented: $sure) {
             Button(tr("Cancel"), role: .cancel) {}
             Button(tr("Delete"), role: .destructive) { Task { let r = await shelf.games.go("erase"); if r != "ok" { shelf.say(r, 3.5) } } }
-        } message: { Text(tr("Your player, your saved games, your scores and your account are gone for good, here and on our server.")) }
+        } message: { Text(tr("Your player, your saved games, your scores, and your account are gone for good, here and on our server.")) }
     }
 
     private var mail: String { shelf.now?.email ?? "" }

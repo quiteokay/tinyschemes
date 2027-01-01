@@ -171,7 +171,7 @@ struct InvitationRow: View {
             FacePic(a: table.with.first?.a ?? "", size: 52)
             VStack(alignment: .leading, spacing: 3) {
                 Text(Game.named(table.g).name).font(.round(.headline, .heavy)).foregroundStyle(Color.ink)
-                Text(tr("With %@", table.with.map(\.name).formatted(.list(type: .and)))).font(.round(.subheadline, .medium)).foregroundStyle(Color.soft).lineLimit(1)
+                Text(tr("With %@", table.with.map(\.name).spoken)).font(.round(.subheadline, .medium)).foregroundStyle(Color.soft).lineLimit(1)
             }
             Spacer(minLength: 4)
             Button(tr("Join")) { shelf.join(table.code) }.buttonStyle(Pill()).accessibilityIdentifier("open.\(table.g)")
@@ -198,7 +198,7 @@ struct WaitingRow: View {
                     Tile(game: card.g).frame(width: 58).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(Game.named(card.g).name).font(.round(.headline, .heavy)).foregroundStyle(Color.ink)
-                        let names = card.with.map(\.name).formatted(.list(type: .and))
+                        let names = card.with.map(\.name).spoken
                         if !names.isEmpty { Text(tr("With %@", names)).font(.round(.subheadline, .medium)).foregroundStyle(Color.soft).lineLimit(1) }
                         if !where_.isEmpty { Text(where_).font(.round(.caption, .semibold)).foregroundStyle(Color.soft).lineLimit(1) }
                     }
@@ -304,7 +304,7 @@ struct PlayerSheet: View {
                             .buttonStyle(Squish()).accessibilityLabel(tr("Picture %lld", i + 1)).accessibilityAddTraits(a == f ? .isSelected : [])
                     }
                 }
-                Button { save(then: "player") } label: { Label(tr("Make your own: color, hat, face and more"), systemImage: "paintbrush.pointed.fill").font(.round(.callout)).frame(minHeight: 44) }
+                Button { save(then: "player") } label: { Label(tr("Make your own: color, hat, face, and more"), systemImage: "paintbrush.pointed.fill").font(.round(.callout)).frame(minHeight: 44) }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("make")
                 Button(tr(first ? "Let’s play!" : "Save")) { save() }.buttonStyle(Chunky()).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("save")
                 Text(tr("Players at your table see your nickname and picture. You don’t need an account.")).font(.round(.footnote, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)

@@ -6,6 +6,11 @@ func tr(_ text: String, _ values: CVarArg...) -> String {
     return values.isEmpty ? t : String(format: t, arguments: values)
 }
 
+extension Sequence where Element == String {
+    /// "Ann, Ben, and Cleo". Always like that, also on iPhones set to a region that leaves out the last comma
+    var spoken: String { Array(self).formatted(.list(type: .and).locale(Locale(identifier: "en_US"))) }
+}
+
 extension Color {
     static let cream = Color(hex: "#fbf1dd"), sand = Color(hex: "#d9ceb6"), ink = Color(hex: "#27343b"), soft = Color(hex: "#5b6a71")
     static let pink = Color(hex: "#d62e67"), berry = Color(hex: "#9c1c48"), gold = Color(hex: "#ffc93c"), sea = Color(hex: "#17707a"), butter = Color(hex: "#fff0c2")

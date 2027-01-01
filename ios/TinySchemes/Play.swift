@@ -46,5 +46,6 @@ struct PlayView: View {
             .frame(maxWidth: 760).frame(maxWidth: .infinity)
         }
         .background(Color.cream.ignoresSafeArea())
+        .onDisappear { many = 0; slow = false }  // or a forgotten filter hides games the next time
     }
 }
