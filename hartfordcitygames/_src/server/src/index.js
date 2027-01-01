@@ -265,10 +265,8 @@ const MINE = {
     try { await send(env, o); } catch (e) { return { ok: true }; } // it's kept already, so nobody has to send it twice
     return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
   },
-  // a player's own stars. The list of all games is only for the saved account with the address in the secret RATINGS_EMAIL. Without that secret there is no list. A family link is not enough: only the code sent by email makes an account that address's
-  async ratings(env, b, p) {
-    const g = at(env.GROUP, 'main'), boss = String(env.RATINGS_EMAIL || '').trim().toLowerCase(), own = [p.k, 'anthony'], o = { mine: await g.rated(p.k) }; if (boss && p.email && p.email === boss) { if (b.g === undefined) o.all = await g.ratings(own); else if (Object.hasOwn(GAME, b.g)) o.notes = await g.notes(b.g, own); } return o;
-  },
+  // a player's own stars, and nobody else's. The list of all games is only in Teeny, see TEENY. Older versions of the app still look for it here and do without
+  async ratings(env, b, p) { return { mine: await at(env.GROUP, 'main').rated(p.k) }; },
   // a report goes to games@ by email, with a link to lock that player out
   async report(env, b, p) {
     if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); if (!(await at(env.CODE, 'reports:' + p.id).allow(10, DAY))) throw new Bad(429, 'Too many reports. Try again tomorrow.'); await at(env.GROUP, 'main').hide(p.k, b.k, true);

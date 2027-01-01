@@ -310,7 +310,7 @@
   }
   function closeSheet() { under = null; if (sheetId === 'inst') carry(false); if (sheetId) shut = Date.now(); sheetId = ''; $('ov').classList.add('hid'); $('ov').innerHTML = ''; if (T && view === 'table') draw(); native(); }
   function head(t, x) { return '<div class="top">' + (x ? '' : BKB) + '<h2>' + t + '</h2>' + (x ? '<button class="cl" data-a="close" aria-label="Close">✕</button>' : '') + '</div>'; }
-  var BKB = '<button class="bkb" data-a="close" aria-label="Back">' + BACK_I + '</button>', FULL = { people: 1, acct: 1, set: 1, rules: 1, log: 1, card: 1, wins: 1, backs: 1, inst: 1, surf: 1, rates: 1, rall: 1, rone: 1 };
+  var BKB = '<button class="bkb" data-a="close" aria-label="Back">' + BACK_I + '</button>', FULL = { people: 1, acct: 1, set: 1, rules: 1, log: 1, card: 1, wins: 1, backs: 1, inst: 1, surf: 1, rates: 1 };
 
   // ---------------------------------------------------------------- game state
   function mySeat() { return T ? T.seats.findIndex(function (s) { return s.k === me.k; }) : -1; }
@@ -397,12 +397,12 @@
     [].forEach.call(document.querySelectorAll('#filt button'), function (b) { var on = b.dataset.a === 'slow' ? slow : +b.dataset.k === many; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
   if (PUB) { Object.keys(GM).forEach(function (g) { var m = GM[g], h = '<i class="gm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="4.500" fill="currentColor"/><path d="M3.500 21C3.500 10.500 20.500 10.500 20.500 21Z" fill="currentColor"/></svg><span translate="no">' + (m[0] == m[1] ? m[0] : m[0] + '–' + m[1]) + '</span>' + (m[3] ? CLOCK : '') + '</i>'; tileOf(g).insertAdjacentHTML('beforeend', h); TILE[g] = TILE[g].replace('</button>', h + '</button>'); }); }
-  // ---- ratings. After a decent try a quiet card on Home asks for one to three stars, and a note if they like. Only Anthony sees them (server/src/plays.js)
+  // ---- ratings. After a decent try a quiet card on Home asks for one to three stars, and a note if they like. Only Anthony sees them, in Teeny (server/src/plays.js)
   // rt: one entry per game. m: seconds played, at: how far, f: finished once, t: when it could first be asked, s: stars, x: asked and closed, q: the server doesn't know yet
   if (!get('lane2', 0)) { // Lemonade Lane was made anew in v0.73: on this phone it counts as a new game, with nothing asked or learned about the old one
     put('lane2', 1); ['p.lane.how', 'p.opt.lane', 'p.learn.lane'].forEach(function (k) { put(k, null); }); var oldR = get('rate', {}), oldO = get('opened', {}); if (oldR.lane) { delete oldR.lane; put('rate', oldR); } if (oldO.lane) { delete oldO.lane; put('opened', oldO); }
   }
-  var rt = PUB ? get('rate', {}) : {}, play = null, rc = null, rest = false, rAll = null, MUTE = navigator.webdriver && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname), WEEK = 7 * 864e5; // MUTE: our own tests on the live site don't count
+  var rt = PUB ? get('rate', {}) : {}, play = null, rc = null, rest = false, MUTE = navigator.webdriver && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname), WEEK = 7 * 864e5; // MUTE: our own tests on the live site don't count
   function nameG(g) { return CFG[g] ? CFG[g].name : g === 'tram' ? 'Tram Dash' : PN[g] || ''; }
   function rtPut(g) { rt[g].q = 1; put('rate', rt); }
   // what a game says about itself: on (playing right now), at, f (over for this player)
@@ -438,48 +438,13 @@
     var t = rc && rc.text.trim(), b = document.querySelector('#ratec .btn'), thx = function () { rateOff(); toast('Thank you!', 2500); }; if (!rc) return; if (!t || MUTE) return thx(); b.disabled = true;
     Srv.ask('note', { g: rc.g, s: rc.n, text: t, v: VERSION, lang: I18N.lang }).then(function (r) { rateGo.dev = r.sent; thx(); }, function (e) { b.disabled = false; toast(e && e.say || 'Try again', 4500); });
   }
-  // Profile: the stars I gave, and for one account the list of all games
+  // Profile: the stars I gave. What everybody gave is only in Teeny (quiteokay/teeny)
   function rateMine() { return Object.keys(GM).filter(function (g) { return rt[g] && (rt[g].s || decent(g)); }); }
   function rateRows() {
-    if (Date.now() - (rateRows.at || 0) > 2e4 && !MUTE && Srv.ready()) { rateRows.at = Date.now(); Srv.ask('ratings').then(function (r) { r.mine.forEach(function (x) { if (GM[x.g] && !(rt[x.g] && rt[x.g].s)) { rt[x.g] = rt[x.g] || { m: 0, at: 0 }; rt[x.g].s = x.s; } }); put('rate', rt); rAll = r.all || null; if (sheetId === 'set') settings(); }).catch(function () {}); }
-    return (rateMine().length ? '<button class="row" data-a="rates"><span>Your ratings<small>Change the stars you gave</small></span><em>›</em></button>' : '') + (rAll ? '<button class="row" data-a="rall" translate="no"><span>Everyone’s ratings<small>Only your account has this</small></span><em>›</em></button>' : '');
+    if (Date.now() - (rateRows.at || 0) > 2e4 && !MUTE && Srv.ready()) { rateRows.at = Date.now(); Srv.ask('ratings').then(function (r) { r.mine.forEach(function (x) { if (GM[x.g] && !(rt[x.g] && rt[x.g].s)) { rt[x.g] = rt[x.g] || { m: 0, at: 0 }; rt[x.g].s = x.s; } }); put('rate', rt); if (sheetId === 'set') settings(); }).catch(function () {}); }
+    return (rateMine().length ? '<button class="row" data-a="rates"><span>Your ratings<small>Change the stars you gave</small></span><em>›</em></button>' : '');
   }
   function rates() { sheet('rates', head('Your ratings') + '<p>Tap the stars to change them. Only we see them.</p>' + rateMine().map(function (g) { return '<div class="rrow">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b></span>' + stars(g, rt[g].s || 0) + '</div>'; }).join('')); }
-  // for one person, so only in English
-  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Day', lane1: 'Round', nertz: 'Round', crawl: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
-  function rSum(o) { return o.s[0] + o.s[1] + o.s[2]; }
-  function rAvg(o) { return (o.s[0] + 2 * o.s[1] + 3 * o.s[2]) / rSum(o); }
-  function rQuit(o) { return o.n - o.fin - o.still; }
-  function rLine(o) { var q = rQuit(o); return o.n ? '<small>' + o.n + ' tried, ' + o.fin + ' finished</small>' + (q > 1 && q * 2 >= o.n ? '<small class="stp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H5V20H14M10 12H21M17 8L21 12 17 16"/></svg>' + q + ' stopped early</small>' : '') : '<small>Nobody else has tried it</small>'; }
-  function rGet(g) { return rAll.G[g] || { n: 0, fin: 0, still: 0, s: [0, 0, 0], at: {}, m: {} }; }
-  function rStars(s) { return '<i class="few" role="img" aria-label="' + s + (s === 1 ? ' star' : ' stars') + '">' + [1, 2, 3].map(function (j) { return STAR(s >= j); }).join('') + '</i>'; }
-  function rMany(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
-  // every game, however few have rated it: the best average first, then the ones without stars
-  function rateAll() {
-    var G = rAll.G, you = rAll.you || {}, N = rAll.N || {}, val = function (g) { var o = rGet(g); return rSum(o) ? rAvg(o) : 0; }, ks = Object.keys(GM).concat('lane1').filter(function (g) { return G[g] || N[g] || you[g] !== undefined; }).sort(function (a, b) { return val(b) - val(a) || rSum(rGet(b)) - rSum(rGet(a)) || rGet(b).n - rGet(a).n; }), un = Object.keys(GM).filter(function (g) { return ks.indexOf(g) < 0; });
-    sheet('rall', '<div translate="no" lang="en" dir="ltr">' + head('Everyone’s ratings') + '<p>' + (rAll.since ? 'Since ' + new Date(rAll.since).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + '. ' : '') + 'Tap a game to read its notes. Your own plays and stars aren’t in the numbers.</p>' +
-      (ks.some(val) ? '<div class="lgn"><span><i class="s3"></i>3 stars</span><span><i class="s2"></i>2 stars</span><span><i class="s1"></i>1 star</span></div>' : '') + ks.map(function (g) {
-        var o = rGet(g), n = rSum(o); return '<button class="rrow" data-a="rone" data-k="' + g + '">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b>' + (n ? '<span class="dis" role="img" aria-label="' + o.s.map(function (c, i) { return c + ' with ' + rMany(i + 1, 'star'); }).join(', ') + '">' + [3, 2, 1].map(function (k) { var c = o.s[k - 1]; return c ? '<i class="s' + k + '" style="flex:' + c + '">' + c + '</i>' : ''; }).join('') + '</span>' : '') + rLine(o) + (you[g] ? '<small class="you">You gave ' + rStars(you[g]) + '</small>' : '') + (N[g] ? '<small class="nts">' + rMany(N[g], 'note') + '</small>' : '') + '</span>' + (n ? '<span class="avg"><span>' + rAvg(o).toFixed(1) + STAR(1) + '</span><small>' + rMany(n, 'rating') + '</small></span>' : '<span class="avg"><small>No ratings</small></span>') + '</button>';
-      }).join('') + (un.length ? '<h3 class="rhd">Nobody has tried<small>' + un.map(nameG).join(', ') + '</small></h3>' : '') + '</div>');
-  }
-  function rateOne(g) {
-    var o = rGet(g), q = rQuit(o), n = rSum(o), u = UNIT[g], X = u ? o.at : o.m, K = Object.keys(X).map(Number), top = Math.max.apply(null, K.concat(1)), S = [], w = Math.max.apply(null, o.s.concat(1)), wx = 1, el = $('ov').lastChild, y = el.scrollTop, set = under, my = (rAll.you || {})[g], i;
-    if (u) { for (i = X[0] ? 0 : 1; i <= top; i++) if (top < 13 || X[i]) S.push([i ? u + ' ' + i : 'Not known', X[i] || 0]); } else [0, 1, 3, 6, 11].forEach(function (m) { S.push([MINS[m], X[m] || 0]); }); S.forEach(function (s) { wx = Math.max(wx, s[1]); });
-    var bar = function (l, c, m) { return '<span>' + l + '</span><u class="' + (c ? 's2' : 'z') + '" style="width:' + c / m * 100 + '%"></u><s>' + c + '</s>'; };
-    sheet('rone', '<div translate="no" lang="en" dir="ltr">' + head(nameG(g)) + '<div class="four"><div><b>' + o.n + '</b>tried</div><div><b>' + o.fin + '</b>finished</div><div><b>' + q + '</b>stopped</div><div><b>' + o.still + '</b>still at it</div></div>' +
-      '<h3 class="rhd">' + (n ? rMany(n, 'rating') + ', ' + rAvg(o).toFixed(1) + ' on average' : 'No ratings yet') + (my ? '<small class="you">You gave ' + rStars(my) + ', not counted here</small>' : '') + '</h3>' + (n ? '<div class="hb">' + [3, 2, 1].map(function (k) { return bar(rStars(k), o.s[k - 1], w); }).join('') + '</div>' : '') +
-      '<h3 class="rhd">Notes</h3><div id="rnotes"></div>' +
-      (q ? '<h3 class="rhd">Where ' + (q === 1 ? '1 person' : q + ' people') + ' stopped<small>' + (u ? 'The furthest ' + u.toLowerCase() + ' they got to' : 'How long they had played') + '. Someone who hasn’t been back for 3 days counts as stopped.</small></h3><div class="hb">' + S.map(function (s) { return bar(s[0], s[1], wx); }).join('') + '</div>' : '') + '</div>');
-    under = { el: el, y: y, go: function () { rateAll(); under = set; } }; rNotes(g);
-  }
-  // what people wrote about one game, the newest first. Always as plain text
-  function rNotes(g) {
-    var el = $('rnotes'), say = function (t, b) { el.innerHTML = '<p class="hint">' + t + '</p>' + (b ? '<button class="btn pl" data-a="rnag" data-k="' + g + '">Try again</button>' : ''); }, L = { en: 'English', de: 'German', es: 'Spanish', zh: 'Chinese', ar: 'Arabic' }; say('Loading…');
-    Srv.ask('ratings', { g: g }).then(function (r) {
-      if (!r.notes) throw 0; if (!r.notes.length) return say('Nobody has written anything yet. Notes from before December 31, 2026 are only in your email.');
-      el.innerHTML = r.notes.map(function (x) { var d = new Date(x.ts); return '<div class="rnt"><p dir="auto">' + esc(x.t) + '</p><small>' + (x.s ? rStars(x.s) : '') + '<span>' + (x.me ? 'You, ' : '') + d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: 'numeric', minute: '2-digit' }) + '</span><span>' + esc((L[x.lang] ? L[x.lang] + ', ' : '') + 'v' + (x.v || '?')) + '</span></small></div>'; }).join('') + (r.notes.length > 199 ? '<p class="hint">These are the newest 200.</p>' : '');
-    }).catch(function () { say('The notes couldn’t be loaded.', 1); });
-  }
   // the people I've played with, from the server. The first time it also learns whom this phone remembers
   function getPals() {
     if (!PUB || !Srv.ready() || getPals.on) return; getPals.on = true; var told = get('told', 0); Srv.ask('friends', told ? {} : { met: Object.keys(get('met', {})).slice(0, 100) }).then(function (r) {
@@ -1233,7 +1198,7 @@
       more: function () { moreSaves = true; drawHome(); }, save: saveSheet, fb: fbSheet, fbgo: fbSend, login: loginSheet, mailback: mailSheet, mailgo: mailGo, codego: codeGo, loginyes: function () { codeGo(true); }, mailsave: function () { logging = false; codeGo(); }, newguest: function () { nameSheet(true); }, acct: acctSheet, signout: function () { ask(I18N.t('Log out on this device?'), 'Log out', function () { mailRun(Srv.ask('signout'), function () { unsave(); }); }); }, acctdel: function () { ask(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'), 'Delete', function () { mailRun(Srv.ask('delete'), function () { unsave(true); }); }); }, invite: invite, log: logSheet,
       closeg: closeGame, instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); if (view === 'home') drawHome(); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: function () { tramOpen(); }, race: function () { var g = b.dataset.g || 'tram', c = b.dataset.c; sitDown(function () { betaOpen(g, c); }); }, party: function () { betaOpen(b.dataset.g); },
-      rstar: function () { rateStar(b); }, rx: rateNo, rgo: rateGo, rates: rates, rall: rateAll, rone: function () { rateOne(b.dataset.k); }, rnag: function () { rNotes(b.dataset.k); }, people: people, who: function () { whoSheet(b.dataset.k); }, hidep: function () { hideP(b.dataset.k, true); closeSheet(); toast(nameOf(b.dataset.k) + ' is hidden now', 3500); }, showp: function () { hideP(b.dataset.k, false); people(); }, rep: function () { report(b.dataset.k); }, repgo: function () { reportGo(b.dataset.k, b.dataset.w); },
+      rstar: function () { rateStar(b); }, rx: rateNo, rgo: rateGo, rates: rates, people: people, who: function () { whoSheet(b.dataset.k); }, hidep: function () { hideP(b.dataset.k, true); closeSheet(); toast(nameOf(b.dataset.k) + ' is hidden now', 3500); }, showp: function () { hideP(b.dataset.k, false); people(); }, rep: function () { report(b.dataset.k); }, repgo: function () { reportGo(b.dataset.k, b.dataset.w); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { var c = b.dataset.c; sitDown(function () { join(c); }); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
       codeb: function () { sheet('codes', head('Join with a code', 1) + '<p>Type the 4 letters shown on the other phone.</p><input id="cin" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em"><button class="btn" data-a="cgo">Join</button>'); },
       inv1: function () { inviteSheet([b.dataset.k]); }, invg: function () { inviteSheet(groups()[+b.dataset.k].m); }, invgo: function () { inviteGo(b.dataset.g); }, sendinv: sendInvite, fav: function () { fav(b.dataset.k); }, gnew: function () { groupSheet(-1); }, gopen: function () { groupSheet(+b.dataset.k); }, gmem: function () { groupMem(b.dataset.k); }, gsave: groupSave, gdel: groupDel,
