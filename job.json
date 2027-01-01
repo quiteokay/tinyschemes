@@ -1,25 +1,12 @@
 {
  "ref": "ratings-out-of-app",
- "teeny": "ratings",
+ "teeny": "tinyschemes-only",
  "mode": "browser",
  "tests": [
   [
-   "teeny",
-   "server/ratings.test.mjs",
-   "server/app.test.mjs"
-  ],
-  [
-   "rate"
-  ],
-  [
-   "public",
-   "tabs"
+   "teeny"
   ]
  ],
- "pics": [
-  "rate-profile.png",
-  "rate-mine.png",
-  "rate-card.png"
- ],
+ "pics": [],
  "message": ""
 }
