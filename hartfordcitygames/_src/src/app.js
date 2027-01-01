@@ -361,8 +361,8 @@
   }
   function corner() { var b = document.querySelector('#home .hero .ic'); b.classList.add('me'); b.setAttribute('aria-label', 'Profile'); paint(b, av(me.k, 46)); }
   // tried means it was really started once. Somebody who only looks at a waiting room and goes back still finds the game under "New to you"
-  function played(g) { if (rt[g] && (rt[g].m || rt[g].at || rt[g].f) || get('tried', {})[g]) return true; for (var i in led) if ((led[i].g || 'golf') === g) return true; return false; }
-  function tried(g) { var o = get('tried', {}); if (!o[g]) { o[g] = 1; put('tried', o); } }
+  function played(g) { if (rt[g] && (rt[g].m || rt[g].at || rt[g].f) || get('begun', {})[g]) return true; for (var i in led) if ((led[i].g || 'golf') === g) return true; return false; }
+  function tried(g) { var o = get('begun', {}); if (!o[g]) { o[g] = 1; put('begun', o); } }
   function tileOf(g) { return document.querySelector('#betat .tile' + (g === 'tram' ? '[data-a=tram]' : '[data-g="' + g + '"]')); }
   function newRow() { // games this player hasn't tried yet
     var L = ['nertz', 'lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says'].filter(function (g) { return !played(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;

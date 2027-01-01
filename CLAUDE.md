@@ -56,4 +56,4 @@ TinySchemes shows English to everybody, whatever the phone or an earlier setting
 - A new game gets the arrow from `party/core.js` by itself. The swipe is off while it's being played, unless the game says `calm: true` (or a function): only for games where nothing is dragged and nobody hurries. `python3 tests/back.py` tries all of it with real touches.
 - Ratings, since v0.67 (public app only): Anthony wants them quiet, private and never in the middle of a game. A new game needs its lines in `NAMES`, `AT` and `UNIT`, see the end of `server/README.md`. Other players never see stars or averages.
 - Texts use the serial (Oxford) comma in lists of three or more: "Ann, Ben, and Cleo" (Anthony, Jan 1, 2027). Names go through `list()`, which does it. Not in the German and Spanish texts.
-- "New to you" keeps a game until it was really started once (`tried`, set in `going()`), opening its waiting room isn't enough.
+- "New to you" keeps a game until it was really started once (`golf.begun`, set in `going()`), opening its waiting room isn't enough.
