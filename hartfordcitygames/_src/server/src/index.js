@@ -265,10 +265,8 @@ const MINE = {
     try { await send(env, o); } catch (e) { return { ok: true }; } // it's kept already, so nobody has to send it twice
     return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
   },
-  // a player's own stars. The list of all games is only for the saved account with the address in the secret RATINGS_EMAIL. Without that secret there is no list. A family link is not enough: only the code sent by email makes an account that address's
-  async ratings(env, b, p) {
-    const g = at(env.GROUP, 'main'), boss = String(env.RATINGS_EMAIL || '').trim().toLowerCase(), own = [p.k, 'anthony'], o = { mine: await g.rated(p.k) }; if (boss && p.email && p.email === boss) { if (b.g === undefined) o.all = await g.ratings(own); else if (Object.hasOwn(GAME, b.g)) o.notes = await g.notes(b.g, own); } return o;
-  },
+  // a player's own stars, and nobody else's. The list of all games is only in Teeny, see TEENY. Older versions of the app still look for it here and do without
+  async ratings(env, b, p) { return { mine: await at(env.GROUP, 'main').rated(p.k) }; },
   // a report goes to games@ by email, with what that player wrote and drew at the table, and a link to lock them out. The player is hidden in any case. If the email can't go out, say so: nobody should think we have read it
   async report(env, b, p, req) {
     if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); const sorry = 'You won’t see this player any more, but the report didn’t reach us. Please write to games@tinyschemes.com'; await at(env.GROUP, 'main').hide(p.k, b.k, true);
@@ -291,7 +289,7 @@ const TEENY = {
   async code(env, b, req, ctx) {
     const e = address(b), ip = req.headers.get('cf-connecting-ip') || 'local'; if (!env.DEV && !(await at(env.CODE, 'teenyip:' + await sha(ip)).allow(8, 36e5))) throw new Bad(429, 'Too many codes. Try again in an hour.');
     const c = await at(env.CODE, 'teeny:' + await sha(e)).make(8); if (!c) throw new Bad(429, 'A code was just asked for. Wait a moment, then try again.'); if (e !== bossOf(env)) return { ok: true };
-    const o = { from: 'Teeny <games@tinyschemes.com>', to: [e], subject: c + ' is your Teeny verification code', text: c + ' is your Teeny verification code.\n\nType it into teeny.tinyschemes.com. It works for 10 minutes and opens the game ratings.\n\nDidn’t ask for a code? Then somebody else typed your address. They can’t get in without the code, so just ignore this email.' };
+    const o = { from: 'Teeny <games@tinyschemes.com>', to: [e], subject: c + ' is your Teeny verification code', text: c + ' is your Teeny verification code.\n\nType it into teeny.tinyschemes.com. It works for 10 minutes and opens your TinySchemes admin page.\n\nDidn’t ask for a code? Then somebody else typed your address. They can’t get in without the code, so just ignore this email.' };
     if (env.DEV && !env.RESEND_KEY) return { ok: true, code: c, sent: o }; ctx.waitUntil(send(env, o).catch(x => console.error('teeny mail', x.message))); return { ok: true }; // not waited for: a slower answer would give the address away
   },
   async open(env, b) {
