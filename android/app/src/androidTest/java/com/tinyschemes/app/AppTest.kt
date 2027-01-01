@@ -152,12 +152,13 @@ class AppTest {
         start(offline = true)
         wait(id("new.heist"))
         look()
-        picture("1 first start")
         wait(id("offline"), 90)
+        look(2000)
+        picture("1 first start")
         assertFalse("no friends without internet", wait(id("quick.friend")).isEnabled)
         assertFalse("games you can play alone come first", there(id("new.lid")))
         tab("Play")
-        look()
+        look(2000)
         picture("3 play")
         tap(id("many.1"))
         gone(id("game.splash"))
@@ -388,6 +389,57 @@ class AppTest {
         tap(id("me"))
         wait(id("account"), 60)
         assertFalse(there(id("offline")))
+    }
+
+    /** The pictures for the store, in the size and with the clean bar that phone.sh sets */
+    @Test
+    fun store() {
+        start()
+        open("heist")
+        play("alone")
+        tap(web("Easy"))
+        tap(web("Start"))
+        look(5000)
+        picture("heist")
+        home()
+        for (g in listOf("lane", "crawl", "go", "crumb", "flap")) {
+            open(g)
+            play("alone")
+            tap(web("Easy"))
+            look(500)
+            tap(web("Start"))
+            look(if (g == "flap") 4500 else 6000)
+            listOf("Close", "Got it").forEach { t -> phone.findObject(web(t))?.click() }
+            if (g == "go") for ((x, y) in listOf(0.5 to 0.5, 0.35 to 0.4, 0.65 to 0.6)) {
+                phone.click((phone.displayWidth * x).toInt(), (phone.displayHeight * y).toInt())
+                look(700)
+                phone.findObject(web("Place"))?.click()
+                look(4000)
+            }
+            picture(g)
+            home()
+        }
+        open("golf")
+        play("alone")
+        find(web("Tee off"))
+        tap(web("Tee off"))
+        look(6000)
+        picture("golf")
+        home()
+        open("hatch")
+        play("friends", first = true)
+        wait(id("players"), 60)
+        tap(web("Start"))
+        tap(web("I’m ready"))
+        look(5000)
+        picture("hatch")
+        home()
+        tab("Play")
+        look(2500)
+        picture("play")
+        tab("Home")
+        look(2500)
+        picture("home")
     }
 
     /** Turning the phone goes on with the game, upright */

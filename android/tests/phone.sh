@@ -7,6 +7,10 @@ adb install -r "$app" > /dev/null && adb install -r "$test" > /dev/null || echo 
 for a in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $a 1; done
 adb reverse tcp:8799 tcp:8799 > /dev/null
 adb logcat -c
+if [ "$*" = store ]; then # pictures for the Play Store: 9 to 16, and nothing but the time at the top
+  adb shell wm size 1080x1920; adb shell wm density 420; adb shell settings put global sysui_demo_allowed 1; d="adb shell am broadcast -a com.android.systemui.demo -e command"
+  for c in "enter" "clock -e hhmm 1200" "notifications -e visible false" "battery -e level 100 -e plugged false" "network -e wifi show -e level 4 -e mobile hide"; do $d $c > /dev/null; done; sleep 5
+fi
 for t in "$@"; do
   adb shell pm clear com.tinyschemes.app > /dev/null
   timeout 900 adb shell am instrument -w -r -e class com.tinyschemes.app.AppTest#$t com.tinyschemes.app.test/androidx.test.runner.AndroidJUnitRunner >> $log 2>&1
