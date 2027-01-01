@@ -21,7 +21,7 @@ function space(Cls, env) {
   const all = new Map();
   return { idFromName: n => n, get(name) {
     if (!all.has(name)) {
-      const kv = new Map(), socks = new Map(); let db = null, timer = null, when = null, obj; const sql = { exec(q, ...a) { db ||= new DatabaseSync(':memory:'); if (/^\s*(select)/i.test(q)) { const rows = db.prepare(q).all(...a).map(r => ({ ...r })); return { toArray: () => rows }; } db.prepare(q).run(...a); return { toArray: () => [] }; } };
+      const kv = new Map(), socks = new Map(); let db = null, timer = null, when = null, obj; const sql = { exec(q, ...a) { db ||= new DatabaseSync(':memory:'); if (/^\s*select|\breturning\b/i.test(q)) { const rows = db.prepare(q).all(...a).map(r => ({ ...r })); return { toArray: () => rows }; } db.prepare(q).run(...a); return { toArray: () => [] }; } };
       const alarm = t => { clearTimeout(timer); when = t; timer = setTimeout(() => { when = null; obj.alarm && obj.alarm(); }, Math.min(2 ** 31 - 1, Math.max(0, t - Date.now()))); timer.unref && timer.unref(); };
       const ctx = { storage: { kv: { get: k => copy(kv.get(k)), put: (k, v) => void kv.set(k, copy(v)), delete: k => kv.delete(k) }, sql, setAlarm: async t => alarm(t), getAlarm: async () => when, deleteAll: async () => { kv.clear(); clearTimeout(timer); when = null; } }, acceptWebSocket(ws, tags = []) { socks.set(ws, tags); ws.home = socks; ws.obj = obj; }, getWebSockets: t => [...socks].filter(([, g]) => !t || g.includes(t)).map(([w]) => w), setWebSocketAutoResponse(p) { ctx.auto = p; }, waitUntil: p => void Promise.resolve(p).catch(e => console.error(e)) };
       obj = new Cls(ctx, env); obj.__ctx = ctx; all.set(name, obj);

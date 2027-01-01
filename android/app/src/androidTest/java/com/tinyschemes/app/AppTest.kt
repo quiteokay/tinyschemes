@@ -101,7 +101,12 @@ class AppTest {
     /** Scrolls the page until it's on the screen */
     private fun find(s: BySelector, down: Boolean = true, times: Int = 15): UiObject2 {
         for (i in 1..times) {
-            phone.findObject(s)?.let { e -> if (e.visibleBounds.height() > 60 && e.visibleBounds.bottom < phone.displayHeight * 0.9) return e }
+            try {
+                phone.findObject(s)?.let { e -> if (e.visibleBounds.height() > 60 && e.visibleBounds.bottom < phone.displayHeight * 0.9) return e }
+            } catch (e: StaleObjectException) { // just drawn anew
+                look(200)
+                continue
+            }
             val h = phone.displayHeight
             val x = phone.displayWidth / 2
             if (down) phone.swipe(x, h * 7 / 10, x, h * 4 / 10, 25) else phone.swipe(x, h * 4 / 10, x, h * 7 / 10, 25)
