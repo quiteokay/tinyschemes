@@ -1,40 +1,31 @@
 {
- "ref": "main",
- "mode": "browser",
+ "ref": "nickname-wording",
+ "mode": "publish",
  "tests": [
+  [],
   [
-   "heist",
-   "heist",
-   "heist"
+   "ants",
+   "tests/ants.test.mjs"
   ],
   [
-   "heist",
-   "heist",
-   "heist"
+   "account",
+   "public"
   ],
   [
-   "heist",
-   "heist",
-   "heist"
+   "tabs",
+   "rate"
   ],
   [
-   "heist",
-   "heist",
-   "heist"
+   "back",
+   "smoke"
   ],
   [
-   "heist",
-   "heist",
-   "heist"
-  ],
-  [
-   "heist",
-   "heist",
-   "heist"
+   "server"
   ]
  ],
  "pics": [
-  "back-*.png"
+  "ant-home17-0.png",
+  "ant-safari-se-0.png"
  ],
- "message": "v0.74: TinySchemes is English only for now, with one privacy policy\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "message": "v0.77: TinySchemes says Nickname, and Save account or log in\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
