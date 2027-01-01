@@ -1,4 +1,4 @@
-// For a report: what a player has written and drawn at a table, so whoever reads the email can judge it. Only asked for by somebody who sits at the same table (party.js, told()).
+// For a report: what a player has written and drawn at a table, so whoever reads the email can judge it. Only asked for by somebody who sits at the same table (party.js, saidBy()).
 const PAL = ['#1d1d1f', '#d62e67', '#f28c28', '#ffc93c', '#2fae73', '#1d63c4', '#7738bd', '#8b4f1f', '#9aa5ab'], PAPER = '#fffdf7', SIZE = [7, 16, 32, 64], B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; // as in party/doodle.js
 // a drawing from Doodle Post as a picture file
 export function svg(L) {
