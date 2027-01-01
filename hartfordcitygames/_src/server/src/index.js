@@ -5,12 +5,13 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Names } from './rude.js';
 import { Plays, NAMES as GAME, LIST } from './plays.js';
+import { Reports } from './reports.js';
 import { canPush, send as ring, waiting } from './push.js';
 export { Race } from './race.js'; // Tram Dash
 export { Party } from './party.js'; // the other beta games
 
 const DAY = 864e5, LIMITS = { message: 100000, burst: 80, tokens: 10, sockets: 5, kept: 5000, made: 60, guests: 60 }; // made: new tables per player and day, guests: new ones per network and hour
-const TEENY_DAYS = 90; // so long the admin page stays signed in without being used
+const TEENY_DAYS = 30; // so long the admin page stays signed in without being used
 const FAM = ['mom', 'anthony', 'heidi', 'satia', 'ayman', 'lena', 'kim'], okPlayer = k => typeof k === 'string' && (FAM.includes(k) || /^g-[a-z]+-[a-z0-9]{4,8}$/.test(k));
 const rnd = (n, abc = 'abcdefghijklmnopqrstuvwxyz0123456789') => { let s = ''; while (s.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) if (b < 256 - 256 % abc.length && s.length < n) s += abc[b % abc.length]; return s; };
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -62,6 +63,7 @@ export class Group extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS book (k TEXT PRIMARY KEY, v TEXT)'); // a player's favorites and groups. Nobody else sees them
     this.sql.exec('CREATE TABLE IF NOT EXISTS teeny (h TEXT PRIMARY KEY, who TEXT, ts INTEGER)'); // where Anthony's admin page is signed in, see TEENY below
     this.plays = new Plays(this.sql); // what people try, finish and like
+    this.reps = new Reports(this.sql); // reports about players, only for Teeny
     this.K = new Set(this.rows('SELECT a,b FROM days').map(r => r.a + ' ' + r.b));
     this.H = new Set(this.rows('SELECT a,b FROM hidden').map(r => r.a + ' ' + r.b)); this.out = new Set(this.rows('SELECT k FROM banned').map(r => r.k));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -99,8 +101,8 @@ export class Group extends DurableObject {
   apart(a, b) { return this.H.size > 0 && (this.H.has(a + ' ' + b) || this.H.has(b + ' ' + a)); }
   hide(a, b, on) { if (on) { if (this.rows('SELECT count(*) n FROM hidden WHERE a=?', a)[0].n >= 200) return false; this.sql.exec('INSERT OR IGNORE INTO hidden VALUES (?,?)', a, b); this.H.add(a + ' ' + b); } else { this.sql.exec('DELETE FROM hidden WHERE a=? AND b=?', a, b); this.H.delete(a + ' ' + b); } return true; }
   hides(a) { return this.rows('SELECT b FROM hidden WHERE a=?', a).map(r => r.b); }
-  // may this player sit down with these?
-  sits(k, others) { return !this.out.has(k) && !others.some(o => this.apart(k, o)); }
+  // may this player sit down with these? t: the table, remembered for a day, so that locking somebody out also gets them up from there
+  sits(k, others, t) { const ok = !this.out.has(k) && !others.some(o => this.apart(k, o)); if (ok && t) this.sql.exec('INSERT OR REPLACE INTO acts VALUES (?,?,?)', t, k, Date.now()); return ok; }
   // what player k gets to see of something that lies around: tables of people they are apart from are simply not there
   shown(k, t, o) {
     if (!o || !this.H.size || !Array.isArray(o.seats)) return o; const t0 = t[0] === 't' && t[1] === '/', who = o.seats.map(s => t0 ? s && !s.ai && s.k : Array.isArray(s) && s[0]).filter(Boolean);
@@ -129,8 +131,15 @@ export class Group extends DurableObject {
     if (!o.seats.some(s => s.k === k)) return; const now = Date.now(), sat = o.phase === 'lobby', key = t + ' ' + k + ' ' + sat; this.A = this.A || new Map(); if (now - (this.A.get(key) || 0) < 6e5) return; if (this.A.size > 5000) this.A.clear(); this.A.set(key, now);
     this.sql.exec('INSERT OR REPLACE INTO acts VALUES (?,?,?)', t, k, now); const on = this.rows('SELECT k FROM acts WHERE t=? AND ts>?', t, now - 12 * 36e5).map(r => r.k); this.together(o.seats.filter(s => !s.ai && on.includes(s.k)).map(s => [s.k, s.name, s.a]), now, sat);
   }
-  ban(k, on) { if (on) { this.sql.exec('INSERT OR REPLACE INTO banned VALUES (?,?)', k, Date.now()); this.out.add(k); for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.k === k) ws.close(4010, 'banned'); } } else { this.sql.exec('DELETE FROM banned WHERE k=?', k); this.out.delete(k); } }
+  ban(k, on) { if (on) { this.sql.exec('INSERT OR REPLACE INTO banned VALUES (?,?)', k, Date.now()); this.out.add(k); for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.k === k) ws.close(4010, 'banned'); } } else { this.sql.exec('DELETE FROM banned WHERE k=?', k); this.out.delete(k); } return on ? this.rows("SELECT t FROM acts WHERE k=? AND (t LIKE 'party/%' OR t LIKE 'race/%')", k).map(r => r.t) : []; } // -> the tables they may still be sitting at, see lock()
   isOut(k) { return this.out.has(k); }
+  // ---- reports, only for Teeny
+  nick(k) { const r = this.rows('SELECT name FROM folk WHERE k=?', k)[0]; return r ? r.name : ''; }
+  reported(o) { return this.reps.add(o); }
+  reports() { return { reports: this.reps.all().map(r => ({ ...r, out: this.out.has(r.k) ? 1 : 0 })), out: this.rows('SELECT k,ts FROM banned ORDER BY ts DESC LIMIT 200').map(r => ({ ...r, name: this.nick(r.k) || this.reps.nameOf(r.k) })) }; }
+  report(id) { const r = this.reps.one(id); return r && { ...r, now: this.nick(r.k), out: this.out.has(r.k) ? 1 : 0 }; }
+  handled(id, on) { this.reps.handled(id, on); }
+  settle(k) { this.reps.settle(k); }
   // ---- ratings
   play(k, o) { return this.plays.saw(k, o); }
   over(g, ks) { this.plays.over(g, ks); }
@@ -138,14 +147,14 @@ export class Group extends DurableObject {
   ratings(not) { return this.plays.all(not); }
   wrote(k, o) { this.plays.note(k, o); }
   notes(g, own) { return this.plays.notes(g, own); }
-  became(a, b) { this.plays.move(a, b); }
+  became(a, b) { this.plays.move(a, b); this.reps.move(a, b); }
   // ---- keys of the admin page: only hashes, each good until it hasn't been used for so many days
   teenyIn(h, who) { this.sql.exec('INSERT INTO teeny VALUES (?,?,?)', h, who, Date.now()); this.sql.exec('DELETE FROM teeny WHERE h NOT IN (SELECT h FROM teeny ORDER BY ts DESC, rowid DESC LIMIT 10)'); }
   teenyOk(h, who) { const r = this.rows('SELECT who,ts FROM teeny WHERE h=?', h)[0], now = Date.now(); if (!r || r.who !== who || now - r.ts > TEENY_DAYS * DAY) return false; if (now - r.ts > DAY) this.sql.exec('UPDATE teeny SET ts=? WHERE h=?', now, h); return true; }
   teenyOut(h) { this.sql.exec('DELETE FROM teeny WHERE h=?', h); }
   // ---- notifications
   device(k, tok, d) { this.sql.exec('DELETE FROM push WHERE tok=?', tok); if (!d) return; this.sql.exec('INSERT INTO push VALUES (?,?,?,?,?)', tok, k, d.env, d.lang, Date.now()); this.sql.exec('DELETE FROM push WHERE k=? AND tok NOT IN (SELECT tok FROM push WHERE k=? ORDER BY ts DESC LIMIT 5)', k, k); }
-  forget(k) { this.plays.forget(k); this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const T of ['days', 'says']) this.sql.exec(`DELETE FROM ${T} WHERE a=? OR b=?`, k, k); for (const r of this.rows('SELECT k,v FROM book WHERE instr(v,?)>0', '"' + k + '"')) if (r.k !== k) { const o = JSON.parse(r.v), no = a => a.filter(x => x !== k); this.book(r.k, { fav: no(o.fav), groups: o.groups.map(g => ({ n: g.n, m: no(g.m) })) }); } for (const T of ['folk', 'acts', 'book']) this.sql.exec(`DELETE FROM ${T} WHERE k=?`, k); for (const x of [...this.K]) if (x.split(' ').includes(k)) this.K.delete(x); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
+  forget(k) { this.plays.forget(k); this.reps.forget(k); this.sql.exec('DELETE FROM push WHERE k=?', k); this.sql.exec('DELETE FROM hidden WHERE a=? OR b=?', k, k); for (const T of ['days', 'says']) this.sql.exec(`DELETE FROM ${T} WHERE a=? OR b=?`, k, k); for (const r of this.rows('SELECT k,v FROM book WHERE instr(v,?)>0', '"' + k + '"')) if (r.k !== k) { const o = JSON.parse(r.v), no = a => a.filter(x => x !== k); this.book(r.k, { fav: no(o.fav), groups: o.groups.map(g => ({ n: g.n, m: no(g.m) })) }); } for (const T of ['folk', 'acts', 'book']) this.sql.exec(`DELETE FROM ${T} WHERE k=?`, k); for (const x of [...this.K]) if (x.split(' ').includes(k)) this.K.delete(x); for (const x of [...this.H]) if (x.split(' ').includes(k)) this.H.delete(x); }
   here(k) { return this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a && a.k === k; }); }
   async nudge(k, code, g) {
     if (!canPush(this.env) || this.here(k) || this.rows('SELECT 1 FROM rung WHERE k=? AND code=?', k, code).length) return; const D = this.rows('SELECT * FROM push WHERE k=?', k); if (!D.length) return;
@@ -183,7 +192,7 @@ export class Group extends DurableObject {
     this.spread(t, o, was);
   }
   webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} }
-  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); this.sql.exec('DELETE FROM acts WHERE ts<?', Date.now() - DAY); this.sql.exec('DELETE FROM rung WHERE ts<?', Date.now() - 7 * DAY); this.sql.exec('DELETE FROM teeny WHERE ts<?', Date.now() - TEENY_DAYS * DAY); this.plays.old(); await this.ctx.storage.setAlarm(Date.now() + DAY); }
+  async alarm() { this.sql.exec("DELETE FROM kept WHERE t NOT LIKE 'wins/%' AND ts<?", Date.now() - 21 * DAY); this.sql.exec('DELETE FROM made'); this.sql.exec('DELETE FROM acts WHERE ts<?', Date.now() - DAY); this.sql.exec('DELETE FROM rung WHERE ts<?', Date.now() - 7 * DAY); this.sql.exec('DELETE FROM teeny WHERE ts<?', Date.now() - TEENY_DAYS * DAY); this.plays.old(); this.reps.old(); await this.ctx.storage.setAlarm(Date.now() + DAY); }
 }
 
 // ---------------------------------------------------------------- the front door
@@ -205,10 +214,14 @@ async function send(env, o) {
 }
 // links in reports only work with this seal, so nobody can lock out others by guessing
 const seal = async (env, k) => (await sha('ban ' + k + ' ' + (env.RESEND_KEY || 'dev'))).slice(0, 32);
+// The family, and the player of whoever Teeny belongs to. They can't be locked out, not by the link in an email either
+const ownOf = async env => { const boss = bossOf(env), id = boss && await (await mailRec(env, boss)).owner(), me = id && await at(env.ACCOUNT, id).info(); return [...(me ? [me.k] : []), 'anthony']; }, safe = async (env, k) => FAM.includes(k) || (await ownOf(env)).includes(k);
+// locks a player out, also from the tables they are sitting at right now, or lets them back in
+async function lock(env, k, on) { const T = await at(env.GROUP, 'main').ban(k, on); await Promise.all(T.map(t => { const [w, c] = t.split('/'); return at(w === 'race' ? env.RACE : env.PARTY, c).kick(k).catch(e => console.error('kick', e.message)); })); }
 async function banPage(req, env, url) {
   const k = url.searchParams.get('k') || '', page = (t, status = 200) => new Response('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>TinySchemes</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:420px;margin:60px auto;padding:0 20px;background:#fbf1dd;color:#27343b">' + t, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'" } });
-  if (!okPlayer(k) || url.searchParams.get('s') !== await seal(env, k)) return page('<h2>This link doesn’t work</h2>', 403); const g = at(env.GROUP, 'main'); let out = await g.isOut(k);
-  if (req.method === 'POST') { await g.ban(k, !out); out = !out; } // a button, so that mail programs that look at links don't lock anybody out
+  if (!okPlayer(k) || url.searchParams.get('s') !== await seal(env, k)) return page('<h2>This link doesn’t work</h2>', 403); const g = at(env.GROUP, 'main'); let out = await g.isOut(k); if (!out && await safe(env, k)) return page('<h2>This player can’t be locked out</h2><p>It’s you, or one of the family.</p>');
+  if (req.method === 'POST') { await lock(env, k, !out); out = !out; if (out) await g.settle(k); } // a button, so that mail programs that look at links don't lock anybody out
   return page('<h2>' + (out ? 'Locked out' : 'Lock out this player?') + '</h2><p>Player <b>' + k + '</b> ' + (out ? 'can’t play with others any more.' : 'can play with others at the moment.') + '</p><form method="post"><button style="font:inherit;font-weight:bold;padding:12px 22px;border:0;border-radius:14px;background:#d62e67;color:#fff">' + (out ? 'Let them back in' : 'Lock out') + '</button></form>');
 }
 // the public app at tinyschemes.com has its own name
@@ -267,21 +280,24 @@ const MINE = {
   },
   // a player's own stars, and nobody else's. The list of all games is only in Teeny, see TEENY. Older versions of the app still look for it here and do without
   async ratings(env, b, p) { return { mine: await at(env.GROUP, 'main').rated(p.k) }; },
-  // a report goes to games@ by email, with what that player wrote and drew at the table, and a link to lock them out. The player is hidden in any case. If the email can't go out, say so: nobody should think we have read it
+  // a report is kept for Teeny, and goes to games@ by email, with what that player wrote and drew at the table, and a link to lock them out. The player is hidden in any case. If it can't be kept, say so: nobody should think we have read it
   async report(env, b, p, req) {
     if (!okPlayer(b.k) || b.k === p.k) throw new Bad(400, 'Bad player'); const sorry = 'You won’t see this player any more, but the report didn’t reach us. Please write to games@tinyschemes.com'; await at(env.GROUP, 'main').hide(p.k, b.k, true);
     const ip = req.headers.get('cf-connecting-ip') || 'local'; if (!(await at(env.CODE, 'reports:' + p.id).allow(10, DAY)) || !env.DEV && !(await at(env.CODE, 'repip:' + await sha(ip)).allow(15, DAY)) || !(await at(env.CODE, 'reports').allow(30, DAY))) throw new Bad(429, sorry);
     const m = /^([a-z0-9]{1,12}) ([A-Z]{4})$/.exec(String(b.where || '')), saw = m && !['golf', 'shanghai', 'tram'].includes(m[1]) ? await at(env.PARTY, m[2]).saidBy(b.k, p.k).catch(() => null) : null;
+    const g = (/^([a-z0-9]{1,12})(?: [A-Z]{4})?$/.exec(String(b.where || '')) || [])[1], id = await at(env.GROUP, 'main').reported({ k: b.k, name: clean(b.name, 20), why: clean(b.why, 40), note: clean(b.words, 400), g: Object.hasOwn(GAME, g || '') ? g : '', saw: !!saw, words: saw && saw.words, art: saw && saw.art, who: p.k, me: clean(b.me, 20) });
     const link = 'https://hc-games.quiteokay.workers.dev/ban?k=' + encodeURIComponent(b.k) + '&s=' + await seal(env, b.k), t = [['Player', clean(b.name, 20) + ' (' + b.k + ')'], ['Because of', clean(b.why, 40)], ['Game', clean(b.where, 60)], ['Note from the one who reported', clean(b.words, 400) || 'none'], ['What the player wrote at this table', saw && saw.words.length ? '\n  ' + saw.words.join('\n  ') : 'nothing'], ['Drawings', saw && saw.art.length ? saw.art.length + ', attached' : 'none'], ['Reported by', clean(b.me, 20) + ' (' + p.k + ')']].map(x => x[0] + ': ' + x[1]).join('\n');
-    const o = { from: titled(b, 'HC Games') + ' reports <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: 'Report: ' + clean(b.name, 20) + ', ' + clean(b.why, 40), text: t + '\n\nThe one who reported doesn’t see this player any more. To lock the player out for everybody, open:\n' + link + '\n' };
+    const o = { from: titled(b, 'HC Games') + ' reports <feedback@tinyschemes.com>', to: ['games@tinyschemes.com'], subject: 'Report: ' + clean(b.name, 20) + ', ' + clean(b.why, 40), text: t + '\n\nThe one who reported doesn’t see this player any more. Read it in Teeny, where you can also lock the player out or mark it as dealt with:\nhttps://teeny.tinyschemes.com/#report/' + id + '\n\nOr lock the player out for everybody right here:\n' + link + '\n' };
     if (saw && saw.art.length) o.attachments = saw.art.map((x, i) => ({ filename: 'drawing-' + (i + 1) + '.svg', content: btoa(x) }));
-    try { await send(env, o); } catch (e) { throw new Bad(503, sorry); } return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
+    try { await send(env, o); } catch (e) { return { ok: true }; } // it's in Teeny already
+    return env.DEV && !env.RESEND_KEY ? { ok: true, sent: o } : { ok: true };
   },
   async delete(env, b, p) { await at(env.GROUP, 'main').forget(p.k); await at(env.CODE, 'player:' + p.k).drop(p.id); if (p.email) { await (await mailRec(env, p.email)).drop(); await at(env.GROUP, 'main').forgetWins(p.k); } await at(env.ACCOUNT, p.id).wipe(); return { ok: true }; }
 };
 // ---------------------------------------------------------------- Teeny, Anthony's admin page (teeny.tinyschemes.com, repository quiteokay/teeny)
 // The page is public and holds no secret, so everything is decided here. It opens with a code sent to the address in the secret RATINGS_EMAIL, and to no other; without that secret it stays shut.
-// Signing in there gives a key of its own that opens the ratings and nothing else: it can't play, change or delete an account, and a player's sign-in doesn't open Teeny.
+// Signing in there gives a key of its own, good for what is in TEENY and nothing else: it can't play, change or delete an account, and a player's sign-in doesn't open Teeny.
+// It only reads, except for reports: it can lock out a player somebody has reported (no one else, never the family or Anthony, and 30 a day at most), let players back in, and mark reports as dealt with.
 const bossOf = env => String(env.RATINGS_EMAIL || '').trim().toLowerCase(), digits = c => String(c || '').replace(/\D/g, '');
 async function teenyKey(env, req) { const m = /^Bearer ([a-z0-9]{40})$/.exec(req.headers.get('authorization') || ''), boss = bossOf(env), h = m && await sha(m[1]); if (!m || !boss || !(await at(env.GROUP, 'main').teenyOk(h, await sha(boss)))) throw new Bad(401, 'Sign in again'); return h; }
 const TEENY = {
@@ -298,9 +314,21 @@ const TEENY = {
   },
   // all games, or with g what people wrote about one. Never who it was. Anthony's own plays and stars are left out of the numbers
   async ratings(env, b, req) {
-    await teenyKey(env, req); const g = at(env.GROUP, 'main'), id = await (await mailRec(env, bossOf(env))).owner(), me = id && await at(env.ACCOUNT, id).info(), own = [...(me ? [me.k] : []), 'anthony'];
+    await teenyKey(env, req); const g = at(env.GROUP, 'main'), own = await ownOf(env);
     if (b.g !== undefined) { if (!Object.hasOwn(GAME, b.g)) throw new Bad(400, 'Bad game'); return { notes: await g.notes(b.g, own) }; } return { all: await g.ratings(own), games: LIST };
   },
+  // all reports and who is locked out now, or with id one report in full
+  async reports(env, b, req) {
+    await teenyKey(env, req); const g = at(env.GROUP, 'main'); if (b.id === undefined) return { ...(await g.reports()), games: LIST };
+    const r = Number.isInteger(b.id) && await g.report(b.id); if (!r) throw new Bad(404, 'This report is gone'); return { report: { ...r, safe: await safe(env, r.k) ? 1 : 0 }, games: LIST };
+  },
+  // lock out the player of a report. That settles everything reported about them
+  async lock(env, b, req) {
+    await teenyKey(env, req); const g = at(env.GROUP, 'main'), r = Number.isInteger(b.id) && await g.report(b.id); if (!r) throw new Bad(404, 'This report is gone'); if (await safe(env, r.k)) throw new Bad(403, 'This is you or one of the family. They can’t be locked out.');
+    if (!r.out) { if (!(await at(env.CODE, 'teenylock').allow(30, DAY))) throw new Bad(429, 'That’s a lot of players for one day. Try again tomorrow.'); await lock(env, r.k, true); } await g.settle(r.k); return { ok: true };
+  },
+  async unlock(env, b, req) { await teenyKey(env, req); if (!okPlayer(b.k)) throw new Bad(400, 'Bad player'); await lock(env, b.k, false); return { ok: true }; },
+  async handled(env, b, req) { await teenyKey(env, req); if (!Number.isInteger(b.id)) throw new Bad(400, 'Bad report'); await at(env.GROUP, 'main').handled(b.id, !!b.on); return { ok: true }; },
   async out(env, b, req) { await at(env.GROUP, 'main').teenyOut(await teenyKey(env, req)); return { ok: true }; }
 };
 export default {
