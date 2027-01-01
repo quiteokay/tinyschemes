@@ -1,0 +1,11 @@
+se {'fits': True, 'clash': [], 'midOverflow': -50, 'card': 49}
+mini6 {'fits': True, 'clash': [], 'midOverflow': -49, 'card': 72}
+std6 {'fits': True, 'clash': [], 'midOverflow': -57, 'card': 80}
+app {'fits': True, 'clash': [], 'midOverflow': -160, 'card': 87}
+land {'fits': True, 'clash': [], 'midOverflow': -46, 'card': 37}
+desk {'fits': True, 'clash': [], 'midOverflow': -59, 'card': 102}
+one relay down, still sees table: True
+auto update url http://127.0.0.1:35923/hartfordcitygames/ayman/
+manual: Updating to v9.99…
+latest: You have the latest version ✓
+[]

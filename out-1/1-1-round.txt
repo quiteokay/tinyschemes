@@ -1,0 +1,30 @@
+ok   beta game hidden at first
+ok   groups folded
+ok   Shanghai unfolds
+ok   beta game shows
+ok   no Together or Practice
+   ['anthony', 'gma', 'gpa', 'mom']
+ok   piles at the bottom of the table
+ok   only this game, open
+ok   one line instead of boxes: Round 1 You need 2 sets
+ok   Lay down offered without hints
+ok   Select other cards brings the boxes back
+ok   all her cards on screen
+   mom’s order [15, 30, 46, 34, 23, 50, 0, 52, 2]
+ok   mom’s own order reached the other phone
+   [['Anthony', ''], ['Grandma', '4♦ 4♣ 6♣ 8♠ 8♥ 10♠ J♣'], ['Grandpa', '2♥ 5♠ 5♥ 6♥ 6♦ 9♠ 10♥'], ['Mom', '3♥ 5♦ 8♣ 9♦ J♥ Q♣ A♠ ★ 3♠']]
+ok   same on both phones
+ok   no guesses
+ok   phones agree and go quiet (0 table messages in 4 s)
+ok   next round
+ok   round 1: 4♠ 4♣ 7♥ 9♠ A♦ ★
+ok   round 2: 4♠ 9♠ 7♥ A♦ 4♣ ★
+ok   round 3: 4♠ 9♠ 7♥ A♦ 4♣ ★
+ok   round 4: 4♠ 4♣ 7♥ 9♠ A♦ ★
+ok   round 5: 4♠ 4♣ 7♥ 9♠ A♦ ★
+ok   round 6: 4♠ 9♠ 7♥ A♦ 4♣ ★
+ok   round 7: 4♠ 9♠ 7♥ A♦ 4♣ ★
+ok   18 cards fit
+ok   board fits
+ok   Close comes back
+page errors []

@@ -1,0 +1,7 @@
+e4d5ebf8 Golf and Shanghai: no words beside the deck and the discard pile any more. Screen readers still name them, mode publish
+tests ok: engine shanghai lang smoke round multi (195 s)
+published v0.89
+38d26df2 v0.89: Golf and Shanghai without the words beside the deck and the discard pile
+e4d5ebf8 Golf and Shanghai: no words beside the deck and the discard pile any more. Screen readers still name them
+d4dab867 v0.88: Reports about players are in Teeny, where somebody can be locked out
+RESULT: all ok

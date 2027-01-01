@@ -1,0 +1,8 @@
+['/hartfordcitygames/', 'Hi, Dumpling!', 'Hole 1 of 9', 'Round 1 of 7'] []
+['/hartfordcitygames/mom/', 'Hi, Mom!', 'Hole 1 of 9', 'Round 1 of 7'] []
+['/hartfordcitygames/anthony/', 'Hi, Anthony!', 'Hole 1 of 9', 'Round 1 of 7'] []
+['/hartfordcitygames/heidi/', 'Hi, Heidi!', 'Hole 1 of 9', 'Round 1 of 7'] []
+['/hartfordcitygames/satia/', 'Hi, Satia!', 'Hole 1 of 9', 'Round 1 of 7'] []
+['/hartfordcitygames/ayman/', 'Hi, Ayman!', 'Hole 1 of 9', 'Round 1 of 7'] []
+['/hartfordcitygames/lena/', 'Hi, Lena!', 'Hole 1 of 9', 'Round 1 of 7'] []
+[]

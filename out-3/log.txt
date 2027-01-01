@@ -1,0 +1,5 @@
+e4d5ebf8 Golf and Shanghai: no words beside the deck and the discard pile any more. Screen readers still name them, mode publish
+ok   3-1-public (100 s)
+ok   3-2-tabs (25 s)
+ok   3-3-server (74 s)
+RESULT: all ok

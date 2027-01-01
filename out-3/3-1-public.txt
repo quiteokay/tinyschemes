@@ -1,0 +1,60 @@
+ok   look around first, no questions
+ok   taglines
+ok   play without a name
+ok   new name at the table
+ok   no install window by itself
+ok   new games on the start screen, Golf isn’t new any more
+ok   22 games
+ok   fits the phone
+ok   Tiny and Schemer
+ok   strangers don’t see the table
+ok   invite link leads to the table
+ok   both at the table
+ok   home again, saved game
+ok   ants on the cards ['queend', 'kinga', 'kingc']
+ok   no beta switch
+ok   no game options in the profile
+ok   Golf has them itself
+ok   tram opens from /app/
+ok   xw opens from /app/
+ok   stack opens from /app/
+ok   says opens from /app/
+ok   spot opens from /app/
+ok   cafe opens from /app/
+ok   flap opens from /app/
+ok   splash opens from /app/
+ok   lane opens from /app/
+ok   doodle opens from /app/
+ok   sol opens from /app/
+ok   nertz opens from /app/
+ok   crawl opens from /app/
+ok   go opens from /app/
+ok   moth opens from /app/
+ok   cake opens from /app/
+ok   lid opens from /app/
+ok   hatch opens from /app/
+ok   crumb opens from /app/
+ok   heist opens from /app/
+ok   computer players are Tiny and Schemer
+ok   in the tram too
+ok   short code
+ok   asked when joining
+ok   code leads to the crossword
+ok   new name in the waiting room
+ok   16 ants to start from
+ok   the terms before the first nickname
+ok   they fit
+ok   24 hats, one on
+ok   Save fits on the screen
+ok   still their ant after a reload
+ok   both see both
+ok   English on a German phone that had Arabic: en,,false
+ok   no choice of language
+ok   a game is English too
+ok   the terms
+ok   privacy/#de is one page, in English
+ok   support/#ar is one page, in English
+ok   no family words []
+ok   nothing missing []
+errors []
+ALL OK
