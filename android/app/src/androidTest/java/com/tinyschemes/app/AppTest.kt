@@ -89,7 +89,8 @@ class AppTest {
     /** In a game's page, further down if the phone is small */
     private fun press(text: String) {
         wait(By.clazz("android.webkit.WebView"))
-        if (!there(web(text), 5)) find(web(text))
+        there(web(text), 5)
+        find(web(text), times = 6)
         tap(web(text))
     }
 
@@ -98,8 +99,8 @@ class AppTest {
     private fun look(ms: Long = 1000) = Thread.sleep(ms)
 
     /** Scrolls the page until it's on the screen */
-    private fun find(s: BySelector, down: Boolean = true): UiObject2 {
-        for (i in 0..14) {
+    private fun find(s: BySelector, down: Boolean = true, times: Int = 15): UiObject2 {
+        for (i in 1..times) {
             phone.findObject(s)?.let { e -> if (e.visibleBounds.height() > 60 && e.visibleBounds.bottom < phone.displayHeight * 0.9) return e }
             val h = phone.displayHeight
             val x = phone.displayWidth / 2
@@ -405,7 +406,9 @@ class AppTest {
         play("alone")
         press("Easy")
         press("Start")
-        look(5000)
+        look(4000)
+        phone.findObject(web("Got it"))?.click()
+        look(3000)
         picture("heist")
         home()
         for (g in listOf("lane", "crawl", "go", "crumb", "flap")) {
@@ -416,6 +419,7 @@ class AppTest {
             press("Start")
             look(if (g == "flap") 4500 else 6000)
             listOf("Close", "Got it").forEach { t -> phone.findObject(web(t))?.click() }
+            look(if (g == "flap") 0 else 2500)
             if (g == "go") for ((x, y) in listOf(0.5 to 0.5, 0.35 to 0.4, 0.65 to 0.6)) {
                 phone.click((phone.displayWidth * x).toInt(), (phone.displayHeight * y).toInt())
                 look(700)
