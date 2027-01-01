@@ -1,0 +1,6 @@
+cbc0d74e Merge main v0.85 into go-game, mode publish
+ok   5-1-go-sizes (32 s)
+ok   5-2-public (97 s)
+ok   5-3-delete (33 s)
+ok   5-4-tabs (25 s)
+RESULT: all ok

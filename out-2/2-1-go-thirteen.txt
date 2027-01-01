@@ -1,0 +1,5 @@
+ok   the waiting room fits
+ok   13 x 13: the same board
+ok   13 x 13: board 359 of 375 []
+ok   13 x 13, a whole game: Ben wins!  By 48½ points on 13 × 13.  	You	Ben Stones on the board	45	63 Points surrounded	19	42 For going sec
+ok   no errors []

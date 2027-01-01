@@ -1,0 +1,16 @@
+ok   the waiting room fits
+ok   both phones have the same board
+ok   9 x 9: board 386 of 402 []
+ok     on a small phone: board 308 of 360 []
+ok     counting: board 269 of 360 []
+ok   nothing lost in this one
+ok   a real game from 1993, with 7½ for White: You win!  By 2½ points on 9 × 9.  	Ben	You Stones on the board	23	24 Points surrounded	19	
+ok   nobody new is stuck: play again
+ok   the waiting room fits
+ok   the white stone on the other side looks lost: [19]
+ok   the other one is told: 32 points belong to nobody, because both colors touch them. Is a stone there lost? Tap it, or play on.
+ok   taken on the board, so nothing is left to argue about
+ok   one pass more each, and they count again
+ok     You win!  By 1½ points on 9 × 9.  	You	Ben Stones on the board	13	11 Points surr
+ok   giving up: Ben gave up.
+ok   no errors []

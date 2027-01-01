@@ -1,0 +1,7 @@
+ok   computers only on 9 x 9
+ok   level 1: 76 moves, at most 0.9 s to think, hints ['', 'Start near a corner, two or three lines in. Corners are the easiest to surround.', 'Tiny passed. If you pass too, the game ends and you count.', 'You can take these 14 stones: one open point is left.']
+ok     You win!  By 88½ points on 9 × 9.  	Tiny	You Stones on the board	0	37 
+ok   computers only on 9 x 9
+ok   level 3: 70 moves, at most 0.7 s to think, hints ['', 'Schemer took 1 stone.', 'Start near a corner, two or three lines in. Corners are the easiest to surround.', 'These stones have one open point left. Add a stone there, or let them go.']
+ok     Schemer wins!  By 88½ points on 9 × 9.  	You	Schemer Stones on the boa
+ok   no errors []

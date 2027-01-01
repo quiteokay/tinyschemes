@@ -1,0 +1,7 @@
+cbc0d74e Merge main v0.85 into go-game, mode publish
+tests ok: engine shanghai lang smoke round multi (189 s)
+published v0.86
+9e3bd75a v0.86: Go, for two, on small and full boards, with lessons
+cbc0d74e Merge main v0.85 into go-game
+5d73166f v0.85: Everybody's ratings are only in Teeny, no longer in the app
+RESULT: all ok

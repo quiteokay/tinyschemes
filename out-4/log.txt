@@ -1,0 +1,4 @@
+cbc0d74e Merge main v0.85 into go-game, mode publish
+ok   4-1-go-school (46 s)
+ok   4-2-server (73 s)
+RESULT: all ok

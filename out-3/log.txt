@@ -1,0 +1,4 @@
+cbc0d74e Merge main v0.85 into go-game, mode publish
+ok   3-1-go-nineteen (36 s)
+ok   3-2-start (143 s)
+RESULT: all ok

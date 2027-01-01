@@ -1,0 +1,5 @@
+cbc0d74e Merge main v0.85 into go-game, mode publish
+ok   1-1-go-nine (22 s)
+ok   1-2-go-later (12 s)
+ok   1-3-rate (68 s)
+RESULT: all ok

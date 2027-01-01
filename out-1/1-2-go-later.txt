@@ -1,0 +1,11 @@
+ok   the waiting room fits
+ok   Home: Go The game goes on with Ben Continue ✕
+ok   one of them has the turn, not both
+ok   the board is as it was
+ok   now it’s the other one’s turn
+ok   the other one isn’t there: Ben will see this next time they open the app.
+ok   gone from this Home
+ok   on the other: Go It’s over. See who won with Ann Look ✕
+ok     You win!
+ok   and then it’s gone here too
+ok   no errors []

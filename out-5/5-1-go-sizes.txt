@@ -1,0 +1,55 @@
+ok   iphone: the waiting room fits
+ok   iphone, 9 x 9: board 386 of 402 []
+ok   iphone, 9 x 9, counting: board 386 of 402 []
+ok   iphone: the waiting room fits
+ok   iphone, 19 x 19: board 386 of 402 []
+ok   iphone, 19 x 19, counting: board 386 of 402 []
+ok   max: the waiting room fits
+ok   max, 9 x 9: board 424 of 440 []
+ok   max, 9 x 9, counting: board 424 of 440 []
+ok   max: the waiting room fits
+ok   max, 19 x 19: board 424 of 440 []
+ok   max, 19 x 19, counting: board 424 of 440 []
+ok   se: the waiting room fits
+ok   se, 9 x 9: board 359 of 375 []
+ok   se, 9 x 9, counting: board 329 of 375 []
+ok   se: the waiting room fits
+ok   se, 19 x 19: board 359 of 375 []
+ok   se, 19 x 19, counting: board 329 of 375 []
+ok   safari-se: the waiting room fits
+ok   safari-se, 9 x 9: board 315 of 375 []
+ok   safari-se, 9 x 9, counting: board 276 of 375 []
+ok   safari-se: the waiting room fits
+ok   safari-se, 19 x 19: board 311 of 375 []
+ok   safari-se, 19 x 19, counting: board 272 of 375 []
+ok   small: the waiting room fits
+ok   small, 9 x 9: board 308 of 360 []
+ok   small, 9 x 9, counting: board 269 of 360 []
+ok   small: the waiting room fits
+ok   small, 19 x 19: board 304 of 360 []
+ok   small, 19 x 19, counting: board 265 of 360 []
+ok   tiny: the waiting room fits
+ok   tiny, 9 x 9: board 304 of 320 []
+ok   tiny, 9 x 9, counting: board 297 of 320 []
+ok   tiny: the waiting room fits
+ok   tiny, 19 x 19: board 304 of 320 []
+ok   tiny, 19 x 19, counting: board 293 of 320 []
+ok   flat: the waiting room fits
+ok   flat, 9 x 9: board 274 of 812 []
+ok   flat, 9 x 9, counting: board 274 of 812 []
+ok   flat: the waiting room fits
+ok   flat, 19 x 19: board 274 of 812 []
+ok   flat, 19 x 19, counting: board 274 of 812 []
+ok   ipad: the waiting room fits
+ok   ipad, 9 x 9: board 804 of 820 []
+ok   ipad, 9 x 9, counting: board 804 of 820 []
+ok   ipad: the waiting room fits
+ok   ipad, 19 x 19: board 804 of 820 []
+ok   ipad, 19 x 19, counting: board 804 of 820 []
+ok   desk: the waiting room fits
+ok   desk, 9 x 9: board 699 of 1280 []
+ok   desk, 9 x 9, counting: board 699 of 1280 []
+ok   desk: the waiting room fits
+ok   desk, 19 x 19: board 699 of 1280 []
+ok   desk, 19 x 19, counting: board 699 of 1280 []
+ok   no errors []
