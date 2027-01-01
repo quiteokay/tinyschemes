@@ -421,6 +421,37 @@ final class TinySchemesUITests: XCTestCase {
         picture("3 after that")
     }
 
+    /// Another icon on the Home Screen, and the usual one again
+    func test11AppIcon() {
+        start(offline: true)
+        tap(me)
+        tap(app.buttons["icon"])
+        XCTAssert(app.buttons["icon.Tiny"].waitForExistence(timeout: 60))
+        sleep(2)
+        picture("1 app icons")
+        XCTAssert(app.buttons["icon.Tiny"].isSelected, "the usual one")
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for (n, name) in ["Wizard", "Tiny"].enumerated() {
+            tap(app.buttons["icon." + name])
+            var ok: XCUIElement?
+            for _ in 0..<80 where ok == nil {  // iOS says that the icon has changed
+                ok = [app.alerts.buttons.firstMatch, board.alerts.buttons.firstMatch].first { $0.exists }
+                usleep(250_000)
+            }
+            XCTAssert(ok != nil, "iOS tells about the new icon")
+            picture("\(n + 2) changed to \(name)")
+            ok?.tap()
+            XCTAssert(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: app.buttons["icon." + name])], timeout: 30) == .completed, "\(name) is the icon now")
+            if n == 0 {
+                XCUIDevice.shared.press(.home)
+                sleep(3)
+                add({ let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = "4 on the Home Screen"; a.lifetime = .keepAlways; return a }())
+                app.activate()
+                XCTAssert(app.buttons["icon.Tiny"].waitForExistence(timeout: 60), "the page is still open")
+            }
+        }
+    }
+
     /// The one Back at the top left of a page behind the profile
     private func back() {
         let b = app.navigationBars.buttons.element(boundBy: 0)

@@ -87,7 +87,7 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 >
 > DELETING DATA: Profile > Delete everything about me. This works with and without a saved account.
 >
-> IPHONE FEATURES: Home, Play, Friends, scores, and settings are native. Game Center leaderboards and achievements, the share sheet for invites, a photo of your own on the back of the cards, and solo games without internet.
+> IPHONE FEATURES: Home, Play, Friends, scores, and settings are native. Game Center leaderboards and achievements, the share sheet for invites, a choice of app icons, a photo of your own on the back of the cards, and solo games without internet.
 
 ## Privacy and age answers
 

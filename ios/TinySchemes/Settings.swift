@@ -26,6 +26,7 @@ struct ProfileSheet: View {
                         if alerts.blocked, let u = URL(string: UIApplication.openSettingsURLString) { Link(tr("Notifications are off for this app. Open the iPhone’s Settings"), destination: u).font(.round(.footnote)) }
                     }
                     NavigationLink { LookView() } label: { row(tr("Sound, table, and cards"), "paintpalette.fill") }.accessibilityIdentifier("look")
+                    if UIApplication.shared.supportsAlternateIcons { NavigationLink { IconView() } label: { row(tr("App icon"), "app.fill") }.accessibilityIdentifier("icon") }
                     NavigationLink { PlayersView() } label: { row(tr("Report or hide a player"), "person.crop.circle.badge.exclamationmark") }.accessibilityIdentifier("people")
                 }
                 if shelf.now?.rated == true || shelf.now?.allRatings == true {

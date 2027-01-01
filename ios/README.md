@@ -34,10 +34,11 @@ A new game needs one more thing: a line in `TinySchemes/Catalog.swift` (same row
 | --- | --- |
 | The app on a simulated iPhone | `FRIEND=1 node ios/tools/devserver.mjs 8799`, then Test in Xcode (⌘U) |
 | The games as the app shows them | `python3 ios/tests/web.py` |
+| The app icons people can pick (Profile > App icon) are the ready ants | `python3 ios/tools/icons.py --check` |
 | English everywhere, and the games' names | `python3 ios/tests/texts.py` |
 | What the server does for the app | `app.test.mjs` and `know.test.mjs` in `hartfordcitygames/_src/server`, see the top of each file |
 
-`devserver.mjs` runs the real server code on your computer, without Cloudflare. GitHub runs the first and third for every pull request that touches the app (`.github/workflows/ios.yml`), and puts pictures of every screen on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures).
+`devserver.mjs` runs the real server code on your computer, without Cloudflare. GitHub runs the first, third and fourth for every pull request that touches the app (`.github/workflows/ios.yml`), and puts pictures of every screen on the branch [ios-pictures](https://github.com/quiteokay/tinyschemes/tree/ios-pictures).
 
 ## How app and games talk
 

@@ -19,7 +19,7 @@ jobs:
       max-parallel: 2 # GitHub gives up on a job that waits 15 minutes for a Mac
       matrix:
         include:
-          - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4GermanPhone test8StarsAndSwipe }
+          - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4GermanPhone test8StarsAndSwipe test11AppIcon }
           - { part: big, phone: iPhone 17 Pro Max, tests: test9QuickStart test1AloneWithoutInternet test7TogetherWithAFriend }
           - { part: friends, phone: iPhone 17 Pro, tests: test6Tutorials test7TogetherWithAFriend test9QuickStart test10PlayTiny }
           - { part: games, phone: iPhone 17 Pro, tests: test1AloneWithoutInternet test5MoreGamesWithoutInternet }
@@ -35,6 +35,7 @@ jobs:
         run: |
           python3 ios/tests/texts.py
           python3 ios/tools/bundle.py --check
+          python3 ios/tools/icons.py --check
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -54,6 +55,14 @@ jobs:
           xcrun simctl bootstatus "$PHONE" -b > /dev/null || true # not before the iPhone has fully started
           only=(); for t in $TESTS; do only+=("-only-testing:TinySchemesUITests/TinySchemesUITests/$t"); done
           xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
+      - name: Build it for a real iPhone, and look at the icons in it
+        if: ${{ !cancelled() && matrix.part == 'games' }}
+        run: |
+          cd ios
+          xcodebuild build -project TinySchemes.xcodeproj -scheme TinySchemes -configuration Release -destination "generic/platform=iOS" -derivedDataPath /tmp/dd2 CODE_SIGNING_ALLOWED=NO > /tmp/build2.log 2>&1 || bad=1
+          python3 tests/ci.py build /tmp/build2.log
+          test -z "$bad"
+          python3 tools/icons.py --app /tmp/dd2/Build/Products/Release-iphoneos/TinySchemes.app
       - name: What happened
         if: always()
         run: |
