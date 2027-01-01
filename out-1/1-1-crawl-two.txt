@@ -1,0 +1,10 @@
+ok   two, iPhone SE: my cards 85 wide, 45 to tap, the pile 54 []
+ok   two, biggest iPhone: my cards 92 wide, 55 to tap, the pile 100 []
+ok   left: Home says it’s my turn
+ok   the other one can go on or wait
+ok   back with the same cards, and it’s still my turn
+ok   and nobody offers to play for me any more
+ok   two, in the middle of it: my cards 92 wide, 97 to tap, the pile 100 []
+{'give': 1, 'n': 9, 'lay': 5, 'take': 3, 'sum': 1}
+ok   over on both
+ok   no errors []

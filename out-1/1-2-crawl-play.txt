@@ -1,0 +1,15 @@
+ok   alone: has to wait, or takes a computer
+ok   the lesson is offered
+ok   the waiting room fits
+ok   how to play, the first time
+ok   4 players: my cards 91 wide, 49 to tap, the pile 79 []
+ok   a card that doesn’t fit stays, and the phone says why
+ok   a card in the trail
+ok   and back
+ok   settings
+ok   alone, in the middle of it: my cards 91 wide, 97 to tap, the pile 79 []
+{'lay': 10, 'n': 18, 'give': 3, 'take': 5, 'sum': 3}
+ok   three rounds, every tap did what it should
+ok   the fewest points first
+ok   play again
+ok   no errors []

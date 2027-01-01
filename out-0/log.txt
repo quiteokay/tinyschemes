@@ -1,0 +1,7 @@
+3d5f772 v0.80, mode publish
+tests ok: engine shanghai lang smoke round multi (187 s)
+published v0.80
+6cca17a v0.80: Crawly Sixes, Crazy Eights for ants
+3d5f772 v0.80
+5fabc38 Merge v0.79
+RESULT: all ok

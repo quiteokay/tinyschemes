@@ -1,0 +1,3 @@
+3d5f772 v0.80, mode publish
+ok   5-1-start (143 s)
+RESULT: all ok

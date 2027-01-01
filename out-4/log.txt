@@ -1,0 +1,4 @@
+3d5f772 v0.80, mode publish
+ok   4-1-public (94 s)
+ok   4-2-mail.test (2 s)
+RESULT: all ok

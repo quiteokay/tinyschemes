@@ -1,0 +1,73 @@
+ok   320x568: both buttons, without scrolling or questions
+ok   nothing sticks out
+ok   only games that work alone, none of them Golf
+ok   21 games for two
+ok   ✕ goes back to Home
+ok   375x667: both buttons, without scrolling or questions
+ok   nothing sticks out
+ok   only games that work alone, none of them Golf
+ok   21 games for two
+ok   ✕ goes back to Home
+ok   393x852: both buttons, without scrolling or questions
+ok   nothing sticks out
+ok   only games that work alone, none of them Golf
+ok   21 games for two
+ok   ✕ goes back to Home
+ok   440x956: both buttons, without scrolling or questions
+ok   nothing sticks out
+ok   only games that work alone, none of them Golf
+ok   21 games for two
+ok   ✕ goes back to Home
+ok   biggest text on the smallest phone: Play Tiny fits
+ok   375: the lesson opens at once
+ok   a way past it, on one line with Next
+ok   the lesson speaks of three holes
+ok   then the game, without a waiting room
+ok   hole 1, then the next
+ok   saved: Golf Hole 2 of 3 with Tiny Continue ✕
+ok   the last one says so
+ok   over after three
+ok   not in the win totals
+ok   scorecard with three holes
+ok   back to the result
+ok   next time all nine: Hole 1 of 9
+ok   Home as it always was
+ok   440: the lesson opens at once
+ok   a way past it, on one line with Next
+ok   the lesson speaks of three holes
+ok   then the game, without a waiting room
+ok   hole 1, then the next
+ok   saved: Golf Hole 2 of 3 with Tiny Continue ✕
+ok   the last one says so
+ok   over after three
+ok   not in the win totals
+ok   scorecard with three holes
+ok   back to the result
+ok   ✕: the result again
+ok   from the result to a table for a friend
+ok   Home as it always was
+ok   skipped: straight to the three holes
+ok   out of the lesson: the buttons are still there
+ok   and work again
+ok   the lesson from the waiting room: nine holes, and back there
+ok   asks who I am, once
+ok   the link goes out
+ok   nobody else at the table yet, and it can’t start by mistake
+ok   the friend is only asked who they are
+ok   both at the table
+ok   a full game, the same on both
+ok   no start buttons after that
+ok   games for two are new to you as well
+ok   Tiny is still at the next table
+ok   no share menu: a button for it, and closing the name window goes on too
+ok   nobody came: both buttons are still there
+ok   a link to a closed table ends at Home with both buttons
+ok   not new: ledger
+ok   not new: ratings
+ok   not new: started a game
+ok   not new: an account
+ok   not new: the family
+ok   not new: from the Home Screen of a player
+ok   new: put it there before playing
+ok   no errors
+[]

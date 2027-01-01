@@ -1,0 +1,5 @@
+ok   the public app: 123456 is your TinySchemes verification code
+ok   the code from the subject saves the account, a wrong one doesn’t
+ok   the family’s email is as before
+ok   so is a phone that still says German
+ALL GOOD

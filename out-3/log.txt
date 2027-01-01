@@ -1,0 +1,5 @@
+3d5f772 v0.80, mode publish
+ok   3-1-learn-crawl (43 s)
+ok   3-2-tabs (25 s)
+ok   3-3-names (30 s)
+RESULT: all ok
