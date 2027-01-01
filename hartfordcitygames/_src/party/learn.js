@@ -1,10 +1,10 @@
-// The tutorials of Picnic Heist, Lemonade Lane, Café Spies and Moth Ahoy: a short practice game against Grandma (in the public app: Tiny), who also explains.
+// The tutorials of Picnic Heist, Lemonade Lane, Café Spies, Moth Ahoy and Crawly Sixes: a short practice game against Grandma (in the public app: Tiny), who also explains.
 // It runs on this phone alone, by the real rules (RULES: the files from server/src, put into the page by build.py), so what people learn is what the game does.
 // The table they came from stays connected all the time. If a game starts there, the tutorial makes way for it.
 // A step: t: what the coach says. next: a button goes on, last: the final one. until: what has to happen, glow: where to tap (nothing else can be tapped). bots: what the coach plays, one after the other.
 // rand: what the dice say in this step, 0 to 1. run: at the beginning of the step, after: once a move of yours is through
 (function () {
-  var RL = window.RULES, CO = 'gma', KEY = { cafe: 'cafe', heist: 'heist', lane: 'lane', moth: 'moth' }, REAL = /^(time|hi)$/, me, T, tick = 0, runs = 0;
+  var RL = window.RULES, CO = 'gma', KEY = { cafe: 'cafe', heist: 'heist', lane: 'lane', moth: 'moth', crawl: 'crawl' }, REAL = /^(time|hi)$/, me, T, tick = 0, runs = 0;
   function D() { return T.D; }
   function local() { return G.dbg(); }
   function who(k) { return T.P.filter(function (p) { return p.k === k; })[0]; }
@@ -46,7 +46,7 @@
   function begin() {
     if (S && !LES && Learn.more[S.g]) return Learn.more[S.g].go(); if (!S || LES || !LESSON[S.g]) return; me = of(ME); var g = S.g, c = me.c === 4 ? 1 : 4, e = document.createElement('div');
     T = { g: g, code: N.room, phase: 'lobby', win: '', P: [{ k: ME, name: me.name, a: me.a, c: me.c }, { k: CO, name: TINY ? 'Tiny' : 'Grandma', a: CO, c: c, bot: g === 'moth' ? 0 : 1 }].map(function (p) { p.on = true; p.in = true; p.w = 0; p.hp = 0; return p; }), D: {} };
-    RL.rig.now = clock; RL.rig.rand = .99; LES = { S: S, L: LESSON[g], i: 0, h: 0, op: function (o) { play(ME, o); return true; }, real: real, stop: stop }; e.id = 'coach'; $('app').insertBefore(e, $('game')); $('app').classList.add('les');
+    RL.rig.now = clock; RL.rig.rand = .99; LES = { S: S, L: LESSON[g], i: 0, h: 0, op: function (o) { play(ME, o); return true; }, real: real, stop: stop, mark: mark }; e.id = 'coach'; $('app').insertBefore(e, $('game')); $('app').classList.add('les');
     e.onclick = function (v) { var b = v.target.closest('[data-l]'); if (!b) return; if (b.dataset.l === 'skip') return stop(); if (LES.L[LES.i].last) { put('learn.' + g, 1); put(g + '.how', 1); return stop(); } if (!LES.busy) step(LES.i + 1); };
     SETUP[g](); feed(); step(0); clearInterval(tick); tick = setInterval(look, 120);
   }
@@ -69,6 +69,13 @@
   function dawn(d, sky) { d.sky = sky; d.fun = { s: -1, t: '' }; for (var i in d.more) d.more[i] = 0; } // a morning made for the lesson
   function shown() { return local().ph === 3; }
   function stall(s, p, x) { return function () { var l = local(); return l.spot !== s ? '#lbd [data-i="' + s + '"]' : l.price !== p ? '#lft [data-h=p][data-i="' + p + '"]' : x && l.help !== x ? '#lft [data-h=x][data-i="' + x + '"]' : '#lft [data-h=open]'; }; }
+  // ---- Crawly Sixes. Every card is set, so the same things happen every time. 4: spades 0, hearts 1, diamonds 2, clubs 3, times 13, plus the number less 1
+  var SX = { c4: 42, h8: 20, h9: 21, s9: 8, dk: 38, s6: 5, d2: 27, cj: 49, ca: 39, s3: 2, c8: 46, h4: 16 };
+  function cards() { // the ones that glow, one after the other, and then the button
+    var A = [].slice.call(arguments); return function () { var l = local(); for (var i = 0; i < A.length; i++) if (l.sel[i] !== A[i]) return '#sxh [data-c="' + A[i] + '"]'; return '#sxf [data-h=lay]'; };
+  }
+  function laid(n) { return function () { return D().H[ME].length === n && D().turn !== ME; }; }
+  function turned() { return D().turn === ME; }
   // ---- Moth Ahoy. She steers or shines herself: there's no computer player in this game
   var POND = [{ s: [180], d: 226, R: [[180, 440, 24], [262, 330, 20], [96, 214, 20], [212, 176, 20]], A: [[108, 330]], G: [], Q: [], len: 700 }, { s: [130], d: 210, R: [[130, 446, 24], [250, 400, 20], [120, 250, 22], [282, 180, 20]], A: [[214, 320]], G: [], Q: [], len: 700 }];
   var WAY = [[176, 484], [186, 420], [214, 322], [204, 200], [210, 60]], sea = 0, w = null, simT = 0, sent = 0, lamp = null, wp = 0, lit = {};
@@ -102,6 +109,10 @@
   var SETUP = {
     heist: function () { RL.heist.start(T, 'short'); D().dish = [5, 3, 2]; },
     lane: function () { RL.lane.start(T, 'short'); },
+    crawl: function () {
+      RL.crawl.start(T, 'mid'); var d = D(), i; d.turn = ME; d.H[ME] = [SX.c4, SX.h8, SX.h9, SX.s9, SX.dk, SX.s6, SX.d2]; d.H[CO] = [SX.cj, SX.ca, SX.s3, 17, 24, 32, 18]; d.C = [35, SX.c8, 4]; d.top = SX.h4; d.lt = [SX.h4]; d.K = [];
+      for (i = 0; i < 52; i++) if (d.H[ME].concat(d.H[CO], d.C, d.top).indexOf(i) < 0) d.K.push(i);
+    },
     cafe: function () {
       RL.cafe.start(T, 'mid'); var d = D(), K = function (c, x) { return d.W.map(function (_, i) { return c.indexOf(i) >= 0 ? 'c' : x.indexOf(i) >= 0 ? 'x' : 'n'; }); }; d.W = 'Snow Lion Piano Bridge Lemon Castle Spoon Sled Clock Garden Robot Candle Tiger Violin Pizza Pirate Balloon Moon Ticket Pickle Train Guitar Pumpkin Key Map'.split(' ');
       d.K[ME] = K([1, 12, 2, 13, 21, 4, 14, 20, 24], [5, 10, 17]); d.K[CO] = K([0, 7, 8, 15, 16, 18, 4, 14, 20], [3, 10, 22]); d.giver = d.turn = CO;
@@ -142,6 +153,22 @@
       { t: 'I’m at the Tram Stop too, and I’m cheaper…', until: shown },
       { t: 'But with the sign, <b>you</b> sold first! You have three helpers, and each works <b>once a game</b>.', glow: '#lft [data-h=next]', until: function () { return !local().ph; } },
       { t: 'A spot without a stand gets 2 more ants the next day. On the last day everything counts <b>three times</b>, and the most coins win. You’re ready!', last: 1 }
+    ],
+    crawl: [
+      { t: 'Whoever gets rid of all their cards first ends the round. The card on the <b>pile</b> is the 4 of hearts.', next: 1 },
+      { t: 'You start with the same <b>suit</b> or the same <b>number</b>. Tap your <b>4 of clubs</b>, and then lay it.', glow: cards(SX.c4), until: laid(6) },
+      { t: 'My turn! I have a club, too: the jack.', wait: 900, hold: 500, bots: [{ op: 'lay', cs: [SX.cj] }], until: turned },
+      { t: 'You have no clubs and no jack. So take one of the three <b>crumbs</b>: the <b>8 of clubs</b>.', glow: function () { return local().crumb === 1 ? '#sxf [data-h=take]' : '#sxc [data-i="1"]'; }, until: laid(7) },
+      { t: 'And I lay another club.', wait: 900, hold: 500, bots: [{ op: 'lay', cs: [SX.ca] }], until: turned },
+      { t: 'Now you can lay a whole <b>trail</b>! Start with the 8 of clubs. Then comes the 8 of hearts: the <b>same number</b>.', glow: function () { return local().sel[0] !== SX.c8 ? '#sxh [data-c="' + SX.c8 + '"]' : '#sxh [data-c="' + SX.h8 + '"]'; }, until: function () { return local().sel.length === 2; } },
+      { t: 'Or the <b>next number in the same suit</b>, up or down: the 9 of hearts. Add the 9 of spades, and lay all four.', glow: cards(SX.c8, SX.h8, SX.h9, SX.s9), until: function () { return D().give === ME; } },
+      { t: 'With a trail of <b>3 or more</b>, you also give a card away. Give me your <b>king</b>.', glow: function () { return local().pres === SX.dk ? '#sxf [data-h=give]' : '#sxh [data-c="' + SX.dk + '"]'; }, until: laid(2) },
+      { t: 'Oh, thanks a lot. I lay a spade.', wait: 900, hold: 500, bots: [{ op: 'lay', cs: [SX.s3] }], until: turned },
+      { t: 'Only 2 cards left! A <b>six</b> goes on anything, because ants have six legs. Tap it, and pick <b>diamonds</b>, since you have one.', glow: function () { return local().sel[0] === SX.s6 ? '#sxf [data-i="2"]' : '#sxh [data-c="' + SX.s6 + '"]'; }, until: laid(1) },
+      { t: 'Diamonds? I have your king!', wait: 900, hold: 500, bots: [{ op: 'lay', cs: [SX.dk] }], until: turned },
+      { t: 'It’s a diamond, so your last card fits. Lay it!', glow: cards(SX.d2), until: function () { return !!D().last; } },
+      { t: 'You’re out of cards!', until: function () { return !!local().sum; } },
+      { t: 'Every card I have left is 1 point, but a <b>six is 6</b>. So don’t keep them too long! After the last round, the fewest points win. You’re ready!', last: 1 }
     ],
     cafe: [
       { t: '<b>15 contacts</b> are hiding behind these words, and we look for them together. I know some of the secret words, and you know others.', next: 1 },

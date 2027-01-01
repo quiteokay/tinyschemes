@@ -58,7 +58,7 @@ function heard(m) {
   chips(); panel();
 }
 // for the ratings (app.js): whether this player is playing, how far they are, and whether it's over for them. Said again only when it changes
-var AT = { moth: 'lv', splash: 'lv', cake: 'lv', hatch: 'sc', doodle: 'rd', lane: 'day', nertz: 'round', heist: 'day' }, wasIn = false;
+var AT = { moth: 'lv', splash: 'lv', cake: 'lv', hatch: 'sc', doodle: 'rd', lane: 'day', nertz: 'round', crawl: 'round', heist: 'day' }, wasIn = false;
 function going(prev) {
   var D = S.D, me = !!of(ME).in, on = st === 'play' && me && !D.solved && !D.hold, at = st === 'lobby' ? 0 : S.g === 'lid' ? Math.min(D.len, D.at + 1) : S.g === 'crumb' ? Math.min(D.of, (D.past || []).length + 1) : D[AT[S.g]] || 0; if (on || st === 'lobby') wasIn = on;
   var fin = st === 'done' ? me || wasIn : D.solved ? !!prev && !prev.D.solved || wasIn : st === 'play' && !me && wasIn && !G.stay, o = { g: S.g, on: on, at: at, f: fin }, j = JSON.stringify(o); if (j !== N.go) { N.go = j; parent.postMessage({ go: o }, location.origin); }

@@ -354,7 +354,7 @@
   function addBot(S, k, lv) { if (PUB && /^g[mp]a$/.test(k)) k = FPET[k]; if (!AI[k] || S.seats.length >= 6 || S.seats.some(function (s) { return s.k === k; })) return false; S.seats.push({ k: k, name: nm(S, AI[k][0]), ai: AI[k][1] || (lv === 'hard' ? 'hard' : 'easy') }); }
   // ---------------------------------------------------------------- the public app's three tabs: Home, Play and Friends
   // how many can play, whether one person can (alone or with computers), and whether the game waits, so nobody has to be there at the same time
-  var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], go: [2, 2, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], nertz: [2, 6, 1, 0], lane: [2, 6, 1, 1], crumb: [2, 8, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
+  var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], go: [2, 2, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], nertz: [2, 6, 1, 0], crawl: [2, 6, 1, 1], lane: [2, 6, 1, 1], crumb: [2, 8, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
   var tab = 'home', many = 0, slow = false, frs = null, peek = {}, CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 7.500V12.500L15 14.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg>';
   function setTab(t) {
     var was = tab; tab = t; $('home').dataset.tab = t; [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { var on = b.dataset.k === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -382,13 +382,13 @@
   }
   // Play with a friend: pick a game, its table opens, and the link goes out. First the games where nobody has to be there at the same time
   function friendSheet() {
-    var L = ['golf', 'go', 'crumb', 'heist', 'lane', 'doodle', 'shanghai', 'xw', 'cafe', 'flap', 'lid', 'splash', 'tram', 'moth', 'cake', 'sol', 'spot', 'hatch', 'nertz', 'stack', 'says'], row = function (w) { return '<div class="invg">' + L.filter(function (g) { return GM[g][3] === w; }).map(function (g) { return gameBtn(g, 'frgo'); }).join('') + '</div>'; };
+    var L = ['golf', 'go', 'crumb', 'heist', 'crawl', 'lane', 'doodle', 'shanghai', 'xw', 'cafe', 'flap', 'lid', 'splash', 'tram', 'moth', 'cake', 'sol', 'spot', 'hatch', 'nertz', 'stack', 'says'], row = function (w) { return '<div class="invg">' + L.filter(function (g) { return GM[g][3] === w; }).map(function (g) { return gameBtn(g, 'frgo'); }).join('') + '</div>'; };
     sheet('withf', head('Play with a friend', 1) + '<p>Pick a game. Then you send your friend the link.</p><h3 class="frh">' + CLOCK + 'Take turns, even days apart</h3>' + row(1) + '<h3 class="frh">Play at the same time</h3>' + row(0));
   }
   function gameBtn(g, a) { return '<button data-a="' + a + '" data-g="' + g + '"><img alt="" src="' + tileOf(g).querySelector('img').getAttribute('src') + '"><b>' + (g === 'tram' ? 'Tram Dash' : PN[g] || CFG[g].name) + '</b></button>'; }
   function newRow() { // games this player hasn't tried yet. Until they've met a friend here, the ones that work alone come first, and calm ones before the fast ones
     var alone = !Object.keys(get('met', {})).length && !palList().length, fresh = newcomer();
-    var L = (alone ? ['lane', 'heist', 'crumb', 'golf', 'go', 'flap', 'tram', 'xw', 'sol', 'stack', 'spot', 'says', 'nertz', 'shanghai', 'lid', 'hatch', 'splash', 'doodle', 'moth', 'cake', 'cafe'] : ['go', 'nertz', 'lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says']).filter(function (g) { return !played(g) && !(fresh && g === 'golf'); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
+    var L = (alone ? ['crawl', 'lane', 'heist', 'crumb', 'golf', 'go', 'flap', 'tram', 'xw', 'sol', 'stack', 'spot', 'says', 'nertz', 'shanghai', 'lid', 'hatch', 'splash', 'doodle', 'moth', 'cake', 'cafe'] : ['go', 'crawl', 'nertz', 'lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says']).filter(function (g) { return !played(g) && !(fresh && g === 'golf'); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
     $('newr').innerHTML = L.map(function (g) { return TILE[g]; }).join('');
   }
   function filter() {
@@ -446,7 +446,7 @@
   }
   function rates() { sheet('rates', head('Your ratings') + '<p>Tap the stars to change them. Only we see them.</p>' + rateMine().map(function (g) { return '<div class="rrow">' + gameArt(g === 'tram' ? '' : g) + '<span class="m"><b>' + nameG(g) + '</b></span>' + stars(g, rt[g].s || 0) + '</div>'; }).join('')); }
   // for one person, so only in English
-  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Day', lane1: 'Round', nertz: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
+  var UNIT = { lid: 'Lock', moth: 'Level', splash: 'Level', cake: 'Level', hatch: 'Scene', crumb: 'Sentence', doodle: 'Round', lane: 'Day', lane1: 'Round', nertz: 'Round', crawl: 'Round', heist: 'Day', golf: 'Hole', shanghai: 'Round', tram: 'Level' }, MINS = { 0: 'Under 1 min', 1: '1 to 2 min', 3: '3 to 5 min', 6: '6 to 10 min', 11: 'Longer' };
   function rSum(o) { return o.s[0] + o.s[1] + o.s[2]; }
   function rAvg(o) { return (o.s[0] + 2 * o.s[1] + 3 * o.s[2]) / rSum(o); }
   function rQuit(o) { return o.n - o.fin - o.still; }
@@ -1078,7 +1078,7 @@
   PN.moth = 'Moth Ahoy';
   PN.heist = 'Picnic Heist';
   PN.nertz = 'Nertz';
-  if (PUB) PN.go = 'Go'; // not in the family's app
+  if (PUB) { PN.crawl = 'Crawly Sixes'; PN.go = 'Go'; }
   function closeGame() { $('tram').classList.add('hid'); $('tram').innerHTML = ''; if (PUB) { rateLeft(); setTimeout(getPals, 1500); } if (view === 'home') { drawHome(); comeIn('home', 'bwd'); } else native(); }
   var BACKS = { family: 'Family', egypt: 'Egypt', throwback: 'Throwback', mom: 'Mom', petra: 'Petra', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' }; if (PUB) BACKS = { tiny: 'Ants', classic: 'Classic', corn: 'Corn', christmas: 'Christmas', photo: 'Your photo' };
   function backs() {
