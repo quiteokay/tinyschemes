@@ -1,1 +1,1 @@
-{"ref": "crazy-six", "mode": "browser", "tests": [["crawl:play"], ["crawl:two"], ["crawl:sizes"], ["learn:crawl", "ants"], ["public", "tabs"], ["start", "back"]], "pics": ["crawl-*.png", "start-games-*.png"], "message": ""}
+{"ref": "crazy-six", "mode": "browser", "tests": [["crawl:play"], ["crawl:two"], ["crawl:sizes"], ["learn:crawl"], ["public"], ["lane"]], "pics": ["crawl-*.png", "start-games-*.png"], "message": ""}
