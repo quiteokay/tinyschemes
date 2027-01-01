@@ -1,26 +1,13 @@
 {
- "ref": "ratings-out-of-app",
- "teeny": "ratings",
- "mode": "publish",
+ "ref": "teeny-reports",
+ "teeny": "reports",
+ "mode": "browser",
  "tests": [
-  [],
-  [
-   "teeny",
-   "server/ratings.test.mjs",
-   "server/app.test.mjs",
-   "rate"
-  ],
-  [
-   "public",
-   "tabs"
-  ],
-  [
-   "server",
-   "account"
-  ]
+  ["teeny", "server/reports.test.mjs"],
+  ["server/app.test.mjs", "server/ratings.test.mjs", "server/race.test.mjs", "delete", "public"],
+  ["people", "tabs"],
+  ["server", "account", "party"]
  ],
- "pics": [
-  "rate-profile.png"
- ],
- "message": "v0.85: Everybody's ratings are only in Teeny, no longer in the app\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "pics": ["de-page.png"],
+ "message": ""
 }
