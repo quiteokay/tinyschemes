@@ -54,7 +54,7 @@
   }
   function say() {
     var d = D(), t = d.turn, c = d.call >= 0 ? SU[d.call] + ' are next. ' : ''; if (old) return [last && last.out ? (last.out === ME ? 'You’re out of cards!' : esc(of(last.out).name) + ' is out of cards!') : 'Nobody can go on.', 1]; if (st !== 'play') return ['', 0];
-    if (giving()) return ['A trail of ' + d.lt.length + '! Give one of your cards away.', 1]; if (t !== ME) return [c + esc(of(t).name) + (d.give ? ' is giving a card away.' : '’s turn.'), 0];
+    if (giving()) return ['A trail of ' + d.lt.length + '! Give a card away.', 1]; if (t !== ME) return [c + esc(of(t).name) + (d.give ? ' is giving a card away.' : '’s turn.'), 0];
     if (sel.length) return [six(sel[sel.length - 1]) ? 'A six! Pick the suit that goes on.' : sel.length > 2 ? 'Three or more: you can give a card away, too.' : 'Same number, or the next one in its suit?', 1];
     return [c + (any() ? 'Your turn!' : gone() ? 'Nothing fits.' : 'Nothing fits. Take a crumb.'), 1];
   }
