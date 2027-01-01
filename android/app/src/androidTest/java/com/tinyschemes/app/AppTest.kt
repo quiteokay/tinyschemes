@@ -135,7 +135,7 @@ class AppTest {
         open(g)
         play("alone")
         look()
-        if (g in listOf("heist", "lane", "nertz", "flap", "sol", "crumb", "six")) {
+        if (g in listOf("heist", "lane", "nertz", "flap", "sol", "crumb", "crawl", "go")) {
             tap(web("Easy"))
             look()
             tap(web("Start"))
@@ -188,13 +188,13 @@ class AppTest {
     @Test
     fun moreGamesWithoutInternet() {
         start(offline = true)
-        games(listOf("lane", "nertz", "crumb", "sol", "shanghai", "stack", "says", "spot", "tram"))
+        games(listOf("lane", "crawl", "go", "nertz", "crumb", "sol", "shanghai", "stack", "says", "spot", "tram"))
     }
 
     @Test
     fun tutorials() {
         start(offline = true)
-        for (g in listOf("moth", "heist", "golf", "cafe")) {
+        for (g in listOf("moth", "heist", "golf", "cafe", "crawl")) {
             open(g)
             tap(id("learn"))
             wait(web("Next"), 60)

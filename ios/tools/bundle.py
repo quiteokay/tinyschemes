@@ -39,7 +39,7 @@ def build(web):
         r = subprocess.run([sys.executable, 'build.py'] + (['--dev'] if '--dev' in sys.argv else []), cwd=src, capture_output=True, text=True)
         if r.returncode: sys.exit('The games could not be built:\n' + r.stdout + r.stderr)
         dist = os.path.join(src, 'dist'); shutil.rmtree(web, ignore_errors=True); os.makedirs(web)
-        for f in ('app/ants', 'app/tiles', 'app/party', 'app/tram', 'app/privacy', 'hartfordcitygames/fonts', 'hartfordcitygames/snd', 'hartfordcitygames/party/img'): shutil.copytree(os.path.join(dist, f), os.path.join(web, f))
+        for f in ('app/ants', 'app/tiles', 'app/party', 'app/tram', 'app/privacy', 'hartfordcitygames/fonts', 'hartfordcitygames/snd', 'hartfordcitygames/party/img') + (('app/terms',) if os.path.isdir(os.path.join(dist, 'app/terms')) else ()): shutil.copytree(os.path.join(dist, f), os.path.join(web, f))
         for f in ('index.html', 'app/ant.svg', 'app/version.json', 'app/icon-180.png', 'app/icon-192.png'): shutil.copy(os.path.join(dist, f), os.path.join(web, f))
         for g in WITHOUT:
             for f in ('ants/%s.svg', 'tiles/%s.webp'): os.remove(os.path.join(web, 'app', f % g))

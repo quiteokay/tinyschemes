@@ -254,7 +254,7 @@ private fun WaitingRow(c: Waiting) {
     val where = when (c.g) {
         "golf" -> "Hole ${maxOf(1, c.at)} of ${c.of}"
         "shanghai" -> "Round ${maxOf(1, c.at)} of ${c.of}"
-        else -> c.name
+        else -> if (c.over) "It’s over. See who won" else c.name
     }
     Row(Modifier.fillMaxWidth().paper().clickable(role = Role.Button) { shelf.open(c) }.testTag("card.${c.g}").padding(start = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Tile(c.g, Modifier.size(58.dp).clip(RoundedCornerShape(14.dp)))
@@ -263,7 +263,7 @@ private fun WaitingRow(c: Waiting) {
             if (c.with.isNotEmpty()) OneLine("With " + c.with.map { it.name }.spoken(), Say.sub, Soft)
             if (where.isNotEmpty()) OneLine(where, Say.small, Soft)
         }
-        if (c.turn) Text("Your turn", Modifier.background(Gold, CircleShape).padding(10.dp, 6.dp), style = Say.tiny)
+        if (c.turn && !c.over) Text("Your turn", Modifier.background(Gold, CircleShape).padding(10.dp, 6.dp), style = Say.tiny)
         Box {
             IconButton({ menu = true }, Modifier.testTag("more.${c.g}")) { Icon(Ic.more, "More", tint = Soft) }
             DropdownMenu(menu, { menu = false }, containerColor = Color.White) { DropdownMenuItem({ Text("Take it off this list") }, { menu = false; shelf.drop(c) }, leadingIcon = { Icon(Ic.close, null) }) }

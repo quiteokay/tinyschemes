@@ -40,6 +40,8 @@ data class Game(
                 Game("heist", "Picnic Heist", "Send your ants to the picnic, and get home before the bear wakes up.", seats = 2..6, waits = true, lesson = true),
                 Game("golf", "Golf", "Nine holes with cards. The lowest score wins.", seats = 2..6, waits = true, lesson = true, best = Best.LOW, bestName = "Fewest points"),
                 Game("shanghai", "Shanghai", "Collect sets and runs for seven rounds.", seats = 2..6, waits = true, lesson = true, best = Best.LOW, bestName = "Fewest points"),
+                Game("crawl", "Crawly Sixes", "Crazy Eights for ants. Lay trails of cards, and be the first with none left.", seats = 2..6, waits = true, lesson = true),
+                Game("go", "Go", "Surround more of the board than the other one. Small boards take a few minutes.", seats = 2..2, waits = true, lesson = true),
                 Game("nertz", "Nertz", "Everybody at once, no turns. Be the first to lose 13 cards.", seats = 2..6),
                 Game("sol", "Double Solitaire", "Everybody at once, with the piles in the middle shared.", seats = 2..4),
                 Game("lane", "Lemonade Lane", "Pick a spot, name your price, and hope for sunshine.", seats = 2..6, waits = true, lesson = true),
@@ -59,13 +61,13 @@ data class Game(
         fun named(id: String) = all.find { it.id == id } ?: Game(id, id, "")
 
         /** In this order the start screen offers those you haven't tried */
-        val first = listOf("nertz", "lane", "crumb", "lid", "hatch", "heist", "splash", "golf", "doodle", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says").map(::named)
+        val first = listOf("go", "crawl", "nertz", "lane", "crumb", "lid", "hatch", "heist", "splash", "golf", "doodle", "moth", "tram", "cake", "flap", "cafe", "xw", "sol", "shanghai", "stack", "spot", "says").map(::named)
 
         /** And in this one until you've met a friend: first what works alone, and calm games before the fast ones */
-        val solo = listOf("lane", "heist", "crumb", "golf", "flap", "tram", "xw", "sol", "stack", "spot", "says", "nertz", "shanghai", "lid", "hatch", "splash", "doodle", "moth", "cake", "cafe").map(::named)
+        val solo = listOf("crawl", "lane", "heist", "crumb", "golf", "go", "flap", "tram", "xw", "sol", "stack", "spot", "says", "nertz", "shanghai", "lid", "hatch", "splash", "doodle", "moth", "cake", "cafe").map(::named)
 
         /** To play with a friend */
-        val pair = listOf("golf", "crumb", "heist", "lane", "doodle", "shanghai", "xw", "cafe", "flap", "lid", "splash", "tram", "moth", "cake", "sol", "spot", "hatch", "nertz", "stack", "says").map(::named)
+        val pair = listOf("golf", "go", "crumb", "heist", "crawl", "lane", "doodle", "shanghai", "xw", "cafe", "flap", "lid", "splash", "tram", "moth", "cake", "sol", "spot", "hatch", "nertz", "stack", "says").map(::named)
     }
 }
 
@@ -92,8 +94,8 @@ data class Face(val id: String, val name: String, val a: String, val ai: Boolean
 
 /** A game that waits on the start screen */
 @Immutable
-data class Waiting(val id: String, val g: String, val turn: Boolean, val with: List<Face>, val join: String, val room: String, val at: Int, val of: Int, val name: String) {
-    constructor(d: JSONObject) : this(d.text("id"), d.text("g"), d.yes("turn"), d.list("with", ::Face), d.text("join"), d.text("room"), d.optInt("at"), d.optInt("of"), d.text("name"))
+data class Waiting(val id: String, val g: String, val turn: Boolean, val with: List<Face>, val join: String, val room: String, val at: Int, val of: Int, val name: String, val over: Boolean) {
+    constructor(d: JSONObject) : this(d.text("id"), d.text("g"), d.yes("turn"), d.list("with", ::Face), d.text("join"), d.text("room"), d.optInt("at"), d.optInt("of"), d.text("name"), d.yes("fin"))
 
     /** What the games need to open it again, or to put it away */
     fun key(): JSONObject = JSONObject().put("id", id).put("g", g).apply {
