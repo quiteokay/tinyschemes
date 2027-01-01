@@ -207,16 +207,18 @@ async function banPage(req, env, url) {
 }
 // the public app at tinyschemes.com has its own name
 const titled = (b, s) => b.app === 'tiny' ? s.replace(/HC Games|Hartford City Games/g, 'TinySchemes') : s;
+// The public app's email opens with "123456 is your TinySchemes verification code", the way most services write it, in the hope that Gmail offers to copy the code. Keep the code as six plain digits. Anthony's try of Jan 1, 2027: Google publishes no rules for it.
 async function post(env, to, code, b) {
-  const lang = String(b.lang), L = Object.hasOwn(MAIL, lang) ? lang : 'en', t = MAIL[L].map(s => titled(b, s));
-  await send(env, { from: titled(b, 'Hartford City Games') + ' <games@tinyschemes.com>', to: [to], subject: t[0] + code, text: t[1] + '\n\n' + code + '\n\n' + t[2], html: '<div lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px"><p>' + t[1] + '</p><p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0" dir="ltr">' + code + '</p><p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' });
+  const lang = String(b.lang), L = Object.hasOwn(MAIL, lang) ? lang : 'en', t = MAIL[L].map(s => titled(b, s)), first = b.app === 'tiny' && L === 'en' ? code + ' is your TinySchemes verification code' : '';
+  const big = '<p style="font-size:36px;font-weight:bold;letter-spacing:6px;margin:18px 0" dir="ltr">' + code + '</p>', type = '<p>' + t[1] + '</p>', o = { from: titled(b, 'Hartford City Games') + ' <games@tinyschemes.com>', to: [to], subject: first || t[0] + code, text: (first ? first + '.\n\n' + t[1] : t[1] + '\n\n' + code) + '\n\n' + t[2], html: '<div lang="' + L + '" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" style="font:17px/1.5 sans-serif;color:#27343b;max-width:420px">' + (first ? '<p>' + first + '.</p>' + big + type : type + big) + '<p style="color:#66737a;font-size:15px">' + t[2] + '</p></div>' };
+  await send(env, o); return o;
 }
 const MINE = {
   me: async (env, b, p) => face(p),
   // step 1: send a code. The answer is the same whether or not the address is known
   async mail(env, b, p, req) {
     const e = address(b), ip = req.headers.get('cf-connecting-ip') || 'local'; if (!env.DEV && !(await at(env.CODE, 'ip:' + await sha(ip)).allow(15, 36e5)) || !(await at(env.CODE, 'by:' + p.id).allow(8, 36e5))) throw new Bad(429, 'Too many codes. Try again in an hour.');
-    const c = await (await mailRec(env, e)).make(); if (!c) throw new Bad(429, 'A code was just sent. Wait a moment, then try again.'); await post(env, e, c, b); return env.DEV && !env.RESEND_KEY ? { ok: true, code: c } : { ok: true };
+    const c = await (await mailRec(env, e)).make(); if (!c) throw new Bad(429, 'A code was just sent. Wait a moment, then try again.'); const o = await post(env, e, c, b); return env.DEV && !env.RESEND_KEY ? { ok: true, code: c, sent: o } : { ok: true };
   },
   // step 2: the code. A new address saves this guest; a known one signs this phone in to the saved account
   async verify(env, b, p) {
