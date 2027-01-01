@@ -47,7 +47,7 @@ TinySchemes shows English to everybody, whatever the phone or an earlier setting
 - The public game pages are stored per version (`sw.js`): a change without a new version number never reaches players.
 - Hatch Night (`party/hatch.js`, `server/src/hatchwalk.js`) is a story for exactly two. Changed a scene? `node server/hatch.test.mjs` finds dead ends and ways to do it alone, `node tests/hatch.test.mjs` plays the whole story on two pretend phones (each about a minute, no browser).
 - Crumb of Truth (`party/crumb.js`, `server/src/crumb.js`): new sentences go at the end of `server/src/crumbfacts.js`, each with a page that proves it, in English only for now. `node server/crumb.test.mjs` finds answers that give the truth away.
-- The iPhone and Android apps are paused until the web app is done.
+- The Android app (since Jan 1, 2027): branch `android-next`, folder `android/`, with the same games inside as the iPhone app (`ios/_web`). One chat builds it, don't start a second one.
 - The public app has three tabs since v0.56 (Home, Play, Friends). Plan with Anthony, one after the other (1 and 2, favorites, groups and invites, are done since v0.57): 3. notifications, each kind opt-in. 4. game nights. 5. history and days-together moments. No public matchmaking, streaks or leaderboards.
 - Days together are counted on the server (`days`), since v0.56. `tests/tabs.py` and `server/know.test.mjs` check all this. For `tests/server.py` set `OLD=` to the repo folder. Give a browser test a clean local server (delete `server/.wrangler`): tables that earlier tests left open show up in the family's app.
 - App-wide settings are in the public app's Profile (the picture in the corner). What belongs to one game is behind the gear inside that game.
