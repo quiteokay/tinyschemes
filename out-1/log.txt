@@ -1,0 +1,6 @@
+35249d4b Merge v0.87; this is v0.88, mode publish
+ok   1-1-teeny (43 s)
+ok   1-2-reports.test (34 s)
+ok   1-3-app.test (7 s)
+ok   1-4-delete (33 s)
+RESULT: all ok

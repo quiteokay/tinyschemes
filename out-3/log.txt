@@ -1,0 +1,5 @@
+35249d4b Merge v0.87; this is v0.88, mode publish
+ok   3-1-server (75 s)
+ok   3-2-account (96 s)
+ok   3-3-people (41 s)
+RESULT: all ok

@@ -1,0 +1,44 @@
+ok   straight to the sign-in, with nothing of the trip
+ok   sign-in fits []
+ok   an old GitHub token is thrown away
+ok   another address: no code, no way in
+ok   the list, best average first: ['hatch', 'golf', 'lid', 'spot']
+ok   numbers and notes
+ok   its notes, newest first, as plain text
+ok   nobody counts as stopped on the first day
+ok   nothing cut off []
+ok   back to the list
+ok   signed in, so there is a way out
+ok   the arrow goes back too
+ok   still signed in later, straight to one game
+ok   an old token went nowhere, and nothing talks to GitHub []
+ok   three reports to look at, from the first page
+ok   the list, newest first
+ok   reports fit []
+ok   one report: why, note as plain text, words
+ok   the drawing is a picture
+ok   one report fits []
+ok   asks first
+ok   and can be called off
+ok   locked out, and dealt with
+ok   the player is gone from the table, the other one isn’t
+ok   who is locked out now
+ok   and two are left to look at
+ok   back in
+ok   the family can’t be locked out
+ok   a note that tries to be code stays text
+ok   dealt with without locking out
+ok   a report that is gone
+ok   does nothing inside another page
+ok   reports fit a small phone []
+ok   one report too []
+ok   signed out here
+ok   and on the server
+ok   sign-in fits a small phone []
+ok   the list fits []
+ok   one game fits []
+ok   many stopped early, your own stars, an old game, and who nobody tried
+ok   where they stopped, by lock
+ok   and by minutes
+ok   no connection: says so, and stays signed in
+ok   no errors []

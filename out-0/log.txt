@@ -1,0 +1,7 @@
+35249d4b Merge v0.87; this is v0.88, mode publish
+tests ok: engine shanghai lang smoke round multi (189 s)
+published v0.88
+d4dab867 v0.88: Reports about players are in Teeny, where somebody can be locked out
+35249d4b Merge v0.87; this is v0.88
+615c584c v0.87: Terms, a page of their own and a line where players pick a nickname
+RESULT: all ok

@@ -1,0 +1,5 @@
+35249d4b Merge v0.87; this is v0.88, mode publish
+ok   2-1-public (98 s)
+ok   2-2-ratings.test (35 s)
+ok   2-3-tabs (25 s)
+RESULT: all ok

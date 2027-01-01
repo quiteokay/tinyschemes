@@ -1,0 +1,13 @@
+ok   nothing to show yet
+ok   a report is kept with the drawing, the note, both players, and the nickname the server knows
+ok   the newest first, and how many more there are about the same player
+ok   without the key nothing opens, and with it only reported players can be locked out
+ok   dealt with, and not
+ok   locked out: up from the table they sit at, and everything reported about them is settled
+ok   and back in
+ok   the same in Tram Dash
+ok   the family and Anthony can’t be locked out
+ok   old emails still work, and Teeny knows
+ok   what was reported about a guest follows them into their account
+ok   deleting an account deletes the reports about it, and its name, number, and note on the others
+ok   signed out means signed out
