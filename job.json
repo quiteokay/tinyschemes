@@ -1,1 +1,1 @@
-{"ref":"quick-start","mode":"browser","tests":[["start"],["public"],["tabs","first"],["rate","names"],["people","back"],["learn","mixed","ants"]],"pics":["start-*.png"]}
+{"ref":"quick-start","mode":"publish","tests":[[],["start"],["public"],["tabs","learn"],["back"],["rate","people","names"]],"pics":["start-*.png"],"message":"v0.78: Play Tiny and Play with a friend, for somebody new\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"}
