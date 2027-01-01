@@ -70,7 +70,7 @@ canvas { display: block; margin: 0 auto; border-radius: 14px; touch-action: none
     <div class="over hidden" id="rc"></div>
     <div class="over" id="over"><div>
       <h2 id="oh">Get to the market!</h2>
-      <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city of our trip, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
+      <p id="op">Dodge the trams and Škodas, hop across the Vltava on ice floes, swans, and boats, and fill all 5 gaps between the Christmas market stalls. Each level moves on to the next city of our trip, from Prague to Munich. Grab the trdelník floating down the river for bonus points!</p>
       <p id="ob" style="opacity:.8;font-size:14px"><span class="touchonly">tap to jump ↑ · swipe for ← → ↓</span><span class="mouseonly">Use the arrow keys or the buttons below.</span> <br>Don’t fall in the river!</p>
       <button class="btn hidden" id="race">Race</button><br>
       <button class="btn" id="play">Play</button><br>
@@ -608,7 +608,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function count(k) { var n = 0; for (var s in RC.S.sq) if (RC.S.sq[s] === k) n++; return n; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function img(x, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : "") + 'src="' + url(x.a) + '">'; }
-  function list(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+  function list(a) { return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1]; }
   function clock() { return performance.now() + RC.off; }
   function say(o) { if (RC && RC.ws && RC.ws.readyState === 1) RC.ws.send(JSON.stringify(o)); }
   function code4() { var a = "BCDFGHJKLMNPRSTVWXZ", s = ""; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }

@@ -20,7 +20,7 @@ var I18N = (function () {
     P.forEach(function (p, i) { p.n = p[0].source.replace(/\(.*?\)+/g, '').length; p.i = i; }); P.sort(function (a, b) { return b.n - a.n || a.i - b.i; }); // the more a pattern says, the sooner it's tried
   }
   function nm(s) { var m = NAMES.exec(s); return m && own(D, m[1]) ? D[m[1]] + (m[2] || '') : s; }
-  function list(s) { var a = s.replace(/ and (?=.* and )/g, ', ').split(' and '), z = a.length > 1 ? a.pop() : null, h = a.join(' and ').split(', ').map(nm).join(D['@comma']); return z === null ? h : h + D['@and'] + nm(z); }
+  function list(s) { var a = s.replace(/, and /g, ' and ').replace(/ and (?=.* and )/g, ', ').split(' and '), z = a.length > 1 ? a.pop() : null, h = a.join(' and ').split(', ').map(nm).join(D['@comma']); return z === null ? h : h + D['@and'] + nm(z); }
   function fill(k, v) {
     if (k === 'n') return v === 'You' ? tr(v) : nm(v); if (k === 'l') return list(v); if (k === 'c') return v === 'joker' ? D['@jokerA'] : v; if (k === 'k' || k === 'j') return v.replace(/joker/g, D['@joker']); if (k === 'q') return v.split(' + ').map(tr).join(' + '); return k === 't' || k === 'w' ? tr(v) : v;
   }
