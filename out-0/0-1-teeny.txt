@@ -1,0 +1,24 @@
+ok   straight to the sign-in, with nothing of the trip
+ok   sign-in fits []
+ok   an old GitHub token is thrown away
+ok   another address: no code, no way in
+ok   the list, best average first: ['hatch', 'golf', 'lid', 'spot']
+ok   numbers and notes
+ok   its notes, newest first, as plain text
+ok   nobody counts as stopped on the first day
+ok   nothing cut off []
+ok   back to the list
+ok   signed in, so there is a way out
+ok   the arrow goes back too
+ok   still signed in later, straight to one game
+ok   an old token went nowhere, and nothing talks to GitHub []
+ok   signed out here
+ok   and on the server
+ok   sign-in fits a small phone []
+ok   the list fits []
+ok   one game fits []
+ok   many stopped early, your own stars, an old game, and who nobody tried
+ok   where they stopped, by lock
+ok   and by minutes
+ok   no connection: says so, and stays signed in
+ok   no errors []

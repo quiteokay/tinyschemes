@@ -1,0 +1,3 @@
+983f57ed Merge v0.83; the list of everybody's ratings is only in Teeny now, mode browser
+ok   0-1-teeny (36 s)
+RESULT: all ok
