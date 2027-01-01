@@ -54,8 +54,10 @@ function solve(S) { // everybody has picked: the points, and on to the next one
   D.stage = 'end'; D.n++; D.q = null; D.W = {}; D.O = []; D.V = {}; S.F = []; const b = Math.max(...S.P.map(p => p.w)), B = S.P.filter(p => p.in && p.w === b); S.phase = 'done'; S.win = b > 0 && B.length === 1 ? B[0].k : ''; S.due = Date.now() + 2 * DAY; // two days, so everybody far away can still see how it ended
 }
 const next = S => { if (need(S).length) return touch(S); if (S.D.stage === 'write') lay(S); else solve(S); };
+// somebody here has a page that only speaks English (the public app since v0.74): then the table does too
+const only = S => S.P.some(p => human(p) && p.on && (S.know && S.know[p.k] || {}).o);
 // what most people at the table read. A tie: whoever sat down first
-export function tongue(S) { const L = S.P.filter(p => human(p) && p.on).map(p => (S.know && S.know[p.k] || {}).l).filter(Boolean), n = l => L.filter(x => x === l).length; return L.slice().sort((a, b) => n(b) - n(a) || L.indexOf(a) - L.indexOf(b))[0] || 'en'; }
+export function tongue(S) { if (only(S)) return 'en'; const L = S.P.filter(p => human(p) && p.on).map(p => (S.know && S.know[p.k] || {}).l).filter(Boolean), n = l => L.filter(x => x === l).length; return L.slice().sort((a, b) => n(b) - n(a) || L.indexOf(a) - L.indexOf(b))[0] || 'en'; }
 const bet = [.25, .4, .6]; // how often a computer finds the real one
 
 export const crumb = {
@@ -63,13 +65,13 @@ export const crumb = {
   start(S, o) {
     if (S.P.length < 2) return false; const [n, l] = String(o || '').split('.'); for (const p of S.P) { p.in = true; p.w = 0; }
     const K = S.P.filter(human).map(p => new Set((S.know && S.know[p.k] || {}).s || [])), old = i => K.filter(s => s.has(i)).length * 2 + ((S.used || []).includes(i) ? 3 : 0); // first the ones that nobody here has seen
-    const read = !l || Object.values(S.know || {}).some(x => x.l === l); // a language nobody here reads is left over from another table
-    const L = mix(IDS.map((_, i) => i).filter(i => !OFF.includes(IDS[i]))).sort((a, b) => old(a) - old(b)), of = CT.ROUNDS[n] || 5; S.F = L.slice(0, of);
-    S.D = { id: Math.random().toString(36).slice(2, 8), lang: LANGS.includes(l) && read ? l : tongue(S), of, n: 0, stage: '', q: null, W: {}, O: [], V: {}, past: [], B: {}, turn: '' }; S.phase = 'play'; ask(S);
+    const read = !l || !only(S) && Object.values(S.know || {}).some(x => x.l === l); // a language nobody here reads is left over from another table
+    const lang = LANGS.includes(l) && read ? l : tongue(S), L = mix(IDS.map((_, i) => i).filter(i => !OFF.includes(IDS[i]) && FACTS[IDS[i]][lang])).sort((a, b) => old(a) - old(b)), of = CT.ROUNDS[n] || 5; S.F = L.slice(0, of);
+    S.D = { id: Math.random().toString(36).slice(2, 8), lang, of, n: 0, stage: '', q: null, W: {}, O: [], V: {}, past: [], B: {}, turn: '' }; S.phase = 'play'; ask(S);
   },
   // what player k may see: the sentence, their own answer and pick, and of the others only who is done. The answers without who wrote them. Past sentences with everything
   view(S, k) {
-    const { F, know, used, ...T } = S; if (S.phase === 'lobby') return { ...T, tongue: tongue(S), langs: Object.fromEntries(S.P.filter(p => human(p) && know && know[p.k]).map(p => [p.k, know[p.k].l])) }; if (S.phase !== 'play') return T;
+    const { F, know, used, ...T } = S; if (S.phase === 'lobby') return { ...T, tongue: tongue(S), langs: only(S) ? {} : Object.fromEntries(S.P.filter(p => human(p) && know && know[p.k]).map(p => [p.k, know[p.k].l])) }; if (S.phase !== 'play') return T;
     const { B, ...D } = S.D, W = {}, V = {}; for (const q in D.W) { if (q === k) W[q] = { t: D.W[q].t || '', idea: D.W[q].idea || '' }; else if (D.W[q].t) W[q] = 1; } for (const q in D.V) V[q] = q === k ? D.V[q] : 1;
     return { ...T, D: { ...D, W, V, O: D.O.map(o => o.by.includes(k) ? { t: o.t, my: 1 } : { t: o.t }) } };
   },
@@ -83,7 +85,7 @@ export const crumb = {
   },
   msg(S, p, m, api) {
     if (m.op === 'me') { // a phone says which language it reads and which sentences its player has already met
-      if (S.phase !== 'lobby' || !LANGS.includes(m.l) || !Array.isArray(m.s)) return; S.know = Object.fromEntries(Object.entries(S.know || {}).filter(([k]) => who(S, k))); S.know[p.k] = { l: m.l, s: [...new Set(m.s.filter(i => Number.isInteger(i) && i >= 0 && i < IDS.length))] }; return true;
+      if (S.phase !== 'lobby' || !LANGS.includes(m.l) || !Array.isArray(m.s)) return; S.know = Object.fromEntries(Object.entries(S.know || {}).filter(([k]) => who(S, k))); S.know[p.k] = { l: m.l, s: [...new Set(m.s.filter(i => Number.isInteger(i) && i >= 0 && i < IDS.length))], ...(m.o ? { o: 1 } : {}) }; return true;
     }
     if (m.op === 'saw') { const D = S.D; if (S.phase !== 'done' || !p.in || (D.saw ||= {})[p.k]) return; D.saw[p.k] = 1; return true; } // has watched the last solution: a new game doesn't have to wait for them
     const D = S.D, k = p.k; if (S.phase !== 'play' || !p.in || m.n !== D.n) return; const w = D.W[k] ||= {};

@@ -13,7 +13,7 @@ The live website: whatever is on `main` is online about a minute later. Several 
 The same games for friends, without the family. Also built from `hartfordcitygames/_src/`, together with the family's app: never edit those files directly.
 - `_src/public/build.py` makes it from the family's code: other name, texts (`public/texts.json`), styles (`public/style.css`), and `window.TINY` (`PUB` in `app.js`) for what works differently.
 - Nothing of the family may show up there: no names, faces or card designs. The build prints a warning, and `tests/public.py` checks it (needs the local server).
-- Changed a text that mentions Grandma, Grandpa or the family? Give it a version in `public/texts.json` too, in all languages.
+- Changed a text that mentions Grandma, Grandpa or the family? Give it a version in `public/texts.json` too (`old` and `new` are enough, see "English only for now").
 - Both apps share one server and one space. The family sees all open tables. The public app only gets tables of people you have sat or played with (`near` in `server/src/index.js`), others need the code. The family's win history only goes to the family.
 
 ### The iPhone app
@@ -30,7 +30,14 @@ The family really plays this. Everything outside `hartfordcitygames/_src/` is bu
 - A test fails? Find out why. Don't skip it or change it just to get through. If the game was changed on purpose and the test is out of date, update the test.
 - Pushing also redeploys the game server (`_src/server/`) on Cloudflare.
 - `src/app.js` is one shared scope: before adding a top-level name, search whether it exists.
-- Every new text needs a line in all four files in `src/lang/` (de, es, zh, ar), beta games included. `src/i18n.js` explains the format. Publishing stops if a text is missing in only some of them, but not if it is missing in all four, so check that yourself.
+
+### English only for now (Anthony, Dec 31, 2026, since v0.74)
+TinySchemes shows English to everybody, whatever the phone or an earlier setting says, and has only the English privacy and help pages. **Write new texts in English only. Don't translate anything** until Anthony says otherwise. No native speaker had checked the translations.
+- The translations are paused, not gone: `src/lang/*.json`, `public/texts.json`, `public/pages.py`, `src/pages/privacy.html`, `server/src/crumbfacts.js`. Leave them there. Don't add a new text to only some of the four files in `src/lang/`: that stops publishing.
+- The family's app keeps its languages. Texts written during the pause simply show in English there.
+- The switch is `public/langs.json`: `[]` now. The tests of the public app follow it (`OTHER` in `tests/lib.py` and `tests/on.mjs`).
+- To look at the other languages without publishing them: `ALL_LANGS=yes python3 build.py --dev`, and `ALL_LANGS=yes` in front of a test.
+- To bring them back, only when Anthony asks: 1. find what was written since v0.74 (`git log -p` on the texts; with `ALL_LANGS=yes` the build stops at entries in `texts.json` without a translation, and the tests list texts that stay English), and translate it in all four files (`src/i18n.js` explains the format), in `texts.json`, `pages.py`, `privacy.html` and `crumbfacts.js`. 2. `["de","es","zh","ar"]`, or only some of them, in `public/langs.json`. 3. Run the tests of every game, raise `V`, publish. Phones then show the language they had before.
 
 ## Good to know since v0.54
 - Tutorials: Golf and Shanghai have theirs in `src/app.js`, Picnic Heist, Lemonade Lane, Café Spies and Moth Ahoy in `party/learn.js`. Those run on the phone alone by the real rules: `build.py` puts the files from `server/src` into the page. Changed the rules, the buttons or the texts of one of these games? Play its tutorial through: `node tests/learn.test.mjs heist` (needs jsdom, no browser), and `tests/learn.py` in a browser.
@@ -38,7 +45,7 @@ The family really plays this. Everything outside `hartfordcitygames/_src/` is bu
 - The public start screen has rows: a new game needs a place in `ROWS` in `public/build.py`, and a line in `GM` in `src/app.js` (how many players, alone, waits for days).
 - The public game pages are stored per version (`sw.js`): a change without a new version number never reaches players.
 - Hatch Night (`party/hatch.js`, `server/src/hatchwalk.js`) is a story for exactly two. Changed a scene? `node server/hatch.test.mjs` finds dead ends and ways to do it alone, `node tests/hatch.test.mjs` plays the whole story on two pretend phones (each about a minute, no browser).
-- Crumb of Truth (`party/crumb.js`, `server/src/crumb.js`): new sentences go at the end of `server/src/crumbfacts.js`, each with a page that proves it and all five languages. `node server/crumb.test.mjs` finds answers that give the truth away.
+- Crumb of Truth (`party/crumb.js`, `server/src/crumb.js`): new sentences go at the end of `server/src/crumbfacts.js`, each with a page that proves it, in English only for now. `node server/crumb.test.mjs` finds answers that give the truth away.
 - The iPhone and Android apps are paused until the web app is done.
 - The public app has three tabs since v0.56 (Home, Play, Friends). Plan with Anthony, one after the other (1 and 2, favorites, groups and invites, are done since v0.57): 3. notifications, each kind opt-in. 4. game nights. 5. history and days-together moments. No public matchmaking, streaks or leaderboards.
 - Days together are counted on the server (`days`), since v0.56. `tests/tabs.py` and `server/know.test.mjs` check all this. For `tests/server.py` set `OLD=` to the repo folder. Give a browser test a clean local server (delete `server/.wrangler`): tables that earlier tests left open show up in the family's app.

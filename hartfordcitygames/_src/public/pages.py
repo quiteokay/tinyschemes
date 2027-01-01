@@ -15,12 +15,18 @@ MORE={ # hiding and reporting, and the iPhone app
 }
 ASK={'en':'Questions','de':'Fragen','es':'Preguntas','zh':'有问题？','ar':'أسئلة'}
 NICK=(('<li>Your name, picture, settings','<li>Your nickname, picture, settings'),('the table (names, pictures,','the table (nicknames, pictures,'),('your email address, name, picture','your email address, nickname, picture'),('by email, with your name, app version','by email, with your nickname, app version'),('(including the names of the others','(including the nicknames of the others'),('with the names and animals you used','with the nicknames and pictures you used'),('with the names and random numbers','with the nicknames and random numbers'),('random number and without your name','random number and without your nickname'),('with the names and pictures of the players','with the nicknames and pictures of the players'),(' Don’t use your full name if you’d rather not.',' A nickname is enough, it doesn’t have to be your real name.'))
+def langs(s,on): # only the languages that are on. Without a link row when it's just English. An old address like #de then opens the English page
+    a=s.index('<p><small><a href="#'); z=s.index('</p>',a)+4; row=s[a:z]
+    for l in ('de','es','zh','ar'):
+        if l in on: continue
+        i=s.index('<hr><div lang="%s"'%{'zh':'zh-Hans'}.get(l,l)); e=min([n for n in (s.find('<hr><div lang=',i+5),s.find('</main>',i)) if n>0]); s=s[:i]+s[e:]; row=re.sub(r'( · )?<a href="#%s".*?</a>'%l,'',row).replace('<small> · ','<small>')
+    return s[:a]+(row if on else '')+s[z:]
 def privacy(s):
     for l,L in PRIV.items():
         for a,b in L: assert s.count(a)==1,(l,s.count(a),a); s=s.replace(a,b)
     for l,t in MORE.items(): q='<h2>'+ASK[l]+'</h2>'; assert s.count(q)==1,(l,q); s=s.replace(q,t+'\n'+q)
     for a,b in NICK: assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
-    return s
+    return langs(s,ON)
 HELP={
 'en':('Help','Something doesn’t work, or you have an idea? Write to us. A person reads every email.','Playing together','Start a game and tap <b>Send an invite</b>. The others open your link, or type the 4 letters of your table under <b>Join with a code</b>.','Playing alone','Add a computer player: Tiny plays easy, Schemer plays hard. Golf and Shanghai also work without internet.','Someone is rude','Open <b>Friends</b> and tap the person. There you can hide or report them.','Deleting your account','Tap your picture at the top, then <b>Your account</b>, then <b>Delete my account</b>.','Changing a rating','Tap your picture at the top, then <b>Your ratings</b>. Tap the stars to change them. The other players never see them.','What we store'),
 'de':('Hilfe','Etwas klappt nicht, oder du hast eine Idee? Schreib uns. Jede E-Mail wird von einem Menschen gelesen.','Zusammen spielen','Starte ein Spiel und tippe auf <b>Einladung senden</b>. Die anderen öffnen deinen Link oder geben die 4 Buchstaben deines Tisches bei <b>Mit Code mitspielen</b> ein.','Alleine spielen','Füge einen Computer hinzu: Tiny spielt leicht, Schemer schwer. Golf und Shanghai gehen auch ohne Internet.','Jemand ist unverschämt','Öffne <b>Freunde</b> und tippe auf die Person. Dort kannst du sie ausblenden oder melden.','Konto löschen','Tippe oben auf dein Bild, dann auf <b>Dein Konto</b>, dann <b>Mein Konto löschen</b>.','Eine Bewertung ändern','Tippe oben auf dein Bild, dann auf <b>Deine Bewertungen</b>. Tippe auf die Sterne, um sie zu ändern. Die anderen Spieler sehen sie nie.','Was wir speichern'),
@@ -33,4 +39,4 @@ def support(css):
     s='<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Help · TinySchemes</title>'+css+'</head><body><main>\n<p><small>'+' · '.join('<a href="#%s" lang="%s">%s</a>'%(l,tag.get(l,l),x) for l,x in n.items())+'</small></p>\n'
     for l,h in HELP.items():
         s+=('' if l=='en' else '<hr>')+'<div lang="%s"%s%s>'%(tag.get(l,l),'' if l=='en' else ' id="%s"'%l,' dir="rtl"' if l=='ar' else '')+'<h1>'+h[0]+'</h1><p>'+h[1]+'<br><a href="mailto:games@tinyschemes.com">games@tinyschemes.com</a></p>'+''.join('<h2>%s</h2><p>%s</p>'%(h[i],h[i+1]) for i in (2,4,6,8,10))+'<p><a href="/app/privacy/%s">%s</a></p></div>\n'%('' if l=='en' else '#'+l,h[12])
-    return s+'</main></body></html>\n'
+    return langs(s+'</main></body></html>\n',ON)

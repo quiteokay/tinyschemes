@@ -15,7 +15,9 @@ with sync_playwright() as p:
         m.fill('#gname',name); m.click(f'.pets [data-k^=ants] >> nth={sum(map(ord,pet))%16}'); m.click('[data-a=namego]'); m.wait_for_timeout(400)
     names=lambda m:m.evaluate('__g.T.seats.map(s=>s.name)')
     a=ph('a'); W=a.evaluate('Names.words()[0][0]'); pick(a,W); ok('a rude name is refused, with a friendly message',a.is_visible('#gname') and 'Please pick another name' in a.inner_text('#toast')); a.screenshot(path='t/n-rude.png'); pick(a,'Mochi'); ok('another one is fine',a.evaluate("JSON.parse(localStorage['golf.me']).name")=='Mochi'); a.keyboard.press('Escape'); a.goto(O+'/'+Q); a.wait_for_function('__g.Srv.up()==1')
-    for l,t in (('de','anderen Namen'),('es','otro nombre'),('zh','请换'),('ar','اسم تاني')): x=ph(l,lang=l); pick(x,W); ok(l+': '+x.inner_text('#toast'),t in x.inner_text('#toast')); x.context.close()
+    for l,t in (('de','anderen Namen'),('es','otro nombre'),('zh','请换'),('ar','اسم تاني')):
+        if l not in OTHER: continue
+        x=ph(l,lang=l); pick(x,W); ok(l+': '+x.inner_text('#toast'),t in x.inner_text('#toast')); x.context.close()
     o=ph('old'); o.evaluate("w=>{const m=JSON.parse(localStorage['golf.me']);m.name=w;localStorage['golf.me']=JSON.stringify(m)}",W); o.goto(O+'/'+Q); o.wait_for_function('__g.Srv.up()==1'); n=o.evaluate("JSON.parse(localStorage['golf.me']).name"); ok('one from before gets a nice new name: '+n,n!=W and not o.evaluate('n=>Names.rude(n)',n)); o.context.close()
     for g in ('golf','shanghai'):
         a.click(f'.tile[data-g={g}]'); a.wait_for_timeout(900); code=a.inner_text('#code').strip(); c=ph('b','&t='+code); pick(c,'Mochi'); c.wait_for_timeout(1500); d=ph('c','&t='+code); pick(d,'Mochi'); d.wait_for_timeout(1500); a.wait_for_timeout(700)

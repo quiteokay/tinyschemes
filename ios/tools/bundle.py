@@ -50,8 +50,7 @@ def build(web):
         img = os.path.join(dist, 'hartfordcitygames', 'img'); os.makedirs(os.path.join(web, 'hartfordcitygames', 'img')); fam = re.compile(r'^(av-(anthony|ayman|heidi|kim|lena|mom|satia|gma|gpa|guest)|back-(egypt|family|mom|petra|throwback)|icon-|og|preview|tile-)')
         for f in sorted(os.listdir(img)):
             if not fam.match(f): shutil.copy(os.path.join(img, f), os.path.join(web, 'hartfordcitygames', 'img', f))
-        # in English only for now, the privacy policy too (the translations stay in the website's source)
-        f = 'app/privacy/index.html'; s = re.sub(r'<p><small><a href="#de".*?</small></p>\s*', '', pages[f]); i = s.find('<hr><div lang="de"'); pages[f] = s = s[:i].rstrip() + s[s.index('</main>'):] if i >= 0 else s; assert not re.search(r'lang="(de|es|zh|ar)|Deutsch', s) and 'mailto:' in s, 'the privacy policy has other languages'
+        assert not re.search(r'lang="(de|es|zh|ar)|Deutsch', pages['app/privacy/index.html']), 'the app is in English only for now, and its privacy policy has other languages'
         for f, s in pages.items():
             for a, b in NAMES.items():
                 s = s.replace(a, b['en'])

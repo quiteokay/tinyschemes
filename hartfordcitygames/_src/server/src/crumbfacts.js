@@ -1,4 +1,5 @@
 // The sentences of Crumb of Truth. Every one was written for this game and checked on the page named with it (Dec 31, 2026). They stay on the server: a phone only gets the sentence, never the answer.
+// While TinySchemes is English only (public/langs.json), a new entry needs just its English line; it is then only asked at tables that play in English.
 // One entry: name, source, then en, de, es, zh, ar. In each language: the sentence with ___ for the gap | what really goes there | words that give it away (a player who writes one of them is asked for something else;
 // / between alternatives, + when both have to be there) | five made-up answers for computers, for ideas and to fill up a small table | a little more, shown at the end.
 // Good ones are funny to finish and nearly impossible to know. The made-up answers have to be as odd and as likely as the truth, or the truth stands out; none of them may happen to be true. New ones go at the end and none is moved or taken out: phones remember by number which ones they have seen. Arabic is spoken Levantine, like the rest of the app, so the real answer doesn't sound different from what people type.

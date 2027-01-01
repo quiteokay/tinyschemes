@@ -63,7 +63,7 @@ with sync_playwright() as p:
             f.wait_for_selector('.cav.now',timeout=30000); m.wait_for_timeout(800); m.screenshot(path='t/crumb-en-e1.png'); f.wait_for_selector('.cav.tru',timeout=40000); m.wait_for_timeout(900); m.screenshot(path='t/crumb-en-e2.png'); m.wait_for_timeout(1500)
             f.evaluate("document.querySelector('#cbd').scrollTop=0"); m.wait_for_timeout(200); m.screenshot(path='t/crumb-en-e3.png'); n=f.evaluate("[...document.querySelectorAll('.cav')].reduce((s,e)=>s+(e.querySelectorAll('.cln:last-of-type .cby i').length&&!e.classList.contains('non')?[...e.querySelectorAll('.cln')].pop().querySelectorAll('.cby i').length:0),0)"); ok(f'eight guesses are shown: {n}',n==8)
         ok('fits with eight',wide(f) and fits(f,'[data-c=next]',375,667)); c.close()
-    LS=os.environ.get('LANGS'); LS=[''] if LS=='' else (LS or 'en,de,es,zh,ar').split(',')
+    LS=os.environ.get('LANGS'); LS=[''] if LS=='' else LS.split(',') if LS else ['en']+OTHER
     SIZE={'':((390,844),(360,640)),'en':((390,844),(360,640)),'de':((390,664),(375,553)),'es':((393,852),(375,667)),'zh':((375,667),(320,568)),'ar':((390,844),(375,667))}
     for l in LS: print('---',l or 'en',flush=True); play('' if l=='en' else l,'' if l in ('','en') else 'en' if l=='es' else l,*SIZE[l],3 if l in ('','en') else 1,3)
     if 'en' in LS or '' in LS: eight(False); eight(True)

@@ -86,7 +86,7 @@ with sync_playwright() as p:
             for n in (2,4,6): f.evaluate(LONG,n); m.wait_for_timeout(120); fits(m,f,f'{s}, {n} players, long piles')
             m.screenshot(path=f't/nertz-{s}-long.png'); m.context.close()
     if PART in ('','langs'):
-        for l in ('de','es','zh','ar'):
+        for l in OTHER:
             m=ph('Ann','se',lang=l); m.click('.tile[data-g=nertz]'); f=F(m); f.wait_for_selector('.code'); f.click('[data-i="2"][data-r=bot]'); m.wait_for_timeout(500); m.screenshot(path=f't/nertz-{l}-1.png'); ok(l+': the waiting room fits',f.evaluate('document.documentElement.scrollWidth<=innerWidth')); f.click('[data-r=start]'); m.wait_for_timeout(4200); [(step(m,f),m.wait_for_timeout(200)) for _ in range(12)]; m.screenshot(path=f't/nertz-{l}-2.png')
             for x in ("S.D.my.n=0","S.D.my.n=5;S.D.sh={at:0}"): f.evaluate(x); m.wait_for_timeout(60); ok(l+': '+f.inner_text('#nm'),f.evaluate("(()=>{const s=document.querySelector('#nm');return s.scrollHeight<=s.clientHeight+1})()"))
             ok(l+': everything is translated '+str(miss(f)),not miss(f)); m.context.close()

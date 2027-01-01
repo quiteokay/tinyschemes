@@ -85,7 +85,7 @@
     name: 'Crumb of Truth', stay: true, calm: true, bots: true, first: '5', how: 'Fill the gap in a strange but true sentence. Fool the others, and find the real answer. 2 to 8 players, live or over days.',
     wait: function () { return S.P.length < 2 ? 'Add a computer or a friend' : ''; },
     lobby: function () {
-      var me = keep('crumb.met', []).filter(function (i) { return i === (i | 0); }).slice(0, 400), k = I18N.lang + me.length; if (N.ws && (told !== k || toldWs !== N.ws)) { told = k; toldWs = N.ws; send({ op: 'me', l: I18N.lang, s: me }); }
+      var me = keep('crumb.met', []).filter(function (i) { return i === (i | 0); }).slice(0, 400), k = I18N.lang + me.length; if (N.ws && (told !== k || toldWs !== N.ws)) { told = k; toldWs = N.ws; send({ op: 'me', l: I18N.lang, s: me, o: I18N.HAS.length < 2 ? 1 : undefined }); }
       var p = pickd(), l = p.l ? '.' + p.l : '', t = p.l || S.tongue; if (opt && opt !== p.n + l) opt = p.n + l;
       return '<div class="lvs">' + [['3', 'Quick'], ['5', 'Normal'], ['8', 'Long']].map(function (a) { return '<button data-o="' + a[0] + l + '" class="' + (a[0] === p.n ? 'on' : '') + '">' + a[1] + '<small>' + a[0] + ' facts</small></button>'; }).join('') + '</div>' + (p.L.length > 1 ? '<p class="cla">The sentences and answers are in</p><div class="lvs cll" translate="no">' + p.L.map(function (q) { return '<button data-o="' + p.n + '.' + q + '" class="' + (q === t ? 'on' : '') + '">' + (I18N.ALL[q] || q) + '</button>'; }).join('') + '</div>' : '');
     },

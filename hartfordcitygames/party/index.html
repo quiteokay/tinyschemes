@@ -554,6 +554,7 @@ return moth; })() }; })();</script>
 //   {w} a game  {t} another text that is translated too  {r} left as it is. A second one of the same kind: {n2}. Keys with <b> are whole sentences with bold words.
 //   A translation can depend on the number: {"one": "…", "few": "…", "other": "…"}, by the language's own plural rules, for the first {d}.
 // An element with translate="no" is left alone.
+// Paused in the public app since v0.74: it is English only, see public/langs.json and CLAUDE.md. A page without packs speaks English, whatever the phone or an earlier setting says.
 var I18N = (function () {
   'use strict';
   var PACKS = window.PACKS || (function () { try { return parent.PACKS; } catch (e) {} })() || {}, NAMES = /^(Grandma|Grandpa|Dog|Cat|Bear|Rabbit|Raccoon|Owl|Fox|Moose|Penguin|Panda|Koala|Frog|Pepper|Diva|Grumps|Zippy|Bandit|Prof|Rusty|Lucky|Frosty|Domino|Drizzle|Hopper)( \d+)?$/;
@@ -608,7 +609,7 @@ var I18N = (function () {
   }
   // the phone's own language, if it is one of ours
   function own1() { var l = String(navigator.language || '').slice(0, 2).toLowerCase(); return PACKS[l] ? l : 'en'; }
-  return { set: set, t: t, names: names, flush: flush, phone: own1, ALL: { en: 'English', de: 'Deutsch', es: 'Español', zh: '简体中文', ar: 'العربية' }, get lang() { return lang; }, miss: miss };
+  return { set: set, t: t, names: names, flush: flush, phone: own1, ALL: { en: 'English', de: 'Deutsch', es: 'Español', zh: '简体中文', ar: 'العربية' }, HAS: ['en'].concat(Object.keys(PACKS)), get lang() { return lang; }, miss: miss };
 })();
 // the way back, at the top left of every page (top right in Arabic)
 var BACK_I = '<svg class="bki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.800 4.800L7.600 12l7.200 7.200"/></svg>';
@@ -3485,7 +3486,7 @@ const calm = W => scene(W).X !== 'spoon' && !W.won && W.A.every(quiet) && W.B.ev
     name: 'Crumb of Truth', stay: true, calm: true, bots: true, first: '5', how: 'Fill the gap in a strange but true sentence. Fool the others, and find the real answer. 2 to 8 players, live or over days.',
     wait: function () { return S.P.length < 2 ? 'Add a computer or a friend' : ''; },
     lobby: function () {
-      var me = keep('crumb.met', []).filter(function (i) { return i === (i | 0); }).slice(0, 400), k = I18N.lang + me.length; if (N.ws && (told !== k || toldWs !== N.ws)) { told = k; toldWs = N.ws; send({ op: 'me', l: I18N.lang, s: me }); }
+      var me = keep('crumb.met', []).filter(function (i) { return i === (i | 0); }).slice(0, 400), k = I18N.lang + me.length; if (N.ws && (told !== k || toldWs !== N.ws)) { told = k; toldWs = N.ws; send({ op: 'me', l: I18N.lang, s: me, o: I18N.HAS.length < 2 ? 1 : undefined }); }
       var p = pickd(), l = p.l ? '.' + p.l : '', t = p.l || S.tongue; if (opt && opt !== p.n + l) opt = p.n + l;
       return '<div class="lvs">' + [['3', 'Quick'], ['5', 'Normal'], ['8', 'Long']].map(function (a) { return '<button data-o="' + a[0] + l + '" class="' + (a[0] === p.n ? 'on' : '') + '">' + a[1] + '<small>' + a[0] + ' facts</small></button>'; }).join('') + '</div>' + (p.L.length > 1 ? '<p class="cla">The sentences and answers are in</p><div class="lvs cll" translate="no">' + p.L.map(function (q) { return '<button data-o="' + p.n + '.' + q + '" class="' + (q === t ? 'on' : '') + '">' + (I18N.ALL[q] || q) + '</button>'; }).join('') + '</div>' : '');
     },

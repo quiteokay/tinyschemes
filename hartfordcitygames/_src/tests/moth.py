@@ -26,7 +26,7 @@ with sync_playwright() as p:
         return False
     def at(m,x,y): # a place on the pond, on this phone's screen
         q=F(m).evaluate(f"(()=>{{const a=__q.dbg().at({x},{y}),r=document.querySelector('#mth canvas').getBoundingClientRect();return [a[0]+r.left,a[1]+r.top]}})()"); o=m.locator('#tram iframe').bounding_box(); return q[0]+o['x'],q[1]+o['y']
-    for lang in ('','de','es','zh','ar'):
+    for lang in ['']+OTHER:
         t=lang or 'en'; a=ph('Alex','fox',390,844,lang=lang); a.click('.tile[data-g=moth]'); until(lambda:F(a).locator('.code').count()); f=F(a); ok(t+': alone there is no start',f.locator('[data-r=start]').is_disabled()); a.screenshot(path=f't/m-{t}-lobby.png'); code=f.inner_text('.code')
         s=ph('Satia','cat',360,600,'&t='+code,lang); ok(t+': invite link opens the table',until(lambda:F(s).locator('.ppl').count())); g=F(s); until(lambda:f.locator('[data-r=start]').is_enabled()); f.click('[data-r=start]'); ok(t+': both see how to play',until(lambda:f.is_visible('.hw') and g.is_visible('.hw'))); a.wait_for_timeout(400); a.screenshot(path=f't/m-{t}-how.png'); s.screenshot(path=f't/m-{t}-how2.png')
         f.click('[data-r=ok]'); g.click('[data-r=ok]'); ok(t+': the night begins',until(lambda:f.evaluate("__q.S.D.stage")=='sail')); a.wait_for_timeout(3600); y0=f.evaluate('__q.dbg().w.y'); x=f.evaluate('__q.dbg().w.x')

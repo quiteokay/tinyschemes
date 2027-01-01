@@ -20,7 +20,7 @@ with sync_playwright() as p:
             time.sleep(.1); [m.evaluate("1") for m in b.contexts[-1].pages[:1]]
         return False
     P=lambda f:f.evaluate('__q.dbg().shown.map(p=>p.slice())'); mid=lambda m,y:m.mouse.move(m.viewport_size['width']/2,m.viewport_size['height']*y,steps=6)
-    for lang in ('','de','es','zh','ar'):
+    for lang in ['']+OTHER:
         t=lang or 'en'; a=ph('Alex','fox',390,844,lang=lang); a.click('.tile[data-g=cake]'); until(lambda:F(a).locator('.code').count()); f=F(a); ok(t+': alone there is no start',f.locator('[data-r=start]').is_disabled()); a.screenshot(path=f't/c-{t}-lobby.png'); code=f.inner_text('.code')
         s=ph('Satia','cat',360,600,'&t='+code,lang); ok(t+': invite link opens the table',until(lambda:F(s).locator('.ppl').count())); g=F(s); until(lambda:f.locator('[data-r=start]').is_enabled()); f.click('[data-r=start]'); ok(t+': both see how to play',until(lambda:f.is_visible('.hw') and g.is_visible('.hw'))); a.wait_for_timeout(400); a.screenshot(path=f't/c-{t}-how.png'); s.screenshot(path=f't/c-{t}-how2.png')
         f.click('[data-r=ok]'); g.click('[data-r=ok]'); ok(t+': off they go',until(lambda:f.evaluate("__q.S.D.stage")=='walk')); a.wait_for_timeout(900); a.screenshot(path=f't/c-{t}-top.png'); a.wait_for_timeout(3100); i,j=f.evaluate('__q.dbg().mine()'),g.evaluate('__q.dbg().mine()'); q0=P(f)

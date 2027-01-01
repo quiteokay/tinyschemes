@@ -4,6 +4,9 @@ SRC=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(SRC); 
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
+import json
+# the languages the public app has besides English, see public/langs.json. While they are paused, tests of the public app look at English only. For all of them: ALL_LANGS=yes in front of the build and of the test
+OTHER=['de','es','zh','ar'] if os.environ.get('ALL_LANGS') else json.load(open('public/langs.json'))
 def serve():
     s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=SRC+'/dist')); s.handle_error=lambda *a:None; # a page that closes while a file is on its way is no error
     threading.Thread(target=s.serve_forever,daemon=True).start(); return s.server_port
