@@ -3,6 +3,9 @@ import SwiftUI
 
 // The pages behind the profile that have something to choose or to type. They are the app's own; what they change is kept by the games (appLook, appOpt and go in src/app.js)
 
+/// The explanation under a section
+private func small(_ t: Text) -> some View { t.font(.round(.footnote, .medium)).foregroundStyle(Color.soft) }
+
 /// Sound, text size, the table and the cards
 struct LookView: View {
     @EnvironmentObject private var shelf: Shelf
@@ -48,7 +51,7 @@ struct LookView: View {
     private func sound(_ l: Look) -> some View {
         Section {
             Picker(tr("Sound effects"), selection: bind(l.vol, "vol")) { ForEach(Array([tr("Off"), tr("Low"), tr("Medium"), tr("High")].enumerated()), id: \.offset) { i, t in Text(t).tag(i) } }.pickerStyle(.segmented).accessibilityIdentifier("sound")
-        } header: { Text(tr("Sound effects")) } footer: { Text(tr("Off when your phone is on silent")) }
+        } header: { Text(tr("Sound effects")) } footer: { small(Text(tr("Off when your phone is on silent"))) }
     }
 
     private func color(_ l: Look) -> some View {
@@ -103,13 +106,13 @@ struct LookView: View {
                 PhotosPicker(selection: $picked, matching: .images) { Text(tr("Choose a different photo")) }
                 Button(tr("Remove my photo"), role: .destructive) { set("photo", "") }
             }
-        } header: { Text(tr("Card design")) } footer: { Text(tr("Your photo stays on this phone. Only you see it.")) }
+        } header: { Text(tr("Card design")) } footer: { small(Text(tr("Your photo stays on this phone. Only you see it."))) }
     }
 
     private func size(_ l: Look) -> some View {
         Section {
             Picker(tr("Text size"), selection: bind(l.size, "size")) { ForEach(Array([tr("Normal"), tr("Large"), tr("Largest")].enumerated()), id: \.offset) { i, t in Text(t).tag(i) } }.pickerStyle(.segmented)
-        } header: { Text(tr("Text size")) } footer: { Text(tr("For Golf and Shanghai, like the table and the cards")) }
+        } header: { Text(tr("Text size")) } footer: { small(Text(tr("For Golf and Shanghai, like the table and the cards"))) }
     }
 
     private func shanghai(_ l: Look) -> some View {
@@ -230,9 +233,9 @@ struct AccountView: View {
             TextField(tr("Your email"), text: $email).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.send).focused($typing).onSubmit { send() }
                 .onChange(of: email) { _, _ in wrong = "" }.accessibilityIdentifier("email")
             if !wrong.isEmpty { Text(wrong).font(.round(.subheadline)).foregroundStyle(Color.pink).accessibilityIdentifier("wrong") }
-        } footer: { Text(tr("We email you a code, there’s no password. If the email already has an account, you’re logged in. If not, your player is saved with it.")) }
+        } footer: { small(Text(tr("We email you a code, there’s no password. If the email already has an account, you’re logged in. If not, your player is saved with it."))) }
         big(tr("Send me a code"), off: email.trimmingCharacters(in: .whitespaces).isEmpty, id: "sendcode") { send() }
-        Section { EmptyView() } footer: { Text(tr("Get your nickname and wins back on a new phone, or play on your computer too. You never need an account to play.")) }
+        Section { EmptyView() } footer: { small(Text(tr("Get your nickname and wins back on a new phone, or play on your computer too. You never need an account to play."))) }
     }
 
     @ViewBuilder private var enter: some View {
@@ -243,7 +246,7 @@ struct AccountView: View {
                     if d != c { code = d } else if d.count == 6 { check() } else if !d.isEmpty { wrong = "" }
                 }
             if !wrong.isEmpty { Text(wrong).font(.round(.subheadline)).foregroundStyle(Color.pink).accessibilityIdentifier("wrong") }
-        } footer: { Text(tr("We sent it to %@. Nothing there? Look in the spam folder.", email)) }
+        } footer: { small(Text(tr("We sent it to %@. Nothing there? Look in the spam folder.", email))) }
         big(tr("OK"), off: code.count < 6, id: "codego") { check() }
         Section {
             Button(tr("Send a new code")) { code = ""; send() }.disabled(busy)
@@ -252,7 +255,7 @@ struct AccountView: View {
     }
 
     @ViewBuilder private var account: some View {
-        Section { Text(verbatim: saved).textSelection(.enabled) } footer: { Text(tr("On another phone or computer, open TinySchemes and log in with this email.")) }
+        Section { Text(verbatim: saved).textSelection(.enabled) } footer: { small(Text(tr("On another phone or computer, open TinySchemes and log in with this email."))) }
         Section {
             Button(tr("Log out on this device")) { leaving = true }
             Button(tr("Delete my account"), role: .destructive) { deleting = true }
@@ -309,7 +312,7 @@ struct FeedbackView: View {
             Section {
                 TextField(tr("Your email"), text: $email).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                 if !wrong.isEmpty { Text(wrong).font(.round(.subheadline)).foregroundStyle(Color.pink) }
-            } header: { Text(tr("Your email, if you’d like an answer")) } footer: { Text(tr("We also get your nickname, app version, phone type and your current or last game, so we can find the problem.")) }
+            } header: { Text(tr("Your email, if you’d like an answer")) } footer: { small(Text(tr("We also get your nickname, app version, phone type and your current or last game, so we can find the problem."))) }
             Section {
                 Button(tr("Send")) {
                     busy = true; wrong = ""

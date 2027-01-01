@@ -290,10 +290,13 @@ struct PlayerSheet: View {
             VStack(spacing: 16) {
                 FacePic(a: a, size: 104).overlay(Circle().stroke(.white, lineWidth: 5)).padding(.top, 28)
                 Text(tr(first ? "Hello! Who’s playing?" : "Your player")).font(.round(.title, .heavy)).foregroundStyle(Color.ink)
-                TextField(tr("Nickname"), text: $name)
-                    .font(.round(.title2, .heavy)).multilineTextAlignment(.center).foregroundStyle(Color.ink).textContentType(.nickname).autocorrectionDisabled().submitLabel(.done).onSubmit { save() }
-                    .padding(.vertical, 12).background(.white, in: RoundedRectangle(cornerRadius: 18)).onChange(of: name) { _, n in wrong = ""; if n.count > 12 { name = String(n.prefix(12)) } }
-                    .accessibilityIdentifier("name")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(tr("Nickname")).font(.round(.footnote)).foregroundStyle(Color.soft).padding(.leading, 6).accessibilityHidden(true)
+                    TextField(tr("Nickname"), text: $name)
+                        .font(.round(.title2, .heavy)).multilineTextAlignment(.center).foregroundStyle(Color.ink).textContentType(.nickname).autocorrectionDisabled().submitLabel(.done).onSubmit { save() }
+                        .padding(.vertical, 12).background(.white, in: RoundedRectangle(cornerRadius: 18)).onChange(of: name) { _, n in wrong = ""; if n.count > 12 { name = String(n.prefix(12)) } }
+                        .accessibilityIdentifier("name")
+                }
                 if !wrong.isEmpty { Text(wrong).font(.round(.subheadline)).foregroundStyle(Color.pink) }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 62), spacing: 12)], spacing: 12) {
                     ForEach(Array(faces.enumerated()), id: \.element) { i, f in
