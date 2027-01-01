@@ -1,7 +1,33 @@
 {
  "ref": "go-game",
  "mode": "browser",
- "tests": [["go:nine", "go:later"], ["go:thirteen", "go:tiny"], ["go:nineteen"], ["go:school"], ["go:sizes"], ["public", "tabs", "start", "ants"]],
- "pics": ["go-*.png", "p-go.png", "start-home-393.png"],
+ "tests": [
+  [
+   "go:nine",
+   "go:later"
+  ],
+  [
+   "go:thirteen"
+  ],
+  [
+   "go:nineteen"
+  ],
+  [
+   "go:tiny",
+   "public"
+  ],
+  [
+   "go:sizes"
+  ],
+  [
+   "learn",
+   "back"
+  ]
+ ],
+ "pics": [
+  "go-*.png",
+  "p-go.png",
+  "start-home-393.png"
+ ],
  "message": ""
 }
