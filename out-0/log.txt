@@ -1,0 +1,7 @@
+b2ba548 The email with the sign-in code says "123456 is your TinySchemes verification code", mode publish
+tests ok: engine shanghai lang smoke round multi (191 s)
+published v0.79
+f0fe69e v0.79: The email with the sign-in code says it the way most services do
+b2ba548 The email with the sign-in code says "123456 is your TinySchemes verification code"
+56de175 v0.78: Play Tiny and Play with a friend, for somebody new
+RESULT: all ok

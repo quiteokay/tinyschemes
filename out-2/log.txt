@@ -1,0 +1,4 @@
+b2ba548 The email with the sign-in code says "123456 is your TinySchemes verification code", mode publish
+ok   2-1-public (94 s)
+ok   2-2-server (74 s)
+RESULT: all ok
