@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by a script from the site's ant.svg / logo.svg; same shapes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="240dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.11500" android:scaleY="0.11500" android:translateX="31.000" android:translateY="29.620">
+        <path android:pathData="M14,78Q72,68 115,35L150,82M386,78Q328,68 285,35L250,82M116,342L86,375L129,405M284,342L314,375L271,405" android:strokeColor="#FF1D1D1F" android:strokeWidth="28" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M200,92C293,92 357,106 357,190C357,288 282,362 200,362C118,362 43,288 43,190C43,106 107,92 200,92Z" android:fillColor="#FFFFFFFF" android:strokeColor="#FF1D1D1F" android:strokeWidth="28" />
+        <path android:pathData="M84,252 a22,14 0 1,0 44,0 a22,14 0 1,0 -44,0 M272,252 a22,14 0 1,0 44,0 a22,14 0 1,0 -44,0" android:fillColor="#FFFF9DB5" />
+        <path android:pathData="M101,205 a28,28 0 1,0 56,0 a28,28 0 1,0 -56,0 M243,205 a28,28 0 1,0 56,0 a28,28 0 1,0 -56,0" android:fillColor="#FF1D1D1F" />
+        <path android:pathData="M172,262q28,30 56,0" android:strokeColor="#FF1D1D1F" android:strokeWidth="15" android:strokeLineCap="round" />
+    </group>
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Until the first screen is drawn. Android 12 and later: values-v31 -->
+    <style name="Theme.TinySchemes" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/start</item>
+        <item name="android:colorAccent">@color/pink</item>
+        <item name="android:statusBarColor">@color/cream</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

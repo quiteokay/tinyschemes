@@ -1,0 +1,55 @@
+# Builds the Android app and tries it on simulated phones. It publishes nothing, and no key is involved.
+# Pictures of every screen go to the branch android-pictures (only the newest set).
+name: Android app
+on:
+  push:
+    branches: [android-next]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Are the games and their list up to date?
+        run: |
+          python3 ios/tools/bundle.py --check
+          python3 android/tests/same.py
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/configuration-cache
+          key: gradle-${{ hashFiles('android/**/*.kts') }}
+          restore-keys: gradle-
+      - name: Newest versions, for information
+        run: |
+          for a in androidx/activity/activity-compose androidx/core/core-ktx androidx/webkit/webkit androidx/compose/compose-bom androidx/test/runner androidx/test/ext/junit androidx/test/uiautomator/uiautomator com/android/application/com.android.application.gradle.plugin; do
+            echo "$a: $(curl -s https://dl.google.com/dl/android/maven2/$a/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | grep -v -E 'alpha|beta|rc' | tail -1)"; done | tee /tmp/v
+          echo "::notice::$(paste -sd' ' /tmp/v)"
+      - name: Build
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          cd android
+          gradle --no-daemon assembleDebug assembleDebugAndroidTest bundleRelease assembleRelease > /tmp/build.log 2>&1 || bad=1
+          python3 tests/ci.py build /tmp/build.log
+          test -z "$bad"
+          ls -l app/build/outputs/apk/*/*.apk app/build/outputs/bundle/release/*.aab
+      - name: Google's own checks
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          cd android
+          gradle --no-daemon lintRelease > /tmp/lint.log 2>&1 || bad=1
+          cat app/build/reports/lint-results-release.txt >> /tmp/lint.log || true
+          python3 tests/ci.py build /tmp/lint.log
+          test -z "$bad"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: android/app/build/outputs/apk/**/*.apk
+          retention-days: 7

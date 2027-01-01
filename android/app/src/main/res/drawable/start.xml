@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/cream" />
+    <item
+        android:width="96dp"
+        android:height="102dp"
+        android:drawable="@drawable/ant_mark"
+        android:gravity="center" />
+</layer-list>

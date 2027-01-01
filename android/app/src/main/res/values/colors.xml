@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From the website: cream background, the icon's yellow, the pink of the buttons -->
+    <color name="cream">#FBF1DD</color>
+    <color name="sun">#FFC93C</color>
+    <color name="pink">#D62E67</color>
+</resources>

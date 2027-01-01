@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app is in English only for now. Its texts are in the Kotlin files, next to where they are used, like the iPhone app's in its Swift files. -->
+<resources>
+    <string name="app_name" translatable="false">TinySchemes</string>
+</resources>
