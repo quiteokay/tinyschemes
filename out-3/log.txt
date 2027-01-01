@@ -1,0 +1,4 @@
+f86bb46 The first lesson says three holes at the top too, and both buttons fit in one line, mode publish
+ok   3-1-tabs (26 s)
+ok   3-2-learn (209 s)
+RESULT: all ok

@@ -1,0 +1,12 @@
+ok   a rude name is refused, with a friendly message
+ok   another one is fine
+ok   one from before gets a nice new name: Marbles
+ok   golf: three of them ['Mochi', 'Mochi 2', 'Mochi 3']
+ok   a new name in the waiting room
+ok   and back
+ok   golf: both see it at the table
+ok   shanghai: three of them ['Mochi', 'Mochi 2', 'Mochi 3']
+ok   shanghai: both see it at the table
+ok   party games too
+errors []
+ALL OK

@@ -1,0 +1,7 @@
+f86bb46 The first lesson says three holes at the top too, and both buttons fit in one line, mode publish
+tests ok: engine shanghai lang smoke round multi (190 s)
+published v0.78
+56de175 v0.78: Play Tiny and Play with a friend, for somebody new
+f86bb46 The first lesson says three holes at the top too, and both buttons fit in one line
+3ee9984 Two big buttons for somebody new: Play Tiny, and Play with a friend
+RESULT: all ok

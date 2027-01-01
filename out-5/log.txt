@@ -1,0 +1,5 @@
+f86bb46 The first lesson says three holes at the top too, and both buttons fit in one line, mode publish
+ok   5-1-rate (70 s)
+ok   5-2-people (41 s)
+ok   5-3-names (31 s)
+RESULT: all ok

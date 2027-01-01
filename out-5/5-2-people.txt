@@ -1,0 +1,31 @@
+ok   tap a player: hide or report
+ok   gone from the table, and doesn’t come back
+ok   Rudi doesn’t see Ann’s table any more
+ok   and gets nowhere with the code
+ok   Ann doesn’t see Rudi’s either
+ok   nor do strangers
+ok   list with the hidden ones
+ok   shown again
+ok   Rudi’s table is back
+ok   reported and hidden
+ok   the app gets its start screen: 20 games
+ok   the page itself shows nothing
+ok   no tables of strangers
+ok   asks who is playing
+ok   sits down with a code
+ok   back on the start screen
+ok   now they know each other: Sven’s table is there
+ok   a tap on it joins
+ok   the app hears that turns begin
+ok   notifications
+ok   says goodbye when the app goes to the background
+ok   and comes back
+ok   tables from the app aren’t shown to strangers
+ok   party games open
+ok   a result for Game Center
+    [{'kind': 'result', 'g': 'flap', 'win': True, 'n': 0, 'ppl': 1}]
+ok   and back
+ok   sheets hide the start screen
+ok   and bring it back
+errors []
+ALL OK
