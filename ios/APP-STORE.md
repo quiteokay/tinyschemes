@@ -49,12 +49,12 @@ These can't be tried on a simulated one, or need your accounts:
 
 > Making giant distances a little tinier.
 >
-> Twenty-one little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
+> Twenty-two little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
 >
 > Some games are over in a minute. Others wait for you for days.
 >
 > • On the same team: Lidlocked, Hatch Night (a story for two), Splash Brigade, Moth Ahoy, Cake Parade, Crossword
-> • Cards and board games: Golf, Shanghai, Crawly Sixes, Nertz, Double Solitaire, Picnic Heist, Lemonade Lane
+> • Cards and board games: Golf, Go, Shanghai, Crawly Sixes, Nertz, Double Solitaire, Picnic Heist, Lemonade Lane
 > • Party games: Crumb of Truth, Doodle Post, Café Spies, Tram Dash, Spot the Difference and more
 >
 > Nobody around? Play against Tiny, the ant. That works without internet, too. And Tiny teaches you six of the games in two minutes each.
@@ -77,7 +77,7 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 
 > No account or sign-in is needed.
 >
-> TO PLAY ALONE (also works in airplane mode): tap "Play Tiny" on the first screen: a short lesson in Golf, then three holes against the computer. For other games open the tab Play, tap a game, and tap "Play against Tiny" or "Play alone". Fourteen of the twenty-one games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post, and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
+> TO PLAY ALONE (also works in airplane mode): tap "Play Tiny" on the first screen: a short lesson in Golf, then three holes against the computer. For other games open the tab Play, tap a game, and tap "Play against Tiny" or "Play alone". Fifteen of the twenty-two games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post, and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
 >
 > TO PLAY WITH SOMEBODY: tap a game, then "Play with friends". The first time, the app asks for a nickname (any name will do). The table shows a 4-letter code. On a second iPhone tap "Join with a code" on Home, or open the invite link in a browser.
 >

@@ -2132,8 +2132,111 @@ const crawl = {
 };
   return { crawl };
   })();
+  M.goban = (function () {
+// The rules of Go, for the table (go.js) and for every phone: build.py puts this file into the page too (party/go.js, party/goschool.js).
+// A board is a row of n × n numbers: 0 empty, 1 black, 2 white. Points count from the top left, row by row.
+// The rules: no suicide, no position twice (superko), area scoring (stones and what they surround), and a bonus for White, who starts second.
+const NB = {};
+function near(n) { // the points next to each point
+  if (!NB[n]) { NB[n] = []; for (let i = 0; i < n * n; i++) { const x = i % n, a = []; if (i >= n) a.push(i - n); if (x) a.push(i - 1); if (x < n - 1) a.push(i + 1); if (i < n * n - n) a.push(i + n); NB[n].push(a); } } return NB[n];
+}
+const KOMI = h => h ? .5 : 7.5; // with a head start for Black, only enough that there's no tie
+const HMAX = n => n < 13 ? 5 : 9;
+function stars(n) { // the dots on the board: corners, sides, and the middle
+  const a = n < 13 ? 2 : 3, m = (n - 1) / 2, z = n - 1 - a, p = (x, y) => y * n + x; if (n < 9) return []; return n < 13 ? [p(a, a), p(z, a), p(a, z), p(z, z), p(m, m)] : [p(a, a), p(z, a), p(a, z), p(z, z), p(m, m), p(a, m), p(z, m), p(m, a), p(m, z)];
+}
+function ahead(n, h) { // where the stones of a head start go
+  const a = n < 13 ? 2 : 3, m = (n - 1) / 2, z = n - 1 - a, p = (x, y) => y * n + x; if (h < 2) return []; const C = [p(z, a), p(a, z), p(z, z), p(a, a)], S = [p(a, m), p(z, m), p(m, a), p(m, z)], M = p(m, m);
+  return h < 5 ? C.slice(0, h) : h === 5 ? C.concat(M) : h === 6 ? C.concat(S.slice(0, 2)) : h === 7 ? C.concat(S.slice(0, 2), M) : h === 8 ? C.concat(S) : C.concat(S, M);
+}
+function group(B, n, i) { // the stones connected with the one on i, and the open points next to them
+  const N = near(n), c = B[i], s = [i], l = [], seen = {}; seen[i] = 1; for (let q = 0; q < s.length; q++) for (const j of N[s[q]]) { if (seen[j]) continue; if (B[j] === c) { seen[j] = 1; s.push(j); } else if (!B[j]) { seen[j] = 1; l.push(j); } } return { s, l };
+}
+function put(B, n, i, c) { // a stone of color c on i -> { B: the new board, took: the stones it captures }. null if it can't be there
+  if (B[i]) return null; const R = B.slice(), took = []; R[i] = c; for (const j of near(n)[i]) if (R[j] === 3 - c) { const g = group(R, n, j); if (!g.l.length) for (const k of g.s) { R[k] = 0; took.push(k); } } if (!took.length && !group(R, n, i).l.length) return null; return { B: R, took };
+}
+// the whole game from its list of moves (-1: passed): the board, every position so far, how many stones each color has taken, whose move it is
+function replay(n, h, M) {
+  let B = Array(n * n).fill(0), c = 1; ahead(n, h).forEach(i => { B[i] = 1; }); if (h > 1) c = 2; const seen = new Set([B.join('')]), took = [0, 0, 0]; let last = []; for (const i of M) { last = []; if (i >= 0) { const r = put(B, n, i, c); if (!r) return null; B = r.B; took[c] += r.took.length; last = r.took; seen.add(B.join('')); } c = 3 - c; } return { B, seen, took, c, last };
+}
+function why(B, n, i, c, seen) { // why a stone can't go there: 'full', 'self' (no open point), 'ko' (the same board again). '' if it can
+  if (B[i]) return 'full'; const r = put(B, n, i, c); return !r ? 'self' : seen && seen.has(r.B.join('')) ? 'ko' : '';
+}
+// who owns what. dead: stones that count as taken. -> own: 1, 2 or 0 (nobody's) for each point, s: stones, t: surrounded points (for [nobody, black, white])
+function area(B, n, dead) {
+  const N = near(n), R = B.slice(), own = R.map(() => 0), s = [0, 0, 0], t = [0, 0, 0], seen = {}; (dead || []).forEach(i => { R[i] = 0; });
+  for (let i = 0; i < R.length; i++) { if (R[i]) { own[i] = R[i]; s[R[i]]++; continue; } if (seen[i]) continue; const q = [i]; let who = 0; seen[i] = 1; for (let k = 0; k < q.length; k++) for (const j of N[q[k]]) if (R[j]) who |= R[j]; else if (!seen[j]) { seen[j] = 1; q.push(j); } if (who === 3) who = 0; t[who] += q.length; q.forEach(j => { own[j] = who; }); }
+  return { own, s, t };
+}
+// are all borders closed? -> how many points are left between two walls, nobody's so far. -1 if there's an open border, or hardly anything on the board yet
+function closed(B, n) { const N = near(n), seen = {}; let b = 0, w = 0, mid = 0; for (let i = 0; i < B.length; i++) { if (B[i] === 1) b++; if (B[i] === 2) w++; if (B[i] || seen[i]) continue; const q = [i]; let who = 0; seen[i] = 1; for (let k = 0; k < q.length; k++) for (const j of N[q[k]]) if (B[j]) who |= B[j]; else if (!seen[j]) { seen[j] = 1; q.push(j); } if (who === 3) { if (q.length > 2) return -1; mid += q.length; } } return b >= n && w >= n ? mid : -1; }
+  return { HMAX, KOMI, ahead, area, group, put, replay, why };
+  })();
+  M.go = (function () {
+// Go for two, on 9 × 9, 13 × 13 or 19 × 19. The rules are in goban.js, which the phones have too. The table checks every stone, and at the end both have to agree which stones are lost.
+// A computer's moves come from the phone of whoever plays against it (gobot.js), so the server never has to think: that phone sends them with as: 'bot'.
+const { put, group, replay, why, area, KOMI, HMAX, ahead } = M.goban;
+const DAY = 864e5, who = (S, k) => S.P.find(p => p.k === k), same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const touch = S => { S.D.n++; S.due = Date.now() + 7 * DAY; }, foe = (D, k) => k === D.b ? D.w : D.b, color = (D, k) => k === D.b ? 1 : 2;
+const end = (S, win, how) => { S.D.how = how; S.D.stage = 'end'; S.D.turn = ''; S.win = win; S.phase = 'done'; S.due = Date.now() + 7 * DAY; S.seen = {}; };
+function tally(D) { const a = area(D.B, D.z, D.dead || []); return { ...a, b: a.s[1] + a.t[1], w: a.s[2] + a.t[2] + D.komi }; }
+function finish(S) { const D = S.D, t = tally(D); D.pts = { [D.b]: t.b, [D.w]: t.w }; for (const k in D.pts) who(S, k).w = D.pts[k]; end(S, t.b > t.w ? D.b : D.w, 'count'); }
+function next(S) { S.D.turn = foe(S.D, S.D.turn); touch(S); }
+function agree(S) { const D = S.D, b = S.P.find(p => p.in && p.bot); D.odd = false; if (b && D.ok[foe(D, b.k)]) { if (same(D.dead, D.guess || [])) D.ok[b.k] = 1; else { D.odd = true; D.ok = {}; } } if (D.ok[D.b] && D.ok[D.w]) finish(S); else touch(S); } // odd: the computer sees it differently
+
+const go = {
+  stay: true, bots: true, max: 2, days: 7, late: true, // days: how long a table waits. late: whoever wasn't there at the end finds the result on the home page
+  start(S, o) {
+    const m = /^(9|13|19)-(\d)-(.*)$/.exec(o) || [0, '9', '0', ''], z = +m[1], P = S.P; let h = +m[2], b = P.find(p => p.k === m[3]); if (P.length !== 2 || P.some(p => p.bot) && z !== 9) return false; if (h < 2 || h > HMAX(z)) h = 0;
+    if (!b || !h) b = P[Math.random() * 2 | 0]; const w = P.find(p => p !== b); for (const p of P) { p.in = true; p.w = 0; }
+    const B = Array(z * z).fill(0); ahead(z, h).forEach(i => { B[i] = 1; }); S.D = { z, h, b: b.k, w: w.k, komi: KOMI(h), B, M: [], took: { [b.k]: 0, [w.k]: 0 }, last: [], turn: h ? w.k : b.k, n: 1, stage: 'play', dead: null, guess: null, ok: {}, odd: false, back: 0 }; S.phase = 'play'; S.due = Date.now() + 7 * DAY;
+  },
+  up: S => { const D = S.D; if (S.phase !== 'play') return []; const P = S.P.filter(p => p.in); return D.stage === 'count' ? P.filter(p => !p.bot && !D.ok[p.k]).map(p => p.k) : who(S, D.turn).bot ? P.filter(p => !p.bot).map(p => p.k) : [D.turn]; },
+  due() {},
+  msg(S, p, m) {
+    const D = S.D; if (S.phase !== 'play' || !p.in) return; let k = p.k; if (m.as === 'bot') { const q = who(S, foe(D, k)); if (!q || !q.bot || D.stage !== 'play') return; k = q.k; } const num = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+    if (m.op === 'resign') { if (k !== p.k) return; end(S, foe(D, k), 'resign'); return true; }
+    if (m.n !== D.n) return;
+    if (D.stage === 'play') {
+      if (D.turn !== k) return;
+      if (m.op === 'pass') { D.M.push(-1); D.last = []; const L = D.M.length; if (L > 1 && D.M[L - 2] < 0 && L - 1 > D.back) { D.stage = 'count'; D.turn = ''; D.dead = null; D.guess = null; D.ok = {}; D.odd = false; touch(S); } else next(S); return true; }
+      if (m.op !== 'play' || !num(m.i, 0, D.z * D.z - 1) || D.M.length > 2000) return; const c = color(D, k), r = put(D.B, D.z, m.i, c); if (!r || why(D.B, D.z, m.i, c, replay(D.z, D.h, D.M).seen)) return;
+      D.B = r.B; D.last = r.took; D.took[k] += r.took.length; D.M.push(m.i); next(S); return true;
+    }
+    // counting. guess: the first phone that has worked out which stones are lost says so, as a start
+    const okList = L => Array.isArray(L) && L.length <= 361 && L.every((x, i) => num(x, 0, D.z * D.z - 1) && D.B[x] && (!i || x > L[i - 1]));
+    if (m.op === 'guess') { if (D.guess || !okList(m.dead)) return; D.guess = m.dead; D.dead = m.dead.slice(); touch(S); return true; }
+    if (m.op === 'more') { D.stage = 'play'; D.turn = D.M.length % 2 === (D.h ? 1 : 0) ? D.b : D.w; D.dead = D.guess = null; D.ok = {}; D.odd = false; D.back = D.M.length; D.by = k; touch(S); return true; } // somebody wants to play on
+    if (!D.dead) return;
+    if (m.op === 'mark') { if (!num(m.i, 0, D.z * D.z - 1) || !D.B[m.i]) return; const g = group(D.B, D.z, m.i).s, was = D.dead.includes(m.i); D.dead = was ? D.dead.filter(x => !g.includes(x)) : [...new Set([...D.dead, ...g])].sort((a, b) => a - b); D.ok = {}; D.odd = false; D.by = k; touch(S); return true; }
+    if (m.op === 'same') { if (!D.odd) return; D.dead = D.guess.slice(); D.ok = { [k]: 1 }; agree(S); return true; } // take the computer's view
+    if (m.op === 'ok') { D.ok[k] = 1; agree(S); return true; }
+  }
+};
+  return { go };
+  })();
+  M.told = (function () {
+// For a report: what a player has written and drawn at a table, so whoever reads the email can judge it. Only asked for by somebody who sits at the same table (party.js, saidBy()).
+const PAL = ['#1d1d1f', '#d62e67', '#f28c28', '#ffc93c', '#2fae73', '#1d63c4', '#7738bd', '#8b4f1f', '#9aa5ab'], PAPER = '#fffdf7', SIZE = [7, 16, 32, 64], B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; // as in party/doodle.js
+// a drawing from Doodle Post as a picture file
+function svg(L) {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="512" height="512"><rect width="1024" height="1024" fill="' + PAPER + '"/>' + L.map(s => {
+    const n = i => B64.indexOf(s[i]) * 64 + B64.indexOf(s[i + 1]), P = []; for (let i = 2; i + 3 < s.length; i += 4) P.push(n(i) + ' ' + n(i + 2)); if (!P.length) return '';
+    return '<path fill="none" stroke="' + (s[0] === '9' ? PAPER : PAL[+s[0]] || PAL[0]) + '" stroke-width="' + (SIZE[+s[1]] || 16) + '" stroke-linecap="round" stroke-linejoin="round" d="M' + P[0] + 'L' + (P.length > 1 ? P.slice(1) : P).join(' ') + '"/>';
+  }).join('') + '</svg>';
+}
+function told(S, k) { // -> { words: [...], art: [svg, ...] }, the newest last
+  const D = S.D || {}, words = [], art = [];
+  if (S.g === 'cafe') for (const c of D.log || []) if (c.k === k) words.push(c.w);
+  if (S.g === 'lid') for (const c of D.log || []) if (c.k === k) words.push(c.t);
+  if (S.g === 'crumb') { for (const q of D.past || []) for (const o of q.O) if (o.by.includes(k)) words.push(o.t); const w = (D.W || {})[k]; if (w && w.t) words.push(w.t); }
+  if (S.g === 'doodle') for (const R of [...(D.past || []), D.A || {}]) { if (R[k] && R[k].L.length) art.push(svg(R[k].L)); for (const q in R) words.push(...((R[q].G[k] || {}).t || [])); }
+  return { words: words.slice(-20), art: art.slice(-3) };
+}
+  return { told };
+  })();
   M.party = (function () {
-// Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference and Wing by Wing (and, in their own files, Café Spies, Harbor & Hearth, Splash Brigade, Lemonade Lane, Doodle Post, Double Solitaire, Nertz and Crawly Sixes).
+// Games for a few people at once, one of these per table: the shared crossword, Sachertorte Stack, Ankeruhr Says, Spot the Difference and Wing by Wing (and, in their own files, Café Spies, Harbor & Hearth, Splash Brigade, Lemonade Lane, Doodle Post, Double Solitaire, Nertz, Crawly Sixes and Go).
 // The table is the referee: it keeps the clock, whose turn it is and who was first. Phones show it and send what their player does.
 const { moth } = M.moth;
 const { Names } = M.rude;
@@ -2151,6 +2254,8 @@ const { sol } = M.sol;
 const { heist } = M.heist;
 const { nertz } = M.nertz;
 const { crawl } = M.crawl;
+const { go } = M.go;
+const { told } = M.told;
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
 const MAX = 8, EMPTY = 6e5, INVITED = 12 * 36e5, // a waiting room somebody left the app from, maybe to send an invite: it stays half a day
@@ -2220,7 +2325,7 @@ const flapNext = (S, now) => { // the next moment the table has to look: a compu
 
 const wrote = (S, k) => Object.values(S.D.C || {}).some(c => c[1] === k); // has letters in the crossword: still theirs after they close it
 const GAMES = {
-  cafe, harbor, lane, doodle, sol, nertz, crawl, heist, hatch, crumb, // stay: a game that is under way waits for its players for 3 days. max: seats, if fewer than 8. pending: a computer has to do something
+  cafe, harbor, lane, doodle, sol, nertz, crawl, heist, hatch, crumb, go, // stay: a game that is under way waits for its players for 3 days, or for days. late: who wasn't there at the end finds the result on the home page. max: seats, if fewer than 8. pending: a computer has to do something
   xw: { // anyone can come and go; the puzzle stays for a month
     keep: true,
     start(S, o) { if (!/^[a-z0-9]{2,40}$/.test(o)) return false; S.D = { id: o, C: {}, pct: 0, solved: 0 }; for (const p of S.P) p.in = true; S.phase = 'play'; S.due = Date.now() + 30 * DAY; },
@@ -2312,7 +2417,9 @@ class Party extends DurableObject {
     const S = this.S, G = S && GAMES[S.g]; if (this.timer || !G || !G.tick || S.phase !== 'play' || !G.busy(S)) return;
     this.timer = setTimeout(() => { this.timer = null; if (this.S === S && S.phase === 'play' && G.tick(S, this.api()) === true) this.push(); else this.run(); }, 100);
   }
+  saidBy(k, by) { const S = this.S; return S && k !== by && [k, by].every(x => S.P.some(p => p.k === x)) ? told(S, k) : null; } // for a report by somebody at this table
   free() { const used = this.S.P.map(x => x.c); let c = 0; while (used.includes(c)) c++; return c; } // a color nobody has
+  unseen() { const S = this.S; return S.phase === 'done' && GAMES[S.g].late ? S.P.filter(p => p.in && human(p) && !(S.seen || {})[p.k]).map(p => p.k) : []; } // who doesn't know yet how it ended
   save() { this.kv.put('S', this.S); this.ctx.storage.setAlarm(this.S.due); }
   tell(o, not) { const m = JSON.stringify(o); for (const ws of this.ctx.getWebSockets()) if (ws !== not && ws.deserializeAttachment()) try { ws.send(m); } catch (e) {} }
   // everybody who did something here in the last hours has played together today. Told once per hour and group
@@ -2327,6 +2434,7 @@ class Party extends DurableObject {
     this.ctx.waitUntil(this.env.GROUP.get(this.env.GROUP.idFromName('main')).over(S.g, S.P.filter(p => human(p) && (G.keep ? wrote(S, p.k) : p.in)).map(p => p.k)));
   }
   push() {
+    const Z = this.S; if (Z.phase === 'done' && GAMES[Z.g].late) { Z.seen = Z.seen || {}; for (const p of Z.P) if (p.on) Z.seen[p.k] = 1; }
     this.ended(); this.save(); this.run(); const V = GAMES[this.S.g].view; if (!V) this.tell({ op: 's', S: this.S, now: Date.now() });
     else for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) try { ws.send(JSON.stringify({ op: 's', S: V(this.S, a.k), now: Date.now() })); } catch (e) {} } // a game with secrets: everyone gets their own view
     this.call(); return this.list();
@@ -2339,7 +2447,7 @@ class Party extends DurableObject {
   // home screens show tables that wait for players, and crosswords that are being solved
   async list() {
     const S = this.S, G = GAMES[S.g], on = S.P.filter(p => p.on && human(p)), seats = P => P.map(p => [p.k, p.name, p.a, p.on ? 1 : 0]);
-    const v = S.phase === 'over' ? null : S.phase === 'lobby' ? on.length ? { g: S.g, phase: 'lobby', seats: seats(on) } : null : G.keep && S.phase === 'play' && !(S.D.solved && !on.length) ? { g: S.g, phase: 'play', id: S.D.id, pct: Math.floor(S.D.pct / 10) * 10, solved: S.D.solved ? 1 : 0, seats: seats(S.P.filter(p => !p.left || wrote(S, p.k))) } : G.stay && S.phase === 'play' ? { g: S.g, phase: 'play', up: G.up(S), seats: seats(S.P.filter(p => p.in)) } : null;
+    const v = S.phase === 'over' ? null : S.phase === 'lobby' ? on.length ? { g: S.g, phase: 'lobby', seats: seats(on) } : null : G.keep && S.phase === 'play' && !(S.D.solved && !on.length) ? { g: S.g, phase: 'play', id: S.D.id, pct: Math.floor(S.D.pct / 10) * 10, solved: S.D.solved ? 1 : 0, seats: seats(S.P.filter(p => !p.left || wrote(S, p.k))) } : G.stay && S.phase === 'play' ? { g: S.g, phase: 'play', up: G.up(S), seats: seats(S.P.filter(p => p.in)) } : this.unseen().length ? { g: S.g, phase: 'play', fin: 1, up: this.unseen(), seats: seats(S.P.filter(p => p.in)) } : null;
     const key = v && JSON.stringify(v); if (key === this.told) return; this.told = key; await this.env.GROUP.get(this.env.GROUP.idFromName('main')).note('party/' + S.code, v && { ...v, ...(S.f ? { f: 1 } : {}), code: S.code, ts: Date.now() });
   }
   async fetch(req) {
@@ -2375,9 +2483,9 @@ class Party extends DurableObject {
   async gone(k, left) {
     const S = this.S; if (!S) return; const p = S.P.find(x => x.k === k), G = GAMES[S.g]; if (!p) return; p.on = false;
     if (left && G.stay && S.phase === 'play' && p.in) { if (G.enough) G.enough(S); return this.push(); } // may come back
-    if (left) { p.left = true; if (S.phase === 'play' && !G.keep && p.in) { p.in = false; if (G.left) G.left(S, k); } else if (S.phase !== 'play') S.P = S.P.filter(x => x !== p); }
+    if (left) { p.left = true; if (S.phase === 'play' && !G.keep && p.in) { p.in = false; if (G.left) G.left(S, k); } else if (S.phase !== 'play' && !this.unseen().length) S.P = S.P.filter(x => x !== p); }
     if (G.turns) enough(S); else if (G.enough) G.enough(S);
-    if (!S.P.some(x => x.on && human(x))) { const none = S.P.every(x => x.left || x.bot); if (S.phase === 'lobby') S.due = Date.now() + (none ? 0 : INVITED); else if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
+    if (!S.P.some(x => x.on && human(x))) { const none = S.P.every(x => x.left || x.bot); if (S.phase === 'lobby') S.due = Date.now() + (none ? 0 : INVITED); else if (this.unseen().length) S.due = Math.max(S.due, Date.now() + DAY); else if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
     return this.push();
   }
   async webSocketClose(ws, code) { const a = ws.deserializeAttachment(); try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
@@ -2385,7 +2493,7 @@ class Party extends DurableObject {
   async alarm() {
     const S = this.S; if (!S) return; if (Date.now() < S.due - 20) return this.ctx.storage.setAlarm(S.due); const G = GAMES[S.g];
     if (S.phase === 'play' && !G.keep && (!G.stay || G.pending && G.pending(S))) { if (S.D.ask) best(S); else if (G.due(S, this.api()) === false) return; return this.push(); }
-    if (S.P.some(p => p.on && human(p))) { S.due = Date.now() + (S.phase === 'play' ? (G.keep ? 30 : 3) * DAY : EMPTY); return this.save(); }
+    if (S.P.some(p => p.on && human(p))) { S.due = Date.now() + (S.phase === 'play' ? (G.keep ? 30 : G.days || 3) * DAY : EMPTY); return this.save(); }
     S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll();
   }
 }

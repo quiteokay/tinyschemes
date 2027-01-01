@@ -139,7 +139,7 @@ final class TinySchemesUITests: XCTestCase {
 
     func test5MoreGamesWithoutInternet() {
         start(offline: true)
-        games(["crawl", "lane", "nertz", "crumb", "sol", "shanghai", "stack", "says", "spot"])
+        games(["go", "crawl", "lane", "nertz", "crumb", "sol", "shanghai", "stack", "says", "spot"])
     }
 
     /// Opens each of them, looks at it and goes home
@@ -148,7 +148,7 @@ final class TinySchemesUITests: XCTestCase {
             open(g)
             play("alone")
             sleep(1)
-            if ["heist", "crawl", "lane", "nertz", "flap", "sol"].contains(g) {
+            if ["heist", "go", "crawl", "lane", "nertz", "flap", "sol"].contains(g) {
                 tap(app.webViews.buttons["Easy"].firstMatch)
                 sleep(1)
                 tap(web("Start"))
@@ -164,10 +164,10 @@ final class TinySchemesUITests: XCTestCase {
     /// The tutorials, from the app's own button
     func test6Tutorials() {
         start(offline: true)
-        for g in ["moth", "heist", "golf", "cafe", "crawl"] {
+        for g in ["moth", "heist", "golf", "cafe", "crawl", "go"] {
             open(g)
             tap(app.buttons["learn"])
-            tap(app.webViews.buttons["Next"].firstMatch)
+            tap(app.webViews.buttons[g == "go" ? "Lessons" : "Next"].firstMatch)
             sleep(1)
             picture("learn \(g)")
             tap(app.buttons["home"])

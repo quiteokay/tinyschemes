@@ -29,11 +29,8 @@ struct ProfileSheet: View {
                     if UIApplication.shared.supportsAlternateIcons { NavigationLink { IconView() } label: { row(tr("App icon"), "app.fill") }.accessibilityIdentifier("icon") }
                     NavigationLink { PlayersView() } label: { row(tr("Report or hide a player"), "person.crop.circle.badge.exclamationmark") }.accessibilityIdentifier("people")
                 }
-                if shelf.now?.rated == true || shelf.now?.allRatings == true {
-                    Section {
-                        if shelf.now?.rated == true { page("rates") { row(tr("Your ratings"), "star.fill", tr("Change the stars you gave")) } }
-                        if shelf.now?.allRatings == true { page("rall") { row("Everyone’s ratings", "chart.bar.fill", "Only your account has this") } }  // for one person
-                    }
+                if shelf.now?.rated == true {
+                    Section { page("rates") { row(tr("Your ratings"), "star.fill", tr("Change the stars you gave")) } }
                 }
                 Section {
                     if shelf.now?.canMail == true { NavigationLink { FeedbackView() } label: { row(tr("Send feedback"), "questionmark.bubble.fill", tr("A problem, an idea, a question")) }.accessibilityIdentifier("feedback") }

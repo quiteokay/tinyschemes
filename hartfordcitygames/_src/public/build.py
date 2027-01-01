@@ -45,7 +45,7 @@ h=sub('<button class="btn sec" id="instb" data-a="inst">Add to my Home Screen</b
 h=sub('__GEAR__</button><h1 style="font-size:44px" id="lname"></h1>','__GEAR__</button><img id="lant" alt=""><h1 id="lname"></h1>')
 # all games in three rows to swipe through
 m=re.search(r'<div class="tiles">(.*?)</div><div id="betat" class="hid"><h2>Beta games</h2><div>(.*?)</div></div>',h); tl={re.search(r'data-g="(\w+)"',t).group(1) if 'data-g' in t else 'tram':re.sub(r'class="tile( beta)?( pub| wd)?"','class="tile beta"',t) for t in re.findall(r'<button.*?</button>',m.group(1)+m.group(2))}
-ROWS=[('On the same team','lid hatch splash moth cake flap xw'),('Cards and board games','heist golf shanghai crawl nertz sol lane'),('Party games','crumb doodle tram cafe spot stack says')]
+ROWS=[('On the same team','lid hatch splash moth cake flap xw'),('Cards and board games','heist golf go shanghai crawl nertz sol lane'),('Party games','crumb doodle tram cafe spot stack says')]
 assert sorted(' '.join(r[1] for r in ROWS).split())==sorted(tl),'public/build.py: every game belongs in one row'
 NUM='<div id="filt"><h2>How many are playing?</h2><div class="nums" translate="no">'+''.join('<button data-a="many" data-k="%d" aria-pressed="false">%d</button>'%(n,n) for n in range(1,9))+'</div><button data-a="slow" class="slow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2.600"/><path d="M12 7.500V12.500L15 14.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg><span>Take your time<small>These games wait for you, even for days</small></span></button></div>'
 h=h.replace(m.group(0),NUM+'<div id="betat">'+''.join('<h2>%s</h2><div class="grow">%s</div>'%(n,''.join(tl[g] for g in r.split())) for n,r in ROWS)+'</div>')
@@ -69,6 +69,7 @@ parts=s.split('</ul>'); assert len(parts)==11,len(parts)
 for n,x in enumerate(SEE): parts[n*2]+='<li>'+x+'</li>'
 exec(open('public/pages.py',encoding='utf-8').read()); s=privacy('</ul>'.join(parts)); open(A+'/privacy/index.html','w',encoding='utf-8').write(s)
 os.makedirs(A+'/support'); open(A+'/support/index.html','w',encoding='utf-8').write(support(re.search(r'<style>.*?</style>',s,re.S).group(0)))
+os.makedirs(A+'/delete'); open(A+'/delete/index.html','w',encoding='utf-8').write(delete(re.search(r'<style>.*?</style>',s,re.S).group(0)))
 # only the app's own page and files. Everything else on tinyschemes.com is left alone
 open('dist/sw.js','w').write("""self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
@@ -86,7 +87,7 @@ if(e.request.mode==='navigate'&&u.search.indexOf('v=')<0){var f=fresh();e.waitUn
 e.respondWith(fresh().catch(function(){return caches.open('tiny').then(function(k){return k.match(u.pathname)}).then(function(m){return m||Response.error()})}))});
 """)
 # nothing of the family may be left in what strangers download
-for f in ('dist/index.html','dist/app/party/index.html','dist/app/tram/index.html','dist/app/privacy/index.html','dist/app/support/index.html'):
+for f in ('dist/index.html','dist/app/party/index.html','dist/app/tram/index.html','dist/app/privacy/index.html','dist/app/support/index.html','dist/app/delete/index.html'):
     s=open(f,encoding='utf-8').read(); bad=re.findall(r'Hartford City|HC Games|av-mom|back-family|For Mom|Merry Christmas, Mom',s)
     if bad: print('public app: family left in',f,sorted(set(bad)))
 assert not [t for t in TXT if t['old'] and t['old'] not in used],[t['old'] for t in TXT if t['old'] not in used]
