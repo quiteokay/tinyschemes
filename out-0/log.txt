@@ -1,0 +1,17 @@
+d9d57e7 Merge the steadier Nertz test, mode browser
+ok   0-1-heist (60 s)
+FAIL 0-2-heist
+FAIL played to the end, with everything on the way
+ok   three ants placed
+ok   a fourth tap moves the last one
+ok   and tapping my ants takes one back
+ok   waiting for the other phone
+ok   changed my mind
+FAIL played to the end, with everything on the way
+     {1, 2, 3, 'shop'} [0, 23, 0]
+ok   the result
+ok   German on the other phone
+ok   fits both phones
+ok   no errors
+[]
+ok   0-3-heist (46 s)

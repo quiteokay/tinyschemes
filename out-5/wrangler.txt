@@ -1,0 +1,65 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Your Worker has access to the following bindings:
+Binding                                                       Resource                  Mode
+env.ACCOUNT (Account)                                         Durable Object            local
+env.GROUP (Group)                                             Durable Object            local
+env.CODE (Code)                                               Durable Object            local
+env.RACE (Race)                                               Durable Object            local
+env.PARTY (Party)                                             Durable Object            local
+env.ORIGINS ("https://tinyschemes.com,tiny://app")            Environment Variable      local
+env.DEV ("(hidden)")                                          Environment Variable      local
+env.RATINGS_EMAIL ("(hidden)")                                Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8799
+[wrangler:info] GET / 200 OK (2289ms)
+[wrangler:info] GET / 200 OK (100ms)
+[wrangler:info] POST /api/guest 200 OK (103ms)
+[wrangler:info] GET /ws 101 Switching Protocols (36ms)
+[wrangler:info] OPTIONS /api/ratings 204 No Content (9ms)
+[wrangler:info] POST /api/ratings 200 OK (11ms)
+[wrangler:info] GET /party 101 Switching Protocols (18ms)
+[wrangler:info] GET / 200 OK (40ms)
+[wrangler:info] POST /api/guest 200 OK (59ms)
+[wrangler:info] GET /ws 101 Switching Protocols (8ms)
+[wrangler:info] GET /party 101 Switching Protocols (12ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (13ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (11ms)
+[wrangler:info] POST /api/play 200 OK (27ms)
+[wrangler:info] POST /api/play 200 OK (35ms)
+[wrangler:info] POST /api/play 200 OK (2779ms)
+[wrangler:info] POST /api/play 200 OK (2778ms)
+[wrangler:info] GET / 200 OK (32ms)
+[wrangler:info] POST /api/guest 200 OK (55ms)
+[wrangler:info] GET /ws 101 Switching Protocols (7ms)
+[wrangler:info] OPTIONS /api/ratings 204 No Content (6ms)
+[wrangler:info] POST /api/ratings 200 OK (10ms)
+[wrangler:info] GET /party 101 Switching Protocols (14ms)
+[wrangler:info] POST /api/guest 200 OK (21ms)
+[wrangler:info] GET / 200 OK (24ms)
+[wrangler:info] GET /ws 101 Switching Protocols (9ms)
+[wrangler:info] GET /party 101 Switching Protocols (10ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (6ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (6ms)
+[wrangler:info] POST /api/play 200 OK (44ms)
+[wrangler:info] POST /api/play 200 OK (53ms)
+[wrangler:info] POST /api/play 200 OK (21ms)
+[wrangler:info] POST /api/play 200 OK (26ms)
+[wrangler:info] POST /api/guest 200 OK (33ms)
+[wrangler:info] GET / 200 OK (32ms)
+[wrangler:info] GET /ws 101 Switching Protocols (8ms)
+[wrangler:info] OPTIONS /api/ratings 204 No Content (7ms)
+[wrangler:info] POST /api/ratings 200 OK (11ms)
+[wrangler:info] GET /party 101 Switching Protocols (20ms)
+[wrangler:info] POST /api/guest 200 OK (22ms)
+[wrangler:info] GET / 200 OK (26ms)
+[wrangler:info] GET /ws 101 Switching Protocols (11ms)
+[wrangler:info] GET /party 101 Switching Protocols (9ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (8ms)
+[wrangler:info] OPTIONS /api/play 204 No Content (8ms)
+[wrangler:info] POST /api/play 200 OK (22ms)
+[wrangler:info] POST /api/play 200 OK (28ms)
+[wrangler:info] POST /api/play 200 OK (23ms)
+[wrangler:info] POST /api/play 200 OK (30ms)

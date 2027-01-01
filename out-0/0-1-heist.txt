@@ -1,0 +1,15 @@
+ok   alone: has to wait
+ok   how to play first
+ok   nothing to send yet
+ok   three ants placed
+ok   a fourth tap moves the last one
+ok   and tapping my ants takes one back
+ok   waiting for the other phone
+ok   changed my mind
+ok   played to the end, with everything on the way
+     {'home', 1, 2, 3, 'shop'} [8, 48, 8]
+ok   the result
+ok   German on the other phone
+ok   fits both phones
+ok   no errors
+[]

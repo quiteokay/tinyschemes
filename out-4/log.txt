@@ -1,0 +1,5 @@
+d9d57e7 Merge the steadier Nertz test, mode browser
+ok   4-1-heist (66 s)
+ok   4-2-heist (44 s)
+ok   4-3-heist (61 s)
+RESULT: all ok
