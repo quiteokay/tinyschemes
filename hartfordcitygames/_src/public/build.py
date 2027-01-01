@@ -70,6 +70,7 @@ for n,x in enumerate(SEE): parts[n*2]+='<li>'+x+'</li>'
 exec(open('public/pages.py',encoding='utf-8').read()); s=privacy('</ul>'.join(parts)); open(A+'/privacy/index.html','w',encoding='utf-8').write(s)
 os.makedirs(A+'/support'); open(A+'/support/index.html','w',encoding='utf-8').write(support(re.search(r'<style>.*?</style>',s,re.S).group(0)))
 os.makedirs(A+'/delete'); open(A+'/delete/index.html','w',encoding='utf-8').write(delete(re.search(r'<style>.*?</style>',s,re.S).group(0)))
+os.makedirs(A+'/terms'); open(A+'/terms/index.html','w',encoding='utf-8').write(terms(re.search(r'<style>.*?</style>',s,re.S).group(0)))
 # only the app's own page and files. Everything else on tinyschemes.com is left alone
 open('dist/sw.js','w').write("""self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
@@ -87,7 +88,7 @@ if(e.request.mode==='navigate'&&u.search.indexOf('v=')<0){var f=fresh();e.waitUn
 e.respondWith(fresh().catch(function(){return caches.open('tiny').then(function(k){return k.match(u.pathname)}).then(function(m){return m||Response.error()})}))});
 """)
 # nothing of the family may be left in what strangers download
-for f in ('dist/index.html','dist/app/party/index.html','dist/app/tram/index.html','dist/app/privacy/index.html','dist/app/support/index.html','dist/app/delete/index.html'):
+for f in ('dist/index.html','dist/app/party/index.html','dist/app/tram/index.html','dist/app/privacy/index.html','dist/app/support/index.html','dist/app/delete/index.html','dist/app/terms/index.html'):
     s=open(f,encoding='utf-8').read(); bad=re.findall(r'Hartford City|HC Games|av-mom|back-family|For Mom|Merry Christmas, Mom',s)
     if bad: print('public app: family left in',f,sorted(set(bad)))
 assert not [t for t in TXT if t['old'] and t['old'] not in used],[t['old'] for t in TXT if t['old'] not in used]
