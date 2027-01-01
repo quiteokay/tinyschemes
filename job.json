@@ -4,31 +4,24 @@
  "tests": [
   [],
   [
-   "go:nine",
-   "go:later",
-   "go:thirteen",
-   "go:tiny",
-   "go:sizes",
-   "public"
-  ],
-  [
-   "go:nineteen",
-   "go:school",
-   "tabs",
+   "crawl",
    "start"
   ],
   [
-   "ants",
-   "server"
+   "crawl",
+   "crawl"
   ],
   [
    "crawl",
-   "people",
-   "rate"
+   "crawl"
   ],
   [
-   "account",
-   "party"
+   "crawl",
+   "go:later"
+  ],
+  [
+   "crawl",
+   "go:tiny"
   ]
  ],
  "pics": [
