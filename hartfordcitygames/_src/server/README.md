@@ -28,7 +28,7 @@ Moth Ahoy (`src/moth.js`, phones: `party/moth.js`, beta): the whole table is one
 
 Names (`src/rude.js`, also built into the app): rude ones become "Player" for everybody else, the second Mochi at a table is Mochi 2. The word lists are encoded; `node names.test.mjs words` prints them. Tests: `node names.test.mjs`, on phones: `python3 tests/names.py`.
 
-Hiding and reporting (public app): `/api/hide` works both ways, the server never shows them each other's tables. `/api/report` sends an email to games@ with a link that locks a player out (`/ban`, sealed with a hash of `RESEND_KEY`). Tables started in the iPhone app carry `f: 1`: other home pages only show them to people who know somebody there.
+Hiding and reporting (public app): `/api/hide` works both ways, the server never shows them each other's tables. `/api/report` sends an email to games@ with what that player wrote and drew at the table (`src/told.js`, only for somebody who sits there too) and a link that locks a player out (`/ban`, sealed with a hash of `RESEND_KEY`). Tables started in the iPhone app carry `f: 1`: other home pages only show them to people who know somebody there.
 
 "It's your turn" (`src/push.js`): needs the secrets `APNS_KEY` (text of the .p8 file from Apple), `APNS_KEY_ID` and `APNS_TEAM_ID` in Cloudflare; without them the app doesn't offer it. One notification per table until the player has been back. Test for all of this, with its own server and a stand-in for Apple: `node app.test.mjs`; on phones: `python3 tests/people.py` (makes the iPhone app's pages itself).
 

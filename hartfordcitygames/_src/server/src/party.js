@@ -17,6 +17,7 @@ import { sol } from './sol.js';
 import { heist } from './heist.js';
 import { nertz } from './nertz.js';
 import { crawl } from './crawl.js';
+import { told } from './told.js';
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, n);
 const MAX = 8, EMPTY = 6e5, INVITED = 12 * 36e5, // a waiting room somebody left the app from, maybe to send an invite: it stays half a day
@@ -178,6 +179,7 @@ export class Party extends DurableObject {
     const S = this.S, G = S && GAMES[S.g]; if (this.timer || !G || !G.tick || S.phase !== 'play' || !G.busy(S)) return;
     this.timer = setTimeout(() => { this.timer = null; if (this.S === S && S.phase === 'play' && G.tick(S, this.api()) === true) this.push(); else this.run(); }, 100);
   }
+  told(k, by) { const S = this.S; return S && k !== by && [k, by].every(x => S.P.some(p => p.k === x)) ? told(S, k) : null; } // for a report by somebody at this table
   free() { const used = this.S.P.map(x => x.c); let c = 0; while (used.includes(c)) c++; return c; } // a color nobody has
   save() { this.kv.put('S', this.S); this.ctx.storage.setAlarm(this.S.due); }
   tell(o, not) { const m = JSON.stringify(o); for (const ws of this.ctx.getWebSockets()) if (ws !== not && ws.deserializeAttachment()) try { ws.send(m); } catch (e) {} }
