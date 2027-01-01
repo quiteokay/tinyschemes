@@ -1,0 +1,384 @@
+package com.tinyschemes.app
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import java.io.File
+import java.util.regex.Pattern
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+import org.junit.runner.RunWith
+
+/** The app on a simulated phone, started by android/tests/phone.sh: it empties the app before each test and runs the game server next to it (ios/tools/devserver.mjs, with Rosa who sits down at every table) */
+@RunWith(AndroidJUnit4::class)
+class AppTest {
+    private val inst = InstrumentationRegistry.getInstrumentation()
+    private val phone = UiDevice.getInstance(inst)
+    private var what = ""
+
+    @get:Rule
+    val watch = object : TestWatcher() {
+        override fun starting(d: Description) { what = d.methodName }
+
+        override fun failed(e: Throwable, d: Description) {
+            picture("failed")
+            File(folder(), "$what.xml").outputStream().use { phone.dumpWindowHierarchy(it) }
+        }
+    }
+
+    private fun folder() = inst.targetContext.getExternalFilesDir(null)!!
+
+    private fun start(offline: Boolean = false, link: String? = null) {
+        val c = inst.context as Context
+        val i = if (link == null) c.packageManager.getLaunchIntentForPackage("com.tinyschemes.app")!! else Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage("com.tinyschemes.app")
+        c.startActivity(i.putExtra("srv", if (offline) "http://127.0.0.1:1" else "http://127.0.0.1:8799").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        wait(if (link == null) id("me") else By.pkg("com.tinyschemes.app"), 90)
+    }
+
+    private fun picture(name: String) { phone.takeScreenshot(File(folder(), "$what - $name.png")) }
+
+    private fun id(tag: String): BySelector = By.res(tag)
+
+    /** A button in a game's page that begins like this */
+    private fun web(text: String): BySelector = By.text(Pattern.compile("^" + Pattern.quote(text) + ".*", Pattern.DOTALL or Pattern.CASE_INSENSITIVE)).clickable(true)
+
+    private fun wait(s: BySelector, seconds: Long = 40): UiObject2 {
+        val e = phone.wait(Until.findObject(s), seconds * 1000)
+        assertNotNull("$s isn’t there", e)
+        return e!!
+    }
+
+    private fun there(s: BySelector, seconds: Long = 0) = if (seconds == 0L) phone.hasObject(s) else phone.wait(Until.hasObject(s), seconds * 1000) == true
+
+    private fun gone(s: BySelector, seconds: Long = 30) = assertTrue("$s is still there", phone.wait(Until.gone(s), seconds * 1000) == true)
+
+    /** Waits until it has stopped moving, then taps it */
+    private fun tap(s: BySelector, seconds: Long = 40) {
+        wait(s, seconds)
+        for (i in 0..5) try {
+            var e = phone.findObject(s) ?: wait(s, 5)
+            var was = e.visibleBounds
+            for (k in 0..15) {
+                Thread.sleep(150)
+                e = phone.findObject(s) ?: continue
+                if (e.visibleBounds == was) break
+                was = e.visibleBounds
+            }
+            return e.click()
+        } catch (x: StaleObjectException) {
+            Thread.sleep(200)
+        }
+        throw AssertionError("$s never stood still")
+    }
+
+    private fun tab(name: String) = tap(id("tab.$name"))
+
+    private fun look(ms: Long = 1000) = Thread.sleep(ms)
+
+    /** Scrolls the page until it's on the screen */
+    private fun find(s: BySelector, down: Boolean = true): UiObject2 {
+        for (i in 0..14) {
+            phone.findObject(s)?.let { e -> if (e.visibleBounds.height() > 60 && e.visibleBounds.bottom < phone.displayHeight * 0.9) return e }
+            val h = phone.displayHeight
+            val x = phone.displayWidth / 2
+            if (down) phone.swipe(x, h * 7 / 10, x, h * 4 / 10, 25) else phone.swipe(x, h * 4 / 10, x, h * 7 / 10, 25)
+            look(300)
+        }
+        return wait(s, 1)
+    }
+
+    private fun open(g: String) {
+        tab("Home")
+        tab("Play") // at the top again
+        wait(id("many.1"))
+        find(id("game.$g"))
+        tap(id("game.$g"))
+    }
+
+    private fun play(how: String, first: Boolean = false) {
+        tap(id(how))
+        if (first) {
+            wait(id("name"))
+            tap(id("save"))
+        }
+        wait(id("home"), 60)
+    }
+
+    /** Android's Back instead of the arrow. In the middle of a game it asks first */
+    private fun home(back: Boolean = false) {
+        if (back) phone.pressBack() else tap(id("home"))
+        for (i in 0..40) {
+            if (there(id("me")) || there(id("tab.Home"))) break
+            phone.findObject(web("Leave"))?.let { try { it.click() } catch (e: StaleObjectException) { } }
+            look(300)
+        }
+        wait(id("tab.Home"))
+    }
+
+    private fun games(list: List<String>) = list.forEach { g ->
+        open(g)
+        play("alone")
+        look()
+        if (g in listOf("heist", "lane", "nertz", "flap", "sol", "crumb", "six")) {
+            tap(web("Easy"))
+            look()
+            tap(web("Start"))
+            look(2000)
+            listOf("Close", "Got it").forEach { t -> phone.findObject(web(t))?.click() }
+            look(2000)
+        }
+        picture("6 $g")
+        home()
+    }
+
+    @Test
+    fun aloneWithoutInternet() {
+        start(offline = true)
+        wait(id("new.heist"))
+        look()
+        picture("1 first start")
+        assertFalse("no friends without internet", wait(id("quick.friend")).isEnabled)
+        assertFalse("games you can play alone come first", there(id("new.lid")))
+        tab("Play")
+        look()
+        picture("3 play")
+        tap(id("many.1"))
+        gone(id("game.splash"))
+        tap(id("many.1"))
+        open("golf")
+        wait(id("alone"))
+        look()
+        picture("4 one game")
+        play("alone")
+        tap(web("Tee off"))
+        look(3000)
+        picture("5 golf")
+        assertFalse(there(id("players")))
+        home()
+        tab("Home")
+        tap(id("card.golf"))
+        wait(id("home"))
+        look()
+        home(back = true)
+        wait(id("card.golf"))
+        games(listOf("heist", "flap", "xw"))
+        tab("Home")
+        wait(id("card.heist"))
+        look()
+        picture("7 games that wait")
+    }
+
+    @Test
+    fun moreGamesWithoutInternet() {
+        start(offline = true)
+        games(listOf("lane", "nertz", "crumb", "sol", "shanghai", "stack", "says", "spot", "tram"))
+    }
+
+    @Test
+    fun tutorials() {
+        start(offline = true)
+        for (g in listOf("moth", "heist", "golf", "cafe")) {
+            open(g)
+            tap(id("learn"))
+            wait(web("Next"), 60)
+            look()
+            picture(g)
+            home()
+        }
+    }
+
+    /** For somebody new: Golf with Tiny, then three holes */
+    @Test
+    fun playTiny() {
+        start(offline = true)
+        tap(id("quick.tiny"))
+        wait(id("home"), 60)
+        wait(web("Next"), 60)
+        look()
+        picture("1 the lesson")
+        home(back = true)
+        assertTrue("still somebody new", there(id("quick.tiny"), 10))
+    }
+
+    /** Rosa sits down at every table, so the games for two can begin */
+    @Test
+    fun withAFriend() {
+        start()
+        for (g in listOf("lid", "hatch", "splash", "moth", "cake", "crumb", "doodle")) {
+            open(g)
+            play("friends", first = g == "lid")
+            wait(id("players"), 60)
+            look()
+            if (g == "splash") picture("1 waiting room")
+            tap(web("Start"))
+            look(3000)
+            if (g != "crumb" && g != "doodle") {
+                picture("2 $g, how to play")
+                tap(web("I’m ready"))
+                look(2500)
+            }
+            picture("3 $g")
+            home()
+        }
+        tab("Friends")
+        wait(id("friend"), 60)
+        look()
+        picture("4 friends")
+        tap(id("friend"))
+        tap(id("star"))
+        look()
+        picture("5 one friend")
+        phone.pressBack()
+        gone(id("star"))
+        tap(id("newgroup"))
+        tap(id("member"))
+        wait(id("groupname")).text = "Family"
+        look()
+        picture("6 new group")
+        tap(id("savegroup"))
+        wait(id("group"))
+        look()
+        picture("7 friends and groups")
+        tap(id("friend.invite"))
+        wait(id("with.cake"))
+        look()
+        picture("8 invite")
+        tap(id("with.cake"))
+        look(8000)
+        picture("9 the invitation")
+    }
+
+    @Test
+    fun reportAndHide() {
+        start()
+        open("heist")
+        tap(id("friends"))
+        wait(id("name"))
+        look()
+        picture("0 nickname before friends see you")
+        tap(id("save"))
+        wait(id("home"), 60)
+        tap(id("players"), 60)
+        wait(id("report"))
+        look()
+        picture("1 players")
+        tap(id("report"))
+        tap(id("why.A rude name"))
+        look()
+        picture("2 report")
+        tap(id("send"))
+        wait(id("note"))
+        tap(id("me"), 60)
+        tap(id("people"))
+        wait(id("unhide"))
+        look()
+        picture("3 hidden players")
+        tap(id("unhide"))
+        gone(id("unhide"))
+    }
+
+    @Test
+    fun settings() {
+        start()
+        tap(id("me"))
+        look()
+        picture("1 profile")
+        tap(id("player"))
+        val n = wait(id("name"))
+        n.text = "Mira"
+        look()
+        picture("2 your player")
+        tap(id("save"))
+        wait(By.desc("Nickname and picture, Mira"))
+        tap(id("look"))
+        wait(id("sound.1"))
+        look()
+        picture("3 sound, table, and cards")
+        tap(id("sound.1"))
+        find(id("back.photo"))
+        look()
+        picture("4 card design")
+        tap(id("back"))
+        tap(id("account"))
+        wait(id("email")).text = "not an address"
+        tap(id("sendcode"))
+        wait(id("wrong"))
+        wait(id("email")).text = "mira@example.com"
+        tap(id("sendcode"))
+        wait(id("emailcode"))
+        look()
+        picture("5 the code")
+        tap(id("back"))
+        find(id("privacy"))
+        tap(id("privacy"))
+        wait(By.textContains("What we store"), 60)
+        look()
+        picture("6 privacy policy")
+        phone.pressBack()
+        find(id("delete"))
+        tap(id("delete"))
+        tap(By.text("Delete"))
+        look(4000)
+        wait(id("me"), 60)
+        tap(id("me"))
+        wait(id("player"))
+        assertFalse("nobody called Mira any more", there(By.desc("Nickname and picture, Mira")))
+        phone.pressBack()
+        // building an ant is one of the games' own pages, and comes back to the profile
+        tap(id("me"))
+        tap(id("player"))
+        find(id("make"))
+        tap(id("make"))
+        wait(id("home"))
+        look(1500)
+        picture("7 your own ant")
+        home2()
+        wait(id("player"))
+    }
+
+    private fun home2() = phone.pressBack()
+
+    /** An invite that somebody tapped in a message */
+    @Test
+    fun invite() {
+        start(link = "https://tinyschemes.com/?t=ABCD")
+        wait(id("name"), 90)
+        look()
+        picture("1 who are you")
+        tap(id("save"))
+        look(4000)
+        picture("2 no such table")
+        assertEquals("com.tinyschemes.app", phone.currentPackageName)
+    }
+
+    /** Turning the phone goes on with the game */
+    @Test
+    fun turned() {
+        start(offline = true)
+        open("golf")
+        play("alone")
+        tap(web("Tee off"))
+        look(2000)
+        phone.setOrientationLandscape()
+        look(3000)
+        picture("golf, turned")
+        assertTrue(there(id("home")))
+        phone.setOrientationPortrait()
+        phone.unfreezeRotation()
+    }
+}
