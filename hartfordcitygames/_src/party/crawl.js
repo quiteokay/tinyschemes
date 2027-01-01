@@ -43,7 +43,7 @@
   var Z = { m: 54, h: 60, per: 7, step: 48, row: 60 };
   function size() { // how big the cards are: my hand in as few rows as it takes for every card to be easy to tap
     var e = $('sx'), d; if (!e || !(d = D()) || !d.len) return; var W = e.clientWidth - 16, H = e.clientHeight, n = Math.max(1, (d.my || []).length), b = null, low = H < 470; Z.tall = H > 640; e.classList.toggle('tall', Z.tall); // tall: the crumbs above the pile, and everything bigger
-    Z.m = Z.tall ? Math.max(60, Math.min(100, Math.floor((H - 440) / 2.7))) : Math.max(42, Math.min(84, Math.floor((W - 24) / 6.1), Math.floor((H - 240) / 4.6))); var room = Z.tall ? H - Z.m * 1.4 * 1.76 - 312 : H - Z.m * 1.4 - (low ? 190 : 222);
+    Z.m = Z.tall ? Math.max(60, Math.min(100, Math.floor((H - 440) / 2.7))) : Math.max(42, Math.min(84, Math.floor((W - 24) / 6.1), Math.floor((H - 240) / 4.6))); var room = Z.tall ? H - Z.m * 1.4 * 1.76 - 312 : H - Z.m * 1.4 - (low ? 198 : 231);
     for (var r = 1; r < 5; r++) { var per = Math.ceil(n / r), w = Math.min(92, W / 4.2, room / 1.4 / (1 + (r - 1) * .6)), s = per > 1 ? Math.min(w + 5, (W - w) / (per - 1)) : 0; if (per > 1 && s < Math.max(31, w * .44)) { w = Math.min(w, s / .44); if (s < 31) continue; } if (!b || w > b.h * 1.06) b = { h: Math.floor(w), per: per, step: s, r: r }; }
     b = b || { h: 44, per: Math.ceil(n / 4), step: (W - 44) / Math.max(1, Math.ceil(n / 4) - 1), r: 4 }; Z.h = b.h; Z.per = b.per; Z.step = b.step; Z.r = b.r; Z.row = Math.floor(b.h * 1.4 * .6); e.style.setProperty('--mw', Z.m + 'px'); e.style.setProperty('--cw', Z.h + 'px'); draw();
   }
