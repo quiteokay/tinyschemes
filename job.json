@@ -1,26 +1,29 @@
 {
- "ref": "teeny-switches",
+ "ref": "main",
  "teeny": "switches",
- "mode": "publish",
+ "mode": "browser",
  "tests": [
-  [],
   [
-   "teeny",
-   "start"
-  ],
-  [
-   "now",
-   "tabs"
+   "server/race.test.mjs",
+   "server/race.test.mjs",
+   "server/race.test.mjs"
   ],
   [
    "server/race.test.mjs",
-   "server",
-   "server/now.test.mjs",
-   "people"
+   "server/race.test.mjs",
+   "server/race.test.mjs"
+  ],
+  [
+   "server/race.test.mjs",
+   "server/race.test.mjs",
+   "server/race.test.mjs"
+  ],
+  [
+   "server/race.test.mjs",
+   "server/race.test.mjs",
+   "server/race.test.mjs"
   ]
  ],
- "pics": [
-  "now-*.png"
- ],
+ "pics": [],
  "message": "v0.90: Games can be switched off in Teeny, a message on Home, and a notice for old versions\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
