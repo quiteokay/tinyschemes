@@ -1,0 +1,40 @@
+38d26df2 v0.89: Golf and Shanghai without the words beside the deck and the discard pile, mode browser
+FAIL 1-1-race.test
+
+AssertionError [ERR_ASSERTION]: 1006 == 4005
+    at file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:24:350 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1006,
+  expected: 4005,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+FAIL 1-2-race.test
+/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:808
+        throw new SyntaxError(
+              ^
+
+SyntaxError: An invalid or duplicated subprotocol was specified
+    at initAsClient (/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:808:15)
+    at new WebSocket (/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:102:17)
+    at go (file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:11:71)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:24:177
+
+Node.js v24.24.0
+FAIL 1-3-race.test
+/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:808
+        throw new SyntaxError(
+              ^
+
+SyntaxError: An invalid or duplicated subprotocol was specified
+    at initAsClient (/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:808:15)
+    at new WebSocket (/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:102:17)
+    at go (file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:11:71)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:24:177
+
+Node.js v24.24.0

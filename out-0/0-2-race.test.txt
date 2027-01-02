@@ -1,0 +1,22 @@
+ok   both of Anthony’s examples
+ok   ties go on, one left wins
+ok   a phone that is gone is out
+ok   three in the lobby, and the home screen shows it
+ok   no moves before Go, and no square without the way there
+ok   two at once: only the first gets the square
+ok   five squares end the level, the fewest is out
+ok   a lost connection comes back to its place
+ok   whoever is out can’t score, and the last one left wins
+ok   two players: best of three
+/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:808
+        throw new SyntaxError(
+              ^
+
+SyntaxError: An invalid or duplicated subprotocol was specified
+    at initAsClient (/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:808:15)
+    at new WebSocket (/home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/node_modules/ws/lib/websocket.js:102:17)
+    at go (file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:11:71)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:24:177
+
+Node.js v24.24.0

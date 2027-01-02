@@ -1,0 +1,40 @@
+38d26df2 v0.89: Golf and Shanghai without the words beside the deck and the discard pile, mode browser
+FAIL 2-1-race.test
+
+AssertionError [ERR_ASSERTION]: undefined == 4004
+    at file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:12:51 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 4004,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+FAIL 2-2-race.test
+
+AssertionError [ERR_ASSERTION]: 'run' == 'gap'
+    at file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:22:199 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'run',
+  expected: 'gap',
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+FAIL 2-3-race.test
+
+AssertionError [ERR_ASSERTION]: 'run' == 'gap'
+    at file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:19:60 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'run',
+  expected: 'gap',
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

@@ -1,0 +1,21 @@
+ok   both of Anthony’s examples
+ok   ties go on, one left wins
+ok   a phone that is gone is out
+ok   three in the lobby, and the home screen shows it
+ok   no moves before Go, and no square without the way there
+ok   two at once: only the first gets the square
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 'run' == 'gap'
+    at file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:19:60 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'run',
+  expected: 'gap',
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
