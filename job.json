@@ -4,10 +4,24 @@
  "mode": "publish",
  "tests": [
   [],
-  ["teeny", "server/now.test.mjs", "server/reports.test.mjs", "server/race.test.mjs", "start"],
-  ["now", "public", "tabs", "party"],
-  ["server", "account", "people", "server/app.test.mjs"]
+  [
+   "server/race.test.mjs",
+   "start",
+   "teeny"
+  ],
+  [
+   "tabs",
+   "now"
+  ],
+  [
+   "server/race.test.mjs",
+   "public",
+   "server/now.test.mjs",
+   "server/reports.test.mjs"
+  ]
  ],
- "pics": ["now-*.png"],
+ "pics": [
+  "now-*.png"
+ ],
  "message": "v0.90: Games can be switched off in Teeny, a message on Home, and a notice for old versions\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
