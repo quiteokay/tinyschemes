@@ -5,19 +5,18 @@
  "tests": [
   [],
   [
-   "server/race.test.mjs",
-   "start",
-   "teeny"
+   "teeny",
+   "start"
   ],
   [
-   "tabs",
-   "now"
+   "now",
+   "tabs"
   ],
   [
    "server/race.test.mjs",
-   "public",
+   "server",
    "server/now.test.mjs",
-   "server/reports.test.mjs"
+   "people"
   ]
  ],
  "pics": [
