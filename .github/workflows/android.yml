@@ -1,4 +1,6 @@
-# Builds the Android app and tries it on simulated phones. It publishes nothing, and no key is involved.
+# Builds the Android app and tries it on simulated phones. The key for Google Play is never here.
+# The job "trial" makes the app for testing on real phones, signed with a test key: the secret TEST_KEY if there is one, otherwise a key that is thrown away.
+# The job "link" puts it on the page of releases: every time with TEST_KEY, without it only for a commit that says [test link], because without the same key a new version doesn't install over the old one.
 # Pictures of every screen go to the branch android-pictures (only the newest set).
 name: Android app
 on:
@@ -91,20 +93,7 @@ jobs:
           IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
           KIND: ${{ matrix.kind }}
           ANDROID_AVD_HOME: /home/runner/avd
-        run: |
-          mkdir -p $ANDROID_AVD_HOME; touch /tmp/{sdk,avd,emu}.log
-          trap 'echo "::error::line $LINENO: $(tail -qc 900 /tmp/sdk.log /tmp/avd.log /tmp/emu.log | tr "\n\r" "  ")"' ERR
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          T=$ANDROID_HOME/cmdline-tools/latest/bin
-          $T/sdkmanager --install emulator "$IMAGE" < /dev/null > /tmp/sdk.log 2>&1 || { echo "::error::$(tail -c 1500 /tmp/sdk.log | tr '\n' ' ')"; exit 1; } # its licenses are accepted on GitHub's machines already; a new one would stop here
-          [ $KIND = small ] && D=small_phone || D=$KIND
-          echo no | $T/avdmanager create avd -n phone -k "$IMAGE" -d $D > /tmp/avd.log 2>&1 || echo no | $T/avdmanager create avd -n phone -k "$IMAGE" -d pixel_5 >> /tmp/avd.log 2>&1
-          echo 'hw.keyboard=no' >> $ANDROID_AVD_HOME/phone.avd/config.ini
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
-          A=$ANDROID_HOME/platform-tools; echo "$A" >> $GITHUB_PATH
-          for i in $(seq 90); do [ "$($A/adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done
-          [ "$i" = 90 ] && { echo "::error::no phone: $(tail -c 1500 /tmp/emu.log /tmp/avd.log | tr '\n' ' ')"; exit 1; }
-          sleep 15; echo "::notice::$($A/adb shell getprop ro.build.version.release) $($A/adb shell wm size) web view $($A/adb shell dumpsys webviewupdate | grep -m1 'Current WebView')"
+        run: android/tests/start.sh
       - name: Try it out
         env:
           TESTS: ${{ matrix.tests }}
@@ -120,8 +109,76 @@ jobs:
           name: pictures-${{ matrix.part }}
           path: /tmp/pics
           retention-days: 14
+  trial:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/configuration-cache
+          key: gradle-${{ hashFiles('android/**/*.kts') }}
+          restore-keys: gradle-
+      - name: Build it as for the store
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          cd android
+          gradle --no-daemon assembleRelease -PtestBuild=$GITHUB_RUN_NUMBER > /tmp/build.log 2>&1 || { python3 tests/ci.py build /tmp/build.log; exit 1; }
+      - name: Sign it with the test key
+        env:
+          TEST_KEY: ${{ secrets.TEST_KEY }}
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64; K=$RUNNER_TEMP/test.keystore; B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          if [ -n "$TEST_KEY" ]; then echo "$TEST_KEY" | base64 -d > $K
+          else $JAVA_HOME/bin/keytool -genkeypair -keystore $K -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TinySchemes test" > /dev/null 2>&1; fi
+          $B/zipalign -p -f 4 $(ls android/app/build/outputs/apk/release/*.apk) TinySchemes.apk
+          $B/apksigner sign --ks $K --ks-pass pass:android TinySchemes.apk; rm -f $K
+          echo "::notice::$(ls -l TinySchemes.apk | awk '{print $5}') bytes, $($B/aapt2 dump badging TinySchemes.apk | head -1), $($B/apksigner verify --print-certs TinySchemes.apk | grep -m1 SHA-256)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trial
+          path: TinySchemes.apk
+          retention-days: 7
+      - name: Start a simulated phone
+        env:
+          IMAGE: system-images;android-36;google_apis;x86_64
+          KIND: pixel_9
+          ANDROID_AVD_HOME: /home/runner/avd
+        run: android/tests/start.sh
+      - name: Does exactly this file work?
+        run: python3 android/tests/signed.py TinySchemes.apk /tmp/pics/trial
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-trial
+          path: /tmp/pics
+          retention-days: 14
+  link:
+    needs: [trial, phone, lint]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: trial
+      - name: Put it on the page of releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAME: ${{ secrets.TEST_KEY != '' }}
+          SAYS: ${{ github.event.head_commit.message }}
+        run: |
+          if [ "$SAME" != true ] && ! grep -q '\[test link\]' <<< "$SAYS"; then echo "::notice::no new link"; exit 0; fi
+          R="-R $GITHUB_REPOSITORY"; N="For testing on real Android phones. Version 1.0, build $GITHUB_RUN_NUMBER. It isn't the one from Google Play: take it off before you install that one."
+          if gh release view android-test $R > /dev/null 2>&1; then gh release upload android-test TinySchemes.apk --clobber $R; gh release edit android-test --notes "$N" $R
+          else gh release create android-test TinySchemes.apk --prerelease --target "$GITHUB_SHA" --title "TinySchemes for Android, test version" --notes "$N" $R; fi
+          U=https://github.com/$GITHUB_REPOSITORY/releases/download/android-test/TinySchemes.apk
+          curl -sfL -o back.apk $U && cmp back.apk TinySchemes.apk && echo "::notice::works without signing in: $U"
   pictures:
-    needs: phone
+    needs: [phone, trial]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:

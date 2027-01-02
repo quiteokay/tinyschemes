@@ -19,7 +19,7 @@ android {
         applicationId = "com.tinyschemes.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1 // one more for every upload to the Play Console
+        versionCode = (findProperty("testBuild") as String?)?.toInt() ?: 1 // one more for every upload to the Play Console. Test builds from GitHub count by themselves
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
