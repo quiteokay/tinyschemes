@@ -90,7 +90,7 @@
   function panel1() { $('coach').style.display = list ? 'none' : ''; $('panel').style.top = list ? '' : $('panel').style.top; panel(); fit(); }
   function alone() { return LES.S.phase === 'lobby' && LES.S.P.length === 1; }
   function sheet() {
-    if (!list) return G.dbg().menu ? MENU() : ''; var T = ticks(), all = T.length === L.length; return '<h2>' + (all ? 'You know Go!' : 'Lessons') + '</h2><p>' + (all ? 'Come back to any lesson whenever you like.' : 'Seven short ones. Skip what you know.') + '</p><div class="pick gls">' + L.map(function (l, i) { var d = T.indexOf(i) >= 0; return '<button data-r="les" data-i="' + i + '"><i class="' + (d ? 'on' : '') + '">' + (d ? '✓' : i + 1) + '</i><span>' + l[0] + '<small>' + l[1] + '</small></span></button>'; }).join('') + '</div>' + (alone() ? '<button class="btn" data-r="tiny">Play Tiny on 9 × 9</button>' : '') + '<button class="btn ' + (alone() ? 'pl' : '') + '" data-r="bye">' + (LES.S.phase === 'lobby' ? 'Back to the table' : 'Back to the game') + '</button>';
+    if (!list) return G.dbg().menu ? MENU() : ''; var T = ticks(), all = T.length === L.length; return '<h2>' + (all ? 'You know Go!' : 'Lessons') + '</h2><p>' + (all ? 'Come back to any lesson whenever you like.' : 'Seven short ones. Skip what you know.') + '</p><div class="pick gls">' + L.map(function (l, i) { var d = T.indexOf(i) >= 0; return '<button data-r="les" data-i="' + i + '"><i class="' + (d ? 'on' : '') + '">' + (d ? '✓' : i + 1) + '</i><span>' + l[0] + '<small>' + l[1] + '</small></span></button>'; }).join('') + '</div>' + (alone() ? '<button class="btn" data-r="tiny">Play Tiny on 9 × 9</button>' : '') + '<button class="btn ' + (alone() ? 'pl' : '') + '" data-r="bye">' + (TR.learn ? 'Done' : LES.S.phase === 'lobby' ? 'Back to the table' : 'Back to the game') + '</button>';
   }
   function MENU() { var w = LES.sheet, h; LES.sheet = null; h = G.panel(); LES.sheet = w; return h; }
   function begin() {
@@ -100,7 +100,7 @@
   }
   function act(a, b) {
     if (a === 'les') open(+b.dataset.i); else if (a === 'bye') stop(); else if (a === 'a0' || a === 'a1') { if (solved || !S.D.ask) return; (+a[1] === right() ? done : wrong)(); }
-    else if (a === 'tiny') { stop(); send({ op: 'bot', lv: 0 }); opt = '9-0-'; var k = 0, w = setInterval(function () { if (S && st === 'lobby' && S.P.length === 2) { clearInterval(w); send({ op: 'start', o: '9-0-' }); } else if (++k > 40) clearInterval(w); }, 100); }
+    else if (a === 'tiny') { TR.learn = false; /* in the iPhone app: go on to a game instead of home */ stop(); send({ op: 'bot', lv: 0 }); opt = '9-0-'; var k = 0, w = setInterval(function () { if (S && st === 'lobby' && S.P.length === 2) { clearInterval(w); send({ op: 'start', o: '9-0-' }); } else if (++k > 40) clearInterval(w); }, 100); }
   }
   function real(m) { if (m.op !== 's') return; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; if (m.S.phase !== LES.S.phase) { stop(true); return heard(m); } LES.S = m.S; if (list) panel(); }
   function stop(quiet) { // back to where they came from

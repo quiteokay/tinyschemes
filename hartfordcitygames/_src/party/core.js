@@ -112,7 +112,7 @@ var edgeWas = -1; function edge() {
 function appRoom() { return { g: TR.g, code: TR.local ? '' : N.room, play: (st !== 'lobby' || !!LES) && !!S && !N.end, gear: true, set: !!(G && G.gear), sound: sound, people: S && !LES ? S.P.filter(function (p) { return !p.bot && p.k !== ME; }).map(function (p) { var a = PUBA[p.a] || p.a || 'dog'; if (IOSAPP.ink) IOSAPP.ink(a); return { k: p.k, name: p.name, a: a }; }) : [] }; }
 function appGone() { var w = N.ws; if (!w) return; N.ws = null; w.onclose = null; try { w.close(); } catch (e) {} } // the app shows something else without asking
 function appQuit() { if (LES) LES.stop(true); quit(); }
-if (TR.learn) (function () { var on = 0, t = setInterval(function () { if (N.end) return clearInterval(t); if (!S || !Learn) return; if (!on) { on = 1; Learn.go(); IOSAPP.tell(); } else if (!LES) { clearInterval(t); quit(); } }, 60); })(); // opened from the app's button: only the tutorial, then home
+if (TR.learn) (function () { var on = 0, t = setInterval(function () { if (N.end || !TR.learn) return clearInterval(t); if (!S || !Learn) return; if (!on) { on = 1; Learn.go(); IOSAPP.tell(); } else if (!LES) { clearInterval(t); quit(); } }, 60); })(); // opened from the app's button: only the tutorial, then home
 function appGear() { if (LES) LES.side = true; $('snd').onclick(); IOSAPP.tell(); }
 function appSleep() { if (TR.local || !N.ws || N.end || !G || !(G.stay || G.keep || st === 'lobby' || st === 'done')) return; var w = N.ws; N.ws = null; w.onclose = null; N.down = true; try { w.close(); } catch (e) {} } // connects again when the app comes back
 function appResult(prev) { // a game has just ended here

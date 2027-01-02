@@ -278,7 +278,7 @@ body>#app>header{display:none}
 .hud{padding-inline-end:56px;min-height:40px}
 /* the app's own color shows behind the page, down to the edge of the screen */
 html:has(#tram:not(.hid)),body:has(#tram:not(.hid)),.tiny #tram{background:transparent!important}
-.room [data-r=quit],.over [data-r=quit],#closeg{display:none!important}
+.room [data-r=quit]:not(.btn:only-child),.over [data-r=quit],#closeg{display:none!important}
 /* going back: the app's bar has the button, and the swipe from the edge works as on the website. Only a page behind another page keeps its own arrow */
 .room .bck,#panel>.bck,#rc .bck,.hero .bck,#tram .opn .bkb,#ov.top1 .bkb{display:none!important}
 #ov.top1.full{background:var(--cream)!important;padding-top:0!important}#ov.top1.full .sheet{border-radius:0!important;box-shadow:none!important}
@@ -932,7 +932,7 @@ var T = I18N.t; if (TR.lang) I18N.set(TR.lang);
 function of(k) { return (S ? S.P : []).filter(function (p) { return p.k === k; })[0] || { k: k, name: 'Someone', a: window.TINY ? 'antsahaaa' : 'dog', c: 7 }; }
 function nm(k) { return k === ME ? 'You' : of(k).name; }
 function col(k) { return G && G.hue && G.hue(k) || COLORS[of(k).c % 10]; }
-var PUBA = { mom: 'rabbit', anthony: 'bear', heidi: 'fox', satia: 'cat', ayman: 'owl', lena: 'raccoon', kim: 'moose', gma: 'tiny', gpa: 'schemer' }; // the public app shows others instead of the family
+var PUBA = { gma: 'tiny', gpa: 'schemer' }; // the public app shows others instead of the family
 function pic(a) { if (window.TINY && PUBA[a]) a = PUBA[a]; return Ants.is(a) ? Ants.url(a) : '/hartfordcitygames/img/av-' + (/^[a-z]{1,12}$/.test(a) ? a : 'dog') + '.webp' + (TR.v ? '?v=' + TR.v : ''); }
 function face(p, c) { return '<img alt="" ' + (c ? 'class="' + c + '" ' : '') + 'src="' + pic(p.a) + '" style="--c:' + col(p.k) + '">'; }
 var ims = {}; function im(a) { if (!ims[a]) { if (Ants.is(a)) ims[a] = Ants.image(a, function (o) { ims[a] = o; }); else { ims[a] = new Image(); ims[a].src = pic(a); } } return ims[a]; }
@@ -1037,7 +1037,7 @@ var edgeWas = -1; function edge() {
 function appRoom() { return { g: TR.g, code: TR.local ? '' : N.room, play: (st !== 'lobby' || !!LES) && !!S && !N.end, gear: true, set: !!(G && G.gear), sound: sound, people: S && !LES ? S.P.filter(function (p) { return !p.bot && p.k !== ME; }).map(function (p) { var a = PUBA[p.a] || p.a || 'dog'; if (IOSAPP.ink) IOSAPP.ink(a); return { k: p.k, name: p.name, a: a }; }) : [] }; }
 function appGone() { var w = N.ws; if (!w) return; N.ws = null; w.onclose = null; try { w.close(); } catch (e) {} } // the app shows something else without asking
 function appQuit() { if (LES) LES.stop(true); quit(); }
-if (TR.learn) (function () { var on = 0, t = setInterval(function () { if (N.end) return clearInterval(t); if (!S || !Learn) return; if (!on) { on = 1; Learn.go(); IOSAPP.tell(); } else if (!LES) { clearInterval(t); quit(); } }, 60); })(); // opened from the app's button: only the tutorial, then home
+if (TR.learn) (function () { var on = 0, t = setInterval(function () { if (N.end || !TR.learn) return clearInterval(t); if (!S || !Learn) return; if (!on) { on = 1; Learn.go(); IOSAPP.tell(); } else if (!LES) { clearInterval(t); quit(); } }, 60); })(); // opened from the app's button: only the tutorial, then home
 function appGear() { if (LES) LES.side = true; $('snd').onclick(); IOSAPP.tell(); }
 function appSleep() { if (TR.local || !N.ws || N.end || !G || !(G.stay || G.keep || st === 'lobby' || st === 'done')) return; var w = N.ws; N.ws = null; w.onclose = null; N.down = true; try { w.close(); } catch (e) {} } // connects again when the app comes back
 function appResult(prev) { // a game has just ended here
@@ -2063,7 +2063,7 @@ var Scene = (function () {
   var onT = function (P, c) { return P.c.length ? P.u < P.c.length && top(P.c) >= 0 && red(top(P.c)) !== red(c) && rank(top(P.c)) === rank(c) + 1 : rank(c) === 12; };
   /*ER*/
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['spades', 'hearts', 'diamonds', 'clubs'];
-  var COURT = window.TINY ? { 10: ['jacka', 'jackb', 'jackc', 'jackd'], 11: ['queena', 'queenb', 'queenc', 'queend'], 12: ['kinga', 'kingb', 'kingc', 'kingd'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'schemer'] };
+  var COURT = window.TINY ? { 10: ['jacka', 'jackb', 'jackc', 'jackd'], 11: ['queena', 'queenb', 'queenc', 'queend'], 12: ['kinga', 'kingb', 'kingc', 'kingd'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['cat', 'cat', 'cat', 'cat'], 12: ['cat', 'cat', 'moose', 'schemer'] };
   var cw = 48, ch = 67, drag = null, wait = 0, seen = 0, shk = -1, said = null;
   function D() { return S.D; }
   function mine() { return D().T[ME]; }
@@ -2177,7 +2177,7 @@ var Scene = (function () {
   var onT = function (P, c) { return !P.length || red(top(P)) !== red(c) && rank(top(P)) === rank(c) + 1; };
   /*ER*/
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['spades', 'hearts', 'diamonds', 'clubs'];
-  var COURT = window.TINY ? { 10: ['jacka', 'jackb', 'jackc', 'jackd'], 11: ['queena', 'queenb', 'queenc', 'queend'], 12: ['kinga', 'kingb', 'kingc', 'kingd'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'schemer'] };
+  var COURT = window.TINY ? { 10: ['jacka', 'jackb', 'jackc', 'jackd'], 11: ['queena', 'queenb', 'queenc', 'queend'], 12: ['kinga', 'kingb', 'kingc', 'kingd'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['cat', 'cat', 'cat', 'cat'], 12: ['cat', 'cat', 'moose', 'schemer'] };
   var Q = [], seq = 0, cw = 60, drag = null, said = null, until = 0;
   function D() { return S.D; }
   function my() { return D().my; }
@@ -2320,7 +2320,7 @@ var Scene = (function () {
   var points = function (H) { return H.reduce(function (n, c) { return n + (six(c) ? 6 : 1); }, 0); };
   /*ER*/
   var RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SN = ['spades', 'hearts', 'diamonds', 'clubs'], SU = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
-  var COURT = window.TINY ? { 10: ['jacka', 'jackb', 'jackc', 'jackd'], 11: ['queena', 'queenb', 'queenc', 'queend'], 12: ['kinga', 'kingb', 'kingc', 'kingd'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['satia', 'mom', 'heidi', 'lena'], 12: ['ayman', 'anthony', 'moose', 'schemer'] };
+  var COURT = window.TINY ? { 10: ['jacka', 'jackb', 'jackc', 'jackd'], 11: ['queena', 'queenb', 'queenc', 'queend'], 12: ['kinga', 'kingb', 'kingc', 'kingd'] } : { 10: ['raccoon', 'fox', 'cat', 'owl'], 11: ['cat', 'cat', 'cat', 'cat'], 12: ['cat', 'cat', 'moose', 'schemer'] };
   var GIFT = '<svg class="sxg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="#ffc93c"/><rect x="2.500" y="7" width="19" height="5" rx="1.500" fill="#ffdd80"/><path d="M12 7V21M12 7C8 7 6 2 9 2S12 5 12 7C12 5 12 2 15 2S16 7 12 7" fill="none" stroke="#d62e67" stroke-width="2.200" stroke-linecap="round"/></svg>';
   var sel = [], crumb = -1, pres = -1, fresh = -1, menu = '', seen = 0, old = null, sum = 0, last = null, tm = 0, sent = -1; // sent: the move that is on its way to the table. sel: my trail, crumb: the one I want to take, pres: the card to give away. old: the table as it was at the end of a round, sum: the points are up, last: what they are
   function D() { return old || S.D; }
@@ -4471,7 +4471,7 @@ const calm = W => scene(W).X !== 'spoon' && !W.won && W.A.every(quiet) && W.B.ev
   function panel1() { $('coach').style.display = list ? 'none' : ''; $('panel').style.top = list ? '' : $('panel').style.top; panel(); fit(); }
   function alone() { return LES.S.phase === 'lobby' && LES.S.P.length === 1; }
   function sheet() {
-    if (!list) return G.dbg().menu ? MENU() : ''; var T = ticks(), all = T.length === L.length; return '<h2>' + (all ? 'You know Go!' : 'Lessons') + '</h2><p>' + (all ? 'Come back to any lesson whenever you like.' : 'Seven short ones. Skip what you know.') + '</p><div class="pick gls">' + L.map(function (l, i) { var d = T.indexOf(i) >= 0; return '<button data-r="les" data-i="' + i + '"><i class="' + (d ? 'on' : '') + '">' + (d ? '✓' : i + 1) + '</i><span>' + l[0] + '<small>' + l[1] + '</small></span></button>'; }).join('') + '</div>' + (alone() ? '<button class="btn" data-r="tiny">Play Tiny on 9 × 9</button>' : '') + '<button class="btn ' + (alone() ? 'pl' : '') + '" data-r="bye">' + (LES.S.phase === 'lobby' ? 'Back to the table' : 'Back to the game') + '</button>';
+    if (!list) return G.dbg().menu ? MENU() : ''; var T = ticks(), all = T.length === L.length; return '<h2>' + (all ? 'You know Go!' : 'Lessons') + '</h2><p>' + (all ? 'Come back to any lesson whenever you like.' : 'Seven short ones. Skip what you know.') + '</p><div class="pick gls">' + L.map(function (l, i) { var d = T.indexOf(i) >= 0; return '<button data-r="les" data-i="' + i + '"><i class="' + (d ? 'on' : '') + '">' + (d ? '✓' : i + 1) + '</i><span>' + l[0] + '<small>' + l[1] + '</small></span></button>'; }).join('') + '</div>' + (alone() ? '<button class="btn" data-r="tiny">Play Tiny on 9 × 9</button>' : '') + '<button class="btn ' + (alone() ? 'pl' : '') + '" data-r="bye">' + (TR.learn ? 'Done' : LES.S.phase === 'lobby' ? 'Back to the table' : 'Back to the game') + '</button>';
   }
   function MENU() { var w = LES.sheet, h; LES.sheet = null; h = G.panel(); LES.sheet = w; return h; }
   function begin() {
@@ -4481,7 +4481,7 @@ const calm = W => scene(W).X !== 'spoon' && !W.won && W.A.every(quiet) && W.B.ev
   }
   function act(a, b) {
     if (a === 'les') open(+b.dataset.i); else if (a === 'bye') stop(); else if (a === 'a0' || a === 'a1') { if (solved || !S.D.ask) return; (+a[1] === right() ? done : wrong)(); }
-    else if (a === 'tiny') { stop(); send({ op: 'bot', lv: 0 }); opt = '9-0-'; var k = 0, w = setInterval(function () { if (S && st === 'lobby' && S.P.length === 2) { clearInterval(w); send({ op: 'start', o: '9-0-' }); } else if (++k > 40) clearInterval(w); }, 100); }
+    else if (a === 'tiny') { TR.learn = false; /* in the iPhone app: go on to a game instead of home */ stop(); send({ op: 'bot', lv: 0 }); opt = '9-0-'; var k = 0, w = setInterval(function () { if (S && st === 'lobby' && S.P.length === 2) { clearInterval(w); send({ op: 'start', o: '9-0-' }); } else if (++k > 40) clearInterval(w); }, 100); }
   }
   function real(m) { if (m.op !== 's') return; N.down = false; N.tries = 0; N.wait = 500; N.fresh = false; if (m.S.phase !== LES.S.phase) { stop(true); return heard(m); } LES.S = m.S; if (list) panel(); }
   function stop(quiet) { // back to where they came from

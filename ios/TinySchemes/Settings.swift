@@ -29,16 +29,14 @@ struct ProfileSheet: View {
                     if UIApplication.shared.supportsAlternateIcons { NavigationLink { IconView() } label: { row(tr("App icon"), "app.fill") }.accessibilityIdentifier("icon") }
                     NavigationLink { PlayersView() } label: { row(tr("Report or hide a player"), "person.crop.circle.badge.exclamationmark") }.accessibilityIdentifier("people")
                 }
-                if shelf.now?.rated == true || shelf.now?.allRatings == true {
-                    Section {
-                        if shelf.now?.rated == true { page("rates") { row(tr("Your ratings"), "star.fill", tr("Change the stars you gave")) } }
-                        if shelf.now?.allRatings == true { page("rall") { row("Everyone’s ratings", "chart.bar.fill", "Only your account has this") } }  // for one person
-                    }
+                if shelf.now?.rated == true {
+                    Section { page("rates") { row(tr("Your ratings"), "star.fill", tr("Change the stars you gave")) } }
                 }
                 Section {
                     if shelf.now?.canMail == true { NavigationLink { FeedbackView() } label: { row(tr("Send feedback"), "questionmark.bubble.fill", tr("A problem, an idea, a question")) }.accessibilityIdentifier("feedback") }
                     else if let u = URL(string: "mailto:" + Self.mail) { Link(destination: u) { row(tr("Write to us"), "questionmark.bubble.fill", Self.mail) } }
-                    NavigationLink { PrivacyView() } label: { row(tr("Privacy policy"), "hand.raised.fill") }.accessibilityIdentifier("privacy")
+                    NavigationLink { PaperView(paper: .privacy) } label: { row(tr("Privacy policy"), "hand.raised.fill") }.accessibilityIdentifier("privacy")
+                    NavigationLink { PaperView(paper: .terms) } label: { row(tr("Terms"), "doc.text.fill") }.accessibilityIdentifier("terms")
                 }
                 Section {
                     Button(role: .destructive) { sure = true } label: { Label(tr("Delete everything about me"), systemImage: "trash.fill").foregroundStyle(Color.pink) }.accessibilityIdentifier("delete")
@@ -69,22 +67,31 @@ struct ProfileSheet: View {
     }
 }
 
-/// The privacy policy is inside the app, so it's there without internet too
-struct PrivacySheet: View {
+/// The privacy policy and the terms are inside the app, so they're there without internet too
+enum Paper: String {
+    case privacy, terms
+    var title: String { self == .privacy ? tr("Privacy policy") : tr("Terms") }
+}
+
+struct PaperSheet: View {
     @EnvironmentObject private var shelf: Shelf
+    let paper: Paper
 
     var body: some View {
         NavigationStack {
-            PrivacyView().toolbar { Button(tr("Done")) { shelf.sheet = shelf.now?.picked == false ? .player(first: true) : nil }.accessibilityIdentifier("close") }
+            PaperView(paper: paper).toolbar { Button(tr("Done")) { shelf.sheet = nil }.accessibilityIdentifier("close") }
         }
     }
 }
 
-struct PrivacyView: View {
-    var body: some View { PrivacyPage().background(Color.cream).ignoresSafeArea(edges: .bottom).navigationTitle(tr("Privacy policy")).navigationBarTitleDisplayMode(.inline) }
+struct PaperView: View {
+    let paper: Paper
+    var body: some View { PaperPage(paper: paper).background(Color.cream).ignoresSafeArea(edges: .bottom).navigationTitle(paper.title).navigationBarTitleDisplayMode(.inline) }
 }
 
-private struct PrivacyPage: UIViewRepresentable {
+private struct PaperPage: UIViewRepresentable {
+    let paper: Paper
+
     func makeUIView(context: Context) -> WKWebView {
         let c = WKWebViewConfiguration()
         c.setURLSchemeHandler(Files(), forURLScheme: "tiny")
@@ -93,7 +100,7 @@ private struct PrivacyPage: UIViewRepresentable {
         v.navigationDelegate = context.coordinator
         v.isOpaque = false
         v.backgroundColor = .clear
-        v.accessibilityIdentifier = "privacy page"
+        v.accessibilityIdentifier = paper.rawValue + " page"
         let wait = context.coordinator.wait
         wait.translatesAutoresizingMaskIntoConstraints = false
         v.addSubview(wait)
@@ -103,19 +110,22 @@ private struct PrivacyPage: UIViewRepresentable {
     }
 
     func updateUIView(_ v: WKWebView, context: Context) {}
-    func makeCoordinator() -> Links { Links() }
+    func makeCoordinator() -> Links { Links(paper) }
 
     final class Links: NSObject, WKNavigationDelegate {
         /// Turns until the page is there, so that it's never just empty
         let wait = UIActivityIndicatorView(style: .large)
+        private let paper: Paper
         private var there = false, tries = 0
+
+        init(_ p: Paper) { paper = p }
 
         func load(_ v: WKWebView) {
             tries += 1
             there = false
             wait.startAnimating()
             let now = tries
-            if let u = URL(string: "tiny://app/app/privacy/") { v.load(URLRequest(url: u)) }
+            if let u = URL(string: "tiny://app/app/\(paper.rawValue)/") { v.load(URLRequest(url: u)) }
             Task { [weak self, weak v] in
                 try? await Task.sleep(nanoseconds: 8_000_000_000)
                 if let self, let v, !there, tries == now { again(v) }
@@ -124,7 +134,7 @@ private struct PrivacyPage: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
             guard let u = action.request.url else { return .cancel }
-            if u.scheme == "tiny" { return u.path.hasSuffix("/privacy") ? .allow : .cancel }
+            if u.scheme == "tiny" { return u.path.hasSuffix("/privacy") || u.path.hasSuffix("/terms") ? .allow : .cancel }
             if action.navigationType == .linkActivated, ["http", "https", "mailto"].contains(u.scheme) { _ = await UIApplication.shared.open(u) }
             return .cancel
         }
@@ -142,7 +152,7 @@ private struct PrivacyPage: UIViewRepresentable {
 
         private func again(_ v: WKWebView) {
             guard tries < 5 else { return wait.stopAnimating() }
-            print("TinySchemes: the privacy page starts again")
+            print("TinySchemes: the page starts again")
             load(v)
         }
     }

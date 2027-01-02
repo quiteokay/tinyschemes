@@ -21,6 +21,7 @@ final class Games: NSObject {
         let lang = String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2))
         let bridge = ((try? String(contentsOf: Files.root.appendingPathComponent("app/bridge.js"), encoding: .utf8)) ?? "")
             .replacingOccurrences(of: "__LANG__", with: lang)
+            .replacingOccurrences(of: "__V__", with: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
             .replacingOccurrences(of: "__SRV__", with: test.string(forKey: "srv") ?? "")  // only the tests use another server
         c.userContentController.addUserScript(WKUserScript(source: bridge, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         #if DEBUG
@@ -100,7 +101,7 @@ extension Games: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard let u = action.request.url else { return .cancel }
         if u.scheme == "tiny" || u.scheme == "about" || u.scheme == "blob" {
-            if action.targetFrame?.isMainFrame == true, u.path.hasSuffix("/privacy") { Shelf.shared.sheet = .privacy; return .cancel }
+            if action.targetFrame?.isMainFrame == true, let p = Paper(rawValue: u.lastPathComponent) { Shelf.shared.sheet = .paper(p); return .cancel }
             return .allow
         }
         if action.navigationType == .linkActivated { away(u) }
@@ -113,7 +114,7 @@ extension Games: WKNavigationDelegate, WKUIDelegate {
     }
 
     private func away(_ u: URL) {
-        if u.scheme == "tiny" { if u.path.hasSuffix("/privacy") { Shelf.shared.sheet = .privacy } } else if ["http", "https", "mailto"].contains(u.scheme) { UIApplication.shared.open(u) }
+        if u.scheme == "tiny" { if let p = Paper(rawValue: u.lastPathComponent) { Shelf.shared.sheet = .paper(p) } } else if ["http", "https", "mailto"].contains(u.scheme) { UIApplication.shared.open(u) }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

@@ -1416,9 +1416,9 @@
   // tables of people I know that still wait for players, like the invitations on the website's start screen
   function appOpen(hid) {
     var L = [], now = Date.now(), add = function (g, r, seats, ts, code) { var o = seats.filter(function (q) { return q[0] !== me.k && !AI[q[0]] && !/^cpu/.test(q[0]); }); if (o.length && o.length === seats.filter(function (q) { return !AI[q[0]] && !/^cpu/.test(q[0]); }).length && hid.indexOf(code) < 0) L.push({ id: code, g: g, code: r, with: o.map(function (q) { return appFace(q[0], q[1]); }), ts: ts }); };
-    Object.keys(tables).forEach(function (r) { var t = tables[r]; if (t.phase === 'lobby' && now - t.ts < 18e5 && sees(t)) add(t.game === 'shanghai' ? 'shanghai' : 'golf', r, t.seats, t.ts, t.code); });
-    Object.keys(races).forEach(function (r) { var t = races[r]; if (now - t.ts < 36e5 && sees(t)) add('tram', r, t.seats, t.ts, r); });
-    Object.keys(parties).forEach(function (r) { var t = parties[r]; if (!t.local && t.phase === 'lobby' && now - t.ts < 36e5 && sees(t)) add(t.g, r, t.seats.filter(function (q) { return q[3]; }), t.ts, r); });
+    Object.keys(tables).forEach(function (r) { var t = tables[r]; if (t.phase === 'lobby' && now - t.ts < 18e5 && sees(t) && !isOff(t.game === 'shanghai' ? 'shanghai' : 'golf')) add(t.game === 'shanghai' ? 'shanghai' : 'golf', r, t.seats, t.ts, t.code); });
+    Object.keys(races).forEach(function (r) { var t = races[r]; if (now - t.ts < 36e5 && sees(t) && !isOff('tram')) add('tram', r, t.seats, t.ts, r); });
+    Object.keys(parties).forEach(function (r) { var t = parties[r]; if (!t.local && t.phase === 'lobby' && now - t.ts < 36e5 && sees(t) && !isOff(t.g)) add(t.g, r, t.seats.filter(function (q) { return q[3]; }), t.ts, r); });
     return L.sort(function (a, b) { return b.ts - a.ts; }).slice(0, 5);
   }
   // card games that go on while I'm on the start screen: fetch what the others did, so it knows when it's my turn
@@ -1454,7 +1454,7 @@
     return appLook();
   }
   if (IOS) {
-    IOS.tell = appTell; IOS.ink = appInk; setTimeout(function () { Ants.READY.forEach(function (r) { appInk(r[1]); }); }, 100); delete PN.harbor; /* not in the app until its makeover */ Srv.onUp(function () { appWatch.on = {}; setTimeout(getPals, 300); }); 
+    IOS.tell = appTell; IOS.ink = appInk; IOS.off = isOff; setTimeout(function () { Ants.READY.forEach(function (r) { appInk(r[1]); }); }, 100); delete PN.harbor; /* not in the app until its makeover */ Srv.onUp(function () { appWatch.on = {}; setTimeout(getPals, 300); }); 
     if (IOS.local) IOS.local.boot(function (r, o) { if (o) { o.local = 1; parties[r] = o; } else delete parties[r]; if (view === 'home') drawHome(); });
     // what the app can ask for. Answers 'ok' or what went wrong
     IOS.go = function (a, o) {
@@ -1487,10 +1487,11 @@
       else if (a === 'me') { var n = String(o.name || '').trim().slice(0, 12); if (Names.rude(n)) return 'rude'; nameSheet.then = null; nameSheet.first = false; nameSheet.a = canBe(o.a) ? o.a : me.a; put('picked', 1); rename(n || me.name); }
       else if (a === 'sleep') { if (T) save(); w = appWin(); if (w && w.appSleep) w.appSleep(); if (!T || !online()) Srv.sleep(); }
       else if (a === 'wake') { Srv.wake(); nowAsk(); }
-      else if (a === 'unsay') unsay();
+      else if (a === 'unsay') unsay(); // the message on Home, and "There's a new version" (sayCard): put away
+      else if (a === 'unold') unold();
       else if (a === 'push') return say(Srv.ask('push', { tok: o.token, env: o.dev ? 'dev' : 'live', lang: I18N.lang, off: o.on === false ? 1 : undefined }));
       else if (a === 'hide') return say(Srv.ask('hide', { k: o.k, off: o.on === false ? 1 : undefined })).then(function (r) { if (r === 'ok') { hideP(o.k, o.on !== false, true); appTell(); } return r; });
-      else if (a === 'report') return say(Srv.ask('report', { k: o.k, name: o.name, why: o.why, words: o.text, where: [o.g, o.code].filter(Boolean).join(' '), me: me.name })).then(function (r) { if (r === 'ok') { hideP(o.k, true, true); appTell(); } return r; });
+      else if (a === 'report') return say(Srv.ask('report', { k: o.k, name: o.name, why: o.why, words: o.text, where: [o.g, o.code].filter(Boolean).join(' '), me: me.name })).then(function (r) { if (r === 'ok' || /won’t see this player/.test(r)) { /* hidden in any case, even if the report got lost */ hideP(o.k, true, true); appTell(); } return r; });
       else if (a === 'erase') return say(Srv.ask('delete')).then(function (r) { if (r === 'ok') { try { localStorage.clear(); } catch (e) {} IOS.post({ t: 'erased' }); location.reload(); } return r; });
       return 'ok';
     };

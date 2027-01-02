@@ -97,7 +97,7 @@ body>#app>header{display:none}
 .hud{padding-inline-end:56px;min-height:40px}
 /* the app's own color shows behind the page, down to the edge of the screen */
 html:has(#tram:not(.hid)),body:has(#tram:not(.hid)),.tiny #tram{background:transparent!important}
-.room [data-r=quit],.over [data-r=quit],#closeg{display:none!important}
+.room [data-r=quit]:not(.btn:only-child),.over [data-r=quit],#closeg{display:none!important}
 /* going back: the app's bar has the button, and the swipe from the edge works as on the website. Only a page behind another page keeps its own arrow */
 .room .bck,#panel>.bck,#rc .bck,.hero .bck,#tram .opn .bkb,#ov.top1 .bkb{display:none!important}
 #ov.top1.full{background:var(--cream)!important;padding-top:0!important}#ov.top1.full .sheet{border-radius:0!important;box-shadow:none!important}
@@ -714,7 +714,7 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     }
   }
   var face = TRAM ? pics(TRAM.a) : new Image();
-  function url(a) { if (window.TINY) a = { mom: "rabbit", anthony: "bear", heidi: "fox", satia: "cat", ayman: "owl", lena: "raccoon", kim: "moose", gma: "tiny", gpa: "schemer" }[a] || a; return Ants.is(a) ? Ants.url(a) : "/hartfordcitygames/img/av-" + (/^[a-z]{1,12}$/.test(a) ? a : "dog") + ".webp" + (TRAM ? "?v=" + TRAM.v : ""); }
+  function url(a) { if (window.TINY) a = { gma: "tiny", gpa: "schemer" }[a] || a; return Ants.is(a) ? Ants.url(a) : "/hartfordcitygames/img/av-" + (/^[a-z]{1,12}$/.test(a) ? a : "dog") + ".webp" + (TRAM ? "?v=" + TRAM.v : ""); }
   function pics(a) { pics.c = pics.c || {}; if (!pics.c[a]) { if (Ants.is(a)) pics.c[a] = Ants.image(a, function (o) { pics.c[a] = o; }); else { pics.c[a] = new Image(); pics.c[a].src = url(a); } } return pics.c[a]; }
   function round(im, x, y, r, ring) { ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (!im.complete || !im.naturalWidth) return; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 2.5, 0, 7); ctx.clip(); ctx.drawImage(im, x - r, y - r, r * 2, r * 2); ctx.restore(); }
   function drawPlayer() {

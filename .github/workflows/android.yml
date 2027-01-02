@@ -74,6 +74,7 @@ jobs:
         include:
           - { part: alone, api: 36, kind: pixel_9, tests: aloneWithoutInternet moreGamesWithoutInternet playTiny }
           - { part: friends, api: 36, kind: pixel_9, tests: withAFriend invite turned realServer switches }
+          - { part: off, api: 36, kind: pixel_9, tests: offWhilePlaying }
           - { part: settings, api: 36, kind: pixel_9, tests: settings reportAndHide tutorials }
           - { part: store, api: 36, kind: pixel_9, tests: store }
           - { part: older, api: 34, kind: small, tests: aloneWithoutInternet settings invite }

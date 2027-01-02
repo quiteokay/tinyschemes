@@ -114,11 +114,16 @@ struct InviteSheet: View {
                 if !faces.isEmpty { HStack(spacing: 10) { Pile(faces: faces); Text(tr("With %@", faces.map(\.name).spoken)).font(.round(.headline)).foregroundStyle(Color.soft) } }
                 if who.isEmpty {
                     Text(tr("Pick a game. Then you send your friend the link.")).font(.round(.body, .medium)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
-                    part(tr("Take turns, even days apart"), "clock.fill")
-                    grid(Game.pair.filter(\.waits))
-                    part(tr("Play at the same time"), "person.2.fill")
-                    grid(Game.pair.filter { !$0.waits })
-                } else { grid(Game.all.filter { $0.fits(who.count + 1) }) }
+                    let slow = shelf.on(Game.pair.filter(\.waits)), quick = shelf.on(Game.pair.filter { !$0.waits })
+                    if !slow.isEmpty {
+                        part(tr("Take turns, even days apart"), "clock.fill")
+                        grid(slow)
+                    }
+                    if !quick.isEmpty {
+                        part(tr("Play at the same time"), "person.2.fill")
+                        grid(quick)
+                    }
+                } else { grid(shelf.on(Game.all.filter { $0.fits(who.count + 1) })) }
             }
             .padding(.horizontal, 20).padding(.bottom, 24).frame(maxWidth: 560).frame(maxWidth: .infinity)
         }

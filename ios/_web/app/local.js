@@ -17,7 +17,7 @@
   }
   var pair = null; class WebSocketPair { constructor() { this[0] = pair.to; this[1] = pair; } }
   class Response { constructor(b, i) { this.webSocket = i && i.webSocket; } }
-  var env = { GROUP: { idFromName: function (n) { return n; }, get: function () { return { note: async function (t, o) { var m = /^party\/(.+)$/.exec(t); if (m) note(m[1], copy(o)); }, sits: async function () { return true; }, nudge: async function () {}, together: async function () {} }; } } };
+  var env = { GROUP: { idFromName: function (n) { return n; }, get: function () { return { note: async function (t, o) { var m = /^party\/(.+)$/.exec(t); if (m) note(m[1], copy(o)); }, sits: async function () { return true; }, rests: async function (g) { return !!(A.off && A.off(g)); }, nudge: async function () {}, together: async function () {} }; } } };
   var M = {};
   M.rude = (function () {
 // Names other people get to see: no rude ones, and no two the same at a table. Used by the server and (build.py puts it in) by the phones.
@@ -2526,7 +2526,7 @@ class Party extends DurableObject {
       var line = { readyState: 0, onopen: null, onmessage: null, onclose: null }, ws = new Sock(line), obj = table(kind, code);
       line.send = function (m) { setTimeout(function () { if (ws.readyState === 1) obj.webSocketMessage(ws, m); }, 0); };
       line.close = function (c) { if (line.readyState > 1) return; line.readyState = 3; setTimeout(function () { if (ws.home) ws.home.delete(ws); if (ws.readyState !== 1) return; ws.readyState = 3; obj.webSocketClose(ws, c || 1000); }, 0); };
-      pair = ws; obj.fetch({ url: 'http://local/' + kind + '?c=' + code + (g ? '&new=1&g=' + g : '') + '&r=99', headers: { get: function (h) { return h === 'x-player' ? me : null; } } }).then(function () { if (ws.readyState !== 1) return; line.readyState = 1; if (line.onopen) line.onopen(); }); return line;
+      pair = ws; obj.fetch({ url: 'http://local/' + kind + '?c=' + code + (g ? '&new=1&g=' + g : '') + '&r=99&app=tiny', headers: { get: function (h) { return h === 'x-player' ? me : null; } } }).then(function () { if (ws.readyState !== 1) return; line.readyState = 1; if (line.onopen) line.onopen(); }); return line;
     },
     has: function (code) { return !!all['party.' + code]; },
     drop: function (code) { var o = all['party.' + code]; if (!o) return; o.S = null; o.ctx.storage.deleteAll(); note(code, null); },

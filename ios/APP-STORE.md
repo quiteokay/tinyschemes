@@ -6,19 +6,22 @@ What's in here: [your steps](#your-steps), [the listing](#the-listing), [notes f
 
 Only you can do these, they need your Apple and Cloudflare accounts.
 
-1. **Nothing to merge first.** The app works with the live game server as it is. (Before you submit to the App Store, publish the website once with this branch's privacy page: its sentence about who sees open tables is out of date.)
+1. **Nothing to merge first.** The app works with the live game server as it is.
 2. **Run it on your iPhone** from Xcode, see [README.md](README.md). Xcode registers `com.tinyschemes.app` with your team when you pick it.
 3. **Key for "It's your turn" messages.** On developer.apple.com, under Certificates, Identifiers & Profiles > Keys, make a key with Apple Push Notifications service. You can download it only once. In Cloudflare, open the worker `hc-games` > Settings > Variables and Secrets, and add three secrets:
    - `APNS_KEY`: the whole text of the .p8 file
    - `APNS_KEY_ID`: the key's 10 characters
    - `APNS_TEAM_ID`: your team's 10 characters
 
+   Do this **before** the build you submit, not after: without the key the app carries a switch nobody can see, and Apple doesn't allow hidden features (2.5.19). Then "It's your turn" also goes into the listing and the notes below.
+
    Don't put the key into the repository or into a chat. The repository is public.
 4. **App Store Connect:** make a new app (iOS, name TinySchemes, English, bundle ID `com.tinyschemes.app`, any SKU). Fill in the texts below.
 5. **Game Center:** add the 6 leaderboards and 6 achievements below, and tick them for the version you submit.
-6. **Invite links that open the app:** put your team ID into `ios/apple-app-site-association.example.json`, and save it on the website as `.well-known/apple-app-site-association` (no file ending). The website runs on GitHub Pages, which leaves out folders that start with a dot, so it also needs a file `_config.yml` with the line `include: [".well-known"]`. Until then invites open the website, which works too.
+6. **Invite links that open the app:** the file for it is online, with your team ID. Try one on a real iPhone.
 7. **Upload:** in Xcode, Product > Archive, then Distribute App. Try it with TestFlight before you submit, and go through the list below.
-8. **Submit**, and keep the game server running while they test. Nothing else has to be switched on for them.
+8. **EU trader question:** App Store Connect asks whether you are a "trader" (Digital Services Act). That is your own statement.
+9. **Submit**, and keep the game server running while they test. Nothing else has to be switched on for them. In Teeny, every game has to be on from now until they have approved it: Apple doesn't allow games that appear later.
 
 ### Try these on a real iPhone
 
@@ -40,7 +43,7 @@ These can't be tried on a simulated one, or need your accounts:
 | --- | --- |
 | Name | TinySchemes |
 | Subtitle | Little games to play together |
-| Category | Games: Family, Card |
+| Category | Games: Card, Puzzle. "Family" is a style of game at Apple, not the Kids Category, but Puzzle is the safer choice. Keep "for kids", "children", and "family-friendly" out of all texts and pictures (2.3.8) |
 | Privacy policy | https://tinyschemes.com/app/privacy/ |
 | Support address | https://tinyschemes.com/app/support/ |
 | Keywords | family,friends,cards,golf,crossword,board,party,puzzle,offline,multiplayer,rummy,spies,trivia |
@@ -49,15 +52,15 @@ These can't be tried on a simulated one, or need your accounts:
 
 > Making giant distances a little tinier.
 >
-> Twenty-one little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
+> Twenty-two little games for people who'd like to be in the same room. Steer a boat through the night while your sister holds the lamp. Carry a very long cake across a picnic blanket, together. Or play a hand of Golf with friends who live far away.
 >
 > Some games are over in a minute. Others wait for you for days.
 >
 > • On the same team: Lidlocked, Hatch Night (a story for two), Splash Brigade, Moth Ahoy, Cake Parade, Crossword
-> • Cards and board games: Golf, Shanghai, Crawly Sixes, Nertz, Double Solitaire, Picnic Heist, Lemonade Lane
+> • Cards and board games: Golf, Go, Shanghai, Crawly Sixes, Nertz, Double Solitaire, Picnic Heist, Lemonade Lane
 > • Party games: Crumb of Truth, Doodle Post, Café Spies, Tram Dash, Spot the Difference and more
 >
-> Nobody around? Play against Tiny, the ant. That works without internet, too. And Tiny teaches you six of the games in two minutes each.
+> Nobody around? Play against Tiny, the ant. That works without internet, too. And Tiny teaches you eight of the games.
 >
 > Build your own ant to play as: pick the hat, the colors and the background, or start from a ready-made one.
 >
@@ -77,15 +80,19 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 
 > No account or sign-in is needed.
 >
-> TO PLAY ALONE (also works in airplane mode): tap "Play Tiny" on the first screen: a short lesson in Golf, then three holes against the computer. For other games open the tab Play, tap a game, and tap "Play against Tiny" or "Play alone". Fourteen of the twenty-one games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post, and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
+> TO PLAY ALONE (also works in airplane mode): tap "Play Tiny" on the first screen: a short lesson in Golf, then three holes against the computer. For other games open the tab Play, tap a game, and tap "Play against Tiny" or "Play alone". Fifteen of the twenty-two games can be played alone. Lidlocked, Hatch Night, Splash Brigade, Moth Ahoy, Cake Parade, Doodle Post, and Café Spies need a second person. Moth Ahoy and Café Spies have a tutorial you can play alone: "Tiny teaches you in 2 minutes".
 >
 > TO PLAY WITH SOMEBODY: tap a game, then "Play with friends". The first time, the app asks for a nickname (any name will do). The table shows a 4-letter code. On a second iPhone tap "Join with a code" on Home, or open the invite link in a browser.
 >
+> ONE DEVICE ONLY? Open the invite link on a computer: the same table opens in the browser, so you can be both players.
+>
 > ALL GAMES ARE IN THE APP. No game code is loaded from the internet. Our server only passes moves between players and keeps their tables. It is online during your review.
 >
-> SAFETY: There is no public lobby, no matchmaking and no public chat. Strangers' tables are never shown. Joining takes an invite or the code; only people who have already played together see each other's open tables. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Nicknames, the one-word clues in Café Spies, the guesses in Doodle Post, the made-up answers in Crumb of Truth, and the short notes to the team in Lidlocked go through a word filter on our server. Drawings in Doodle Post are only seen by the people at that table, and can be reported there ("A rude drawing"). Contact: Profile > Write to us.
+> WHAT OUR SERVER CAN CHANGE: We can take a game off the list for a while from our server if it has a problem, show a short service message on Home, and tell people that a new version is in the App Store. All games in this build are on. Nothing is downloaded: every game is inside the app.
 >
-> DELETING DATA: Profile > Delete everything about me. This works with and without a saved account.
+> SAFETY: There is no public lobby, no matchmaking, and no public chat. Strangers' tables are never shown, in the app or on our website. Joining takes an invite or the code; only people who have already played together see each other's open tables. Before the first table with others, players agree to our rules (Terms), which don't tolerate abusive content or players. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Hiding works at once and both ways. A report reaches us by email with what the player wrote and drew at that table, and we can lock the player out of all tables with one tap. Nicknames, clues in Café Spies, guesses in Doodle Post, answers in Crumb of Truth, and notes in Lidlocked go through a word filter on our server. Contact: Profile > Send feedback, or games@tinyschemes.com.
+>
+> DELETING DATA: Profile > Delete everything about me. This works with and without a saved account. Without the app: https://tinyschemes.com/app/delete/
 >
 > IPHONE FEATURES: Home, Play, Friends, scores, and settings are native. Game Center leaderboards and achievements, the share sheet for invites, a choice of app icons, a photo of your own on the back of the cards, and solo games without internet.
 
@@ -103,10 +110,29 @@ These are my suggestions. You're the one who confirms them to Apple.
 | Device ID | the address for "It's your turn" messages, if they're on. The switch only shows once the push key (step 3) is on the server |
 | Gameplay Content | open tables, wins, whom you've played with, favorites and groups |
 | Other User Content | drawings in Doodle Post, made-up answers and notes to the team, while the game goes on |
-| Customer Support | feedback and reports |
+| Customer Support | feedback and reports. A report carries what the reported player wrote and drew at that table |
 | Product Interaction (choose "Analytics" for this one) | which games they tried, how far they got, and their stars |
 
-**Age rating.** Violence, sex, drugs, horror, medical: none. Gambling and simulated gambling: no (the card games have no bets). Contests: Game Center leaderboards let people compare scores, so say infrequent. User-generated content and messaging: nothing is shown to the public, but players at the same table see each other's names, one-word clues, made-up answers, drawings (Doodle Post) and short notes to the team (Lidlocked, up to 80 letters). I'd say yes to user-generated content because of the drawings, and yes to messaging because of the notes in Lidlocked: the app has the filter, Report and Hide player that go with it. Ads: no. Don't choose "Made for Kids".
+**Age rating.** Answers that fit the app:
+
+| Question | Answer |
+| --- | --- |
+| Parental controls, age assurance | No |
+| Unrestricted web access | No |
+| User-generated content | No. Apple means content spread to many people; here it's only seen at the table |
+| Social media | No |
+| Messaging and chat | Yes (notes in Lidlocked, clues, answers) |
+| Shared location, advertising | No |
+| Profanity or crude humor | Infrequent (a few facts about pee and herring that fart) |
+| Horror or fear | None |
+| Alcohol, tobacco, or drugs | Infrequent ("Schnapps" is a word in Café Spies, "a tiny bottle of whisky" a made-up answer in Crumb of Truth) |
+| Medical, wellness, sexuality | None |
+| Cartoon or fantasy violence | Infrequent (Tram Dash, the bear in Picnic Heist) |
+| Other violence, weapons | None |
+| Gambling, simulated gambling, loot boxes | No |
+| Contests | Infrequent (Game Center leaderboards) |
+
+By Apple's table that gives **13+**, because of the alcohol line. Don't choose "Made for Kids".
 
 **Encryption.** The app only uses the encryption that's part of iOS (https).
 

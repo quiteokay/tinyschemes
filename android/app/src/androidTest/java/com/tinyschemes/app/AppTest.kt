@@ -459,7 +459,68 @@ class AppTest {
         picture("home")
     }
 
+    /** A game is switched off in the middle of playing it: it goes on to its end, but there is no next one. With a friend, and alone */
+    @Test
+    fun offWhilePlaying() {
+        enter()
+        try {
+            start()
+            val began = System.currentTimeMillis()
+            open("flap")
+            play("friends", first = true)
+            wait(id("players"), 60)
+            press("Start")
+            look(1500)
+            teeny("switch", """{"g":"flap","on":false}""")
+            wait(web("Play again"), 90) // nobody flaps, so it's over soon
+            picture("1 with a friend, over")
+            tap(web("Play again"))
+            wait(By.textContains("is taking a break"), 30)
+            look()
+            picture("2 with a friend, no next one")
+            home()
+
+            open("stack")
+            play("alone")
+            press("Start")
+            look(2000)
+            teeny("switch", """{"g":"stack","on":false}""")
+            look(maxOf(0, began + 62_000 - System.currentTimeMillis())) // it asks the server once a minute at most...
+            phone.pressHome()
+            look(1500)
+            inst.context.startActivity(inst.context.packageManager.getLaunchIntentForPackage("com.tinyschemes.app")!!) // ...and when it's back on the screen
+            look(3000)
+            assertTrue("the game goes on", there(id("home")) && !there(web("Play again")))
+            picture("3 alone, it goes on")
+            for (i in 0..80) {
+                if (there(web("Play again"))) break
+                phone.click(phone.displayWidth / 2, phone.displayHeight / 2)
+                look(900)
+            }
+            tap(web("Play again"))
+            wait(By.textContains("is taking a break"), 30)
+            look()
+            picture("4 alone, no next one")
+            home()
+            tab("Play")
+            look()
+            tab("Play")
+            wait(id("many.1"))
+            tap(id("many.1"))
+            look()
+            assertFalse("not in the list either", there(id("game.stack")) || there(id("game.flap")))
+        } finally {
+            teeny("switch", """{"g":"flap","on":true}""")
+            teeny("switch", """{"g":"stack","on":true}""")
+        }
+    }
+
     private var teeny = ""
+
+    private fun enter() {
+        val mail = "owner@example.com"
+        teeny = teeny("open", """{"email":"$mail","code":"${teeny("code", """{"email":"$mail"}""").getString("code")}"}""").getString("key")
+    }
 
     /** Asks the server on this computer, as Teeny does */
     private fun teeny(what: String, body: String): JSONObject {
@@ -474,8 +535,7 @@ class AppTest {
     /** What Anthony can set for everybody in Teeny: games that are off, a message on Home, and "There's a new version" */
     @Test
     fun switches() {
-        val mail = "owner@example.com"
-        teeny = teeny("open", """{"email":"$mail","code":"${teeny("code", """{"email":"$mail"}""").getString("code")}"}""").getString("key")
+        enter()
         teeny("switch", """{"g":"golf","on":false}""")
         teeny("switch", """{"g":"lid","on":false}""")
         teeny("say", """{"text":"Back in **10** <b>minutes</b>","mins":30}""")
