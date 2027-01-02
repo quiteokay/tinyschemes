@@ -98,7 +98,7 @@ jobs:
         run: |
           android/tests/phone.sh $(find apks -name app-debug.apk) $(find apks -name '*androidTest*.apk') "/tmp/pics/$PART" $TESTS
           python3 android/tests/ci.py test /tmp/test.log || bad=1
-          grep -v -E 'chromium.*(INFO:CONSOLE)' /tmp/phone.log | tail -25 > /tmp/p; echo "::notice::$(python3 -c "print(open('/tmp/p').read()[-3000:].replace('%','%25').replace('\n','%0A'))")"
+          grep CONSOLE /tmp/phone.log | tail -25 > /tmp/p; echo "::notice::$(python3 -c "print(open('/tmp/p').read()[-3000:].replace('%','%25').replace('\n','%0A'))")"
           test -z "$bad"
       - uses: actions/upload-artifact@v4
         if: always()

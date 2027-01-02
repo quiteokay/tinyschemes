@@ -32,7 +32,7 @@ function confetti() {
 var N = { room: TR.room || code4(), fresh: !TR.room || !!TR.make, off: Date.now() - performance.now(), rtt: 1e9, ws: null, wait: 500, tries: 0, end: 0, down: true, timer: 0 };
 function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
 function clock() { return performance.now() + N.off; }
-function send(o) { if (LES && o.op !== 'time' && o.op !== 'hi') return LES.op(o); if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify(o)); return true; } return false; }
+function send(o) { console.log('SEND', JSON.stringify(o).slice(0,80), !!N.ws, N.ws && N.ws.readyState); if (LES && o.op !== 'time' && o.op !== 'hi') return LES.op(o); if (N.ws && N.ws.readyState === 1) { N.ws.send(JSON.stringify(o)); return true; } return false; }
 function ping() { send({ op: 'time', c: performance.now() }); }
 function connect() {
   clearTimeout(N.timer); var A = null, ws; try { A = JSON.parse(localStorage.getItem('golf.acct.' + ME) || 'null'); } catch (e) {}
@@ -43,7 +43,7 @@ function connect() {
   ws.onclose = function (e) { console.log('CLOSED', e.code, e.reason, N.ws === ws); if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { if (LES) LES.stop(true); N.end = e.code; N.why = e.reason; S = null; panel(); } else again(); };
   function again() { N.tries++; N.down = true; N.back = true; panel(); N.timer = setTimeout(connect, N.wait + Math.random() * 300); N.wait = Math.min(8000, N.wait * 1.7); }
 }
-document.addEventListener('visibilitychange', function () { if (document.hidden && window.TINYAPP && N.ws) { var w = N.ws; N.ws = w.onclose = w.onmessage = null; N.down = true; try { w.close(); } catch (e) {} } if (document.hidden || N.end) return; if (!N.ws) { N.wait = 500; connect(); } else ping(); });
+document.addEventListener('visibilitychange', function () { console.log('VIS', document.hidden); if (document.hidden && window.TINYAPP && N.ws) { var w = N.ws; N.ws = w.onclose = w.onmessage = null; N.down = true; try { w.close(); } catch (e) {} } if (document.hidden || N.end) return; if (!N.ws) { N.wait = 500; connect(); } else ping(); });
 addEventListener('online', function () { if (!N.ws && !N.end) { N.wait = 500; connect(); } }); setInterval(ping, 15000);
 function heard(m) {
   if (m.op === 'time') { var now = performance.now(), d = now - m.c; if (d < N.rtt + 5) { N.rtt = d; N.off = m.now + d / 2 - now; } return; }
