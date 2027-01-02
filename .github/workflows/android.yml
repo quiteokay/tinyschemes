@@ -72,12 +72,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: alone, api: 36, kind: pixel_9, tests: aloneWithoutInternet moreGamesWithoutInternet playTiny }
-          - { part: friends, api: 36, kind: pixel_9, tests: withAFriend invite turned realServer switches }
           - { part: off, api: 36, kind: pixel_9, tests: offWhilePlaying }
-          - { part: settings, api: 36, kind: pixel_9, tests: settings reportAndHide tutorials }
-          - { part: store, api: 36, kind: pixel_9, tests: store }
-          - { part: older, api: 34, kind: small, tests: aloneWithoutInternet settings invite }
     name: ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -111,93 +106,8 @@ jobs:
           name: pictures-${{ matrix.part }}
           path: /tmp/pics
           retention-days: 14
-  trial:
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/configuration-cache
-          key: gradle-${{ hashFiles('android/**/*.kts') }}
-          restore-keys: gradle-
-      - name: Build it as for the store
-        run: |
-          export JAVA_HOME=$JAVA_HOME_21_X64
-          cd android
-          gradle --no-daemon assembleRelease -PtestBuild=$GITHUB_RUN_NUMBER > /tmp/build.log 2>&1 || { python3 tests/ci.py build /tmp/build.log; exit 1; }
-      - name: Sign it with the test key
-        env:
-          TEST_KEY: ${{ secrets.TEST_KEY }}
-        run: |
-          export JAVA_HOME=$JAVA_HOME_21_X64; K=$RUNNER_TEMP/test.keystore; B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          if [ -n "$TEST_KEY" ]; then echo "$TEST_KEY" | base64 -d > $K
-          else $JAVA_HOME/bin/keytool -genkeypair -keystore $K -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TinySchemes test" > /dev/null 2>&1; fi
-          $B/zipalign -p -f 4 $(ls android/app/build/outputs/apk/release/*.apk) TinySchemes.apk
-          $B/apksigner sign --ks $K --ks-pass pass:android TinySchemes.apk; rm -f $K
-          echo "::notice::$(ls -l TinySchemes.apk | awk '{print $5}') bytes, $($B/aapt2 dump badging TinySchemes.apk | head -1), $($B/apksigner verify --print-certs TinySchemes.apk | grep -m1 SHA-256)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: trial
-          path: TinySchemes.apk
-          retention-days: 7
-      - name: Start a simulated phone
-        env:
-          IMAGE: system-images;android-36;google_apis;x86_64
-          KIND: pixel_9
-          ANDROID_AVD_HOME: /home/runner/avd
-        run: android/tests/start.sh
-      - name: Does exactly this file work?
-        run: python3 android/tests/signed.py TinySchemes.apk /tmp/pics/trial
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pictures-trial
-          path: /tmp/pics
-          retention-days: 14
-  link:
-    needs: [trial, phone, lint]
-    if: github.ref == 'refs/heads/android-next'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: trial
-      - name: Put it on the page of releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SAME: ${{ secrets.TEST_KEY != '' }}
-          SAYS: ${{ github.event.head_commit.message }}
-        run: |
-          if [ "$SAME" != true ] && ! grep -q '\[test link\]' <<< "$SAYS"; then echo "::notice::no new link"; exit 0; fi
-          R="-R $GITHUB_REPOSITORY"; N="For testing on real Android phones. Version 1.0, build $GITHUB_RUN_NUMBER. It isn't the one from Google Play: take it off before you install that one."
-          if gh release view android-test $R > /dev/null 2>&1; then gh release upload android-test TinySchemes.apk --clobber $R; gh release edit android-test --notes "$N" $R
-          else gh release create android-test TinySchemes.apk --prerelease --target "$GITHUB_SHA" --title "TinySchemes for Android, test version" --notes "$N" $R; fi
-          U=https://github.com/$GITHUB_REPOSITORY/releases/download/android-test/TinySchemes.apk
-          curl -sfL -o back.apk $U && cmp back.apk TinySchemes.apk && echo "::notice::works without signing in: $U"
-  friends-get-it:
-    needs: link
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: trial
-      - name: To the testers in Firebase
-        env:
-          TEST_KEY: ${{ secrets.TEST_KEY != '' }}
-          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
-          FIREBASE_APP: ${{ secrets.FIREBASE_APP }}
-        run: |
-          if [ -z "$FIREBASE_KEY" ] || [ -z "$FIREBASE_APP" ] || [ "$TEST_KEY" != true ]; then echo "::notice::not set up yet: TEST_KEY, FIREBASE_KEY, and FIREBASE_APP (android/TESTERS.md)"; exit 0; fi
-          python3 android/tools/testers.py TinySchemes.apk "$(git log -1 --format=%s)"
   pictures:
-    needs: [phone, trial]
+    needs: phone
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:

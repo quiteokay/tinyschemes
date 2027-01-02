@@ -40,7 +40,7 @@ function connect() {
   try { ws = N.ws = TR.local ? TR.local('party', ME, N.room, N.fresh ? TR.g : '') : new WebSocket(TR.srv.replace(/^http/, 'ws') + '/party?c=' + N.room + '&g=' + TR.g + (N.fresh ? '&new=1' : '') + '&r=1' + (window.TINY ? '&app=tiny' : '') + (TR.f ? '&f=1' : ''), ['hc', A.token]); } catch (e) { return again(); }
   ws.onopen = function () { send({ op: 'hi', n: TR.name, a: TR.a }); N.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(ping, d); }); };
   ws.onmessage = function (e) { var m; if (N.ws !== ws || !parent) return; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
-  ws.onclose = function (e) { if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { if (LES) LES.stop(true); N.end = e.code; N.why = e.reason; S = null; panel(); } else again(); };
+  ws.onclose = function (e) { console.log('CLOSED', e.code, e.reason, N.ws === ws); if (N.ws !== ws) return; N.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { if (LES) LES.stop(true); N.end = e.code; N.why = e.reason; S = null; panel(); } else again(); };
   function again() { N.tries++; N.down = true; N.back = true; panel(); N.timer = setTimeout(connect, N.wait + Math.random() * 300); N.wait = Math.min(8000, N.wait * 1.7); }
 }
 document.addEventListener('visibilitychange', function () { if (document.hidden && window.TINYAPP && N.ws) { var w = N.ws; N.ws = w.onclose = w.onmessage = null; N.down = true; try { w.close(); } catch (e) {} } if (document.hidden || N.end) return; if (!N.ws) { N.wait = 500; connect(); } else ping(); });
