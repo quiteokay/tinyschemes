@@ -30,8 +30,9 @@ export class Race extends DurableObject {
     const no = (c, why) => { server.accept(); server.close(c, why); return res(); };
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone');
     if (!(await this.env.GROUP.get(this.env.GROUP.idFromName('main')).sits(k, this.S ? this.S.P.filter(human).map(p => p.k).filter(x => x !== k) : [], 'race/' + code))) return no(4004, 'gone'); // locked out, or somebody here has hidden them
+    const pub = u.searchParams.get('app') === 'tiny' || u.searchParams.get('f') === '1'; if (pub && (!this.S || this.S.phase === 'lobby') && await this.rests()) return no(4004, 'off'); // switched off in Teeny, see party.js
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone'); // closed while we were asking
-    if (!this.S) this.S = { code, phase: 'lobby', lv: 0, t0: 0, due: Date.now() + RULES.empty, sq: {}, dry: 0, P: [], res: null, win: '' };
+    if (!this.S) this.S = { code, phase: 'lobby', lv: 0, t0: 0, due: Date.now() + RULES.empty, sq: {}, dry: 0, P: [], res: null, win: '', ...(pub ? { pub: 1 } : {}) };
     if (u.searchParams.get('f') === '1' && !this.S.P.length) this.S.f = 1; // only people who know somebody here see this table on their home page
     const S = this.S; let p = S.P.find(x => x.k === k);
     if (!p) { if (S.P.length >= RULES.players) { const i = S.phase !== 'lobby' ? -1 : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', on: false, in: false, out: 0, w: 0 }); }
@@ -46,6 +47,7 @@ export class Race extends DurableObject {
     if (m.op === 'hi') { p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; const H = S.phase === 'lobby' ? S.P.filter(x => x.on && human(x)) : []; if (H.length > 1) this.ctx.waitUntil(this.env.GROUP.get(this.env.GROUP.idFromName('main')).together(H.map(x => [x.k, x.name, x.a]), now, true)); return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
     if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby') return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < RULES.players && newBot(S.P, m.lv); if (b) S.P.push({ ...b, out: 0 }); } return this.push(); }
+    if ((m.op === 'start' || m.op === 'again') && S.pub) { if (await this.rests()) return this.S === S && (S.phase === 'lobby' || S.phase === 'done') ? this.shut() : undefined; if (this.S !== S) return; }
     if (m.op === 'start') return S.phase === 'lobby' || S.phase === 'done' ? this.start() : undefined;
     if (m.op === 'again') { if (S.phase !== 'done') return; this.lobby(); return this.push(); }
     if (m.op === 'watch') { if (!S.ask) return; S.ask = false; S.watch = true; S.skip = []; S.due = now + 1500; return this.push(); }
@@ -98,6 +100,8 @@ export class Race extends DurableObject {
     if (!S.P.some(x => x.on && human(x)) && S.phase !== 'run' && S.phase !== 'gap') S.due = Math.min(S.phase === 'lobby' ? Infinity : S.due, Date.now() + (S.P.every(x => x.left || x.bot) ? 0 : S.phase === 'lobby' ? 12 * 36e5 : RULES.empty)); // a waiting room stays half a day for whoever was invited
     return this.push();
   }
+  rests() { return this.env.GROUP.get(this.env.GROUP.idFromName('main')).rests('tram'); }
+  async shut() { for (const ws of this.ctx.getWebSockets()) { ws.serializeAttachment(null); ws.close(4004, 'off'); } this.S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll(); }
   async kick(k) { for (const ws of this.ctx.getWebSockets(k)) { ws.serializeAttachment(null); ws.close(4004, 'gone'); } await this.gone(k, true); } // locked out while sitting here
   async webSocketClose(ws, code) { const a = ws.deserializeAttachment(); try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
   async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }

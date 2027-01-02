@@ -6,6 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { Names } from './rude.js';
 import { Plays, NAMES as GAME, LIST } from './plays.js';
 import { Reports } from './reports.js';
+import { Now, answer } from './now.js';
 import { canPush, send as ring, waiting } from './push.js';
 export { Race } from './race.js'; // Tram Dash
 export { Party } from './party.js'; // the other beta games
@@ -64,6 +65,7 @@ export class Group extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS teeny (h TEXT PRIMARY KEY, who TEXT, ts INTEGER)'); // where Anthony's admin page is signed in, see TEENY below
     this.plays = new Plays(this.sql); // what people try, finish and like
     this.reps = new Reports(this.sql); // reports about players, only for Teeny
+    this.now = new Now(this.sql); // games that are off, a message on Home, and old versions
     this.K = new Set(this.rows('SELECT a,b FROM days').map(r => r.a + ' ' + r.b));
     this.H = new Set(this.rows('SELECT a,b FROM hidden').map(r => r.a + ' ' + r.b)); this.out = new Set(this.rows('SELECT k FROM banned').map(r => r.k));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -95,6 +97,8 @@ export class Group extends DurableObject {
     const seats = o.seats.map(s => Array.isArray(s) && typeof s[0] === 'string' && /^[\w-]{1,24}$/.test(s[0]) ? [s[0], Names.nice(clean(s[1], 20) || 'Player'), /^[a-z]{1,12}$/.test(s[2]) ? s[2] : ''] : null), now = Date.now(); if (seats.includes(null)) return null;
     return { ...(o.f ? { f: 1 } : {}), code: o.code, game: o.game === 'shanghai' ? 'shanghai' : 'golf', phase: ['lobby', 'tee', 'play', 'holeend'].includes(o.phase) ? o.phase : 'lobby', hole: Number.isInteger(o.hole) && o.hole >= 0 && o.hole < 20 ? o.hole : 0, seats, ts: Number.isFinite(o.ts) ? Math.min(o.ts, now) : now };
   }
+  // no new card tables of a game that is off. Those that are there already go on
+  resting(t, o) { return !!o && o.phase === 'lobby' && /^(t|open)\//.test(t) && this.now.rests(o.game === 'shanghai' ? 'shanghai' : 'golf') && !this.rows('SELECT 1 FROM kept WHERE t=?', t).length; }
   forgetWins(k) { this.sql.exec('DELETE FROM kept WHERE t=?', 'wins/' + k); }
   // a guest's own wins go only to that guest's devices, the family's only to the family
   // ---- hiding: whoever hides somebody doesn't see them any more, and the other way round
@@ -148,6 +152,10 @@ export class Group extends DurableObject {
   wrote(k, o) { this.plays.note(k, o); }
   notes(g, own) { return this.plays.notes(g, own); }
   became(a, b) { this.plays.move(a, b); this.reps.move(a, b); }
+  // ---- what Anthony has set for everybody, see now.js
+  set() { return this.now.get(); }
+  change(what, ...a) { return { bad: this.now[what](...a) || '', ...this.now.get() }; } // what: turn, tell or version
+  rests(g) { return this.now.rests(g); }
   // ---- keys of the admin page: only hashes, each good until it hasn't been used for so many days
   teenyIn(h, who) { this.sql.exec('INSERT INTO teeny VALUES (?,?,?)', h, who, Date.now()); this.sql.exec('DELETE FROM teeny WHERE h NOT IN (SELECT h FROM teeny ORDER BY ts DESC, rowid DESC LIMIT 10)'); }
   teenyOk(h, who) { const r = this.rows('SELECT who,ts FROM teeny WHERE h=?', h)[0], now = Date.now(); if (!r || r.who !== who || now - r.ts > TEENY_DAYS * DAY) return false; if (now - r.ts > DAY) this.sql.exec('UPDATE teeny SET ts=? WHERE h=?', now, h); return true; }
@@ -170,7 +178,7 @@ export class Group extends DurableObject {
     if (m.op === 'sub') { if (!/^((open|wins|race|party)\/(\+|[\w-]{1,24})|(t|live)\/[\w-]{1,24})$/.test(m.t) || (a.subs.length >= 20 && !a.subs.includes(m.t))) return; if (!a.subs.includes(m.t)) { a.subs.push(m.t); ws.serializeAttachment(a); }
       const all = m.t.endsWith('/+') ? this.rows('SELECT t,v FROM kept WHERE substr(t,1,?)=?', m.t.length - 1, m.t.slice(0, -1)) : this.rows('SELECT t,v FROM kept WHERE t=?', m.t); all.star = m.t.endsWith('/+'); for (const x of all) if (this.mayRead(a, x.t) && (!all.star || this.near(a, x.t, JSON.parse(x.v))) && (!this.H.size || this.shown(a.k, x.t, JSON.parse(x.v)))) ws.send('{"op":"msg","t":' + JSON.stringify(x.t) + ',"o":' + x.v + '}'); return; }
     if (m.op === 'off') { a.subs = a.subs.filter(t => t !== m.t); return ws.serializeAttachment(a); }
-    if (m.op !== 'pub') return; let o = m.o === undefined ? null : m.o; const inv = o !== null && /^open\/(.*)$/.exec(m.t); if (inv) o = this.invite(o, inv[1]); if (inv && !o || !this.may(a, m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
+    if (m.op !== 'pub') return; let o = m.o === undefined ? null : m.o; const inv = o !== null && /^open\/(.*)$/.exec(m.t); if (inv) o = this.invite(o, inv[1]); if (inv && !o || !this.may(a, m.t, o) || a.tiny && this.resting(m.t, o)) return ws.send(JSON.stringify({ op: 'no', t: m.t }));
     if (o && m.t.startsWith('t/')) for (const s of o.seats) s.name = Names.nice(s.name);
     if (m.r && o !== null && !this.rows('SELECT 1 FROM kept WHERE t=?', m.t).length) { // nobody needs that many new tables
       if (m.t.startsWith('t/')) { this.sql.exec('INSERT INTO made VALUES (?,1) ON CONFLICT(k) DO UPDATE SET n=n+1', a.k); if (this.rows('SELECT n FROM made WHERE k=?', a.k)[0].n > LIMITS.made) return ws.send(JSON.stringify({ op: 'no', t: m.t })); }
@@ -297,9 +305,11 @@ const MINE = {
 // ---------------------------------------------------------------- Teeny, Anthony's admin page (teeny.tinyschemes.com, repository quiteokay/teeny)
 // The page is public and holds no secret, so everything is decided here. It opens with a code sent to the address in the secret RATINGS_EMAIL, and to no other; without that secret it stays shut.
 // Signing in there gives a key of its own, good for what is in TEENY and nothing else: it can't play, change or delete an account, and a player's sign-in doesn't open Teeny.
-// It only reads, except for reports: it can lock out a player somebody has reported (no one else, never the family or Anthony, and 30 a day at most), let players back in, and mark reports as dealt with.
+// It can switch games off and on, put a message on Home, and say which versions are old (now.js). Otherwise it only reads, except for reports: it can lock out a player somebody has reported (no one else, never the family or Anthony, and 30 a day at most), let players back in, and mark reports as dealt with.
 const bossOf = env => String(env.RATINGS_EMAIL || '').trim().toLowerCase(), digits = c => String(c || '').replace(/\D/g, '');
 async function teenyKey(env, req) { const m = /^Bearer ([a-z0-9]{40})$/.exec(req.headers.get('authorization') || ''), boss = bossOf(env), h = m && await sha(m[1]); if (!m || !boss || !(await at(env.GROUP, 'main').teenyOk(h, await sha(boss)))) throw new Bad(401, 'Sign in again'); return h; }
+async function setNow(env, req, ...a) { await teenyKey(env, req); const { bad, ...r } = await at(env.GROUP, 'main').change(...a); if (bad) throw new Bad(400, bad); seen = null; return { ...r, games: LIST }; }
+let seen = null; // what is set, kept here for some seconds: every phone asks, and it's the same for all
 const TEENY = {
   // the answer is the same for every address, so nobody learns here which one it is. Eight digits, because this is the one door everybody may knock on
   async code(env, b, req, ctx) {
@@ -329,6 +339,11 @@ const TEENY = {
   },
   async unlock(env, b, req) { await teenyKey(env, req); if (!okPlayer(b.k)) throw new Bad(400, 'Bad player'); await lock(env, b.k, false); return { ok: true }; },
   async handled(env, b, req) { await teenyKey(env, req); if (!Number.isInteger(b.id)) throw new Bad(400, 'Bad report'); await at(env.GROUP, 'main').handled(b.id, !!b.on); return { ok: true }; },
+  // what is set for everybody: games that are off, the message on Home, old versions. Each call changes one thing and answers with all of it, so Teeny never shows a guess
+  async now(env, b, req) { await teenyKey(env, req); return { ...(await at(env.GROUP, 'main').set()), games: LIST }; },
+  switch: (env, b, req) => setNow(env, req, 'turn', b.g, b.on),
+  say: (env, b, req) => setNow(env, req, 'tell', b.text, b.mins),
+  version: (env, b, req) => setNow(env, req, 'version', b.app, b.v),
   async out(env, b, req) { await at(env.GROUP, 'main').teenyOut(await teenyKey(env, req)); return { ok: true }; }
 };
 export default {
@@ -345,6 +360,9 @@ export default {
         const q = new Headers(req.headers); q.set('x-player', p.k); q.set('x-id', p.id); q.set('x-saved', p.email ? '1' : '0');
         if (url.pathname !== '/ws') { const c = url.searchParams.get('c') || ''; if (!/^[A-Z]{4}$/.test(c)) throw new Bad(400, 'Bad code'); return at(url.pathname === '/race' ? env.RACE : env.PARTY, c).fetch(new Request(req, { headers: q })); }
         return at(env.GROUP, 'main').fetch(new Request(req, { headers: q }));
+      }
+      if (url.pathname === '/now' && req.method === 'GET') { // no sign-in, and nothing about who asks is looked at or kept
+        const t = Date.now(); if (!seen || env.DEV || t - seen.t > 1e4) seen = { t, N: await at(env.GROUP, 'main').set() }; return say(answer(seen.N, url.searchParams.get('app') || '', url.searchParams.get('v') || '', t));
       }
       if (teeny && req.method === 'POST') {
         const what = url.pathname.slice(7), text = await req.text(); if (text.length > 500) throw new Bad(413, 'Too long'); let b; try { b = JSON.parse(text || '{}'); } catch (e) { throw new Bad(400, 'Bad request'); }
