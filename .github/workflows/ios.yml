@@ -1,0 +1,100 @@
+# Builds the iPhone app and tries it on simulated iPhones, in five parts, for every pull request that touches it. It publishes nothing.
+# Pictures of every screen go to the branch ios-pictures (only the newest set), in the two sizes the App Store wants.
+name: iPhone app
+on:
+  pull_request:
+    paths: ["ios/**", "hartfordcitygames/_src/**", ".github/workflows/ios.yml"]
+  push:
+    branches: [ios-app-next]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      max-parallel: 2 # GitHub gives up on a job that waits 15 minutes for a Mac
+      matrix:
+        include:
+          - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4GermanPhone test8StarsAndSwipe test11AppIcon test12FromTheServer }
+          - { part: big, phone: iPhone 17 Pro Max, tests: test9QuickStart test1AloneWithoutInternet test7TogetherWithAFriend }
+          - { part: friends, phone: iPhone 17 Pro, tests: test6Tutorials test7TogetherWithAFriend test9QuickStart test10PlayTiny }
+          - { part: ipad, phone: iPad (A16), tests: test1AloneWithoutInternet test2ReportAndHide test3Settings test4GermanPhone } # an iPhone app in a window, the way reviewers may see it
+          - { part: games, phone: iPhone 17 Pro, tests: test1AloneWithoutInternet test5MoreGamesWithoutInternet }
+    name: ${{ matrix.part }}
+    env:
+      PHONE: ${{ matrix.phone }}
+      TESTS: ${{ matrix.tests }}
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Are the games and the texts in the app up to date?
+        run: |
+          python3 ios/tests/texts.py
+          python3 ios/tools/bundle.py --check
+          python3 ios/tools/icons.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build
+        run: |
+          for i in $(seq 30); do xcrun simctl list devices available | grep -q "$PHONE (" && break; echo 'no simulators yet'; sleep 5; done # a fresh Mac needs a moment
+          cd ios
+          (xcrun simctl boot "$PHONE" || true) &
+          xcodebuild build-for-testing -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || bad=1
+          python3 tests/ci.py build /tmp/build.log
+          test -z "$bad"
+      - name: Try it out
+        timeout-minutes: 55
+        run: |
+          FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
+          SET='[["turn","golf",false],["turn","moth",false],["tell","Back at **6** <b>tonight</b>",600],["version","ios","99"]]' node --no-warnings ios/tools/devserver.mjs 8798 > /tmp/server2.log 2>&1 &
+          cd ios
+          xcrun simctl bootstatus "$PHONE" -b > /dev/null || true # not before the iPhone has fully started
+          # the very first start on a fresh simulated iPhone can take so long that the first test gives up
+          xcrun simctl install "$PHONE" /tmp/dd/Build/Products/Debug-iphonesimulator/TinySchemes.app && xcrun simctl launch "$PHONE" com.tinyschemes.app -fresh && sleep 45 && xcrun simctl terminate "$PHONE" com.tinyschemes.app || true
+          only=(); for t in $TESTS; do only+=("-only-testing:TinySchemesUITests/TinySchemesUITests/$t"); done
+          xcodebuild test-without-building -project TinySchemes.xcodeproj -scheme TinySchemes -destination "platform=iOS Simulator,name=$PHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/result.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 CODE_SIGNING_ALLOWED=NO "${only[@]}" > /tmp/test.log 2>&1
+      - name: Build it for a real iPhone, and look at the icons in it
+        if: ${{ !cancelled() && matrix.part == 'games' }}
+        run: |
+          cd ios
+          xcodebuild build -project TinySchemes.xcodeproj -scheme TinySchemes -configuration Release -destination "generic/platform=iOS" -derivedDataPath /tmp/dd2 CODE_SIGNING_ALLOWED=NO > /tmp/build2.log 2>&1 || bad=1
+          python3 tests/ci.py build /tmp/build2.log
+          test -z "$bad"
+          python3 tools/icons.py --app /tmp/dd2/Build/Products/Release-iphoneos/TinySchemes.app
+      - name: What happened
+        if: always()
+        run: |
+          python3 ios/tests/ci.py test /tmp/test.log
+          xcrun xcresulttool export attachments --path /tmp/result.xcresult --output-path /tmp/raw > /dev/null && python3 ios/tests/ci.py pictures /tmp/raw "/tmp/pics/$PHONE" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.part }}
+          path: /tmp/pics
+          retention-days: 14
+  pictures:
+    needs: app
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pictures-*
+          merge-multiple: true
+          path: pics
+      - name: Put them on the branch ios-pictures
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd pics && ls -R | head -60
+          git init -q -b ios-pictures && git add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Pictures of the iPhone app"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" ios-pictures

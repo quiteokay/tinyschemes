@@ -1,0 +1,14 @@
+/* Only inside the iPhone app: things its own bar and start screen do already. Added by ios/tools/bundle.py */
+#upd,#instb,#home,.tiny [data-a=leave],.tiny [data-a=home].btn.pl{display:none!important}
+html{-webkit-text-size-adjust:100%}
+/* the games: name, close button and sound are in the app's bar */
+body>#app>header{display:none}
+#chips{padding-top:7px}
+.topline{height:0;margin:0;position:relative;z-index:4;align-items:flex-start}.topline #back,.topline h1,.topline #snd{display:none}.topline .rt{margin-inline-start:auto;min-width:0}
+.hud{padding-inline-end:56px;min-height:40px}
+/* the app's own color shows behind the page, down to the edge of the screen */
+html:has(#tram:not(.hid)),body:has(#tram:not(.hid)),.tiny #tram{background:transparent!important}
+.room [data-r=quit]:not(.btn:only-child),.over [data-r=quit],#closeg{display:none!important}
+/* going back: the app's bar has the button, and the swipe from the edge works as on the website. Only a page behind another page keeps its own arrow */
+.room .bck,#panel>.bck,#rc .bck,.hero .bck,#tram .opn .bkb,#ov.top1 .bkb{display:none!important}
+#ov.top1.full{background:var(--cream)!important;padding-top:0!important}#ov.top1.full .sheet{border-radius:0!important;box-shadow:none!important}

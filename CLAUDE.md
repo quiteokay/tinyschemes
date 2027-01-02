@@ -21,7 +21,7 @@ The same games for friends, without the family. Also built from `hartfordcitygam
 Two chats built it at the same time. Don't start a third one.
 - The one to continue, unless Anthony says otherwise: branch `ios-app`, folder `ios/`. It is further along.
 - `hartfordcitygames/_src/ios/` is the other one. Not finished, never built on a Mac.
-- v0.52 on `main` already has Hide and Report for players, `/api/push`, the page `/app/support/` and tables marked `f: 1`. `ios-app` has its own versions of most of this, so merging it needs care: `server/src/index.js`, `party.js`, `race.js`, `push.js`, `src/app.js`, `src/net2.js`, `party/core.js`, `tram/index.html`.
+- `ios/` uses the server's Hide, Report, lock-out and messages from v0.52. In the games its hooks are called `IOS`/`IOSAPP`, those of the other one `APP`/`TINYAPP`. After every change to the games: `python3 ios/tools/bundle.py`, see `ios/README.md`.
 
 ## Hartford City Games (`hartfordcitygames/`, with `golf/` and `family/` as old addresses)
 The family really plays this. Everything outside `hartfordcitygames/_src/` is built; edit only `_src/`.
