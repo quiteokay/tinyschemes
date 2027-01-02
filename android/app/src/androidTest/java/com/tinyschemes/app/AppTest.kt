@@ -465,7 +465,6 @@ class AppTest {
         enter()
         try {
             start()
-            val began = System.currentTimeMillis()
             open("flap")
             play("friends", first = true)
             wait(id("players"), 60)
@@ -485,7 +484,7 @@ class AppTest {
             press("Start")
             look(2000)
             teeny("switch", """{"g":"stack","on":false}""")
-            look(maxOf(0, began + 62_000 - System.currentTimeMillis())) // it asks the server once a minute at most...
+            look(62_000) // it asks the server once a minute at most...
             phone.pressHome()
             look(1500)
             inst.context.startActivity(inst.context.packageManager.getLaunchIntentForPackage("com.tinyschemes.app")!!) // ...and when it's back on the screen
