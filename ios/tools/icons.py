@@ -38,10 +38,12 @@ def app(path):
     if not I.get('CFBundleIcons', {}).get('CFBundlePrimaryIcon', {}).get('CFBundleIconFiles'): bad.append('no usual icon')
     # the App Store looks for every one of them in the finished catalog (ITMS-90895 and 90890)
     car = json.loads(subprocess.run(['xcrun', 'assetutil', '--info', path + '/Assets.car'], capture_output=True, text=True, check=True).stdout)
+    # Xcode keeps one big picture of each and the phone makes the sizes, so each has to be there in the same way as the usual icon
+    kinds = lambda n: sorted({(x.get('AssetType'), x.get('PixelWidth') or 0, x.get('Idiom')) for x in car if x.get('Name') == n})
+    if not any(w >= 1024 for _, w, _ in kinds('AppIcon')): bad.append(f'the usual icon is in the catalog as {kinds("AppIcon")}')
     for n in NAMES:
         if A.get(n, {}).get('CFBundleIconName') != n: bad.append(f'{n}: the Info.plist says {A.get(n)}')
-        sizes = {x.get('PixelWidth') for x in car if x.get('Name') == n}
-        if not {120, 180} <= sizes: bad.append(f'{n}: in the sizes {sizes} only')
+        if kinds(n) != kinds('AppIcon'): bad.append(f'{n}: in the catalog as {kinds(n)}, the usual icon as {kinds("AppIcon")}')
     return bad
 
 
