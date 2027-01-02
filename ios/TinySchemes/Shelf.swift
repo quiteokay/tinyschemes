@@ -43,8 +43,15 @@ final class Shelf: ObservableObject {
         return (now?.cards ?? []).filter { c in !c.with.contains { gone.contains($0.id) } }
     }
 
+    /// Without the games that take a break. Until we know, all of them
+    func on(_ games: [Game]) -> [Game] { games.filter { now?.off.contains($0.id) != true } }
+
+    /// "There's a new version", until somebody puts it away. It's back with the next start of the app
+    var old: Bool { now?.old == true && !oldSeen }
+    @Published var oldSeen = false
+
     /// Friends' tables that wait for players
-    var open: [Invitation] { now?.open ?? [] }
+    var open: [Invitation] { (now?.open ?? []).filter { now?.off.contains($0.g) != true } }
     var friends: [Friend] { now?.friends ?? [] }
     /// Groups with somebody in them who's still on your list
     var crews: [Crew] { (now?.crews ?? []).filter { !$0.members.isEmpty } }
@@ -60,6 +67,7 @@ final class Shelf: ObservableObject {
             withAnimation(.easeInOut(duration: 0.22)) { now = n }
             games.view.accessibilityElementsHidden = n.home  // VoiceOver doesn't read the page behind the start screen
             if n.home != was?.home { busy = false }
+            if case .game(let id) = sheet, n.off.contains(id) { sheet = nil }
             if let g = n.game, g.play, !g.people.isEmpty { hadFriends = true }
             if n.home, !n.fresh { scores.start() }  // Game Center comes after your first game, not on top of the first screen
             if was == nil {
@@ -147,6 +155,9 @@ final class Shelf: ObservableObject {
     func open(_ u: URL) {
         if let c = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "t" })?.value { join(c) }
     }
+
+    /// Puts the message on Home away. The page remembers which one
+    func heard() { Task { await games.go("unsay") } }
 
     func goHome() { Task { await games.go("home") } }
 

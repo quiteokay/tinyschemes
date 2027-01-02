@@ -30,7 +30,7 @@ struct PlayView: View {
                 }
                 .buttonStyle(Squish()).accessibilityAddTraits(slow ? .isSelected : []).accessibilityIdentifier("slow")
                 ForEach(Game.rows) { row in
-                    let games = row.games.filter { (many == 0 || $0.fits(many)) && (!slow || $0.waits) }
+                    let games = shelf.on(row.games).filter { (many == 0 || $0.fits(many)) && (!slow || $0.waits) }
                     if !games.isEmpty {
                         Text(row.name).font(.round(.title2, .heavy)).foregroundStyle(Color.ink).padding(.top, 6).padding(.bottom, -4).accessibilityAddTraits(.isHeader)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 240), spacing: 16)], spacing: 20) {

@@ -21,7 +21,7 @@ Only you can do these, they need your Apple and Cloudflare accounts.
 6. **Invite links that open the app:** the file for it is online, with your team ID. Try one on a real iPhone.
 7. **Upload:** in Xcode, Product > Archive, then Distribute App. Try it with TestFlight before you submit, and go through the list below.
 8. **EU trader question:** App Store Connect asks whether you are a "trader" (Digital Services Act). That is your own statement.
-9. **Submit**, and keep the game server running while they test. Nothing else has to be switched on for them.
+9. **Submit**, and keep the game server running while they test. Nothing else has to be switched on for them. In Teeny, every game has to be on from now until they have approved it: Apple doesn't allow games that appear later.
 
 ### Try these on a real iPhone
 
@@ -87,6 +87,8 @@ Paste this into App Review Information, and leave "Sign-in required" off:
 > ONE DEVICE ONLY? Open the invite link on a computer: the same table opens in the browser, so you can be both players.
 >
 > ALL GAMES ARE IN THE APP. No game code is loaded from the internet. Our server only passes moves between players and keeps their tables. It is online during your review.
+>
+> WHAT OUR SERVER CAN CHANGE: We can take a game off the list for a while from our server if it has a problem, show a short service message on Home, and tell people that a new version is in the App Store. All games in this build are on. Nothing is downloaded: every game is inside the app.
 >
 > SAFETY: There is no public lobby, no matchmaking, and no public chat. Strangers' tables are never shown, in the app or on our website. Joining takes an invite or the code; only people who have already played together see each other's open tables. Before the first table with others, players agree to our rules (Terms), which don't tolerate abusive content or players. During a game, the button with two people at the top opens Report and Hide player. Both are also under Friends (tap a person), and in Profile (your picture in the corner) > Report or hide a player. Hiding works at once and both ways. A report reaches us by email with what the player wrote and drew at that table, and we can lock the player out of all tables with one tap. Nicknames, clues in Café Spies, guesses in Doodle Post, answers in Crumb of Truth, and notes in Lidlocked go through a word filter on our server. Contact: Profile > Send feedback, or games@tinyschemes.com.
 >

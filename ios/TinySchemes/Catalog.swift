@@ -127,9 +127,19 @@ struct Table: Hashable {
     }
 }
 
+/// The message on Home that Anthony can write in Teeny, for everybody
+struct Word: Hashable, Identifiable {
+    let id: Int, text: String
+
+    init?(_ d: [String: Any]?) {
+        guard let d, !d.text("text").isEmpty else { return nil }
+        id = d.int("id"); text = String(d.text("text").prefix(140))
+    }
+}
+
 /// What the games say about themselves whenever something changes (appState in hartfordcitygames/_src/src/app.js)
 struct Now: Equatable {
-    let me: Face, picked: Bool, email: String, canMail: Bool, canRing: Bool, offline: Bool, home: Bool, fresh: Bool, taught: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face], open: [Invitation], friends: [Friend], crews: [Crew], played: Set<String>, ready: [String], rate: Rate?, rated: Bool
+    let me: Face, picked: Bool, email: String, canMail: Bool, canRing: Bool, offline: Bool, home: Bool, fresh: Bool, taught: Bool, bg: String, game: Table?, cards: [Waiting], hidden: [Face], met: [Face], open: [Invitation], friends: [Friend], crews: [Crew], played: Set<String>, ready: [String], rate: Rate?, rated: Bool, off: Set<String>, word: Word?, old: Bool, store: URL?
 
     init(_ d: [String: Any]) {
         me = Face(d["me"] as? [String: Any] ?? [:]); picked = d.yes("picked"); email = d.text("email"); canMail = d.yes("canMail"); canRing = d.yes("canRing"); offline = d.yes("offline"); home = d.text("at") == "home"; fresh = d.yes("fresh"); taught = d.yes("taught")  // somebody new, and whether they know Golf
@@ -137,6 +147,10 @@ struct Now: Equatable {
         hidden = d.list("hid").map(Face.init); met = d.list("met").map(Face.init)  // people from earlier tables, newest first
         open = d.list("open").map(Invitation.init); friends = d.list("pals").map(Friend.init); crews = d.list("groups").map(Crew.init); played = Set(d["played"] as? [String] ?? []); ready = d["ready"] as? [String] ?? []
         rate = (d["rate"] as? [String: Any]).map(Rate.init); rated = d.yes("rated")
+        // from the server, once the page has asked it (nowAsk in app.js): games that take a break, a message, and whether this version is an old one
+        off = Set(d["off"] as? [String] ?? []); word = Word(d["say"] as? [String: Any])
+        let o = d["old"] as? [String: Any], u = o?.text("url") ?? ""
+        old = o != nil; store = u.hasPrefix("https://apps.apple.com/") ? URL(string: u) : nil  // nothing but the App Store ever opens
     }
 }
 

@@ -11,6 +11,10 @@ struct HomeView: View {
                 if shelf.offline {
                     Label(tr("No internet right now. You can still play alone."), systemImage: "wifi.slash").font(.round(.subheadline)).foregroundStyle(Color.soft).accessibilityIdentifier("offline")
                 }
+                if let w = shelf.now?.word { Notice(title: nil, text: w.text, id: "say") { shelf.heard() }.id(w.id).transition(.opacity) }
+                if shelf.old {
+                    Notice(title: tr("There’s a new version"), text: tr("Update TinySchemes to get the newest games and fixes."), id: "old", go: shelf.now?.store) { withAnimation { shelf.oldSeen = true } }.transition(.opacity)
+                }
                 if shelf.now?.fresh == true { QuickStart() }
                 if !shelf.cards.isEmpty {
                     title(tr("Keep playing"))
@@ -64,7 +68,7 @@ struct HomeView: View {
     /// Up to six games you haven't tried yet. Until you've met a friend here, those you can play alone come first
     private var new: [Game] {
         let n = shelf.now, done = n?.played ?? [], alone = shelf.friends.isEmpty && n?.met.isEmpty != false
-        return Array((alone ? Game.solo : Game.first).filter { !done.contains($0.id) && !(n?.fresh == true && $0.id == "golf") }.prefix(6))
+        return Array(shelf.on(alone ? Game.solo : Game.first).filter { !done.contains($0.id) && !(n?.fresh == true && $0.id == "golf") }.prefix(6))
     }
 
     private var header: some View {
@@ -83,18 +87,42 @@ struct HomeView: View {
     }
 }
 
+/// A few words from us at the top of Home: the message, or that there's a new version. It never stands in the way
+private struct Notice: View {
+    let title: String?, text: String, id: String
+    var go: URL?
+    let close: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                if let title { Text(title).font(.round(.headline, .heavy)).foregroundStyle(Color.ink) }
+                Text(verbatim: text).font(.round(title == nil ? .headline : .subheadline, title == nil ? .bold : .medium)).foregroundStyle(title == nil ? Color.ink : Color.soft).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier(id)
+                if let go { Button(tr("Update")) { UIApplication.shared.open(go) }.buttonStyle(Pill()).padding(.top, 6).accessibilityIdentifier(id + ".go") }
+            }
+            .padding(.vertical, 12)
+            Spacer(minLength: 0)
+            Button(action: close) { Image(systemName: "xmark").font(.footnote.bold()).foregroundStyle(Color.soft).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                .accessibilityLabel(tr("Close")).accessibilityIdentifier(id + ".x")
+        }
+        .multilineTextAlignment(.leading).padding(.leading, 16).padding(.trailing, 4).paper(Color.butter).accessibilityElement(children: .contain)
+    }
+}
+
 /// For somebody new: straight into a first game, alone or with a friend. The same as on the website (startCard in src/app.js), and it goes away once a game has begun
 private struct QuickStart: View {
     @EnvironmentObject private var shelf: Shelf
 
     var body: some View {
         VStack(spacing: 16) {
-            Button { shelf.quick() } label: {
-                face(tr("Play Tiny"), tr(shelf.now?.taught == true ? "Three quick holes of Golf" : "Learn Golf in 2 minutes, then play three quick holes")) {
-                    Image("Ant").resizable().scaledToFit().padding(9).frame(width: 74, height: 74).background(.white, in: Circle())
+            if !shelf.on([.named("golf")]).isEmpty {
+                Button { shelf.quick() } label: {
+                    face(tr("Play Tiny"), tr(shelf.now?.taught == true ? "Three quick holes of Golf" : "Learn Golf in 2 minutes, then play three quick holes")) {
+                        Image("Ant").resizable().scaledToFit().padding(9).frame(width: 74, height: 74).background(.white, in: Circle())
+                    }
                 }
+                .buttonStyle(Chunky()).accessibilityIdentifier("quick.tiny")
             }
-            .buttonStyle(Chunky()).accessibilityIdentifier("quick.tiny")
             Button { shelf.sheet = .invite([]) } label: {
                 face(tr("Play with a friend"), tr("Pick a game and send a link")) {
                     let me = shelf.now?.me.a ?? "", other = shelf.now?.ready.dropFirst(3).first { $0 != me } ?? ""
