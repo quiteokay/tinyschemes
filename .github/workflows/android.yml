@@ -6,7 +6,7 @@
 name: Android app
 on:
   push:
-    branches: [android-next]
+    branches: [android-next, android-try] # android-try: only for trying, nothing goes out
   workflow_dispatch:
 permissions:
   contents: read
@@ -159,6 +159,7 @@ jobs:
           retention-days: 14
   link:
     needs: [trial, phone, lint]
+    if: github.ref == 'refs/heads/android-next'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
