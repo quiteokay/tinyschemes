@@ -1,5 +1,6 @@
 # Builds the Android app and tries it on simulated phones. The key for Google Play is never here.
 # The job "trial" makes the app for testing on real phones, signed with a test key: the secret TEST_KEY if there is one, otherwise a key that is thrown away.
+# The job "friends-get-it" sends it to the testers in Firebase (android/TESTERS.md).
 # The job "link" puts it on the page of releases: every time with TEST_KEY, without it only for a commit that says [test link], because without the same key a new version doesn't install over the old one.
 # Pictures of every screen go to the branch android-pictures (only the newest set).
 name: Android app
@@ -177,6 +178,22 @@ jobs:
           else gh release create android-test TinySchemes.apk --prerelease --target "$GITHUB_SHA" --title "TinySchemes for Android, test version" --notes "$N" $R; fi
           U=https://github.com/$GITHUB_REPOSITORY/releases/download/android-test/TinySchemes.apk
           curl -sfL -o back.apk $U && cmp back.apk TinySchemes.apk && echo "::notice::works without signing in: $U"
+  friends-get-it:
+    needs: link
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: trial
+      - name: To the testers in Firebase
+        env:
+          TEST_KEY: ${{ secrets.TEST_KEY != '' }}
+          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+          FIREBASE_APP: ${{ secrets.FIREBASE_APP }}
+        run: |
+          if [ -z "$FIREBASE_KEY" ] || [ -z "$FIREBASE_APP" ] || [ "$TEST_KEY" != true ]; then echo "::notice::not set up yet: TEST_KEY, FIREBASE_KEY, and FIREBASE_APP (android/TESTERS.md)"; exit 0; fi
+          python3 android/tools/testers.py TinySchemes.apk "$(git log -1 --format=%s)"
   pictures:
     needs: [phone, trial]
     if: ${{ !cancelled() }}
