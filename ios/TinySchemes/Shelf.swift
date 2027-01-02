@@ -46,10 +46,6 @@ final class Shelf: ObservableObject {
     /// Without the games that take a break. Until we know, all of them
     func on(_ games: [Game]) -> [Game] { games.filter { now?.off.contains($0.id) != true } }
 
-    /// "There's a new version", until somebody puts it away. It's back with the next start of the app
-    var old: Bool { now?.old == true && !oldSeen }
-    @Published var oldSeen = false
-
     /// Friends' tables that wait for players
     var open: [Invitation] { (now?.open ?? []).filter { now?.off.contains($0.g) != true } }
     var friends: [Friend] { now?.friends ?? [] }
@@ -158,6 +154,9 @@ final class Shelf: ObservableObject {
 
     /// Puts the message on Home away. The page remembers which one
     func heard() { Task { await games.go("unsay") } }
+
+    /// And "There's a new version", until the app starts again
+    func later() { Task { await games.go("unold") } }
 
     func goHome() { Task { await games.go("home") } }
 

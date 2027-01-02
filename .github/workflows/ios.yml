@@ -19,7 +19,7 @@ jobs:
       max-parallel: 2 # GitHub gives up on a job that waits 15 minutes for a Mac
       matrix:
         include:
-          - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4GermanPhone test8StarsAndSwipe test11AppIcon }
+          - { part: settings, phone: iPhone 17 Pro, tests: test2ReportAndHide test3Settings test4GermanPhone test8StarsAndSwipe test11AppIcon test12FromTheServer }
           - { part: big, phone: iPhone 17 Pro Max, tests: test9QuickStart test1AloneWithoutInternet test7TogetherWithAFriend }
           - { part: friends, phone: iPhone 17 Pro, tests: test6Tutorials test7TogetherWithAFriend test9QuickStart test10PlayTiny }
           - { part: ipad, phone: iPad (A16), tests: test1AloneWithoutInternet test2ReportAndHide test3Settings test4GermanPhone } # an iPhone app in a window, the way reviewers may see it
@@ -52,6 +52,7 @@ jobs:
         timeout-minutes: 55
         run: |
           FRIEND=1 node --no-warnings ios/tools/devserver.mjs 8799 > /tmp/server.log 2>&1 &
+          SET='[["turn","golf",false],["turn","moth",false],["tell","Back at **6** <b>tonight</b>",600],["version","ios","99"]]' node --no-warnings ios/tools/devserver.mjs 8798 > /tmp/server2.log 2>&1 &
           cd ios
           xcrun simctl bootstatus "$PHONE" -b > /dev/null || true # not before the iPhone has fully started
           # the very first start on a fresh simulated iPhone can take so long that the first test gives up

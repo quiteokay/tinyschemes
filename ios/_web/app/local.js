@@ -17,7 +17,7 @@
   }
   var pair = null; class WebSocketPair { constructor() { this[0] = pair.to; this[1] = pair; } }
   class Response { constructor(b, i) { this.webSocket = i && i.webSocket; } }
-  var env = { GROUP: { idFromName: function (n) { return n; }, get: function () { return { note: async function (t, o) { var m = /^party\/(.+)$/.exec(t); if (m) note(m[1], copy(o)); }, sits: async function () { return true; }, nudge: async function () {}, together: async function () {} }; } } };
+  var env = { GROUP: { idFromName: function (n) { return n; }, get: function () { return { note: async function (t, o) { var m = /^party\/(.+)$/.exec(t); if (m) note(m[1], copy(o)); }, sits: async function () { return true; }, rests: async function (g) { return !!(A.off && A.off(g)); }, nudge: async function () {}, together: async function () {} }; } } };
   var M = {};
   M.rude = (function () {
 // Names other people get to see: no rude ones, and no two the same at a table. Used by the server and (build.py puts it in) by the phones.
@@ -133,8 +133,9 @@ class Race extends DurableObject {
     const no = (c, why) => { server.accept(); server.close(c, why); return res(); };
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone');
     if (!(await this.env.GROUP.get(this.env.GROUP.idFromName('main')).sits(k, this.S ? this.S.P.filter(human).map(p => p.k).filter(x => x !== k) : [], 'race/' + code))) return no(4004, 'gone'); // locked out, or somebody here has hidden them
+    const pub = u.searchParams.get('app') === 'tiny' || u.searchParams.get('f') === '1'; if (pub && (!this.S || this.S.phase === 'lobby') && await this.rests()) return no(4004, 'off'); // switched off in Teeny, see party.js
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone'); // closed while we were asking
-    if (!this.S) this.S = { code, phase: 'lobby', lv: 0, t0: 0, due: Date.now() + RULES.empty, sq: {}, dry: 0, P: [], res: null, win: '' };
+    if (!this.S) this.S = { code, phase: 'lobby', lv: 0, t0: 0, due: Date.now() + RULES.empty, sq: {}, dry: 0, P: [], res: null, win: '', ...(pub ? { pub: 1 } : {}) };
     if (u.searchParams.get('f') === '1' && !this.S.P.length) this.S.f = 1; // only people who know somebody here see this table on their home page
     const S = this.S; let p = S.P.find(x => x.k === k);
     if (!p) { if (S.P.length >= RULES.players) { const i = S.phase !== 'lobby' ? -1 : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', on: false, in: false, out: 0, w: 0 }); }
@@ -149,6 +150,7 @@ class Race extends DurableObject {
     if (m.op === 'hi') { p.on = true; p.left = false; p.name = Names.keep(Names.nice(clean(m.n, 12) || 'Player'), p.name, S.P.filter(x => x !== p).map(x => x.name)); p.a = /^[a-z]{1,12}$/.test(m.a) ? m.a : p.a; const H = S.phase === 'lobby' ? S.P.filter(x => x.on && human(x)) : []; if (H.length > 1) this.ctx.waitUntil(this.env.GROUP.get(this.env.GROUP.idFromName('main')).together(H.map(x => [x.k, x.name, x.a]), now, true)); return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
     if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby') return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < RULES.players && newBot(S.P, m.lv); if (b) S.P.push({ ...b, out: 0 }); } return this.push(); }
+    if ((m.op === 'start' || m.op === 'again') && S.pub) { if (await this.rests()) return this.S === S && (S.phase === 'lobby' || S.phase === 'done') ? this.shut() : undefined; if (this.S !== S) return; }
     if (m.op === 'start') return S.phase === 'lobby' || S.phase === 'done' ? this.start() : undefined;
     if (m.op === 'again') { if (S.phase !== 'done') return; this.lobby(); return this.push(); }
     if (m.op === 'watch') { if (!S.ask) return; S.ask = false; S.watch = true; S.skip = []; S.due = now + 1500; return this.push(); }
@@ -201,6 +203,8 @@ class Race extends DurableObject {
     if (!S.P.some(x => x.on && human(x)) && S.phase !== 'run' && S.phase !== 'gap') S.due = Math.min(S.phase === 'lobby' ? Infinity : S.due, Date.now() + (S.P.every(x => x.left || x.bot) ? 0 : S.phase === 'lobby' ? 12 * 36e5 : RULES.empty)); // a waiting room stays half a day for whoever was invited
     return this.push();
   }
+  rests() { return this.env.GROUP.get(this.env.GROUP.idFromName('main')).rests('tram'); }
+  async shut() { for (const ws of this.ctx.getWebSockets()) { ws.serializeAttachment(null); ws.close(4004, 'off'); } this.S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll(); }
   async kick(k) { for (const ws of this.ctx.getWebSockets(k)) { ws.serializeAttachment(null); ws.close(4004, 'gone'); } await this.gone(k, true); } // locked out while sitting here
   async webSocketClose(ws, code) { const a = ws.deserializeAttachment(); try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
   async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
@@ -2457,8 +2461,9 @@ class Party extends DurableObject {
     if (!this.S && (u.searchParams.get('new') !== '1' || !Object.hasOwn(GAMES, g))) return no(4004, 'gone');
     if (((GAMES[this.S ? this.S.g : g] || {}).rev || 0) > (+u.searchParams.get('r') || 0)) return no(4004, 'old'); // a page from before the rules of this game changed
     if (!(await this.env.GROUP.get(this.env.GROUP.idFromName('main')).sits(k, this.S ? this.S.P.filter(human).map(p => p.k).filter(x => x !== k) : [], 'party/' + code))) return no(4004, 'gone'); // locked out, or somebody here has hidden them
+    const pub = u.searchParams.get('app') === 'tiny' || u.searchParams.get('f') === '1'; if (pub && (!this.S || this.S.phase === 'lobby') && await this.rests(this.S ? this.S.g : g)) return no(4004, 'off'); // the game is switched off in Teeny: no new tables and nobody else into a waiting room. What is being played goes on
     if (!this.S && u.searchParams.get('new') !== '1') return no(4004, 'gone'); // closed while we were asking
-    if (!this.S) this.S = { code, g, phase: 'lobby', due: Date.now() + EMPTY, P: [], D: {}, win: '' };
+    if (!this.S) this.S = { code, g, phase: 'lobby', due: Date.now() + EMPTY, P: [], D: {}, win: '', ...(pub ? { pub: 1 } : {}) }; // pub: opened in the public app, so the switches in Teeny count
     if (u.searchParams.get('f') === '1' && !this.S.P.length) this.S.f = 1; // only people who know somebody here see this table on their home page
     const S = this.S; let p = S.P.find(x => x.k === k);
     if (!p) { if (S.P.length >= (S.phase === 'lobby' && GAMES[S.g].max || MAX)) { const i = S.phase !== 'lobby' ? S.P.findIndex(x => x.left) : S.P.some(x => !x.on) ? S.P.findIndex(x => !x.on) : S.P.findLastIndex(x => x.bot); if (i < 0) return no(4005, 'full'); S.P.splice(i, 1); } S.P.push(p = { k, name: 'Player', a: '', c: this.free(), on: false, in: false, w: 0, hp: 0 }); }
@@ -2474,6 +2479,7 @@ class Party extends DurableObject {
     if (m.op === 'bot' || m.op === 'unbot') { if (S.phase !== 'lobby' || !G.bots) return; if (m.op === 'unbot') S.P = S.P.filter(x => !(x.bot && x.k === m.k)); else { const b = S.P.length < (G.max || MAX) && newBot(S.P, m.lv); if (b) S.P.push({ ...b, c: this.free(), hp: 0 }); } return this.push(); }
     if (m.op === 'color') { if (Number.isInteger(m.c) && m.c >= 0 && m.c < 10 && !S.P.some(x => x !== p && x.c === m.c)) p.c = m.c; return this.push(); }
     if (m.op === 'leave') { ws.serializeAttachment(null); ws.close(4000, 'bye'); return this.gone(a.k, true); }
+    if ((m.op === 'start' || m.op === 'again') && S.pub) { if (await this.rests(S.g)) return this.S === S && (m.op === 'start' ? S.phase === 'lobby' : S.phase === 'done' || !!S.D.solved) ? this.shut() : undefined; if (this.S !== S) return; }
     if (m.op === 'start') { if (S.phase !== 'lobby') return; S.P = S.P.filter(x => x.on); S.D = {}; S.win = ''; if (G.start(S, String(m.o || '')) === false) return; S.act = {}; this.ctx.waitUntil(this.mates(S.P.filter(x => x.on))); return this.push(); }
     if (m.op === 'again') { if (S.phase !== 'done' && !(G.keep && S.D.solved)) return; S.P = S.P.filter(x => x.on); for (const x of S.P) { x.in = false; x.w = 0; } S.phase = 'lobby'; S.D = {}; S.win = ''; S.due = now + EMPTY; return this.push(); }
     if (G.turns && m.op === 'watch') { if (!S.D.ask) return; S.D.ask = false; S.D.watch = true; S.D.skip = []; S.D.last = null; G.next(S); return this.push(); }
@@ -2489,6 +2495,8 @@ class Party extends DurableObject {
     if (!S.P.some(x => x.on && human(x))) { const none = S.P.every(x => x.left || x.bot); if (S.phase === 'lobby') S.due = Date.now() + (none ? 0 : INVITED); else if (this.unseen().length) S.due = Math.max(S.due, Date.now() + DAY); else if (S.phase !== 'play') S.due = Math.min(S.due, Date.now() + (none ? 0 : EMPTY)); else if (!G.keep) { if (none) S.due = Date.now(), S.phase = 'done'; } else if (none && !Object.keys(S.D.C).length) S.due = Date.now(); else if (S.D.solved) S.due = Date.now() + DAY; }
     return this.push();
   }
+  rests(g) { return this.env.GROUP.get(this.env.GROUP.idFromName('main')).rests(g); }
+  async shut() { for (const ws of this.ctx.getWebSockets()) { ws.serializeAttachment(null); ws.close(4004, 'off'); } this.S.phase = 'over'; await this.list(); this.S = null; return this.ctx.storage.deleteAll(); } // the game is off, so this table closes before another round
   async kick(k) { for (const ws of this.ctx.getWebSockets(k)) { ws.serializeAttachment(null); ws.close(4004, 'gone'); } await this.gone(k, true); } // locked out while sitting here
   async webSocketClose(ws, code) { const a = ws.deserializeAttachment(); try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
   async webSocketError(ws) { const a = ws.deserializeAttachment(); if (a) { ws.serializeAttachment(null); await this.gone(a.k, false); } }
@@ -2518,7 +2526,7 @@ class Party extends DurableObject {
       var line = { readyState: 0, onopen: null, onmessage: null, onclose: null }, ws = new Sock(line), obj = table(kind, code);
       line.send = function (m) { setTimeout(function () { if (ws.readyState === 1) obj.webSocketMessage(ws, m); }, 0); };
       line.close = function (c) { if (line.readyState > 1) return; line.readyState = 3; setTimeout(function () { if (ws.home) ws.home.delete(ws); if (ws.readyState !== 1) return; ws.readyState = 3; obj.webSocketClose(ws, c || 1000); }, 0); };
-      pair = ws; obj.fetch({ url: 'http://local/' + kind + '?c=' + code + (g ? '&new=1&g=' + g : '') + '&r=99', headers: { get: function (h) { return h === 'x-player' ? me : null; } } }).then(function () { if (ws.readyState !== 1) return; line.readyState = 1; if (line.onopen) line.onopen(); }); return line;
+      pair = ws; obj.fetch({ url: 'http://local/' + kind + '?c=' + code + (g ? '&new=1&g=' + g : '') + '&r=99&app=tiny', headers: { get: function (h) { return h === 'x-player' ? me : null; } } }).then(function () { if (ws.readyState !== 1) return; line.readyState = 1; if (line.onopen) line.onopen(); }); return line;
     },
     has: function (code) { return !!all['party.' + code]; },
     drop: function (code) { var o = all['party.' + code]; if (!o) return; o.S = null; o.ctx.storage.deleteAll(); note(code, null); },

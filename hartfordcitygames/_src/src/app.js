@@ -347,12 +347,39 @@
   function unsit() { puttStop(); if (T && !T.tut) { Net.off('t/' + room()); Net.off('live/' + room()); } T = null; }
   function code4() { var a = 'BCDFGHJKLMNPRSTVWXZ', s = ''; for (var i = 0; i < 4; i++) s += a[Math.random() * a.length | 0]; return s; }
   function newTable(game, empty) { // empty: without computers, because a friend is coming
-    game = CFG[game] ? game : 'golf';
+    game = CFG[game] ? game : 'golf'; if (resting(game)) return;
     if (tut) endTut(); unsit(); var S = (game === 'shanghai' ? Shanghai : Golf).lobby(code4() + '.' + Date.now().toString(36), me.k, me.name), mate = get(game === 'golf' ? 'mates' : 'mates.sh', game === 'golf' ? ['gma'] : ['gma', 'gpa']); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); if (APP) S.meta.f = 1; if (IOS && newTable.alone) S.alone = 1; if (game === 'shanghai') S.meta.wait = { s: get('mayi', 5), ts: Date.now() };
     if (!empty) mate.forEach(function (k) { k = k.split(':'); addBot(S, k[0], k[1]); }); show('lobby'); sit(S);
   }
   function edit(fn) { var S = G.clone(T); if (fn(S) === false) return; S.n++; set(S, true); }
   function addBot(S, k, lv) { if (PUB && /^g[mp]a$/.test(k)) k = FPET[k]; if (!AI[k] || S.seats.length >= 6 || S.seats.some(function (s) { return s.k === k; })) return false; S.seats.push({ k: k, name: nm(S, AI[k][0]), ai: AI[k][1] || (lv === 'hard' ? 'hard' : 'easy') }); }
+  // ---------------------------------------------------------------- what Anthony has set for everybody in Teeny: games that are off, a message on Home, and "there's a new version" (public app only, server/src/now.js).
+  // Everything works without an answer. off is kept for a day, so a broken game doesn't come back in a tunnel, and no game is lost for good. The message and the notice are never kept.
+  // The apps use all of this too: ios/ and android/ show off, say and old on their own screens (offList, sayNow, oldNow)
+  var NOW = { off: [], got: 0, at: 0, say: null, end: 0, up: null }, DAY1 = 864e5, kept0 = PUB && get('now', null); if (kept0 && Array.isArray(kept0.off) && Date.now() - kept0.t < DAY1 && Date.now() >= kept0.t) { NOW.off = kept0.off; NOW.got = kept0.t; }
+  function offList() { if (NOW.off.length && Date.now() - NOW.got > DAY1) NOW.off = []; return NOW.off; }
+  function isOff(g) { return PUB && offList().indexOf(g) >= 0; }
+  function resting(g) { if (!isOff(g)) return false; toast(nameG(g) + ' is taking a break. Try another game.', 4500); return true; }
+  function sayNow() { return NOW.say && Date.now() < NOW.end && get('unsaid', 0) !== NOW.say.id ? NOW.say : null; }
+  function oldNow() { return NOW.up; }
+  function nowAsk() {
+    var t = Date.now(); if (!PUB || !Srv.url || t - NOW.at < 6e4 && t >= NOW.at) return; NOW.at = t; var A = window.IOSAPP, c = window.AbortController ? new AbortController() : null, stop = setTimeout(function () { if (c) c.abort(); }, 8000), web = !A;
+    fetch(Srv.url + '/now?app=' + (web ? 'web' : A.platform) + '&v=' + encodeURIComponent(web ? VERSION : A.version || ''), { cache: 'no-store', credentials: 'omit', signal: c ? c.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      clearTimeout(stop); if (!j || typeof j !== 'object' || !Array.isArray(j.off)) return; var s = j.say, u = j.update, was = NOW.off.join(), had = nowIs();
+      NOW.off = j.off.filter(function (g) { return typeof g === 'string' && Object.hasOwn(GM, g); }); NOW.got = Date.now(); put('now', { t: NOW.got, off: NOW.off }); if (NOW.off.join() !== was) filter();
+      NOW.say = s && typeof s.text === 'string' && s.text && s.left > 0 ? { id: +s.id || 0, text: s.text.slice(0, 300) } : null; NOW.end = NOW.say ? Date.now() + Math.min(s.left, 604800) * 1000 : 0;
+      var up = u && typeof u === 'object' && !NOW.shut ? { url: typeof u.url === 'string' ? u.url : '' } : null; if (!up || !web) { NOW.up = up; return had !== nowIs() && nowDraw(); } if (had !== nowIs()) nowDraw();
+      return fetch('/hartfordcitygames/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (q) { var old = !!NOW.up; NOW.up = newer(q.version, VERSION) ? up : null; if (old !== !!NOW.up) nowDraw(); }); // only if there is something to update to
+    }).catch(function () { clearTimeout(stop); });
+  }
+  function nowIs() { return JSON.stringify([NOW.off, sayNow(), NOW.up]); } // so Home is only drawn again when something has changed
+  function nowDraw() { if (view === 'home' && !sheetId) drawHome(); if (window.IOSAPP && window.IOSAPP.tell) window.IOSAPP.tell(); }
+  function unsay() { if (NOW.say) put('unsaid', NOW.say.id); nowDraw(); }
+  function unold() { NOW.up = null; NOW.shut = 1; nowDraw(); } // until the next start
+  function sayCard() {
+    var s = sayNow(), x = function (a) { return '<button class="x" data-a="' + a + '" aria-label="Close">✕</button>'; };
+    paint($('say'), (s ? '<div class="panel note" id="saym" role="status">' + av('gma', 52) + '<div><b dir="auto" translate="no">' + esc(s.text) + '</b></div>' + x('unsay') + '</div>' : '') + (oldNow() ? '<div class="panel note" id="sayu"><div><b>There’s a new version</b><small>Update TinySchemes to get the newest games and fixes.</small></div><button class="btn sm" data-a="getnew">Update</button>' + x('unold') + '</div>' : ''));
+  }
   // ---------------------------------------------------------------- the public app's three tabs: Home, Play and Friends
   // how many can play, whether one person can (alone or with computers), and whether the game waits, so nobody has to be there at the same time
   var GM = { lid: [2, 8, 0, 0], hatch: [2, 2, 0, 0], splash: [2, 8, 0, 0], moth: [2, 8, 0, 0], cake: [2, 8, 0, 0], flap: [1, 8, 1, 0], xw: [1, 8, 1, 1], go: [2, 2, 1, 1], heist: [2, 6, 1, 1], golf: [2, 6, 1, 1], shanghai: [2, 6, 1, 1], sol: [2, 4, 1, 0], nertz: [2, 6, 1, 0], crawl: [2, 6, 1, 1], lane: [2, 6, 1, 1], crumb: [2, 8, 1, 1], doodle: [2, 8, 0, 1], tram: [1, 8, 1, 0], cafe: [2, 8, 0, 1], spot: [1, 8, 1, 0], stack: [1, 8, 1, 0], says: [1, 8, 1, 0] };
@@ -373,28 +400,28 @@
   }
   function startCard() {
     var e = $('start'), on = newcomer(), pal = Ants.READY[me.a === Ants.READY[3][1] ? 4 : 3][1]; e.classList.toggle('hid', !on); if (!on) return paint(e, '');
-    paint(e, '<button class="st1" data-a="quick"><img alt="" src="' + ant('golf') + '"><span><b>Play Tiny</b><small>' + (get(CFG.golf.tut, false) ? 'Three quick holes of Golf' : 'Learn Golf in 2 minutes, then play three quick holes') + '</small></span></button>' +
+    paint(e, (isOff('golf') ? '' : '<button class="st1" data-a="quick"><img alt="" src="' + ant('golf') + '"><span><b>Play Tiny</b><small>' + (get(CFG.golf.tut, false) ? 'Three quick holes of Golf' : 'Learn Golf in 2 minutes, then play three quick holes') + '</small></span></button>') +
       '<button class="st2" data-a="withf"><span class="two2"><img class="av" alt="" src="' + pic(me.k) + '"><img class="av" alt="" src="' + img(pal) + '"></span><span><b>Play with a friend</b><small>Pick a game and send a link</small></span></button>');
   }
   // Play Tiny: the tutorial of Golf, then a game of three holes on this phone alone. Nobody can join it, so no phone with an older version ever has to understand it
-  function quickStart() { if (get(CFG.golf.tut, false)) quickGame(); else startTut('golf', true); }
+  function quickStart() { if (resting('golf')) return; if (get(CFG.golf.tut, false)) quickGame(); else startTut('golf', true); }
   function quickGame() {
     put(CFG.golf.tut, true); put('last', 'golf'); if (tut) endTut(); unsit(); var S = Golf.lobby(code4() + '.' + Date.now().toString(36), me.k, me.name); if (me.a) S.seats[0].a = me.a; S.t0 = Date.now(); S.len = 3; if (IOS) S.alone = 1; addBot(S, 'gma'); holeShown = ''; S = G.start(names(S)); show('table'); sit(S);
   }
   // Play with a friend: pick a game, its table opens, and the link goes out. First the games where nobody has to be there at the same time
   function friendSheet() {
     if (IOS) return IOS.post({ t: 'withf' }); // the app has its own
-    var L = ['golf', 'go', 'crumb', 'heist', 'crawl', 'lane', 'doodle', 'shanghai', 'xw', 'cafe', 'flap', 'lid', 'splash', 'tram', 'moth', 'cake', 'sol', 'spot', 'hatch', 'nertz', 'stack', 'says'], row = function (w) { return '<div class="invg">' + L.filter(function (g) { return GM[g][3] === w; }).map(function (g) { return gameBtn(g, 'frgo'); }).join('') + '</div>'; };
-    sheet('withf', head('Play with a friend', 1) + '<p>Pick a game. Then you send your friend the link.</p><h3 class="frh">' + CLOCK + 'Take turns, even days apart</h3>' + row(1) + '<h3 class="frh">Play at the same time</h3>' + row(0));
+    var L = ['golf', 'go', 'crumb', 'heist', 'crawl', 'lane', 'doodle', 'shanghai', 'xw', 'cafe', 'flap', 'lid', 'splash', 'tram', 'moth', 'cake', 'sol', 'spot', 'hatch', 'nertz', 'stack', 'says'], row = function (w, h) { var K = L.filter(function (g) { return GM[g][3] === w && !isOff(g); }); return K.length ? '<h3 class="frh">' + h + '</h3><div class="invg">' + K.map(function (g) { return gameBtn(g, 'frgo'); }).join('') + '</div>' : ''; };
+    sheet('withf', head('Play with a friend', 1) + '<p>Pick a game. Then you send your friend the link.</p>' + row(1, CLOCK + 'Take turns, even days apart') + row(0, 'Play at the same time'));
   }
   function gameBtn(g, a) { return '<button data-a="' + a + '" data-g="' + g + '"><img alt="" src="' + tileOf(g).querySelector('img').getAttribute('src') + '"><b>' + (g === 'tram' ? 'Tram Dash' : PN[g] || CFG[g].name) + '</b></button>'; }
   function newRow() { // games this player hasn't tried yet. Until they've met a friend here, the ones that work alone come first, and calm ones before the fast ones
     var alone = !Object.keys(get('met', {})).length && !palList().length, fresh = newcomer();
-    var L = (alone ? ['crawl', 'lane', 'heist', 'crumb', 'golf', 'go', 'flap', 'tram', 'xw', 'sol', 'stack', 'spot', 'says', 'nertz', 'shanghai', 'lid', 'hatch', 'splash', 'doodle', 'moth', 'cake', 'cafe'] : ['go', 'crawl', 'nertz', 'lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says']).filter(function (g) { return !played(g) && !(fresh && g === 'golf'); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
+    var L = (alone ? ['crawl', 'lane', 'heist', 'crumb', 'golf', 'go', 'flap', 'tram', 'xw', 'sol', 'stack', 'spot', 'says', 'nertz', 'shanghai', 'lid', 'hatch', 'splash', 'doodle', 'moth', 'cake', 'cafe'] : ['go', 'crawl', 'nertz', 'lane', 'crumb', 'lid', 'hatch', 'heist', 'splash', 'golf', 'doodle', 'moth', 'tram', 'cake', 'flap', 'cafe', 'xw', 'sol', 'shanghai', 'stack', 'spot', 'says']).filter(function (g) { return !played(g) && !(fresh && g === 'golf') && !isOff(g); }).slice(0, 6), k = L.join() + I18N.lang; $('newg').classList.toggle('hid', !L.length); if ($('newg')._k === k) return; $('newg')._k = k;
     $('newr').innerHTML = L.map(function (g) { return TILE[g]; }).join('');
   }
   function filter() {
-    Object.keys(GM).forEach(function (g) { var m = GM[g]; tileOf(g).classList.toggle('hid', slow && !m[3] || many === 1 && !m[2] || many > 1 && (many < m[0] || many > m[1])); });
+    Object.keys(GM).forEach(function (g) { var m = GM[g]; tileOf(g).classList.toggle('hid', isOff(g) || slow && !m[3] || many === 1 && !m[2] || many > 1 && (many < m[0] || many > m[1])); });
     [].forEach.call(document.querySelectorAll('#betat .grow'), function (r) { var none = !r.querySelector('.tile:not(.hid)'); r.classList.toggle('hid', none); r.previousElementSibling.classList.toggle('hid', none); r.scrollLeft = 0; });
     [].forEach.call(document.querySelectorAll('#filt button'), function (b) { var on = b.dataset.a === 'slow' ? slow : +b.dataset.k === many; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
@@ -423,7 +450,7 @@
   // one card at a time, the newest game first, at most two games a day, and a week after playing it isn't asked any more
   function ratePick() {
     var now = Date.now(), d = new Date().toDateString(), day = get('rday', {}), L; if (day.d !== d) day = { d: d, g: [] };
-    L = Object.keys(rt).filter(function (g) { var r = rt[g]; return GM[g] && r.t && !r.s && !r.x && now - r.t < WEEK && (day.g.indexOf(g) >= 0 || day.g.length < 2); }).sort(function (a, b) { return rt[b].t - rt[a].t; }); if (!L.length) return '';
+    L = Object.keys(rt).filter(function (g) { var r = rt[g]; return GM[g] && !isOff(g) && r.t && !r.s && !r.x && now - r.t < WEEK && (day.g.indexOf(g) >= 0 || day.g.length < 2); }).sort(function (a, b) { return rt[b].t - rt[a].t; }); if (!L.length) return '';
     if (day.g.indexOf(L[0]) < 0) { day.g.push(L[0]); put('rday', day); } return L[0];
   }
   function STAR(on) { return '<svg class="star' + (on ? ' on' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.300L15 8.600 21.900 9.500 16.800 14.300 18.100 21.200 12 17.800 5.900 21.200 7.200 14.300 2.100 9.500 9 8.600Z"/></svg>'; }
@@ -472,12 +499,12 @@
   function groupDel() { ask(I18N.t('Delete this group? Your friends stay on your list.'), 'Delete', function () { var i = groupSheet.d.i; book(function (o) { o.groups.splice(i, 1); }); closeSheet(); }); }
   // invite friends: pick a game that fits, the table opens, and the phone's share menu comes up with the invitation
   function inviteSheet(ks) {
-    inviteSheet.ks = ks; var n = ks.length + 1, L = Object.keys(GM).filter(function (g) { return n >= GM[g][0] && n <= GM[g][1]; });
+    inviteSheet.ks = ks; var n = ks.length + 1, L = Object.keys(GM).filter(function (g) { return n >= GM[g][0] && n <= GM[g][1] && !isOff(g); });
     sheet('invite', head('What do you want to play?', 1) + '<div class="invw">' + pile(ks) + '<span>with ' + esc(list(ks.map(function (k) { return { name: callOf(k) }; }))) + '</span></div><div class="invg">' + L.map(function (g) { return gameBtn(g, 'invgo'); }).join('') + '</div>');
   }
   function inviteGo(g, empty) {
-    var code, t0; if (view !== 'home') goHome(); closeSheet(); sitDown(function () {
-      t0 = Date.now(); if (CFG[g]) { put('last', g); newTable(g, empty); code = room(); } else tramOpen(code = code4(), g === 'tram' ? '' : g, true);
+    var code, t0; if (resting(g)) return; if (view !== 'home') goHome(); closeSheet(); sitDown(function () {
+      if (resting(g)) return; t0 = Date.now(); if (CFG[g]) { put('last', g); newTable(g, empty); code = room(); } else tramOpen(code = code4(), g === 'tram' ? '' : g, true);
       var wait = setInterval(function () { var there = CFG[g] ? Srv.up() && Date.now() - t0 > 500 : (g === 'tram' ? races : parties)[code]; if (!there && Date.now() - t0 < 9000) return; clearInterval(wait); if (there && (CFG[g] ? T && room() === code : !$('tram').classList.contains('hid'))) shareInvite(g === 'tram' ? 'Tram Dash' : PN[g] || CFG[g].name, code); }, 120);
     }, 'Open the table');
   }
@@ -505,6 +532,7 @@
     function go() {
       clearTimeout(fail); wantDone(); var S = best; $('toast').classList.remove('on'); closeSheet();
       if (S.phase !== 'lobby' && !S.seats.some(function (s) { return s.k === me.k; })) { Net.off('t/' + code); toast('That game has already started', 3500); return goHome(); }
+      if (S.phase === 'lobby' && resting(gid(S))) { Net.off('t/' + code); return goHome(); }
       if (S.phase === 'lobby') { S = G.clone(S); if (!S.seats.some(function (s) { return s.k === me.k; })) { if (!addMe(S)) { toast('That table is full'); return goHome(); } S.n++; } }
       show(S.phase === 'lobby' ? 'lobby' : 'table'); sit(S);
     }
@@ -575,19 +603,19 @@
     });
     if (sv.length > 3 && !moreSaves) h += '<button class="btn pl" style="color:#fff;margin:-6px 0 8px" data-a="more">Show ' + (sv.length - 3) + ' more saved game' + (sv.length > 4 ? 's' : '') + '</button>';
     // invitations: one per player, the newest three, so a busy evening doesn't bury the games. The family sees each other first
-    var hosts = {}, fam1 = function (r) { var q = tables[r].seats[0]; return !PUB && q && FAM[q[0]] ? 1 : 0; }, inv = Object.keys(tables).filter(function (r) { var t = tables[r]; return t.phase === 'lobby' && sees(t) && !mine[t.code] && hid.indexOf(t.code) < 0 && now - t.ts < 18e5; }).sort(function (a, b) { return fam1(b) - fam1(a) || tables[b].ts - tables[a].ts; }).filter(function (r) { var q = (tables[r].seats[0] || [])[0]; if (!q || hosts[q] || q === me.k) return false; return hosts[q] = 1; }).slice(0, 3);
+    var hosts = {}, fam1 = function (r) { var q = tables[r].seats[0]; return !PUB && q && FAM[q[0]] ? 1 : 0; }, inv = Object.keys(tables).filter(function (r) { var t = tables[r]; return t.phase === 'lobby' && !isOff(t.game === 'shanghai' ? 'shanghai' : 'golf') && sees(t) && !mine[t.code] && hid.indexOf(t.code) < 0 && now - t.ts < 18e5; }).sort(function (a, b) { return fam1(b) - fam1(a) || tables[b].ts - tables[a].ts; }).filter(function (r) { var q = (tables[r].seats[0] || [])[0]; if (!q || hosts[q] || q === me.k) return false; return hosts[q] = 1; }).slice(0, 3);
     if (PUB || FAM[me.k]) Object.keys(tables).forEach(function (r) {
       var t = tables[r], c = CFG[t.game] || CFG.golf, mineSeat = t.seats.some(function (s) { return s[0] === me.k; }); if (mine[t.code] || hid.indexOf(t.code) >= 0) return;
       if (t.phase === 'lobby' ? inv.indexOf(r) < 0 : !mineSeat || now - t.ts > 30 * 864e5) return;
       var ppl = t.seats.filter(function (s) { return !AI[s[0]] && s[0] !== me.k; }); if (!ppl.length) return;
       h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc((t.phase === 'lobby' ? String : I18N.names)(list(ppl.map(function (s) { return { name: s[1] }; })))) + (t.phase === 'lobby' ? (ppl.length > 1 ? ' want' : ' wants') + ' to play ' + c.name + '!' : '') + '</b><small>' + (t.phase === 'lobby' ? 'Tap to join the table' : 'Your ' + c.name + ' game, ' + c.unit.toLowerCase() + ' ' + (+t.hole || 1)) + '</small></div><button class="btn sm" data-a="join" data-c="' + esc(r) + '">' + (t.phase === 'lobby' ? 'Join' : 'Rejoin') + '</button><button class="x" data-a="hide" data-c="' + esc(t.code) + '" aria-label="Hide">✕</button></div>';
     });
-    if (betaOn()) Object.keys(races).forEach(function (r) {
+    if (betaOn() && !isOff('tram')) Object.keys(races).forEach(function (r) {
       var t = races[r], ppl = t.seats.filter(function (s) { return s[0] !== me.k; }); if (!ppl.length || now - t.ts > 36e5 || !sees(t)) return;
       h += '<div class="panel note" style="background:#fff0c2">' + av(ppl[0][0], 56) + '<div><b>' + esc(list(ppl.map(function (s) { return { name: s[1] }; }))) + (ppl.length > 1 ? ' want' : ' wants') + ' to play Tram Dash!</b><small>Tap to join the race</small></div><button class="btn sm" data-a="race" data-c="' + esc(r) + '">Join</button></div>';
     });
     Object.keys(parties).forEach(function (r) { // tables of the other beta games. A crossword I'm in stays here until it's solved, like a saved game
-      var t = parties[r], play = t.phase === 'play', mineSeat = t.seats.some(function (s) { return s[0] === me.k; }), oth = t.seats.filter(function (s) { return s[0] !== me.k; }), on = oth.filter(function (s) { return s[3]; }), btn; if (!PN[t.g] || !sees(t) || hid.indexOf(t.code) >= 0 || (!betaOn() && !(mineSeat && play)) || (play && t.up && !mineSeat)) return; var turn = !!t.up && t.up.indexOf(me.k) >= 0; if (t.fin && !turn) return; // fin: over, and whoever wasn't there can see how it ended
+      var t = parties[r], play = t.phase === 'play', mineSeat = t.seats.some(function (s) { return s[0] === me.k; }), oth = t.seats.filter(function (s) { return s[0] !== me.k; }), on = oth.filter(function (s) { return s[3]; }), btn; if (!PN[t.g] || !play && isOff(t.g) || !sees(t) || hid.indexOf(t.code) >= 0 || (!betaOn() && !(mineSeat && play)) || (play && t.up && !mineSeat)) return; var turn = !!t.up && t.up.indexOf(me.k) >= 0; if (t.fin && !turn) return; // fin: over, and whoever wasn't there can see how it ended
       if (play ? !mineSeat && !on.length : !on.length || now - t.ts > 36e5) return; var who = on.length ? on : oth, f = who[0] || t.seats[0], nms = function (a) { return list(a.map(function (s) { return { name: s[1] }; })); }; btn = '<button class="btn sm" data-a="race" data-g="' + esc(t.g) + '" data-c="' + esc(r) + '">';
       h += '<div class="panel note"' + ((t.up && play ? turn : on.length) ? ' style="background:#fff0c2"' : '') + '>' + av(f[0], 56) + '<div>' + (play ? '<b><bdi translate="no">' + esc(PZ[t.id] || I18N.t(PN[t.g])) + '</bdi></b><small>' + (t.fin ? 'It’s over. See who won' : t.up ? turn ? 'It’s your turn' : 'The game goes on' : t.solved ? 'Solved!' : t.pct ? 'Crossword, ' + t.pct + '% done' : 'Crossword, just started') + '</small>' + (on.length && !t.up ? '<small>' + esc(nms(on)) + (on.length > 1 ? ' are' : ' is') + ' solving now</small>' : oth.length ? '<small>with ' + esc(nms(oth)) + '</small>' : '') : '<b>' + esc(nms(on)) + (on.length > 1 ? ' want' : ' wants') + ' to play ' + PN[t.g] + '!</b><small>Tap to join the table</small>') + '</div>' + btn + (t.fin ? 'Look' : play && mineSeat ? 'Continue' : 'Join') + '</button>' + (play ? '<button class="x" data-a="hide" data-c="' + esc(t.code) + '" aria-label="Hide">✕</button>' : '') + '</div>';
     });
@@ -595,7 +623,7 @@
     var kn = mates(), pal = Object.keys(st).filter(function (k) { return kn[k]; }).sort(function (a, b) { return st[b].w - st[a].w || st[b].n - st[a].n; }).slice(0, 6);
     $('winp').classList.toggle('hid', !Object.keys(led).some(function (i) { return led[i].p.some(function (x) { return x[0] === me.k; }); }));
     paint($('stand'), pal.length > 1 ? pal.map(function (k) { return '<div>' + av(k) + '<b>' + st[k].w + '</b><span>' + esc(st[k].name) + '</span></div>'; }).join('') : '<p style="grid-column:1/4;margin:0;text-align:left;color:var(--mut)">Play a game with someone and your wins show up here.</p>');
-    if (PUB) { startCard(); rateCard(); newRow(); pals(); $('tabs').classList.toggle('dot', tab !== 'home' && !!document.querySelector('#cards .note[style]')); }
+    if (PUB) { sayCard(); startCard(); rateCard(); newRow(); pals(); $('tabs').classList.toggle('dot', tab !== 'home' && !!document.querySelector('#cards .note[style]')); }
     $('betat').classList.toggle('hid', !betaOn());
     $('instb').classList.toggle('hid', SA || !(IPHONE || IPAD || /Android/.test(UA)));
     native();
@@ -1031,6 +1059,7 @@
   setTimeout(warm, 5000);
   function gameArt(g) { var i = document.querySelector('#betat .tile' + (g ? '[data-g="' + g + '"]' : '[data-a=tram]') + ' img'); return i ? '<img alt="" src="' + i.getAttribute('src') + '">' : ''; }
   function tramOpen(code, g, make) { // make: a new table with this code
+    if ((!code || make) && resting(g || 'tram')) return;
     var loc = IOS && IOS.local && (tramOpen.alone || code && IOS.local.has(code)); window.TRAM = { local: loc ? IOS.local.open : null, alone: !!tramOpen.alone, friends: !!tramOpen.friends, learn: !!tramOpen.learn, g: g || '', k: me.k, name: me.name, a: look(me.k), snd: vol > 0, f: APP ? 1 : 0, srv: Srv.url, room: code || '', make: make ? 1 : 0, v: ART, lang: I18N.lang, edge: function (v) { tramE = v; tramOpen.said = 1; edgeOn(); } }; tramE = 1; tramOpen.said = 0;
     var o = $('tram'); setTimeout(native, 0); o.innerHTML = '<div class="opn"><button class="bkb" data-a="closeg" aria-label="Back">' + BACK_I + '</button>' + gameArt(g) + '<b>Connecting…</b></div><iframe title="' + (PN[g] || 'Tram Dash') + '" allow="autoplay; web-share; clipboard-write" src="/hartfordcitygames/' + (g ? 'party' : 'tram') + '/?embed=1&v=' + VERSION + '"></iframe>'; o.classList.remove('hid'); comeIn('tram', 'rise');
     // over the game until it is there, so there is always a way back. If it can't be loaded, say so instead of leaving an empty page
@@ -1164,7 +1193,7 @@
   ]; // q: in somebody's first game, see quickStart()
   function steps() { return T && T.game === 'shanghai' ? SSTEPS : STEPS; }
   function startTut(g, quick) {
-    g = CFG[g] ? g : gid(T); closeSheet(); leaveLobby(); if (T && !T.tut) { save(); unsit(); } if (g === 'shanghai') { ord = null; T = tutShState(); tut = { i: 0 }; show('table'); draw(); return tutStep(0); } if (T && !T.tut) { save(); unsit(); } var S = G.lobby('TUTR.x', me.k, me.name); S.seats.push({ k: 'gma', name: 'Grandma', ai: 'easy' }); S = G.start(S); S.tut = 1; S.first = S.turn = 0; S.phase = 'tee'; S.last = {}; S.held = null; S.need = 'src'; S.n = 0;
+    g = CFG[g] ? g : gid(T); if (resting(g)) return; closeSheet(); leaveLobby(); if (T && !T.tut) { save(); unsit(); } if (g === 'shanghai') { ord = null; T = tutShState(); tut = { i: 0 }; show('table'); draw(); return tutStep(0); } if (T && !T.tut) { save(); unsit(); } var S = G.lobby('TUTR.x', me.k, me.name); S.seats.push({ k: 'gma', name: 'Grandma', ai: 'easy' }); S = G.start(S); S.tut = 1; S.first = S.turn = 0; S.phase = 'tee'; S.last = {}; S.held = null; S.need = 'src'; S.n = 0;
     S.hands = [[8, 3, 10, 6, 5, 12, 2, 7], [4, 9, 6, 11, 0, 7, 3, 5]]; S.up = [0, 9]; S.disc = [10]; S.deck = [4, 7, 2, 9, 6, 1, 12, 3, 5, 0, 11, 9, 1, 8];
     if (quick) S.len = 3; T = S; tut = { i: 0, q: quick }; show('table'); draw(); tutStep(0);
   }
@@ -1198,7 +1227,7 @@
       snd: function () { vol = +b.dataset.k; sound = vol > 0; put('vol', vol); if (MG) MG.gain.value = LOUD[vol]; if (sound) { audioOn(true); setTimeout(function () { sfx('pair'); }, 200); } settings(); }, back: function () { put('back', b.dataset.k); setBack(); backs(); },
       drop: function () { var o = get('g.' + b.dataset.c, null); S = o && o.S; var c = b.dataset.c, go = function () { put('hidden', get('hidden', []).concat(c).slice(-30)); if (S && humans(S).length > 1) { Net.start(me.k); T = S; cover(mySeat(), true); T = null; } put('g.' + c, null); drawHome(); }; if (!S) return go(); ask(I18N.t('Remove this game? ' + (humans(S).length > 1 ? 'The computer will play for you.' : 'It can’t be continued.')), 'Remove', go); },
       more: function () { moreSaves = true; drawHome(); }, save: saveSheet, fb: fbSheet, fbgo: fbSend, login: loginSheet, mailback: mailSheet, mailgo: mailGo, codego: codeGo, loginyes: function () { codeGo(true); }, mailsave: function () { logging = false; codeGo(); }, newguest: function () { nameSheet(true); }, acct: acctSheet, signout: function () { ask(I18N.t('Log out on this device?'), 'Log out', function () { mailRun(Srv.ask('signout'), function () { unsave(); }); }); }, acctdel: function () { ask(I18N.t('Delete your account? Your email and saved wins are deleted from our server. This can’t be undone.'), 'Delete', function () { mailRun(Srv.ask('delete'), function () { unsave(true); }); }); }, invite: invite, log: logSheet,
-      closeg: closeGame, instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); if (view === 'home') drawHome(); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
+      unsay: unsay, unold: unold, getnew: function () { put('tried', ''); check(); }, closeg: closeGame, instgo: instGo, surfs: surfSheet, surf: function () { put('surf', b.dataset.k); surface(); surfSheet(); if (view === 'table') layout(); }, col: function () { put('col', b.dataset.k); colors(); settings(); }, lang: function () { put('lang', b.dataset.k); I18N.set(b.dataset.k); if (view === 'home') drawHome(); settings(); }, size: function () { put('size', +b.dataset.k); sizes(); settings(); layout(); },
       fold: function () { var k = b.dataset.k; folds[k] = !folds[k]; settings(); }, boxes: function () { put('boxes', !get('boxes', true)); settings(); }, choose: function () { chooseK = stKey; closeSheet(); }, beta: function () { put('beta', !get('beta', false)); settings(); drawHome(); }, tram: function () { tramOpen(); }, race: function () { var g = b.dataset.g || 'tram', c = b.dataset.c; sitDown(function () { betaOpen(g, c); }); }, party: function () { betaOpen(b.dataset.g); },
       rstar: function () { rateStar(b); }, rx: rateNo, rgo: rateGo, rates: rates, people: people, who: function () { whoSheet(b.dataset.k); }, hidep: function () { hideP(b.dataset.k, true); closeSheet(); toast(nameOf(b.dataset.k) + ' is hidden now', 3500); }, showp: function () { hideP(b.dataset.k, false); people(); }, rep: function () { report(b.dataset.k); }, repgo: function () { reportGo(b.dataset.k, b.dataset.w); },
       hide: function () { put('hidden', get('hidden', []).concat(b.dataset.c).slice(-30)); drawHome(); }, join: function () { var c = b.dataset.c; sitDown(function () { join(c); }); }, tutno: function () { put(cfg().tut, true); drawLobby(); },
@@ -1209,9 +1238,9 @@
       adde: function () { edit(function (S) { return addBot(S, 'gma'); }); }, addh: function () { edit(function (S) { return addBot(S, 'gpa'); }); }, adda: animals, petlv: function () { put('petlv', b.dataset.k); animals(); }, addp: function () { var k = b.dataset.k, lv = get('petlv', 'easy'); closeSheet(); edit(function (S) { return addBot(S, k, lv); }); },
       unseat: function () { edit(function (S) { S.seats.splice(+b.dataset.i, 1); }); },
       leave: function () { leaveLobby(); goHome(); },
-      go: function () { if (T.seats.length < 2) return; if (!PUB || humans(T).length < 2 || humans(T).length < T.seats.length) put(isSh(T) ? 'mates.sh' : 'mates', T.seats.filter(function (s) { return s.ai; }).map(function (s) { return s.k + ':' + s.ai; })); if (humans(T).length < 2) noInvite(); holeShown = ''; set(G.start(names(G.clone(T))), true); },
+      go: function () { if (T.seats.length < 2 || resting(gid(T))) return; if (!PUB || humans(T).length < 2 || humans(T).length < T.seats.length) put(isSh(T) ? 'mates.sh' : 'mates', T.seats.filter(function (s) { return s.ai; }).map(function (s) { return s.k + ':' + s.ai; })); if (humans(T).length < 2) noInvite(); holeShown = ''; set(G.start(names(G.clone(T))), true); },
       pause: function () { if (tut) return; setPause(true); }, unpause: function () { setPause(false); }, card9: scorecard, scores: function () { scoresFor = T.g + '/' + T.hole + T.phase; holeSheet(true); }, hold: function () { act({ t: 'hold' }); }, ready: function () { act({ t: 'ready' }); },
-      cover: function () { cover(+b.dataset.i, true); }, coverall: function () { missing().forEach(function (i) { cover(i, true); }); }, again: function () { holeShown = ''; closeSheet(); var S = G.clone(T), i = mySeat(); if (i >= 0) S.seats[i].name = me.name; delete S.len; set(G.start(names(S)), true); }, sharer: shareResult,
+      cover: function () { cover(+b.dataset.i, true); }, coverall: function () { missing().forEach(function (i) { cover(i, true); }); }, again: function () { if (resting(gid(T))) return; holeShown = ''; closeSheet(); var S = G.clone(T), i = mySeat(); if (i >= 0) S.seats[i].name = me.name; delete S.len; set(G.start(names(S)), true); }, sharer: shareResult,
       tutnext: function () { if (steps()[tut.i].last) { if (tut.q) return quickGame(); var g = gid(T); put(CFG[g].tut, true); endTut(); newTable(g); } else tutStep(tut.i + 1); }, tutskip: function () { if (tut && tut.q) quickGame(); else goHome(); }, quick: quickStart, withf: friendSheet, frgo: function () { inviteGo(b.dataset.g, true); }, unwrap: unwrap, ungift: function () { $('gift').classList.add('hid'); $('gift').innerHTML = ''; first(); }
     };
     if (F[a]) F[a]();
@@ -1371,6 +1400,7 @@
   setBack(); layout();
   boot2(); acctStart(); if (LINK === 'mom' && !PUB && !SA && !get('gift', 0)) gift(); else first();
   setTimeout(check, 1500);
+  if (PUB) { nowAsk(); setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - NOW.at > 3e5) nowAsk(); }, 20000); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') nowAsk(); }); addEventListener('online', nowAsk); filter(); }
   // the ?v= of an update has done its job. Without it, coming back later can start from the copy saved on this phone
   try { var qv = new URLSearchParams(location.search); if (qv.has('v')) { qv.delete('v'); history.replaceState(null, '', location.pathname + (qv.toString() ? '?' + qv : '')); } } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/hartfordcitygames/sw.js', { scope: '/hartfordcitygames/' }).catch(function () {});
@@ -1386,9 +1416,9 @@
   // tables of people I know that still wait for players, like the invitations on the website's start screen
   function appOpen(hid) {
     var L = [], now = Date.now(), add = function (g, r, seats, ts, code) { var o = seats.filter(function (q) { return q[0] !== me.k && !AI[q[0]] && !/^cpu/.test(q[0]); }); if (o.length && o.length === seats.filter(function (q) { return !AI[q[0]] && !/^cpu/.test(q[0]); }).length && hid.indexOf(code) < 0) L.push({ id: code, g: g, code: r, with: o.map(function (q) { return appFace(q[0], q[1]); }), ts: ts }); };
-    Object.keys(tables).forEach(function (r) { var t = tables[r]; if (t.phase === 'lobby' && now - t.ts < 18e5 && sees(t)) add(t.game === 'shanghai' ? 'shanghai' : 'golf', r, t.seats, t.ts, t.code); });
-    Object.keys(races).forEach(function (r) { var t = races[r]; if (now - t.ts < 36e5 && sees(t)) add('tram', r, t.seats, t.ts, r); });
-    Object.keys(parties).forEach(function (r) { var t = parties[r]; if (!t.local && t.phase === 'lobby' && now - t.ts < 36e5 && sees(t)) add(t.g, r, t.seats.filter(function (q) { return q[3]; }), t.ts, r); });
+    Object.keys(tables).forEach(function (r) { var t = tables[r]; if (t.phase === 'lobby' && now - t.ts < 18e5 && sees(t) && !isOff(t.game === 'shanghai' ? 'shanghai' : 'golf')) add(t.game === 'shanghai' ? 'shanghai' : 'golf', r, t.seats, t.ts, t.code); });
+    Object.keys(races).forEach(function (r) { var t = races[r]; if (now - t.ts < 36e5 && sees(t) && !isOff('tram')) add('tram', r, t.seats, t.ts, r); });
+    Object.keys(parties).forEach(function (r) { var t = parties[r]; if (!t.local && t.phase === 'lobby' && now - t.ts < 36e5 && sees(t) && !isOff(t.g)) add(t.g, r, t.seats.filter(function (q) { return q[3]; }), t.ts, r); });
     return L.sort(function (a, b) { return b.ts - a.ts; }).slice(0, 5);
   }
   // card games that go on while I'm on the start screen: fetch what the others did, so it knows when it's my turn
@@ -1410,7 +1440,7 @@
     Object.keys(tables).forEach(function (r) { var t = tables[r]; if (had[t.code] || hid.indexOf(t.code) >= 0 || t.phase === 'lobby' || !t.seats.some(function (s) { return s[0] === me.k; })) return; L.push({ id: t.code, join: r, g: t.game === 'shanghai' ? 'shanghai' : 'golf', at: t.hole || 1, of: CFG[t.game === 'shanghai' ? 'shanghai' : 'golf'].n, turn: !!t.up && t.up.indexOf(me.k) >= 0, with: seats(t.seats), ts: t.ts }); });
     Object.keys(parties).forEach(function (r) { var t = parties[r]; if (t.phase !== 'play' || !PN[t.g] || hid.indexOf(t.code) >= 0 || !t.seats.some(function (s) { return s[0] === me.k; })) return; L.push({ id: t.code, room: r, g: t.g, pct: t.pct || 0, solved: !!t.solved, name: t.id ? PZ[t.id] || '' : '', turn: !!t.up && t.up.indexOf(me.k) >= 0, alone: !!t.local, with: seats(t.seats), ts: t.ts }); });
     var at = R || (T ? { g: gid(T), code: T.alone || T.tut ? '' : room(), people: T.seats.filter(function (s) { return !s.ai && s.k !== me.k && !T.tut; }).map(function (s) { return appFace(s.k, s.name); }), play: T.phase !== 'lobby' } : null), pl = palList();
-    return { t: 'state', me: appFace(me.k, me.name), picked: !!get('picked', 0), email: saved || '', canMail: canMail, canRing: canRing, offline: offline, hid: some(off, function (n) { return n; }), met: some(met, function (q) { return q.n; }).filter(function (p) { return !off[p.k]; }).sort(function (a, b) { return met[b.k].t - met[a.k].t; }).slice(0, 30), open: appOpen(hid), pals: pl.map(function (f) { learn(f.k, f.a); var p = appFace(f.k, callOf(f.k)); p.days = f.n || 0; p.fav = isFav(f.k) ? 1 : 0; return p; }).sort(function (a, b) { return b.fav - a.fav; }), groups: groups().map(function (g) { return { i: g.i, n: g.n, m: g.m }; }), played: Object.keys(GM).filter(played), fresh: newcomer(), taught: !!get(CFG.golf.tut, false), rate: rc ? { g: rc.g, n: rc.n } : null, rated: rateMine().length > 0, ready: Ants.READY.map(function (r) { return r[1]; }), lang: I18N.lang, at: view === 'home' && !w ? sheetId ? 'sheet' : 'home' : 'game', bg: w ? R && R.play ? '#17707a' : '#fbf1dd' : view === 'table' ? COLS[curCol()][1] : '#fbf1dd', game: view === 'home' && !w ? null : at, cards: L.sort(function (a, b) { return b.turn - a.turn || b.ts - a.ts; }).slice(0, 12) };
+    return { t: 'state', me: appFace(me.k, me.name), picked: !!get('picked', 0), email: saved || '', canMail: canMail, canRing: canRing, offline: offline, hid: some(off, function (n) { return n; }), met: some(met, function (q) { return q.n; }).filter(function (p) { return !off[p.k]; }).sort(function (a, b) { return met[b.k].t - met[a.k].t; }).slice(0, 30), open: appOpen(hid), pals: pl.map(function (f) { learn(f.k, f.a); var p = appFace(f.k, callOf(f.k)); p.days = f.n || 0; p.fav = isFav(f.k) ? 1 : 0; return p; }).sort(function (a, b) { return b.fav - a.fav; }), groups: groups().map(function (g) { return { i: g.i, n: g.n, m: g.m }; }), played: Object.keys(GM).filter(played), fresh: newcomer(), taught: !!get(CFG.golf.tut, false), rate: rc ? { g: rc.g, n: rc.n } : null, rated: rateMine().length > 0, off: offList(), say: sayNow(), old: oldNow(), ready: Ants.READY.map(function (r) { return r[1]; }), lang: I18N.lang, at: view === 'home' && !w ? sheetId ? 'sheet' : 'home' : 'game', bg: w ? R && R.play ? '#17707a' : '#fbf1dd' : view === 'table' ? COLS[curCol()][1] : '#fbf1dd', game: view === 'home' && !w ? null : at, cards: L.sort(function (a, b) { return b.turn - a.turn || b.ts - a.ts; }).slice(0, 12) };
   }
   // the app's own screens for the settings: what can be chosen, and what is
   function appLook() {
@@ -1424,7 +1454,7 @@
     return appLook();
   }
   if (IOS) {
-    IOS.tell = appTell; IOS.ink = appInk; setTimeout(function () { Ants.READY.forEach(function (r) { appInk(r[1]); }); }, 100); delete PN.harbor; /* not in the app until its makeover */ Srv.onUp(function () { appWatch.on = {}; setTimeout(getPals, 300); }); 
+    IOS.tell = appTell; IOS.ink = appInk; IOS.off = isOff; setTimeout(function () { Ants.READY.forEach(function (r) { appInk(r[1]); }); }, 100); delete PN.harbor; /* not in the app until its makeover */ Srv.onUp(function () { appWatch.on = {}; setTimeout(getPals, 300); }); 
     if (IOS.local) IOS.local.boot(function (r, o) { if (o) { o.local = 1; parties[r] = o; } else delete parties[r]; if (view === 'home') drawHome(); });
     // what the app can ask for. Answers 'ok' or what went wrong
     IOS.go = function (a, o) {
@@ -1456,7 +1486,9 @@
       else if (a === 'feedback') { var fm = String(o.email || '').trim(); if (fm && !/^\S+@\S+\.\S+$/.test(fm)) return I18N.t('That email address doesn’t look right'); return say(fbAsk(String(o.text || '').slice(0, 3000), fm)); }
       else if (a === 'me') { var n = String(o.name || '').trim().slice(0, 12); if (Names.rude(n)) return 'rude'; nameSheet.then = null; nameSheet.first = false; nameSheet.a = canBe(o.a) ? o.a : me.a; put('picked', 1); rename(n || me.name); }
       else if (a === 'sleep') { if (T) save(); w = appWin(); if (w && w.appSleep) w.appSleep(); if (!T || !online()) Srv.sleep(); }
-      else if (a === 'wake') { Srv.wake(); }
+      else if (a === 'wake') { Srv.wake(); nowAsk(); }
+      else if (a === 'unsay') unsay(); // the message on Home, and "There's a new version" (sayCard): put away
+      else if (a === 'unold') unold();
       else if (a === 'push') return say(Srv.ask('push', { tok: o.token, env: o.dev ? 'dev' : 'live', lang: I18N.lang, off: o.on === false ? 1 : undefined }));
       else if (a === 'hide') return say(Srv.ask('hide', { k: o.k, off: o.on === false ? 1 : undefined })).then(function (r) { if (r === 'ok') { hideP(o.k, o.on !== false, true); appTell(); } return r; });
       else if (a === 'report') return say(Srv.ask('report', { k: o.k, name: o.name, why: o.why, words: o.text, where: [o.g, o.code].filter(Boolean).join(' '), me: me.name })).then(function (r) { if (r === 'ok' || /won’t see this player/.test(r)) { /* hidden in any case, even if the report got lost */ hideP(o.k, true, true); appTell(); } return r; });
@@ -1465,5 +1497,5 @@
     };
     appTell();
   }
-  /*T*/window.__g = { get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get code6() { return mailGo.dev; }, get fb() { return fbSend.dev; }, get rt() { return rt; }, get note() { return rateGo.dev; }, going: going, gone: rateLeft, get saved() { return saved; }, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
+  /*T*/window.__g = { NOW: NOW, nowAsk: nowAsk, get T() { return T; }, set: set, toast: toast, act: act, seat: mySeat, G: G, I18N: I18N, Relay: Relay, Srv: Srv, get code6() { return mailGo.dev; }, get fb() { return fbSend.dev; }, get rt() { return rt; }, get note() { return rateGo.dev; }, going: going, gone: rateLeft, get saved() { return saved; }, get led() { return led; }, Net: Net, get view() { return view; }, seen: seenAt };/*ET*/
 })();

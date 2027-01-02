@@ -12,8 +12,8 @@ struct HomeView: View {
                     Label(tr("No internet right now. You can still play alone."), systemImage: "wifi.slash").font(.round(.subheadline)).foregroundStyle(Color.soft).accessibilityIdentifier("offline")
                 }
                 if let w = shelf.now?.word { Notice(title: nil, text: w.text, id: "say") { shelf.heard() }.id(w.id).transition(.opacity) }
-                if shelf.old {
-                    Notice(title: tr("There’s a new version"), text: tr("Update TinySchemes to get the newest games and fixes."), id: "old", go: shelf.now?.store) { withAnimation { shelf.oldSeen = true } }.transition(.opacity)
+                if shelf.now?.old == true {
+                    Notice(title: tr("There’s a new version"), text: tr("Update TinySchemes to get the newest games and fixes."), id: "old", go: shelf.now?.store) { shelf.later() }.transition(.opacity)
                 }
                 if shelf.now?.fresh == true { QuickStart() }
                 if !shelf.cards.isEmpty {

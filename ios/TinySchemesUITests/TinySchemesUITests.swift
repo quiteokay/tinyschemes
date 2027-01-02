@@ -13,9 +13,9 @@ final class TinySchemesUITests: XCTestCase {
         super.record(issue)
     }
 
-    private func start(offline: Bool = false, _ more: [String] = []) {
+    private func start(offline: Bool = false, port: Int = 8799, _ more: [String] = []) {
         app = XCUIApplication()
-        app.launchArguments = ["-srv", offline ? "http://127.0.0.1:1" : "http://127.0.0.1:8799"] + more + ["-fresh"]
+        app.launchArguments = ["-srv", "http://127.0.0.1:\(offline ? 1 : port)"] + more + ["-fresh"]
         app.launch()
         XCTAssert(app.buttons["me"].firstMatch.waitForExistence(timeout: 60), "the start screen, with nothing in front of it")
     }
@@ -457,6 +457,32 @@ final class TinySchemesUITests: XCTestCase {
                 XCTAssert(app.buttons["icon.Tiny"].waitForExistence(timeout: 60), "the page is still open")
             }
         }
+    }
+
+    /// What can be set from our server for everybody: games that take a break, a message on Home, and "There's a new version".
+    /// On this server (see .github/workflows/ios.yml) Golf and Moth Ahoy are off
+    func test12FromTheServer() {
+        start(port: 8798)
+        XCTAssert(app.staticTexts["say"].waitForExistence(timeout: 60), "the message")
+        XCTAssertEqual(app.staticTexts["say"].label, "Back at **6** <b>tonight</b>", "just as it was written")
+        XCTAssert(app.buttons["old.go"].waitForExistence(timeout: 20), "a new version, with the way to the App Store")
+        XCTAssert(app.buttons["quick.friend"].exists)
+        XCTAssert(gone(app.buttons["quick.tiny"]), "no Golf to start with")
+        picture("1 from the server")
+        tap(app.buttons["say.x"])
+        XCTAssert(gone(app.staticTexts["say"]), "the message is put away")
+        tap(app.buttons["old.x"])
+        XCTAssert(gone(app.buttons["old.go"]), "the new version too")
+        picture("2 both put away")
+        tab("Play")
+        XCTAssert(app.buttons["game.cake"].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["game.moth"].exists, "Moth Ahoy takes a break")
+        picture("3 without Moth Ahoy")
+        tab("Home")
+        tap(app.buttons["quick.friend"])
+        XCTAssert(app.buttons["with.go"].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["with.golf"].exists)
+        XCTAssertFalse(app.buttons["with.moth"].exists)
     }
 
     /// The one Back at the top left of a page behind the profile

@@ -33,7 +33,10 @@ const mod = await import(pathToFileURL(src)), env = { DEV: 1, ORIGINS: 'https://
 for (const [k, c] of Object.entries({ ACCOUNT: 'Account', GROUP: 'Group', CODE: 'Code', RACE: 'Race', PARTY: 'Party' })) env[k] = space(mod[c], env);
 
 const make = (req, body) => { const h = new Headers(); for (const [k, v] of Object.entries(req.headers)) h.set(k, Array.isArray(v) ? v.join(', ') : v); return new Request('http://127.0.0.1:' + port + req.url, { method: req.method, headers: h, ...(body && body.length ? { body } : {}) }); };
-const web = http.createServer(async (req, res) => { const b = []; for await (const c of req) b.push(c); if (process.env.LOG) console.log(req.method, req.url, 'origin:', req.headers.origin || '-'); const r = await mod.default.fetch(make(req, Buffer.concat(b)), env); res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); });
+// what Anthony sets in Teeny (server/src/now.js), without signing in: POST /dev/now with [["turn","moth",false],["tell","Back soon",10],["version","ios","9"]], or the same in SET when it starts
+const set = async L => { for (const a of L) { const r = await env.GROUP.get('main').change(...a); if (r.bad) throw new Error(r.bad); } };
+if (process.env.SET) { (await import(pathToFileURL(path.join(path.dirname(src), 'now.js')))).STORE.ios = 'https://apps.apple.com/app/id1'; await set(JSON.parse(process.env.SET)); }
+const web = http.createServer(async (req, res) => { const b = []; for await (const c of req) b.push(c); if (req.url === '/dev/now') { await set(JSON.parse(Buffer.concat(b))); return res.end('ok'); } if (process.env.LOG) console.log(req.method, req.url, 'origin:', req.headers.origin || '-'); const r = await mod.default.fetch(make(req, Buffer.concat(b)), env); res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); });
 // ---- the little that is needed of the WebSocket protocol: text, ping and close
 web.on('upgrade', async (req, sock) => {
   if (process.env.LOG) console.log('WS', req.url, 'origin:', req.headers.origin || '-'); const orig = make(req); orig.headers.set('upgrade', 'websocket'); let r; try { r = await mod.default.fetch(orig, env); } catch (e) { console.error(e); }
