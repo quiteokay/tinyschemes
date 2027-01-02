@@ -22,7 +22,7 @@ final class TinySchemesUITests: XCTestCase {
 
     // The waits are long because GitHub's Macs can be very slow. They only cost time when something is missing
     private func picture(_ name: String) {
-        let a = XCTAttachment(screenshot: UIDevice.current.userInterfaceIdiom == .pad || UIScreen.main.bounds.width > 500 ? XCUIScreen.main.screenshot() : app.screenshot())  // on an iPad the app is a window, and its own picture would be cut off
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())  // the whole screen: on an iPad the app is a window, and its own picture would be cut off
         a.name = name
         a.lifetime = .keepAlways
         add(a)
