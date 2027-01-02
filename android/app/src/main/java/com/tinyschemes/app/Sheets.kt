@@ -107,6 +107,12 @@ fun Field(value: String, set: (String) -> Unit, hint: String, tag: String, modif
 @Composable
 private fun ColumnScope.OneGame(g: Game) {
     val shelf = LocalShelf.current
+    LaunchedEffect(shelf.on(g)) { // it went off while you were looking at it
+        if (!shelf.on(g)) {
+            shelf.show(null)
+            shelf.say("${g.name} is taking a break.", 3500)
+        }
+    }
     Tile(g.id, Modifier.size(128.dp).clip(RoundedCornerShape(28.dp)))
     Heading(g.name, style = Say.huge.copy(textAlign = TextAlign.Center))
     Text(g.line, color = Soft, style = Say.calm, textAlign = TextAlign.Center)
@@ -288,11 +294,16 @@ private fun ColumnScope.Invite(who: List<String>) {
     }
     if (who.isEmpty()) {
         Text("Pick a game. Then you send your friend the link.", color = Soft, style = Say.calm, textAlign = TextAlign.Center)
-        Part("Take turns, even days apart", Ic.clock)
-        Choice(Game.pair.filter { it.waits }, true)
-        Part("Play at the same time", Ic.people)
-        Choice(Game.pair.filter { !it.waits }, true)
-    } else Choice(Game.all.filter { it.fits(who.size + 1) }, false)
+        val (slow, quick) = Game.pair.filter(shelf::on).partition { it.waits }
+        if (slow.isNotEmpty()) {
+            Part("Take turns, even days apart", Ic.clock)
+            Choice(slow, true)
+        }
+        if (quick.isNotEmpty()) {
+            Part("Play at the same time", Ic.people)
+            Choice(quick, true)
+        }
+    } else Choice(Game.all.filter { it.fits(who.size + 1) && shelf.on(it) }, false)
 }
 
 @Composable

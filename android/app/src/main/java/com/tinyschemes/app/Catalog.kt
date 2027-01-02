@@ -136,6 +136,22 @@ data class Table(val g: String, val code: String, val people: List<Face>, val pl
     constructor(d: JSONObject) : this(d.text("g"), d.text("code"), d.list("people", ::Face), d.yes("play"), d.yes("gear"), d.yes("set"), d.yes("sound"))
 }
 
+/** A short message from Anthony, for the top of the start screen */
+@Immutable
+data class Notice(val id: Long, val text: String) {
+    constructor(d: JSONObject) : this(d.optLong("id"), d.text("text"))
+}
+
+/** This version is older than the one in the store. store: its page there, or nothing while nobody knows it */
+@Immutable
+data class Older(val store: String?) {
+    constructor(d: JSONObject) : this(d.text("url").takeIf { it == STORE || it.startsWith("$STORE&") })
+
+    private companion object {
+        const val STORE = "https://play.google.com/store/apps/details?id=com.tinyschemes.app"
+    }
+}
+
 /** What the games say about themselves whenever something changes (appState in hartfordcitygames/_src/src/app.js) */
 @Immutable
 data class Now(
@@ -159,11 +175,15 @@ data class Now(
     val ready: List<String>,
     val rate: Rate?,
     val rated: Boolean,
+    val off: Set<String>, // games that are taking a break
+    val notice: Notice?,
+    val older: Older?,
 ) {
     constructor(d: JSONObject) : this(
         Face(d.optJSONObject("me") ?: JSONObject()), d.yes("picked"), d.text("email"), d.yes("canMail"), d.yes("offline"), d.text("at") == "home", d.yes("fresh"), d.yes("taught"),
         d.text("bg").ifEmpty { "#fbf1dd" }, d.optJSONObject("game")?.let(::Table), d.list("cards", ::Waiting), d.list("hid", ::Face), d.list("met", ::Face), d.list("open", ::Invitation),
         d.list("pals", ::Friend), d.list("groups", ::Crew), d.words("played").toSet(), d.words("ready"), d.optJSONObject("rate")?.let(::Rate), d.yes("rated"),
+        d.words("off").toSet(), d.optJSONObject("say")?.let(::Notice)?.takeIf { it.text.isNotBlank() }, d.optJSONObject("old")?.let(::Older),
     )
 }
 

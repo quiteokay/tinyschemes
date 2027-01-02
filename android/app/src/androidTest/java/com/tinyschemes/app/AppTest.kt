@@ -13,7 +13,10 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.regex.Pattern
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -454,6 +457,55 @@ class AppTest {
         tab("Home")
         look(2500)
         picture("home")
+    }
+
+    private var teeny = ""
+
+    /** Asks the server on this computer, as Teeny does */
+    private fun teeny(what: String, body: String): JSONObject {
+        val c = URL("http://127.0.0.1:8799/teeny/$what").openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.doOutput = true
+        if (teeny.isNotEmpty()) c.setRequestProperty("authorization", "Bearer $teeny")
+        c.outputStream.use { it.write(body.toByteArray()) }
+        return JSONObject(c.inputStream.bufferedReader().readText())
+    }
+
+    /** What Anthony can set for everybody in Teeny: games that are off, a message on Home, and "There's a new version" */
+    @Test
+    fun switches() {
+        val mail = "owner@example.com"
+        teeny = teeny("open", """{"email":"$mail","code":"${teeny("code", """{"email":"$mail"}""").getString("code")}"}""").getString("key")
+        teeny("switch", """{"g":"golf","on":false}""")
+        teeny("switch", """{"g":"lid","on":false}""")
+        teeny("say", """{"text":"Back in **10** <b>minutes</b>","mins":30}""")
+        teeny("version", """{"app":"android","v":"9.0"}""")
+        start()
+        wait(By.text("Back in **10** <b>minutes</b>"))
+        wait(id("update"))
+        look()
+        picture("1 home")
+        assertFalse("no Golf at the start", there(id("quick.tiny")))
+        tap(id("unsay"))
+        gone(id("say"))
+        tap(id("unolder"))
+        gone(id("older"))
+        tap(id("quick.friend"))
+        wait(id("with.go"))
+        assertFalse("not with a friend either", there(id("with.golf")) || there(id("with.lid")))
+        phone.pressBack()
+        tab("Play")
+        wait(id("game.hatch"))
+        assertFalse(there(id("game.lid")))
+        look()
+        picture("2 play")
+        open("heist") // the others are as always
+        play("alone")
+        home()
+        teeny("switch", """{"g":"golf","on":true}""")
+        teeny("switch", """{"g":"lid","on":true}""")
+        teeny("say", """{"text":""}""")
+        teeny("version", """{"app":"android","v":""}""")
     }
 
     /** Turning the phone goes on with the game, upright */

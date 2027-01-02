@@ -54,3 +54,7 @@ Raise `versionCode` in `app/build.gradle.kts` by one, then steps 4 and 5.4 again
 - [ ] Sounds, and the volume buttons. They stop when you leave the app
 - [ ] Profile > Sound, table, and cards > your own photo on the cards
 - [ ] Tap an invite in a message (after step 6)
+
+## Switches in Teeny
+
+Anthony can take a game off the list for a while, show a message on Home, and say that there's a new version. **Every game has to be on while Google looks at a version**, and nothing may be switched on only after the approval. Say it under App content or in the notes for the reviewer: "We can take a game off the list for a while from our server if it has a problem, show a short service message on Home, and tell people that a new version is on Google Play. All games in this version are on. Nothing is downloaded: every game is inside the app." In Teeny, always type the newest version that is out, never the one in review.

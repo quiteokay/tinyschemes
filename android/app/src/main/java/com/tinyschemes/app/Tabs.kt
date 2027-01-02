@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import kotlinx.coroutines.launch
 
 /** A tab that scrolls, not too wide on tablets */
@@ -116,6 +118,8 @@ fun HomeTab(room: PaddingValues) = Scroll(room, gap = 20.dp) {
         Icon(Ic.offline, null, Modifier.padding(end = 10.dp).size(20.dp), Soft)
         Text("No internet right now. You can still play alone.", color = Soft, style = Say.sub)
     }
+    n?.notice?.let { NoticeCard(it) }
+    if (shelf.older) n?.older?.let { OlderCard(it) }
     if (n?.fresh == true) QuickStart()
     if (shelf.cards.isNotEmpty()) {
         Heading("Keep playing")
@@ -136,7 +140,7 @@ fun HomeTab(room: PaddingValues) = Scroll(room, gap = 20.dp) {
     }
     // Up to six games you haven't tried yet. Until you've met a friend here, those you can play alone come first
     val alone = shelf.friends.isEmpty() && n?.met.isNullOrEmpty()
-    val new = (if (alone) Game.solo else Game.first).filter { it.id !in n?.played.orEmpty() && !(n?.fresh == true && it.id == "golf") }.take(6)
+    val new = (if (alone) Game.solo else Game.first).filter { it.id !in n?.played.orEmpty() && !(n?.fresh == true && it.id == "golf") && shelf.on(it) }.take(6)
     if (new.isNotEmpty()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Heading("New to you", Modifier.weight(1f))
@@ -147,13 +151,38 @@ fun HomeTab(room: PaddingValues) = Scroll(room, gap = 20.dp) {
     if (n?.fresh == false) Chunky("Invite a friend", "invite", Modifier.align(Alignment.CenterHorizontally).widthIn(max = 460.dp), enabled = !shelf.offline, icon = Ic.addPerson) { shelf.show(Shelf.Sheet.Invite(emptyList())) } // somebody new has "Play with a friend" at the top
 }
 
+/** Something everybody should know right now. Only ever plain text */
+@Composable
+private fun NoticeCard(s: Notice) {
+    val shelf = LocalShelf.current
+    Row(Modifier.fillMaxWidth().paper(Butter).testTag("say").padding(start = 16.dp, top = 6.dp, end = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(s.text, Modifier.weight(1f).padding(vertical = 8.dp), style = Say.head)
+        IconButton(shelf::unsay, Modifier.testTag("unsay")) { Icon(Ic.close, "Close", Modifier.size(20.dp), Soft) }
+    }
+}
+
+/** There's a newer version in the store. Nobody has to: everything goes on working */
+@Composable
+private fun OlderCard(o: Older) {
+    val shelf = LocalShelf.current
+    val c = LocalContext.current
+    Column(Modifier.fillMaxWidth().paper().testTag("older").padding(start = 16.dp, top = 6.dp, end = 4.dp, bottom = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("There’s a new version", Modifier.weight(1f), style = Say.head)
+            IconButton({ shelf.older = false }, Modifier.testTag("unolder")) { Icon(Ic.close, "Close", Modifier.size(20.dp), Soft) }
+        }
+        Quiet("Update TinySchemes to get the newest games and fixes.", Modifier.padding(end = 12.dp))
+        o.store?.let { url -> Chunky("Update", "update", Modifier.padding(top = 14.dp, end = 12.dp)) { Games.away(c, url.toUri()) } }
+    }
+}
+
 /** For somebody new: straight into a first game, alone or with a friend. It goes away once a game has begun */
 @Composable
 private fun ColumnScope.QuickStart() {
     val shelf = LocalShelf.current
     val n = shelf.now ?: return
     Column(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 460.dp), Arrangement.spacedBy(16.dp)) {
-        Chunky("quick.tiny", shelf::quick) {
+        if (shelf.on("golf")) Chunky("quick.tiny", shelf::quick) {
             Box(Modifier.size(74.dp).background(Color.White, CircleShape), Alignment.Center) { Image(painterResource(R.drawable.ant_mark), null, Modifier.size(54.dp)) }
             QuickText("Play Tiny", if (n.taught) "Three quick holes of Golf" else "Learn Golf in 2 minutes, then play three quick holes")
         }
@@ -276,6 +305,7 @@ private fun WaitingRow(c: Waiting) {
 /** All games: how many are you, and do you have time? */
 @Composable
 fun PlayTab(room: PaddingValues) = Scroll(room) {
+    val shelf = LocalShelf.current
     var many by remember { mutableIntStateOf(0) } // not kept: a forgotten filter hides games the next time
     var slow by remember { mutableStateOf(false) }
     Top("How many are playing?")
@@ -294,7 +324,7 @@ fun PlayTab(room: PaddingValues) = Scroll(room) {
         }
     }
     Game.rows.forEach { row ->
-        val games = row.games.filter { (many == 0 || it.fits(many)) && (!slow || it.waits) }
+        val games = row.games.filter { (many == 0 || it.fits(many)) && (!slow || it.waits) && shelf.on(it) }
         if (games.isNotEmpty()) {
             Heading(row.name, Modifier.padding(top = 6.dp))
             Grid(games, 150.dp, 16.dp, 20.dp) { g, m -> GameTile(g, "game.${g.id}", m) }

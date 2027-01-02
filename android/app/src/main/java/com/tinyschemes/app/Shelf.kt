@@ -98,7 +98,14 @@ class Shelf(private val app: Application) {
 
     /** The games that wait, without those with somebody you hid */
     val cards: List<Waiting> get() = now?.let { n -> val gone = n.hidden.map { it.id }.toSet(); n.cards.filter { c -> c.with.none { it.id in gone } } }.orEmpty()
-    val open: List<Invitation> get() = now?.open.orEmpty()
+    val open: List<Invitation> get() = now?.open.orEmpty().filter { on(it.g) }
+
+    /** Anthony can give a game a break, for everybody. Games under way go on */
+    fun on(g: String) = g !in now?.off.orEmpty()
+    fun on(g: Game) = on(g.id)
+
+    /** "There's a new version", until somebody closes it. It's back when the app starts again */
+    var older by mutableStateOf(true)
     val friends: List<Friend> get() = now?.friends.orEmpty()
 
     /** Groups with somebody in them who's still on your list */
@@ -221,6 +228,9 @@ class Shelf(private val app: Application) {
     fun save(id: Int?, name: String, members: List<String>) = tell("group", "i" to (id ?: -1), "n" to name, "m" to JSONArray(members))
 
     fun lookForFriends() = tell("friends")
+
+    /** Puts the message away. The games remember it, until there is another one */
+    fun unsay() = tell("unsay")
 
     fun drop(c: Waiting) { run.launch { games.go("drop", c.key()) } }
 

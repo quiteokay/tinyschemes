@@ -101,7 +101,7 @@ class Games(private val app: Context, private val heard: (String, JSONObject) ->
         w.settings.mediaPlaybackRequiresUserGesture = false
         w.isHapticFeedbackEnabled = true
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        val bridge = text("app/android.js") + text("app/bridge.js").replace("platform: 'ios'", "platform: 'android'").replace("__LANG__", "en").replace("__SRV__", server)
+        val bridge = text("app/android.js") + text("app/bridge.js").replace("platform: 'ios'", "platform: 'android'").replace("__LANG__", "en").replace("__V__", BuildConfig.VERSION_NAME).replace("__SRV__", server)
         WebViewCompat.addWebMessageListener(w, "TinyAndroid", setOf(ORIGIN)) { _, message, _, _, _ -> message.data?.let { hear(it) } }
         WebViewCompat.addDocumentStartJavaScript(w, bridge, setOf(ORIGIN))
         w.webViewClient = object : Pages(app) {
