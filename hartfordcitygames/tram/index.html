@@ -824,10 +824,10 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
   function connect() {
     var r = RC, A = null, ws; if (!r) return; clearTimeout(r.timer); try { A = JSON.parse(localStorage.getItem("golf.acct." + r.k) || "null"); } catch (e) {}
     if (!A) { r.tries++; panel(); r.timer = setTimeout(connect, 700); return; } // the app is still introducing this phone to the server
-    try { ws = r.ws = new WebSocket(TRAM.srv.replace(/^http/, "ws") + "/race?c=" + r.room + (r.fresh ? "&new=1" : "") + (TRAM.f ? "&f=1" : ""), ["hc", A.token]); } catch (e) { return again(); }
+    try { ws = r.ws = new WebSocket(TRAM.srv.replace(/^http/, "ws") + "/race?c=" + r.room + (r.fresh ? "&new=1" : "") + (window.TINY ? "&app=tiny" : "") + (TRAM.f ? "&f=1" : ""), ["hc", A.token]); } catch (e) { return again(); }
     ws.onopen = function () { if (RC !== r) return; say({ op: "hi", n: TRAM.name, a: TRAM.a }); r.rtt = 1e9; [0, 250, 600, 1200, 2500].forEach(function (d) { setTimeout(function () { if (RC === r) say({ op: "time", c: performance.now() }); }, d); }); };
     ws.onmessage = function (e) { if (RC !== r) return; var m; try { m = JSON.parse(e.data); } catch (x) { return; } heard(m); };
-    ws.onclose = function (e) { if (RC !== r) return; r.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { r.end = e.code; r.S = null; state = "lobby"; panel(); } else again(); };
+    ws.onclose = function (e) { if (RC !== r) return; r.ws = null; if (e.code === 4001 || e.code === 4004 || e.code === 4005) { r.end = e.code; r.why = e.reason; r.S = null; state = "lobby"; panel(); } else again(); };
     function again() { r.tries++; r.down = true; panel(); r.timer = setTimeout(connect, r.wait + Math.random() * 300); r.wait = Math.min(8000, r.wait * 1.7); }
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && RC && !RC.end) { if (!RC.ws) { RC.wait = 500; connect(); } else say({ op: "time", c: performance.now() }); } });
@@ -886,7 +886,8 @@ if (parent !== window) document.getElementById("back").onclick = function (e) { 
     var r = RC, S = r.S, h = "", e = $("rc"), P = S ? S.P : [], hr = $("rh"), racing = S && S.phase !== "lobby", left = P.filter(function (x) { return x.in; }), few = racing && S.phase === "run" && left.length > 1 && !left.some(function (x) { return !x.bot; }), skipped = S && (S.skip || []).indexOf(r.k) >= 0; $("skip").classList.toggle("hidden", !few); $("skip").disabled = skipped; $("skip").textContent = skipped ? "Waiting for the others" : "Skip to the end";
     var chips = racing ? P.filter(function (x) { return x.in || x.out; }) : []; hr.className = chips.length > 5 ? "many" : ""; hr.innerHTML = chips.map(function (x) { return '<span class="' + (x.k === r.k ? "me " : "") + (x.in ? "" : "out") + '" style="--c:' + colorOf(x.k) + '" title="' + esc(x.name) + '">' + img(x) + count(x.k) + "</span>"; }).join("");
     $("hint").style.visibility = S && S.phase === "run" && mine() ? "" : "hidden";
-    if (r.end) h = "<h2>" + (r.end === 4001 ? "You’re racing on another device" : r.end === 4005 ? "This race is full" : "This race is over") + "</h2><button class='btn' data-r='quit'>Back</button>";
+    if (r.end && r.why === "off") h = "<h2>Tram Dash is taking a break</h2><p>Try another game for now.</p><button class='btn' data-r='quit'>Back</button>"; // switched off in Teeny
+    else if (r.end) h = "<h2>" + (r.end === 4001 ? "You’re racing on another device" : r.end === 4005 ? "This race is full" : "This race is over") + "</h2><button class='btn' data-r='quit'>Back</button>";
     else if (!S || r.down) { if (S && S.phase === "run") { msg("Reconnecting…"); return e.classList.add("hidden"); } h = "<h2>Connecting…</h2>" + (r.tries > 3 ? "<p>Can’t reach the race right now. Trying again.</p>" : "") ; }
     else if (S.phase === "lobby") {
       var on = P.filter(function (x) { return x.on; }), slots = ""; for (var i = P.length; i < (P.length > 4 ? 8 : 4); i++) slots += '<div><div class="add"></div></div>';
