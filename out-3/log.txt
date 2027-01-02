@@ -1,0 +1,17 @@
+80a763e1 Home is only drawn again when something has changed, mode publish
+FAIL 3-1-race.test
+
+AssertionError [ERR_ASSERTION]: 'run' == 'gap'
+    at file:///home/runner/work/tinyschemes/tinyschemes/site/hartfordcitygames/_src/server/race.test.mjs:22:338 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'run',
+  expected: 'gap',
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+ok   3-2-server (74 s)
+ok   3-3-now.test (13 s)
+ok   3-4-people (40 s)

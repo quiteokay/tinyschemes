@@ -1,0 +1,7 @@
+80a763e1 Home is only drawn again when something has changed, mode publish
+tests ok: engine shanghai lang smoke round multi (185 s)
+published v0.90
+ce89b639 v0.90: Games can be switched off in Teeny, a message on Home, and a notice for old versions
+80a763e1 Home is only drawn again when something has changed
+54e89b30 The test of the switches: a new player each time
+RESULT: all ok

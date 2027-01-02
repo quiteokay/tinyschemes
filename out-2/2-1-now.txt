@@ -1,0 +1,44 @@
+ok   nothing set: nothing to see
+ok   the server isn’t asked again and again
+ok   gone from New to you, others move up: lane,crumb,go,flap,tram,xw
+ok   and from Play
+ok   the filter doesn’t bring them back
+ok   somebody new: no Play Tiny without Golf, but a friend
+ok   18 games for a friend
+ok   no heading without games
+ok   back again, all but one
+ok   no answer: what was off an hour ago still is
+ok   but not after a day
+ok   or if the clock is wrong
+ok   a broken answer changes nothing: html
+ok   a broken answer changes nothing: null
+ok   a broken answer changes nothing: a list
+ok   a broken answer changes nothing: odd
+ok   a broken answer changes nothing: odd fields
+ok   a broken answer changes nothing: no end
+ok   an error doesn’t either
+ok   a saved game of it stays on Home
+ok   played to the end
+ok   no next one: Golf is taking a break. Try another game.
+ok   an invite to it: back to Home, with a reason
+ok   the waiting room doesn’t start
+ok   Ankeruhr Says: an invite says so: Ankeruhr Says is taking a break  Try another game for now.  
+ok   and the waiting room closes instead of starting
+ok   Tram Dash: an invite says so: Tram Dash is taking a break  Try another game for now.  Back
+ok   the message, as plain text
+ok   above everything else
+ok   nothing sticks out
+ok   only on Home
+ok   closed
+ok   and it stays closed
+ok   a new one shows again
+ok   fits 320 wide, text size 2
+ok   fits 390 wide, text size 0
+ok   gone when its time is over, without asking
+ok   nothing newer online: nobody is asked
+ok   something newer: asked, and can play on
+ok   closed until the next start
+ok   Update loads the new one
+ok   the Android app asks for itself: ?app=android&v=1.0
+ok   all as before
+ok   no errors []

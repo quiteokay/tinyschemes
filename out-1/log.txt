@@ -1,0 +1,4 @@
+80a763e1 Home is only drawn again when something has changed, mode publish
+ok   1-1-teeny (51 s)
+ok   1-2-start (142 s)
+RESULT: all ok
