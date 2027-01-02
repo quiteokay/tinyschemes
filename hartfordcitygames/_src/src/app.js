@@ -365,13 +365,14 @@
   function nowAsk() {
     var t = Date.now(); if (!PUB || !Srv.url || t - NOW.at < 6e4 && t >= NOW.at) return; NOW.at = t; var A = window.IOSAPP, c = window.AbortController ? new AbortController() : null, stop = setTimeout(function () { if (c) c.abort(); }, 8000), web = !A;
     fetch(Srv.url + '/now?app=' + (web ? 'web' : A.platform) + '&v=' + encodeURIComponent(web ? VERSION : A.version || ''), { cache: 'no-store', credentials: 'omit', signal: c ? c.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-      clearTimeout(stop); if (!j || typeof j !== 'object' || !Array.isArray(j.off)) return; var s = j.say, u = j.update, was = NOW.off.join();
+      clearTimeout(stop); if (!j || typeof j !== 'object' || !Array.isArray(j.off)) return; var s = j.say, u = j.update, was = NOW.off.join(), had = nowIs();
       NOW.off = j.off.filter(function (g) { return typeof g === 'string' && Object.hasOwn(GM, g); }); NOW.got = Date.now(); put('now', { t: NOW.got, off: NOW.off }); if (NOW.off.join() !== was) filter();
       NOW.say = s && typeof s.text === 'string' && s.text && s.left > 0 ? { id: +s.id || 0, text: s.text.slice(0, 300) } : null; NOW.end = NOW.say ? Date.now() + Math.min(s.left, 604800) * 1000 : 0;
-      var up = u && typeof u === 'object' && !NOW.shut ? { url: typeof u.url === 'string' ? u.url : '' } : null; if (!up || !web) { NOW.up = up; return nowDraw(); } nowDraw();
-      return fetch('/hartfordcitygames/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (q) { NOW.up = newer(q.version, VERSION) ? up : null; nowDraw(); }); // only if there is something to update to
+      var up = u && typeof u === 'object' && !NOW.shut ? { url: typeof u.url === 'string' ? u.url : '' } : null; if (!up || !web) { NOW.up = up; return had !== nowIs() && nowDraw(); } if (had !== nowIs()) nowDraw();
+      return fetch('/hartfordcitygames/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (q) { var old = !!NOW.up; NOW.up = newer(q.version, VERSION) ? up : null; if (old !== !!NOW.up) nowDraw(); }); // only if there is something to update to
     }).catch(function () { clearTimeout(stop); });
   }
+  function nowIs() { return JSON.stringify([NOW.off, sayNow(), NOW.up]); } // so Home is only drawn again when something has changed
   function nowDraw() { if (view === 'home' && !sheetId) drawHome(); if (window.IOSAPP && window.IOSAPP.tell) window.IOSAPP.tell(); }
   function unsay() { if (NOW.say) put('unsaid', NOW.say.id); nowDraw(); }
   function unold() { NOW.up = null; NOW.shut = 1; nowDraw(); } // until the next start
