@@ -1,13 +1,13 @@
 {
- "ref": "teeny-reports",
- "teeny": "reports",
+ "ref": "teeny-switches",
+ "teeny": "switches",
  "mode": "publish",
  "tests": [
   [],
-  ["teeny", "server/reports.test.mjs", "server/app.test.mjs", "delete"],
-  ["public", "server/ratings.test.mjs", "tabs"],
-  ["server", "account", "people"]
+  ["teeny", "server/now.test.mjs", "server/reports.test.mjs", "server/race.test.mjs", "start"],
+  ["now", "public", "tabs", "party"],
+  ["server", "account", "people", "server/app.test.mjs"]
  ],
- "pics": ["de-page.png"],
- "message": "v0.88: Reports about players are in Teeny, where somebody can be locked out\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+ "pics": ["now-*.png"],
+ "message": "v0.90: Games can be switched off in Teeny, a message on Home, and a notice for old versions\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 }
