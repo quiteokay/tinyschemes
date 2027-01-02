@@ -39,9 +39,9 @@ data class Game(
             Row("Cards and board games", listOf(
                 Game("heist", "Picnic Heist", "Send your ants to the picnic, and get home before the bear wakes up.", seats = 2..6, waits = true, lesson = true),
                 Game("golf", "Golf", "Nine holes with cards. The lowest score wins.", seats = 2..6, waits = true, lesson = true, best = Best.LOW, bestName = "Fewest points"),
+                Game("go", "Go", "Two colors of stones. Surround more of the board than the other one.", seats = 2..2, waits = true, lesson = true),
                 Game("shanghai", "Shanghai", "Collect sets and runs for seven rounds.", seats = 2..6, waits = true, lesson = true, best = Best.LOW, bestName = "Fewest points"),
                 Game("crawl", "Crawly Sixes", "Crazy Eights for ants. Lay trails of cards, and be the first with none left.", seats = 2..6, waits = true, lesson = true),
-                Game("go", "Go", "Surround more of the board than the other one. Small boards take a few minutes.", seats = 2..2, waits = true, lesson = true),
                 Game("nertz", "Nertz", "Everybody at once, no turns. Be the first to lose 13 cards.", seats = 2..6),
                 Game("sol", "Double Solitaire", "Everybody at once, with the piles in the middle shared.", seats = 2..4),
                 Game("lane", "Lemonade Lane", "Pick a spot, name your price, and hope for sunshine.", seats = 2..6, waits = true, lesson = true),
