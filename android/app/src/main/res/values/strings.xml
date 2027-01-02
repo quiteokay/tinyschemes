@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">TinySchemes</string>
+    <string name="offline">TinySchemes can’t reach the internet right now.</string>
+    <string name="try_again">Try again</string>
+</resources>
