@@ -43,13 +43,14 @@ web.on('upgrade', async (req, sock) => {
   if (!r || !r.webSocket) { sock.end('HTTP/1.1 ' + (r ? r.status : 500) + ' No\r\ncontent-length: 0\r\nconnection: close\r\n\r\n'); return; }
   const ws = r.webSocket, frame = (op, data) => { const b = Buffer.from(data), n = b.length, h = n < 126 ? Buffer.from([128 | op, n]) : n < 65536 ? Buffer.from([128 | op, 126, n >> 8, n & 255]) : Buffer.concat([Buffer.from([128 | op, 127, 0, 0, 0, 0]), Buffer.from([n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255])]); if (!sock.destroyed) sock.write(Buffer.concat([h, b])); };
   sock.write('HTTP/1.1 101 Switching Protocols\r\nupgrade: websocket\r\nconnection: Upgrade\r\nsec-websocket-accept: ' + crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64') + '\r\nsec-websocket-protocol: hc\r\n\r\n');
-  ws.flow(m => frame(1, m), (code, why) => { frame(8, Buffer.concat([Buffer.from([code >> 8, code & 255]), Buffer.from(why)])); setTimeout(() => sock.end(), 3000).unref(); }); // the other side hangs up first, as with the real server: on a slow simulated phone the reason got lost otherwise
+  let bye = false; ws.flow(m => frame(1, m), (code, why) => { bye = true; frame(8, Buffer.concat([Buffer.from([code >> 8, code & 255]), Buffer.from(why)])); setTimeout(() => sock.end(), 3000).unref(); }); // the other side hangs up first, as with the real server
   let buf = Buffer.alloc(0), parts = [], over = false; const obj = ws.obj, done = code => { if (over) return; over = true; if (ws.home) ws.home.delete(ws); ws.readyState = 3; if (obj && obj.webSocketClose) Promise.resolve(obj.webSocketClose(ws, code)).catch(e => console.error(e)); };
   sock.on('data', d => {
     buf = Buffer.concat([buf, d]); for (;;) {
       if (buf.length < 2) return; let n = buf[1] & 127, o = 2; if (n === 126) { if (buf.length < 4) return; n = buf.readUInt16BE(2); o = 4; } else if (n === 127) { if (buf.length < 10) return; n = Number(buf.readBigUInt64BE(2)); o = 10; } const mask = buf[1] & 128; if (buf.length < o + (mask ? 4 : 0) + n) return;
       const k = mask ? buf.subarray(o, o + 4) : null; if (mask) o += 4; const p = Buffer.from(buf.subarray(o, o + n)); if (k) for (let i = 0; i < n; i++) p[i] ^= k[i & 3]; const op = buf[0] & 15, fin = buf[0] & 128; buf = buf.subarray(o + n);
-      if (op === 8) { const c = n > 1 ? p.readUInt16BE(0) : 1005; if (!over) frame(8, p.subarray(0, 2)); done(c); sock.end(); return; } if (op === 9) { frame(10, p); continue; } if (op > 2) continue; parts.push(p); if (!fin) continue; const m = Buffer.concat(parts).toString(); parts = [];
+      if (op === 8) { const c = n > 1 ? p.readUInt16BE(0) : 1005; if (!over && !bye) frame(8, p.subarray(0, 2)); done(c); // only one goodbye: Chrome takes a second one for a broken line, and the reason is lost
+        sock.end(); return; } if (op === 9) { frame(10, p); continue; } if (op > 2) continue; parts.push(p); if (!fin) continue; const m = Buffer.concat(parts).toString(); parts = [];
       const auto = obj.__ctx.auto; if (auto && m === auto.a) { frame(1, auto.b); continue; } if (ws.readyState === 1) Promise.resolve(obj.webSocketMessage(ws, m)).catch(e => console.error(e));
     }
   }); sock.on('close', () => done(1006)); sock.on('error', () => done(1006));
