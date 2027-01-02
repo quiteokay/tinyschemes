@@ -18,4 +18,4 @@ for t in "$@"; do
   adb shell am force-stop com.tinyschemes.app
 done
 adb logcat -d -s TinySchemes:V AndroidRuntime:E chromium:I > /tmp/phone.log
-kill $srv
+kill $srv 2> /dev/null || echo "::error::the game server on this computer had stopped: $(tail -c 1500 /tmp/server.log | tr '\n' ' ')"
